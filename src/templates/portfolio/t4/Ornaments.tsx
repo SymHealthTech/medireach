@@ -46,19 +46,6 @@ export function Divider({ className, center }: { className?: string; center?: bo
   );
 }
 
-/** Defines the arch clip path once per page; use `style={{ clipPath: "url(#wh-arch)" }}`. */
-export function ArchDefs() {
-  return (
-    <svg aria-hidden width="0" height="0" className="absolute">
-      <defs>
-        <clipPath id="wh-arch" clipPathUnits="objectBoundingBox">
-          <path d="M0,1 V0.34 C0,0.2 0.2,0.12 0.36,0.07 C0.44,0.045 0.48,0.02 0.5,0 C0.52,0.02 0.56,0.045 0.64,0.07 C0.8,0.12 1,0.2 1,0.34 V1 Z" />
-        </clipPath>
-      </defs>
-    </svg>
-  );
-}
-
 /** Small lotus-like flourish used as a bullet / icon backdrop. */
 export function Rosette({ className }: { className?: string }) {
   return (

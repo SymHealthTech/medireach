@@ -15,7 +15,6 @@ import {
   ALL_DAYS,
   complianceTextFields,
   publishBlockers,
-  randomKey,
   sectionSchemas,
   type DoctorForm,
   type StepKey,
@@ -474,6 +473,3 @@ export function publishProblems(doc: DoctorProfileDoc, issues: ComplianceIssue[]
   return problems;
 }
 
-export function newClinicKey(): string {
-  return randomKey();
-}

@@ -72,13 +72,12 @@ async function handleSubdomain(req: NextRequest, sub: string) {
     return rewriteTo(req, NOT_FOUND_PATH);
   }
   // Let crawlers read robots.txt (it names this subdomain's own sitemap) and Next's own assets.
-  // Static icons from public/ (logo, apple-icon) load directly instead of bouncing to the apex.
-  // Design photos (public/templates/…) and demo-doctor photos (public/demo/…) too, so subdomain sites don't bounce them.
+  // Static icons and sample photos at the root of public/ load directly instead of bouncing to the apex
+  // (photo folders never reach the middleware: see `config.matcher`).
   if (
     path === "/robots.txt" ||
     path.startsWith("/_next/") ||
-    /^\/[\w-]+\.(png|ico)$/.test(path) ||
-    /^\/(templates|demo)\/[\w/.-]+\.(jpe?g|png|webp|avif)$/.test(path)
+    /^\/[\w.-]+\.(png|ico|jpe?g|webp)$/.test(path)
   ) {
     return NextResponse.next();
   }
@@ -155,6 +154,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except static build assets and image optimisation.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Everything except static files: build assets, and the photo folders in
+  // public/ (resized copies in _img, design and demo photos), which every
+  // host serves as they are.
+  matcher: ["/((?!_next/static|_next/image|_img/|templates/|demo/|favicon.ico).*)"],
 };

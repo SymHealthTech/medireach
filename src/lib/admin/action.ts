@@ -85,12 +85,6 @@ export const indianMobile = z
   .transform((s) => s.replace(/[\s-]/g, "").replace(/^(\+?91)(?=\d{10}$)/, ""))
   .refine((s) => s === "" || /^[6-9]\d{9}$/.test(s), "Enter a 10-digit mobile number.")
   .transform((s) => (s ? s : undefined));
-export const optionalUrl = z
-  .string()
-  .trim()
-  .max(500)
-  .refine((s) => s === "" || /^https?:\/\/\S+$/i.test(s), "Enter a full link starting with https://")
-  .transform((s) => (s ? s : undefined));
 export const optionalEmail = z
   .string()
   .trim()

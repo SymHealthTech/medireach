@@ -60,8 +60,3 @@ export function createSignedUpload(purpose: UploadPurpose): SignedUploadParams {
   };
 }
 
-/** Delete an image we no longer reference (best effort). */
-export async function deleteImage(publicId: string): Promise<void> {
-  configure();
-  await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
-}

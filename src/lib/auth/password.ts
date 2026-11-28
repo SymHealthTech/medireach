@@ -15,10 +15,3 @@ export function verifyPassword(plain: string, hash: string): Promise<boolean> {
   return bcrypt.compare(plain, hash);
 }
 
-export function hashToken(token: string): Promise<string> {
-  return bcrypt.hash(token, BCRYPT_COST);
-}
-
-export function verifyToken(token: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(token, hash);
-}

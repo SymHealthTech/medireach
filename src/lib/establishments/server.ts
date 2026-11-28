@@ -212,11 +212,12 @@ export async function applySection<K extends StepKey>(doc: EstablishmentDocument
       if (city && doc.citySlug && doc.citySlug !== city.slug && doc.status === "published") {
         throw new ActionError("This site is live; moving it to another city changes its address. Unpublish first.", { "address.cityId": "Unpublish first." });
       }
-      // Owner login by email is on by default: the login email follows the site's
-      // email until it is changed (or cleared) by hand on the Business step.
+      // Owner login by email is on by default: on dashboard saves, the login email
+      // follows the site's email until it is changed (or cleared) by hand on the
+      // Business step. Never on the owner's own saves: who can log in is not theirs to change.
       const oldEmail = (doc.contact?.email ?? "").trim().toLowerCase();
       const newEmail = (d.email ?? "").trim().toLowerCase();
-      if (newEmail && newEmail !== oldEmail && (!doc.ownerEmail || doc.ownerEmail === oldEmail)) doc.ownerEmail = newEmail;
+      if (admin && newEmail && newEmail !== oldEmail && (!doc.ownerEmail || doc.ownerEmail === oldEmail)) doc.ownerEmail = newEmail;
       doc.set({
         address: { ...d.address, cityId: toOid(d.address.cityId), areaId: toOid(d.address.areaId) },
         mapsUrl: d.mapsUrl,

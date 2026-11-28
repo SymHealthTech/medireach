@@ -19,6 +19,28 @@ const nextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
   },
+  // No "X-Powered-By: Next.js": don't advertise the stack.
+  poweredByHeader: false,
+  async headers() {
+    // Safe on every page: nothing here limits scripts or styles, so no page can break.
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      // Other sites can't put our pages (logins, dashboards) in a frame (clickjacking).
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+      // Location: only the "use my location" button on the website forms; nothing else is ever needed.
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+    ];
+    const privateArea = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      { source: "/:path*", headers: security },
+      { source: "/admin/:path*", headers: privateArea },
+      { source: "/account/:path*", headers: privateArea },
+      { source: "/api/:path*", headers: privateArea },
+    ];
+  },
   async redirects() {
     return [
       // The old marketing page for hospitals moved to /for-hospitals.

@@ -31,6 +31,10 @@ export const RESERVED_SLUGS = [
   "get-started",
   "sitemap",
   "website-sitemap",
+  // Static photo folders in public/ (never reach the middleware).
+  "_img",
+  "templates",
+  "demo",
   "sitemap.xml",
   "robots",
   "robots.txt",

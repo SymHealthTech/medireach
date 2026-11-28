@@ -56,9 +56,6 @@ export const cardDocks: Record<TemplateKey, CardDocks> = {
   t5: docks(t5Card),
 };
 
-/** Back-compat alias used by the dashboard's template page. */
-export const portfolioTemplates = registry.portfolio;
-
 /** Keys whose slot status is "ready", per type (see lib/public/templates.ts). */
 export interface ReadyTemplates {
   portfolio: readonly string[];

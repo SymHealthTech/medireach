@@ -36,3 +36,6 @@ next-env.d.ts
 
 # Claude Code internal tooling
 .claude/
+
+# resized copies of public/ photos, made by `npm run images` before every build
+/public/_img/
