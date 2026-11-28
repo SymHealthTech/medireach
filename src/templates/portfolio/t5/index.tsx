@@ -178,6 +178,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
     ...(d.conditionsTreated.length ? [{ label: "Conditions", href: "#conditions" }] : []),
     ...(hasCredentials ? [{ label: "Credentials", href: "#credentials" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
+    { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
   ];
 

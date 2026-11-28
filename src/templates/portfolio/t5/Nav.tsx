@@ -25,6 +25,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
+        if (!l.href.startsWith("#")) continue; // page links (visiting card) are not sections
         const el = document.querySelector<HTMLElement>(l.href);
         if (el && el.offsetTop <= y) active = l.href;
       }
@@ -67,7 +68,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
                     href={l.href}
                     aria-current={current === l.href ? "true" : undefined}
                     className={cn(
-                      "block rounded-full px-4 py-2 text-sm font-semibold transition",
+                      "block whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold transition xl:px-4 xl:text-sm",
                       current === l.href ? "bg-white text-sp-crimson shadow-sp" : "text-sp-muted hover:text-sp-slate",
                     )}
                   >
@@ -101,7 +102,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
       {/* Section rail (extra-large screens) */}
       <nav aria-label="Page sections" className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 2xl:block">
         <ul className="space-y-3">
-          {links.map((l) => (
+          {links.filter((l) => l.href.startsWith("#")).map((l) => (
             <li key={l.href}>
               <a href={l.href} className="group flex items-center gap-3" aria-label={l.label}>
                 <span

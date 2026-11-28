@@ -200,7 +200,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
     ...(services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Training", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
-    ...(tips.length ? [{ label: "Health tips", href: "#health-tips" }] : []),
+    { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
   ];
 

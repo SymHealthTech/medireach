@@ -205,7 +205,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
     ...(services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Education", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
-    ...(tips.length ? [{ label: "Health tips", href: "#health-tips" }] : []),
+    { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
   ];
 

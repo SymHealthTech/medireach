@@ -26,6 +26,7 @@ export function Nav({ name, tagline, links, phone }: { name: string; tagline?: s
       const y = window.scrollY + 160;
       let active = "";
       for (const l of links) {
+        if (!l.href.startsWith("#")) continue; // page links (visiting card) are not sections
         const el = document.querySelector<HTMLElement>(l.href);
         if (el && el.offsetTop <= y) active = l.href;
       }
