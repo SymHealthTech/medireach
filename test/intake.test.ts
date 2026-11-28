@@ -336,67 +336,75 @@ describe("saving and ownership", () => {
     await Intake.deleteMany({});
   });
 
-  it("creates the first form for an email without proof and starts a session", async () => {
-    const r = await saveIntake({ kind: "doctor", email: "Asha@Example.com", data: { fullName: "Dr. Asha Kulkarni" }, photos: { gallery: [photo(1)] } }, null);
+  it("needs a confirmed email even for the very first form", async () => {
+    // No session: nothing is saved, the page asks for a code.
+    expect(await saveIntake({ kind: "doctor", email: "Asha@Example.com", data: { fullName: "Dr. Asha Kulkarni" }, photos: {} }, null)).toMatchObject({ ok: false, needsCode: true, email: "asha@example.com" });
+    // A session for another email doesn't count either.
+    expect(await saveIntake({ kind: "doctor", email: "asha@example.com", data: {}, photos: {} }, "someone@example.com")).toMatchObject({ ok: false, needsCode: true });
+    expect(await Intake.countDocuments()).toBe(0);
+
+    const r = await saveIntake({ kind: "doctor", email: "Asha@Example.com", data: { fullName: "Dr. Asha Kulkarni", mobile: "+91 98765 43210" }, photos: { gallery: [photo(1)] } }, "asha@example.com");
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.sessionEmail).toBe("asha@example.com");
     expect(r.notify).toEqual(["saved"]);
     expect(r.intake.ref).toMatch(/^MR-[2-9A-Z]{6}$/);
     expect(r.intake.status).toBe("draft");
     const doc = await Intake.findById(r.intake.id).lean();
+    expect(doc?.email).toBe("asha@example.com");
     expect(doc?.name).toBe("Dr. Asha Kulkarni");
+    expect(doc?.phone).toBe("9876543210");
     expect(doc?.missingCount).toBeGreaterThan(0);
   });
 
   it("needs a code to touch an existing email's forms from another browser", async () => {
-    const first = await saveIntake({ kind: "doctor", email: "a@example.com", data: {}, photos: {} }, null);
+    const first = await saveIntake({ kind: "doctor", email: "a@example.com", data: {}, photos: {} }, "a@example.com");
     expect(first.ok).toBe(true);
     const id = first.ok ? first.intake.id : "";
 
     const again = await saveIntake({ kind: "doctor", email: "a@example.com", data: { fullName: "Hijack" }, photos: {} }, null);
     expect(again).toMatchObject({ ok: false, needsCode: true, email: "a@example.com" });
-    // A different kind for the same email also needs the code (the session would open every form).
     expect(await saveIntake({ kind: "clinic", email: "a@example.com", data: {}, photos: {} }, null)).toMatchObject({ needsCode: true });
     // By id with someone else's session: refused.
     const other = await saveIntake({ id, kind: "doctor", email: "a@example.com", data: {}, photos: {} }, "b@example.com");
     expect(other).toMatchObject({ ok: false, needsCode: true });
+    // Someone else's session can't write it under their own email either.
+    expect(await saveIntake({ id, kind: "doctor", email: "b@example.com", data: { fullName: "Hijack" }, photos: {} }, "b@example.com")).toMatchObject({ ok: false });
     expect((await Intake.findById(id).lean())?.name).toBeUndefined();
 
     const owner = await saveIntake({ id, kind: "doctor", email: "a@example.com", data: { fullName: "Dr. A B" }, photos: {} }, "a@example.com");
     expect(owner.ok).toBe(true);
-    if (owner.ok) expect(owner.sessionEmail).toBeUndefined();
   });
 
   it("never overwrites a saved form from a fresh, blank form in the same browser", async () => {
-    const first = await saveIntake({ kind: "doctor", email: "same@example.com", data: { fullName: "Dr. Saved Name" }, photos: {} }, null);
+    const first = await saveIntake({ kind: "doctor", email: "same@example.com", data: { fullName: "Dr. Saved Name" }, photos: {} }, "same@example.com");
     expect(first.ok).toBe(true);
     const fresh = await saveIntake({ kind: "doctor", email: "same@example.com", data: { specialty: "ENT" }, photos: {} }, "same@example.com");
     expect(fresh).toMatchObject({ ok: false, existing: { ref: first.ok ? first.intake.ref : "" } });
     expect((await Intake.findOne({ email: "same@example.com" }).lean())?.name).toBe("Dr. Saved Name");
-    // A different email from the same browser starts its own form.
-    expect(await saveIntake({ kind: "doctor", email: "other@example.com", data: {}, photos: {} }, "same@example.com")).toMatchObject({ ok: true, sessionEmail: "other@example.com" });
+    // Another kind of form for the same confirmed email is its own form.
+    expect(await saveIntake({ kind: "clinic", email: "same@example.com", data: {}, photos: {} }, "same@example.com")).toMatchObject({ ok: true });
   });
 
-  it("lets the owner change the email only to an unused address", async () => {
-    const a = await saveIntake({ kind: "doctor", email: "one@example.com", data: {}, photos: {} }, null);
-    await saveIntake({ kind: "clinic", email: "two@example.com", data: {}, photos: {} }, null);
+  it("never moves a form to another email from the public form", async () => {
+    const a = await saveIntake({ kind: "doctor", email: "one@example.com", data: {}, photos: {} }, "one@example.com");
     const id = a.ok ? a.intake.id : "";
-    expect(await saveIntake({ id, kind: "doctor", email: "two@example.com", data: {}, photos: {} }, "one@example.com")).toMatchObject({ ok: false });
-    const moved = await saveIntake({ id, kind: "doctor", email: "three@example.com", data: {}, photos: {} }, "one@example.com");
-    expect(moved).toMatchObject({ ok: true, sessionEmail: "three@example.com" });
+    expect(await saveIntake({ id, kind: "doctor", email: "three@example.com", data: {}, photos: {} }, "one@example.com")).toMatchObject({ ok: false, needsCode: true });
+    expect(await saveIntake({ id, kind: "doctor", email: "three@example.com", data: {}, photos: {} }, "three@example.com")).toMatchObject({ ok: false });
+    expect((await Intake.findById(id).lean())?.email).toBe("one@example.com");
+    // The dashboard can still change it.
+    expect(await saveIntake({ id, kind: "doctor", email: "three@example.com", data: {}, photos: {} }, null, { asAdmin: true })).toMatchObject({ ok: true });
   });
 
   it("sends only complete forms, then marks later edits as updates", async () => {
-    const r = await saveIntake({ kind: "doctor", email: "s@example.com", data: { fullName: "Dr. S K" }, photos: {}, submit: true }, null);
+    const r = await saveIntake({ kind: "doctor", email: "s@example.com", data: { fullName: "Dr. S K" }, photos: {}, submit: true }, "s@example.com");
     expect(r).toMatchObject({ ok: false });
     if (!r.ok) expect(Object.keys((r as { fieldErrors?: object }).fieldErrors ?? {})).toContain("registrationNumber");
     expect(await Intake.countDocuments()).toBe(0); // a refused send saves nothing
 
     // A visiting hospital with only its name can't be sent yet (the editor needs its address).
-    const nameOnly = await saveIntake({ kind: "doctor", email: "s@example.com", data: fullDoctor(), photos: {}, submit: true }, null);
+    const nameOnly = await saveIntake({ kind: "doctor", email: "s@example.com", data: fullDoctor(), photos: {}, submit: true }, "s@example.com");
     expect(nameOnly.ok).toBe(false);
-    const sent = await saveIntake({ kind: "doctor", email: "s@example.com", data: { ...fullDoctor(), visitingAt: "" }, photos: {}, submit: true }, null);
+    const sent = await saveIntake({ kind: "doctor", email: "s@example.com", data: { ...fullDoctor(), visitingAt: "" }, photos: {}, submit: true }, "s@example.com");
     expect(sent.ok).toBe(true);
     if (!sent.ok) return;
     expect(sent.intake.status).toBe("submitted");
@@ -413,16 +421,16 @@ describe("saving and ownership", () => {
   });
 
   it("rejects photos that aren't our uploads and caps the gallery", async () => {
-    const r = await saveIntake({ kind: "doctor", email: "p@example.com", data: {}, photos: { gallery: [{ publicId: "x", url: "https://evil.example/a.jpg" }] } }, null);
+    const r = await saveIntake({ kind: "doctor", email: "p@example.com", data: {}, photos: { gallery: [{ publicId: "x", url: "https://evil.example/a.jpg" }] } }, "p@example.com");
     expect(r).toMatchObject({ ok: false });
     const badDoctor = { doctors: [{ name: "Dr. A", designation: "", education: "", role: "", portfolioUrl: "", photo: { publicId: "x", url: "https://evil.example/a.jpg" } }] };
-    expect(await saveIntake({ kind: "clinic", email: "p2@example.com", data: badDoctor, photos: {} }, null)).toMatchObject({ ok: false });
+    expect(await saveIntake({ kind: "clinic", email: "p2@example.com", data: badDoctor, photos: {} }, "p2@example.com")).toMatchObject({ ok: false });
     const goodDoctor = { doctors: [{ ...badDoctor.doctors[0], photo: photo(30) }] };
-    const ok = await saveIntake({ kind: "clinic", email: "p2@example.com", data: goodDoctor, photos: {} }, null);
+    const ok = await saveIntake({ kind: "clinic", email: "p2@example.com", data: goodDoctor, photos: {} }, "p2@example.com");
     expect(ok).toMatchObject({ ok: true });
     const saved = await Intake.findById(ok.ok ? ok.intake.id : "").lean();
     expect(allPhotos({ gallery: [], viaWhatsapp: false }, "clinic", saved!.data as IntakeData).map((p) => p.publicId)).toEqual([photo(30).publicId]);
-    const many = await saveIntake({ kind: "doctor", email: "p@example.com", data: {}, photos: { gallery: Array.from({ length: 6 }, (_, i) => photo(i)) } }, null);
+    const many = await saveIntake({ kind: "doctor", email: "p@example.com", data: {}, photos: { gallery: Array.from({ length: 6 }, (_, i) => photo(i)) } }, "p@example.com");
     expect(many).toMatchObject({ ok: false });
   });
 });
@@ -456,12 +464,13 @@ describe("codes and sessions", () => {
     expect(m.html).not.toContain("<b>A</b>");
     expect(m.text).toContain("/get-started/continue?email=a%40b.co");
     expect(intakeCodeEmail({ code: "123456" }).subject).toContain("123456");
+    expect(intakeCodeEmail({ code: "123456", purpose: "confirm" }).text + intakeCodeEmail({ code: "123456", purpose: "confirm" }).html).toContain("confirm your email");
   });
 });
 
 describe("creating the website draft", () => {
   it("maps a doctor form onto a draft profile, with the rest in internal notes", async () => {
-    const r = await saveIntake({ kind: "doctor", email: "conv@example.com", data: fullDoctor(), photos: { profile: photo(9), beyond: photo(15), gallery: [10, 11, 12, 13, 14].map(photo) } }, null);
+    const r = await saveIntake({ kind: "doctor", email: "conv@example.com", data: fullDoctor(), photos: { profile: photo(9), beyond: photo(15), gallery: [10, 11, 12, 13, 14].map(photo) } }, "conv@example.com");
     expect(r.ok).toBe(true);
     const intake = await Intake.findById(r.ok ? r.intake.id : "").lean();
     const made = await createSiteFromIntake(intake!);
@@ -525,7 +534,7 @@ describe("creating the website draft", () => {
       visiting: [{ name: "Ruby Hall Clinic", address: "40 Sassoon Road", area: "Sangamwadi", city: "Pune", pincode: "411001", timings: "", fee: "800", showFee: false, appointmentNote: "" }],
     };
     const awardPhoto = { ...photo(20), caption: "Best paper award" };
-    const r = await saveIntake({ kind: "doctor", email: "seven@example.com", data, photos: { awards: [awardPhoto], gallery: [10, 11, 12, 13, 14].map(photo) } }, null);
+    const r = await saveIntake({ kind: "doctor", email: "seven@example.com", data, photos: { awards: [awardPhoto], gallery: [10, 11, 12, 13, 14].map(photo) } }, "seven@example.com");
     expect(r.ok).toBe(true);
     const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
     const doc = await DoctorProfile.findById(made.id).lean();
@@ -546,7 +555,7 @@ describe("creating the website draft", () => {
 
   it("adds a council, degree and area the lists don't have yet (what the applicant typed)", async () => {
     const data = { ...fullDoctor(), council: "MCIM", qualifications: "BAMS,\nMD (Kayachikitsa)", clinics: [{ ...(fullDoctor().clinics as RepeatItem[])[0], area: "Zz New Area" }] };
-    const r = await saveIntake({ kind: "doctor", email: "conv2@example.com", data, photos: {} }, null);
+    const r = await saveIntake({ kind: "doctor", email: "conv2@example.com", data, photos: {} }, "conv2@example.com");
     const intake = await Intake.findById(r.ok ? r.intake.id : "").lean();
     const made = await createSiteFromIntake(intake!);
     const doc = await DoctorProfile.findById(made.id).lean();
@@ -581,7 +590,7 @@ describe("creating the website draft", () => {
       websiteDesign: "dental",
       designDecision: "final",
     };
-    const r = await saveIntake({ kind: "clinic", email: "clinic@example.com", data, photos: { logo: photo(20) } }, null);
+    const r = await saveIntake({ kind: "clinic", email: "clinic@example.com", data, photos: { logo: photo(20) } }, "clinic@example.com");
     const intake = await Intake.findById(r.ok ? r.intake.id : "").lean();
     const made = await createSiteFromIntake(intake!);
     const e = await Establishment.findById(made.id).lean();
@@ -615,7 +624,7 @@ describe("creating the website draft", () => {
       doctors: [{ name: "Dr. A Patil", designation: "", education: "", role: "", portfolioUrl: "" }],
       departments: [{ name: "Orthopaedics", description: "Fractures and joints", doctorNames: "Dr. A Patil" }],
     };
-    const r = await saveIntake({ kind: "hospital", email: "beds@example.com", data, photos: {} }, null);
+    const r = await saveIntake({ kind: "hospital", email: "beds@example.com", data, photos: {} }, "beds@example.com");
     const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
     const e = await Establishment.findById(made.id).lean();
     expect(e!.shortDescription).toBe("A 10-bed hospital in Wakad.");
@@ -628,7 +637,7 @@ describe("creating the website draft", () => {
 
   it("clinic import: first 4 phones, service groups from the design, MediReach portfolios linked", async () => {
     // A doctor with a published-style page address to link to.
-    const dr = await saveIntake({ kind: "doctor", email: "linkme@example.com", data: fullDoctor(), photos: {} }, null);
+    const dr = await saveIntake({ kind: "doctor", email: "linkme@example.com", data: fullDoctor(), photos: {} }, "linkme@example.com");
     const drMade = await createSiteFromIntake((await Intake.findById(dr.ok ? dr.intake.id : "").lean())!);
     const profile = await DoctorProfile.findById(drMade.id).lean();
     const page = `https://medireach.co.in${paths.doctor(profile!.citySlug!, profile!.slug!)}`;
@@ -642,7 +651,7 @@ describe("creating the website draft", () => {
       services: "Acne – Medicines and peels\nLaser procedures\nCosmetic counselling",
       doctors: [doc("Dr. Asha Kulkarni", page), doc("Dr. B Joshi", "https://www.practo.com/x")],
     };
-    const r = await saveIntake({ kind: "clinic", email: "glow@example.com", data, photos: {} }, null);
+    const r = await saveIntake({ kind: "clinic", email: "glow@example.com", data, photos: {} }, "glow@example.com");
     const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
     const e = await Establishment.findById(made.id).lean();
     expect(e!.contact.phones).toHaveLength(4);
@@ -664,7 +673,7 @@ describe("creating the website draft", () => {
   it("hospital import: OPD hours go in the appointment note when open 24×7, and types added later get their category", async () => {
     await ClinicCategory.create({ name: "Cancer Hospital", plural: "Cancer Hospitals", slug: "cancer-hospital", kind: "hospital", defaultThemeKey: "small-hospital", icon: "hospital" });
     const data = { ...emptyIntakeData("hospital"), name: "Open All Day Hospital", hospitalType: "cancer-hospital", is24x7: true, timings: "Mon–Sat: 9 am – 1 pm\nSunday: closed", appointmentNote: "Call ahead." };
-    const r = await saveIntake({ kind: "hospital", email: "opd@example.com", data, photos: {} }, null);
+    const r = await saveIntake({ kind: "hospital", email: "opd@example.com", data, photos: {} }, "opd@example.com");
     const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
     const e = await Establishment.findById(made.id).lean();
     expect(e!.is24x7).toBe(true);
@@ -672,7 +681,7 @@ describe("creating the website draft", () => {
     const cat = await ClinicCategory.findById(e!.categoryId).lean();
     expect(cat!.slug).toBe("cancer-hospital");
     // Clinics say "Consultation hours" instead of OPD.
-    const c = await saveIntake({ kind: "clinic", email: "allday@example.com", data: { ...emptyIntakeData("clinic"), name: "All Day Clinic", is24x7: true, timings: "Mon–Sat: 10 am – 1 pm" }, photos: {} }, null);
+    const c = await saveIntake({ kind: "clinic", email: "allday@example.com", data: { ...emptyIntakeData("clinic"), name: "All Day Clinic", is24x7: true, timings: "Mon–Sat: 10 am – 1 pm" }, photos: {} }, "allday@example.com");
     const cm = await createSiteFromIntake((await Intake.findById(c.ok ? c.intake.id : "").lean())!);
     expect((await Establishment.findById(cm.id).lean())!.appointmentNote).toBe("Consultation hours: Mon–Sat: 10 am – 1 pm");
     const field = INTAKE_SECTIONS.clinic.flatMap((s) => s.fields).find((f) => f.key === "timings")!;
@@ -689,7 +698,7 @@ describe("creating the website draft", () => {
         { name: "Emergency", doctors: [doc("Dr. A Patil", "Orthopaedic Surgeon")] },
       ],
     };
-    const r = await saveIntake({ kind: "hospital", email: "hosp@example.com", data, photos: {} }, null);
+    const r = await saveIntake({ kind: "hospital", email: "hosp@example.com", data, photos: {} }, "hosp@example.com");
     const intake = await Intake.findById(r.ok ? r.intake.id : "").lean();
     const made = await createSiteFromIntake(intake!);
     const e = await Establishment.findById(made.id).lean();
@@ -705,7 +714,7 @@ describe("creating the website draft", () => {
 
   it("puts a hospital in the category for its type (or the general Hospital one)", async () => {
     const make = async (email: string, hospitalType: string) => {
-      const r = await saveIntake({ kind: "hospital", email, data: { ...emptyIntakeData("hospital"), name: `Type ${hospitalType || "none"} Hospital`, hospitalType }, photos: {} }, null);
+      const r = await saveIntake({ kind: "hospital", email, data: { ...emptyIntakeData("hospital"), name: `Type ${hospitalType || "none"} Hospital`, hospitalType }, photos: {} }, email);
       const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
       const e = await Establishment.findById(made.id).lean();
       return (await ClinicCategory.findById(e!.categoryId).lean())!;
@@ -717,7 +726,7 @@ describe("creating the website draft", () => {
   });
 
   it("keeps the form's status in step with its website: live → done, unpublished → in review, deleted draft → none", async () => {
-    const r = await saveIntake({ kind: "clinic", email: "sync@example.com", data: { ...emptyIntakeData("clinic"), name: "Sync Clinic", mobile: "9876500001", city: "Pune", area: "Kothrud" }, photos: { logo: photo(30) } }, null);
+    const r = await saveIntake({ kind: "clinic", email: "sync@example.com", data: { ...emptyIntakeData("clinic"), name: "Sync Clinic", mobile: "9876500001", city: "Pune", area: "Kothrud" }, photos: { logo: photo(30) } }, "sync@example.com");
     const id = r.ok ? r.intake.id : "";
     const made = await createSiteFromIntake((await Intake.findById(id).lean())!);
     await Intake.updateOne({ _id: id }, { $set: { status: "in_review", convertedTo: { kind: "clinic", id: made.id } } });
@@ -746,7 +755,7 @@ describe("creating the website draft", () => {
   });
 
   it("refuses a doctor form without a full name", async () => {
-    const r = await saveIntake({ kind: "doctor", email: "noname@example.com", data: { fullName: "Asha" }, photos: {} }, null);
+    const r = await saveIntake({ kind: "doctor", email: "noname@example.com", data: { fullName: "Asha" }, photos: {} }, "noname@example.com");
     const intake = await Intake.findById(r.ok ? r.intake.id : "").lean();
     await expect(createSiteFromIntake(intake!)).rejects.toThrow(/first and last name/);
   });

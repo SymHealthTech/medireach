@@ -10,8 +10,26 @@ type Verified = Extract<VerifyIntakeResult, { ok: true }>;
 
 const LENGTH = 6;
 
-/** "Enter the 6-digit code we emailed to …", with resend. The code was already sent when this shows. */
-export function IntakeCodeForm({ email, kind, onVerified, onBack, className }: { email: string; kind?: IntakeKind; onVerified: (r: Verified) => void; onBack?: () => void; className?: string }) {
+/**
+ * "Enter the 6-digit code we emailed to …", with resend. The code was already
+ * sent when this shows. `confirm`: the code confirms a new form's email (sent
+ * even when the email has no form yet) instead of opening saved forms.
+ */
+export function IntakeCodeForm({
+  email,
+  kind,
+  confirm = false,
+  onVerified,
+  onBack,
+  className,
+}: {
+  email: string;
+  kind?: IntakeKind;
+  confirm?: boolean;
+  onVerified: (r: Verified) => void;
+  onBack?: () => void;
+  className?: string;
+}) {
   const [code, setCode] = useState("");
   const [focused, setFocused] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +51,7 @@ export function IntakeCodeForm({ email, kind, onVerified, onBack, className }: {
     setPending("resend");
     setError(null);
     setCode("");
-    const r = await requestIntakeCodeAction({ email });
+    const r = await requestIntakeCodeAction({ email, confirm });
     setPending(null);
     if (r.ok) setNote("A new code is on its way. Check your inbox and spam folder.");
     else setError(r.error ?? "Could not send a code.");
@@ -44,7 +62,7 @@ export function IntakeCodeForm({ email, kind, onVerified, onBack, className }: {
       <p className="text-body">
         We emailed a 6-digit code to
         <strong className="mt-0.5 block font-semibold text-ink [overflow-wrap:anywhere]">{email}</strong>
-        <span className="mt-1 block text-sm text-body/75">Enter it below to open your saved form.</span>
+        <span className="mt-1 block text-sm text-body/75">{confirm ? "Enter it below to confirm your email." : "Enter it below to open your saved form."}</span>
       </p>
 
       <div className="space-y-1.5">
@@ -106,7 +124,7 @@ export function IntakeCodeForm({ email, kind, onVerified, onBack, className }: {
         disabled={pending !== null || code.length !== LENGTH}
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-ink px-5 font-semibold text-paper transition hover:bg-ink-700 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending === "verify" && <Loader2 className="size-4 animate-spin" aria-hidden />} Open my form
+        {pending === "verify" && <Loader2 className="size-4 animate-spin" aria-hidden />} {confirm ? "Confirm email" : "Open my form"}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">

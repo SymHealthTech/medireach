@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Home, Info, Loader2, Lock, Pencil, Send } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CheckCircle2, Home, Info, Loader2, Lock, Pencil, Send } from "lucide-react";
 import { WhatsAppIcon } from "@/components/marketing/WhatsAppLink";
 import { saveIntakeAction, signIntakeUploadAction, type VerifyIntakeResult } from "@/app/(marketing)/get-started/actions";
 import { saveIntakeAdminAction } from "@/app/admin/(dash)/intakes/actions";
@@ -33,6 +33,7 @@ import type { IntakeView } from "@/lib/intake/server";
 import { IntakeCodeForm } from "./IntakeCodeForm";
 import { IntakeContextProvider } from "./IntakeContext";
 import { IntakeSection, SectionCard, inputClass } from "./IntakeFields";
+import { IntakeStart, type StartedWith } from "./IntakeStart";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
 
@@ -52,9 +53,10 @@ const dateOf = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-IN"
 
 /**
  * The self-fill website form (/get-started/{kind}), also used by the admin
- * to fill gaps (`mode="admin"`). Busy applicants save half a form and come
- * back later with the same email (one-time code). After the first save the
- * form autosaves; "Send for review" needs the required fields.
+ * to fill gaps (`mode="admin"`). A new form starts with name, mobile and
+ * email, confirmed with a one-time code (IntakeStart); then the form is saved
+ * and autosaves. Busy applicants come back later with the same email (code
+ * again). "Send for review" needs the required fields.
  */
 export function IntakeForm({
   kind,
@@ -98,6 +100,8 @@ export function IntakeForm({
   const [dirty, setDirty] = useState(false);
   const [codeFor, setCodeFor] = useState<string | null>(null);
   const [justSent, setJustSent] = useState(false);
+  // A new public form opens once its email is confirmed (IntakeStart).
+  const [started, setStarted] = useState(admin || initial !== null);
 
   const editable = admin || INTAKE_EDITABLE_STATUSES.includes(status);
 
@@ -223,8 +227,15 @@ export function IntakeForm({
    */
   function rememberInUrl() {
     if (admin) return;
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?continue=1`);
+    savedUrl.current = `${window.location.pathname}?continue=1`;
+    window.history.replaceState(window.history.state, "", savedUrl.current);
   }
+  const savedUrl = useRef<string | null>(null);
+  // Confirming the email sets the login cookie, so Next.js re-renders the page and puts its own URL back a moment later: keep ?continue=1.
+  useEffect(() => {
+    const want = savedUrl.current;
+    if (want && `${window.location.pathname}${window.location.search}` !== want) window.history.replaceState(window.history.state, "", want);
+  });
 
   /** Open a saved form, keeping what was just typed on top (fill-in-the-blanks). */
   function openSaved(saved: IntakeView) {
@@ -242,11 +253,30 @@ export function IntakeForm({
   const helpers = useRef({ openSaved, rememberInUrl });
   helpers.current = { openSaved, rememberInUrl };
 
+  /** Email confirmed on the first step: fill name and mobile, open a saved form of this kind if there is one, and save. */
+  function begin(start: StartedWith, verified?: Extract<VerifyIntakeResult, { ok: true }>) {
+    const typed = { ...latest.current.data, [kind === "doctor" ? "fullName" : "name"]: start.name, mobile: start.mobile };
+    setEmail(start.email);
+    setData(typed);
+    latest.current = { ...latest.current, email: start.email, data: typed };
+    if (verified?.intake) openSaved(verified.intake);
+    touch();
+    setStarted(true);
+    window.scrollTo({ top: 0 });
+    setBanner({
+      tone: "ok",
+      text: verified?.intake
+        ? `This email already has a ${INTAKE_KIND_LABEL[kind].toLowerCase()} form (${verified.intake.ref}). We opened it. Check it and keep going.`
+        : "Email confirmed. Your form saves as you fill it, so you can stop any time and log in again with this email to finish.",
+    });
+    void save("auto");
+  }
+
   function onVerified(r: Extract<VerifyIntakeResult, { ok: true }>) {
     setCodeFor(null);
     if (r.intake) openSaved(r.intake);
     touch();
-    setBanner({ tone: "ok", text: r.intake ? "We opened your saved form and added what you just typed. Check it and keep going." : "Email confirmed. Your form is saved." });
+    setBanner({ tone: "ok", text: r.intake ? "Email confirmed. We opened your saved form and added what you just typed. Check it and keep going." : "Email confirmed. Your form is saved." });
     // Quiet save: keeps the message above.
     void save("auto");
   }
@@ -315,13 +345,32 @@ export function IntakeForm({
     );
   }
 
+  const back = (
+    <Link href="/get-started" className="inline-flex items-center gap-1.5 text-sm font-medium text-lagoon hover:text-ink">
+      <ArrowLeft className="size-4" aria-hidden /> All options
+    </Link>
+  );
+
+  if (!started) {
+    return (
+      <div className="space-y-6 pb-24">
+        <header className="space-y-4">
+          {back}
+          <div>
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
+            <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
+          </div>
+        </header>
+        <IntakeStart kind={kind} savedRef={savedRef} onStarted={begin} />
+      </div>
+    );
+  }
+
   return (
     <div className={cn(!admin && "pb-32")}>
       {!admin && (
         <header className="mb-6 space-y-4">
-          <Link href="/get-started" className="inline-flex items-center gap-1.5 text-sm font-medium text-lagoon hover:text-ink">
-            <ArrowLeft className="size-4" aria-hidden /> All options
-          </Link>
+          {back}
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
             <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
@@ -336,14 +385,6 @@ export function IntakeForm({
         </header>
       )}
 
-      {!admin && !id && savedRef && (
-        <p className="mb-6 rounded-2xl border border-line bg-surface p-4 text-sm text-body">
-          This is a new, empty form. You also have a saved {INTAKE_KIND_LABEL[kind].toLowerCase()} form ({savedRef}).{" "}
-          <a href={`/get-started/${kind}?continue=1`} className="font-semibold text-lagoon underline underline-offset-2">
-            Continue that form
-          </a>
-        </p>
-      )}
       {!admin && status !== "draft" && (
         <div role="status" className="mb-6 flex gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-body">
           {editable ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden /> : <Lock className="mt-0.5 size-5 shrink-0 text-lagoon" aria-hidden />}
@@ -363,22 +404,30 @@ export function IntakeForm({
                 <label htmlFor={fieldId("email")} className="block text-sm font-medium text-body">
                   Email <span className="text-clay-text">*</span>
                 </label>
-                <input
-                  id={fieldId("email")}
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    touch();
-                  }}
-                  aria-invalid={errors.email ? true : undefined}
-                  aria-describedby={`${fieldId("email")}-help`}
-                  className={cn(inputClass, "h-11 sm:max-w-md")}
-                />
+                <div className="relative sm:max-w-md">
+                  <input
+                    id={fieldId("email")}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={email}
+                    readOnly={!admin}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      touch();
+                    }}
+                    aria-invalid={errors.email ? true : undefined}
+                    aria-describedby={`${fieldId("email")}-help`}
+                    className={cn(inputClass, "h-11", !admin && "bg-paper pr-28 text-body/85")}
+                  />
+                  {!admin && (
+                    <span className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 text-xs font-semibold text-leaf-text">
+                      <BadgeCheck className="size-4" aria-hidden /> Confirmed
+                    </span>
+                  )}
+                </div>
                 <p id={`${fieldId("email")}-help`} className={cn("text-sm", errors.email ? "text-clay-text" : "text-body/70")}>
-                  {errors.email ?? (admin ? "The applicant logs in with this email." : "Compulsory. Use this email next time to log in and complete or change the form.")}
+                  {errors.email ?? (admin ? "The applicant logs in with this email." : "Use this email next time to log in and complete or change the form.")}
                 </p>
                 {!admin && id && (
                   <p className="text-xs text-body/70">
@@ -523,10 +572,10 @@ export function IntakeForm({
       <Dialog open={codeFor !== null} onOpenChange={(o) => !o && setCodeFor(null)}>
         <DialogContent className="rounded-2xl border-line bg-surface p-6 sm:max-w-md">
           <DialogHeader className="text-left">
-            <DialogTitle className="font-display text-2xl font-semibold text-ink">You already have a saved form</DialogTitle>
+            <DialogTitle className="font-display text-2xl font-semibold text-ink">Confirm your email again</DialogTitle>
           </DialogHeader>
-          {codeFor && <IntakeCodeForm email={codeFor} kind={kind} onVerified={onVerified} />}
-          <p className="text-xs text-body/70">To keep your details private, we check it&apos;s you before opening a saved form. What you typed here is kept and added to it.</p>
+          {codeFor && <IntakeCodeForm email={codeFor} kind={kind} confirm onVerified={onVerified} />}
+          <p className="text-xs text-body/70">You were logged out while filling the form. To keep your details private, we check it&apos;s you before saving. What you typed here is kept.</p>
         </DialogContent>
       </Dialog>
     </div>

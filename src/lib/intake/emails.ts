@@ -63,15 +63,16 @@ export function intakeSavedEmail({ name, email, ref, kindLabel }: { name: string
 }
 
 /** One-time code to reopen a saved form. */
-export function intakeCodeEmail({ code }: { code: string }): IntakeEmail {
+export function intakeCodeEmail({ code, purpose = "open" }: { code: string; purpose?: "open" | "confirm" }): IntakeEmail {
   const subject = `${code} is your MediReach form code`;
+  const lead = purpose === "confirm" ? "Enter this code to confirm your email and start your MediReach website form:" : "Enter this code to open your saved MediReach website form:";
   const html = shell(
     subject,
-    p("Enter this code to open your saved MediReach website form:") +
+    p(lead) +
       `<div style="display:inline-block;margin:0 0 16px 0;padding:14px 26px;background:#ECF6F5;border:1px solid #CDEAE8;border-radius:12px;font-size:32px;font-weight:bold;letter-spacing:10px;color:${INK};">${esc(code)}</div>` +
       `<p style="margin:0 0 8px 0;font-size:14px;color:${MUTED};">The code works once and expires in 10 minutes. Never share it with anyone. Didn't ask for it? Ignore this email.</p>`,
   );
-  const text = [`Your MediReach form code is ${code}`, "", "It works once and expires in 10 minutes. Never share it with anyone.", "", "MediReach · Sym HealthTech, Pune"].join("\n");
+  const text = [`Your MediReach form code is ${code}`, "", lead, "", "It works once and expires in 10 minutes. Never share it with anyone.", "", "MediReach · Sym HealthTech, Pune"].join("\n");
   return { subject, html, text };
 }
 

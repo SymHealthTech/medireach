@@ -200,7 +200,7 @@ describe("form ↔ visit matching", () => {
       cardStyle: "doc-amber",
       designDecision: "discuss",
     };
-    const res = await saveIntake({ kind: "doctor", email: "amit@example.com", data, photos: {}, submit: true }, null);
+    const res = await saveIntake({ kind: "doctor", email: "amit@example.com", data, photos: {}, submit: true }, "amit@example.com");
     expect(res.ok ? "" : res.error).toBe("");
     const form = await Intake.findOne({ email: "amit@example.com" }).lean();
     expect(form!.matchKeys).toEqual(expect.arrayContaining(["m:9876543210", "n:amit kulkarni", "c:amit clinic"]));

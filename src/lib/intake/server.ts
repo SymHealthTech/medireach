@@ -118,18 +118,18 @@ export type SaveOutcome =
   | {
       ok: true;
       intake: IntakeView;
-      /** Set the applicant cookie for this email. */
-      sessionEmail?: string;
       /** Emails to send after the response. */
       notify: IntakeNotice[];
     }
   | { ok: false; error: string; fieldErrors?: Record<string, string> }
   /** This browser owns the email, but started a blank form: open the saved one instead (the page merges). */
   | { ok: false; existing: IntakeView; error: string }
-  /** A form already exists for this email: prove it with a code first. */
+  /** This browser hasn't proven the email yet: confirm it with a code first. */
   | { ok: false; needsCode: true; email: string; error: string };
 
 const emailSchema = z.string().trim().toLowerCase().max(254).email("Enter a valid email address.");
+
+const NEEDS_CODE = "Please confirm your email first. Enter the code we email you.";
 
 export const CLOSED_MESSAGE = "This form is closed because our team has already started your website. Message us on WhatsApp for any changes.";
 
@@ -139,10 +139,10 @@ export const CLOSED_MESSAGE = "This form is closed because our team has already 
  * `sessionEmail` is the email this browser has proven, or null; `asAdmin`
  * skips ownership and status rules (the dashboard can always edit).
  *
- * Ownership: a browser may write a form only for its own session email. The
- * very first form for an email needs no proof (there is nothing to protect
- * yet) and starts the session. Any later write for an email that already has
- * a form, from a browser without that session, needs a one-time code.
+ * Ownership: a browser may write a form only for its own session email, and
+ * the session is only ever set after a one-time code (lib/intake/session.ts).
+ * So every form, even the first one for an email, starts from a confirmed
+ * email, and the public form can't move a form to another email.
  */
 export async function saveIntake(raw: SaveInput, sessionEmail: string | null, opts: { asAdmin?: boolean } = {}): Promise<SaveOutcome> {
   const input = saveInputSchema.safeParse(raw);
@@ -172,27 +172,14 @@ export async function saveIntake(raw: SaveInput, sessionEmail: string | null, op
   let doc = id ? await Intake.findById(id) : await Intake.findOne({ email, kind });
   if (id && !doc) return { ok: false, error: "This form was not found. Please reload the page." };
   if (doc && doc.kind !== kind) return { ok: false, error: "Something went wrong. Please reload the page." };
-  let sessionOut: string | undefined;
-
   if (!opts.asAdmin) {
+    if (session !== email) return { ok: false, needsCode: true, email, error: NEEDS_CODE };
     if (doc) {
-      if (session !== doc.email) {
-        if (email === doc.email) return { ok: false, needsCode: true, email, error: "A form is already saved with this email. Enter the code we email you to open it." };
-        return { ok: false, error: "Your session has ended. Use “Continue a saved form” to log in again." };
-      }
+      if (doc.email !== email) return { ok: false, error: "This form belongs to another email. Use “Continue a saved form” to log in with that email." };
       // A fresh (blank) form for an email that already has this kind of form: never overwrite it; the page merges and continues it.
       if (!id) return { ok: false, existing: toView(doc.toObject()), error: "This email already has a saved form." };
-      if (email !== doc.email) {
-        // Changing the form's email: only to an address with no forms yet (else it would grant access to them).
-        if (await Intake.exists({ email })) return { ok: false, error: "That email already has a saved form. Use “Continue a saved form” with that email.", fieldErrors: { email: "Already used for another form." } };
-        sessionOut = email;
-      }
-    } else if (session !== email && (await Intake.exists({ email }))) {
-      return { ok: false, needsCode: true, email, error: "A form is already saved with this email. Enter the code we email you to open it." };
-    } else if (session !== email) {
-      sessionOut = email;
+      if (!isEditable(doc.status)) return { ok: false, error: CLOSED_MESSAGE };
     }
-    if (doc && !isEditable(doc.status)) return { ok: false, error: CLOSED_MESSAGE };
   } else if (doc && email !== doc.email && (await Intake.exists({ email, kind, _id: { $ne: doc._id } }))) {
     return { ok: false, error: "Another form of this kind already uses that email.", fieldErrors: { email: "Already used." } };
   }
@@ -249,7 +236,7 @@ export async function saveIntake(raw: SaveInput, sessionEmail: string | null, op
         continue;
       }
       // Two tabs creating the same form at once: the other one won.
-      return isNew ? { ok: false, needsCode: true, email, error: "A form is already saved with this email. Enter the code we email you to open it." } : { ok: false, error: "That email is already used for another form." };
+      return isNew ? { ok: false, error: "This email already has a saved form. Please reload the page." } : { ok: false, error: "That email is already used for another form." };
     }
   }
 
@@ -262,7 +249,7 @@ export async function saveIntake(raw: SaveInput, sessionEmail: string | null, op
     }
   }
 
-  return { ok: true, intake: toView(doc.toObject()), ...(sessionOut ? { sessionEmail: sessionOut } : {}), notify };
+  return { ok: true, intake: toView(doc.toObject()), notify };
 }
 
 /** Send the emails a save asked for. Never throws. */

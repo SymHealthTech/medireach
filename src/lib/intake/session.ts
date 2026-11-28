@@ -7,10 +7,10 @@ import { env } from "@/lib/env";
  * Applicant session for the "Get started" website forms: a signed JWT in an
  * httpOnly cookie that says "this browser may edit the forms of <email>".
  *
- * It is set when someone creates the first form for an email (nobody else had
- * one, so there's nothing to protect yet) or after they prove the email with a
- * one-time code. It is a separate cookie with its own audience, so it can never
- * be mistaken for an admin or doctor session.
+ * It is set only after someone proves the email with a one-time code: when
+ * they start a new form, or come back to a saved one. It is a separate cookie
+ * with its own audience, so it can never be mistaken for an admin or doctor
+ * session.
  */
 
 export const INTAKE_COOKIE = "mr_intake";
