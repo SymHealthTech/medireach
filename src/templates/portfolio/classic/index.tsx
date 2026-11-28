@@ -368,25 +368,25 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                 {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
               </p>
               <div
-                className="cm-rise mt-7 short:mt-3 [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-medium [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-sc-plum sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] short:[&_h1]:!text-[54px] [&_p]:!text-sc-muted [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-sc-rose [&_svg]:!text-sc-rose"
+                className="cm-rise mt-5 sm:mt-7 short:mt-3 [&_h1]:!font-display [&_h1]:!text-[34px] [&_h1]:!font-medium [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-sc-plum sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] short:[&_h1]:!text-[54px] [&_p]:!text-sc-muted [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-sc-rose [&_svg]:!text-sc-rose"
                 style={delay(120)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 text-lg font-semibold text-sc-plum/90 short:mt-2 short:text-base" style={delay(220)}>
+                <p className="cm-rise mt-4 text-base font-semibold text-sc-plum/90 sm:mt-5 sm:text-lg short:mt-2 short:text-base" style={delay(220)}>
                   <GraduationCap aria-hidden className="mr-2 inline size-5 align-[-3px] text-sc-gold" strokeWidth={1.8} />
                   {d.degreesLine}
                   {d.systemLabel && <span className="ml-2 rounded-full bg-sc-blush px-3 py-0.5 text-sm text-sc-rose">{d.systemLabel}</span>}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-sc-text/75 short:mt-3" style={delay(300)}>
+                <p className="cm-rise mt-4 max-w-xl text-[15px] leading-relaxed text-sc-text/75 sm:mt-5 sm:text-[17px] short:mt-3" style={delay(300)}>
                   {d.shortBio}
                 </p>
               )}
 
-              <div id="sc-hero-actions" className="cm-rise mt-9 short:mt-4 flex flex-wrap items-center gap-3" style={delay(400)}>
+              <div id="sc-hero-actions" className="cm-rise mt-7 sm:mt-9 short:mt-4 flex flex-wrap items-center gap-3" style={delay(400)}>
                 <a
                   href="#appointment"
                   className="group inline-flex min-h-[54px] items-center gap-2.5 rounded-full bg-sc-rose pl-6 pr-2 font-semibold text-white shadow-[0_18px_38px_-14px_rgb(185_68_111/0.95)] transition hover:-translate-y-0.5 hover:bg-sc-rose-2"
@@ -1035,7 +1035,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         {/* ── Gallery ── */}
         {d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" eyebrow="Gallery" title="Inside the clinic" center />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" center />
             <div className="cm-reveal mt-12 [&_img]:rounded-[24px]">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>

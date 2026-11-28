@@ -741,7 +741,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         {/* ── Gallery ── */}
         {d.gallery.length > 0 && (
           <Section id="gallery" className="bg-wh-paper">
-            <Heading id="gallery" eyebrow="Gallery" title="Inside the clinic" />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-12">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>

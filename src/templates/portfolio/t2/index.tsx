@@ -264,24 +264,24 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                 {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
               </p>
               <div
-                className="cm-rise mt-6 short:mt-4 [&_h1]:!text-[40px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
+                className="cm-rise mt-5 sm:mt-6 short:mt-4 [&_h1]:!text-[32px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-4 text-lg font-semibold text-white/90 short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
+                <p className="cm-rise mt-3 text-base font-semibold text-white/90 sm:mt-4 sm:text-lg short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
                   {d.degreesLine}
                   {d.systemLabel && <span className="ml-2 rounded-full bg-white/15 px-3 py-1 text-sm">{d.systemLabel}</span>}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75 short:mt-3" style={{ ["--cm-delay" as string]: "300ms" }}>
+                <p className="cm-rise mt-4 max-w-xl text-[15px] leading-relaxed text-white/75 sm:mt-5 sm:text-[17px] short:mt-3" style={{ ["--cm-delay" as string]: "300ms" }}>
                   {d.shortBio}
                 </p>
               )}
 
-              <div id="cm-hero-actions" className="cm-rise mt-8 short:mt-5 flex flex-wrap gap-3" style={{ ["--cm-delay" as string]: "400ms" }}>
+              <div id="cm-hero-actions" className="cm-rise mt-7 sm:mt-8 short:mt-5 flex flex-wrap gap-3" style={{ ["--cm-delay" as string]: "400ms" }}>
                 <a
                   href="#appointment"
                   className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-cm-teal px-6 font-semibold text-white shadow-[0_16px_36px_-12px_rgb(13_148_136/0.9)] transition hover:-translate-y-0.5 hover:bg-cm-teal-2"
@@ -835,7 +835,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         {/* ── Gallery ── */}
         {d.gallery.length > 0 && (
           <Section id="gallery" className="bg-cm-sky">
-            <Heading id="gallery" eyebrow="Gallery" title="Inside the clinic" center />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" center />
             <div className="cm-reveal mt-12">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>

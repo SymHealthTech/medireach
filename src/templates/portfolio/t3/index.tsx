@@ -780,7 +780,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         {/* ── Gallery ── */}
         {d.gallery.length > 0 && (
           <Section id="gallery">
-            <Heading id="gallery" num={num()} eyebrow="Gallery" title="The clinic" />
+            <Heading id="gallery" num={num()} eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-12">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>

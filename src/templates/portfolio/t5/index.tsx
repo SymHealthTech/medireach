@@ -641,7 +641,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         {/* ── Gallery ── */}
         {d.gallery.length > 0 && (
           <Section id="gallery">
-            <Heading id="gallery" eyebrow="Gallery" title="The clinic" />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>
