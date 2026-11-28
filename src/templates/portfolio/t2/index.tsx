@@ -239,7 +239,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-28 sm:pb-44 lg:min-h-[820px] lg:pt-32">
+        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-28 sm:pb-44 lg:min-h-[min(820px,calc(100svh-64px))] lg:pt-32 short:pb-[120px] short:pt-[88px]">
           <HeroCarousel slides={photos.hero} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-cm-navy via-cm-navy/85 to-cm-navy/35" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-cm-navy/70 to-transparent" />
@@ -264,24 +264,24 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                 {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
               </p>
               <div
-                className="cm-rise mt-6 [&_h1]:!text-[40px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
+                className="cm-rise mt-6 short:mt-4 [&_h1]:!text-[40px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-4 text-lg font-semibold text-white/90" style={{ ["--cm-delay" as string]: "220ms" }}>
+                <p className="cm-rise mt-4 text-lg font-semibold text-white/90 short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
                   {d.degreesLine}
                   {d.systemLabel && <span className="ml-2 rounded-full bg-white/15 px-3 py-1 text-sm">{d.systemLabel}</span>}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75" style={{ ["--cm-delay" as string]: "300ms" }}>
+                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-white/75 short:mt-3" style={{ ["--cm-delay" as string]: "300ms" }}>
                   {d.shortBio}
                 </p>
               )}
 
-              <div id="cm-hero-actions" className="cm-rise mt-8 flex flex-wrap gap-3" style={{ ["--cm-delay" as string]: "400ms" }}>
+              <div id="cm-hero-actions" className="cm-rise mt-8 short:mt-5 flex flex-wrap gap-3" style={{ ["--cm-delay" as string]: "400ms" }}>
                 <a
                   href="#appointment"
                   className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-cm-teal px-6 font-semibold text-white shadow-[0_16px_36px_-12px_rgb(13_148_136/0.9)] transition hover:-translate-y-0.5 hover:bg-cm-teal-2"
@@ -311,7 +311,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                 )}
               </div>
 
-              <ul className="cm-rise mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80" style={{ ["--cm-delay" as string]: "500ms" }}>
+              <ul className="cm-rise mt-10 short:mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80" style={{ ["--cm-delay" as string]: "500ms" }}>
                 {d.registration.council && (
                   <li className="inline-flex items-center gap-2">
                     <BadgeCheck aria-hidden className="size-5 text-teal-300" strokeWidth={2} />
@@ -328,7 +328,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
             </div>
 
             {/* Portrait with floating badges */}
-            <div className="cm-rise relative mx-auto w-full max-w-[400px] lg:mr-0" style={{ ["--cm-delay" as string]: "250ms" }}>
+            <div className="cm-rise relative mx-auto w-full max-w-[400px] lg:mr-0 short:max-w-[300px]" style={{ ["--cm-delay" as string]: "250ms" }}>
               <div aria-hidden className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-teal-300/40 via-cm-blue/30 to-transparent blur-2xl" />
               <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-cm-navy-2 shadow-cm-lg ring-1 ring-white/20">
                 {d.photo ? (
@@ -359,7 +359,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         {clinic && (
           <div className="relative z-20 -mt-28 px-4 sm:px-6">
             <div className="cm-reveal mx-auto grid max-w-[1240px] overflow-hidden rounded-3xl bg-white shadow-cm-lg ring-1 ring-cm-line md:grid-cols-3">
-              <div className="flex gap-4 p-6 sm:p-7">
+              <div className="flex gap-4 p-6 sm:p-7 short:px-5 short:py-4">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cm-blue-soft text-cm-blue">
                   <Clock aria-hidden className="size-6" strokeWidth={1.9} />
                 </span>
@@ -376,7 +376,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                   </ul>
                 </div>
               </div>
-              <div className="flex gap-4 border-t border-cm-line bg-cm-navy p-6 text-white sm:p-7 md:border-t-0">
+              <div className="flex gap-4 border-t border-cm-line bg-cm-navy p-6 text-white sm:p-7 short:px-5 short:py-4 md:border-t-0">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-teal-300">
                   <PhoneCall aria-hidden className="size-6" strokeWidth={1.9} />
                 </span>
@@ -390,7 +390,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                   <p className="mt-0.5 text-sm text-white/70">{clinic.appointmentNote ?? "Call or send a request online."}</p>
                 </div>
               </div>
-              <div className="flex gap-4 border-t border-cm-line p-6 sm:p-7 md:border-l md:border-t-0">
+              <div className="flex gap-4 border-t border-cm-line p-6 sm:p-7 short:px-5 short:py-4 md:border-l md:border-t-0">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cm-mint text-cm-teal">
                   <MapPin aria-hidden className="size-6" strokeWidth={1.9} />
                 </span>

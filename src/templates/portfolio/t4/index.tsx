@@ -243,7 +243,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         <section
           id="top"
           aria-label="Introduction"
-          className="relative isolate -mt-[76px] flex min-h-[760px] items-center overflow-hidden bg-wh-forest pb-28 pt-32 lg:min-h-[860px]"
+          className="relative isolate -mt-[76px] flex min-h-[760px] items-center overflow-hidden bg-wh-forest pb-28 pt-32 lg:min-h-[min(860px,calc(100svh-180px))] lg:pb-10 lg:pt-28 short:pt-[100px]"
         >
           <BgSlides slides={photos.hero} variant="wh" />
           <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-b from-wh-forest/85 via-wh-forest/70 to-wh-forest/90" />
@@ -252,38 +252,43 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
           <Mandala className="wh-spin-rev pointer-events-none absolute -bottom-48 -right-40 z-[3] size-[560px] text-wh-saffron/15" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-[880px] flex-col items-center px-4 text-center sm:px-6">
-            <div className="cm-rise relative size-40 sm:size-48">
-              <div className="absolute inset-0 overflow-hidden rounded-full border-4 border-wh-cream bg-wh-forest-2 shadow-wh-lg">
-                {d.photo ? (
-                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="210px" className="object-cover object-top" />
-                ) : (
-                  <span aria-hidden className="flex h-full items-center justify-center font-display text-6xl text-wh-cream/50">
-                    {initials(d.fullName)}
-                  </span>
-                )}
+            {/* Short desktop screens: photo beside the name, not above it */}
+            <div className="flex flex-col items-center short:flex-row short:gap-7">
+              <div className="cm-rise relative size-40 shrink-0 sm:size-48 short:size-32">
+                <div className="absolute inset-0 overflow-hidden rounded-full border-4 border-wh-cream bg-wh-forest-2 shadow-wh-lg">
+                  {d.photo ? (
+                    <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="210px" className="object-cover object-top" />
+                  ) : (
+                    <span aria-hidden className="flex h-full items-center justify-center font-display text-6xl text-wh-cream/50">
+                      {initials(d.fullName)}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-col items-center short:items-start short:text-left">
+                <p className="cm-rise mt-8 text-sm font-semibold uppercase tracking-[0.32em] text-wh-saffron short:mt-0" style={delay(100)}>
+                  Namaste · <span lang="hi">नमस्ते</span>
+                </p>
+                <div
+                  className="cm-rise mt-4 short:mt-2 [&_h1]:!font-display [&_h1]:!text-[42px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-wh-cream sm:[&_h1]:!text-[58px] lg:[&_h1]:!text-[68px] short:[&_h1]:!text-[52px] [&_div]:!justify-center [&_p]:!justify-center short:[&_div]:!justify-start short:[&_p]:!justify-start [&_p]:!text-wh-cream/80 [&_p:first-of-type]:!text-wh-saffron [&_svg]:!text-wh-saffron"
+                  style={delay(160)}
+                >
+                  {seo.heading}
+                </div>
               </div>
             </div>
-            <p className="cm-rise mt-8 text-sm font-semibold uppercase tracking-[0.32em] text-wh-saffron" style={delay(100)}>
-              Namaste · <span lang="hi">नमस्ते</span>
-            </p>
-            <div
-              className="cm-rise mt-4 [&_h1]:!font-display [&_h1]:!text-[42px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-wh-cream sm:[&_h1]:!text-[58px] lg:[&_h1]:!text-[68px] [&_div]:!justify-center [&_p]:!justify-center [&_p]:!text-wh-cream/80 [&_p:first-of-type]:!text-wh-saffron [&_svg]:!text-wh-saffron"
-              style={delay(160)}
-            >
-              {seo.heading}
-            </div>
             {d.degreesLine && (
-              <p className="cm-rise mt-4 text-lg font-medium text-wh-cream/90" style={delay(240)}>
+              <p className="cm-rise mt-4 text-lg font-medium text-wh-cream/90 short:mt-4 short:text-base" style={delay(240)}>
                 {d.degreesLine}
                 {d.systemLabel && <span className="ml-2 rounded-full bg-wh-cream/15 px-3 py-0.5 text-sm">{d.systemLabel}</span>}
               </p>
             )}
             {d.shortBio && (
-              <p className="cm-rise mt-5 max-w-2xl text-[17px] leading-relaxed text-wh-cream/75" style={delay(320)}>
+              <p className="cm-rise mt-5 short:mt-3 max-w-2xl text-[17px] leading-relaxed text-wh-cream/75" style={delay(320)}>
                 {d.shortBio}
               </p>
             )}
-            <div id="wh-hero-actions" className="cm-rise mt-9 flex flex-wrap justify-center gap-3" style={delay(400)}>
+            <div id="wh-hero-actions" className="cm-rise mt-9 short:mt-5 flex flex-wrap justify-center gap-3" style={delay(400)}>
               <a
                 href="#appointment"
                 className="inline-flex min-h-[54px] items-center gap-2 rounded-full bg-wh-terra px-7 font-semibold text-white shadow-[0_16px_34px_-14px_rgb(180_82_44/0.95)] transition hover:-translate-y-0.5 hover:bg-wh-terra-2"
@@ -316,7 +321,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
 
         {/* ── Info medallions ── */}
         {clinic && (
-          <div className="relative z-10 px-4 pt-10 sm:px-6">
+          <div className="relative z-10 px-4 pt-10 sm:px-6 lg:pt-8 short:pt-6">
             <div className="mx-auto grid max-w-[1180px] gap-6 md:grid-cols-3">
               {[
                 {
@@ -327,20 +332,22 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
                 { icon: Phone, title: "Appointments", body: clinic.appointmentNote ?? "Call the clinic, or send a request on this page." },
                 { icon: MapPin, title: clinic.name, body: [clinic.addressLine1, clinic.area.name, clinic.city.name].join(", "), href: clinic.directionsUrl },
               ].map((x, i) => (
-                <div key={x.title} className="cm-reveal group flex flex-col items-center text-center" style={delay(i * 120)}>
-                  <span className="relative flex size-20 items-center justify-center text-wh-terra">
+                <div key={x.title} className="cm-reveal group flex flex-col items-center text-center lg:flex-row lg:items-start lg:gap-4 lg:text-left" style={delay(i * 120)}>
+                  <span className="relative flex size-20 shrink-0 items-center justify-center text-wh-terra lg:size-16">
                     <Rosette className="absolute inset-0 size-full text-wh-saffron transition duration-700 group-hover:rotate-45" />
                     <span className="relative flex size-12 items-center justify-center rounded-full bg-wh-cream shadow-wh">
                       <x.icon aria-hidden className="size-5" strokeWidth={1.8} />
                     </span>
                   </span>
-                  <p className="mt-4 font-display text-xl font-semibold text-wh-forest">{x.title}</p>
-                  <p className="mt-1 max-w-xs text-sm leading-relaxed text-wh-muted">{x.body}</p>
-                  {x.href && (
-                    <a href={x.href} target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-wh-terra hover:underline">
-                      Get directions <ArrowUpRight aria-hidden className="size-4" />
-                    </a>
-                  )}
+                  <div className="flex min-w-0 flex-col items-center lg:items-start">
+                    <p className="mt-4 font-display text-xl font-semibold text-wh-forest lg:mt-1">{x.title}</p>
+                    <p className="mt-1 max-w-xs text-sm leading-relaxed text-wh-muted">{x.body}</p>
+                    {x.href && (
+                      <a href={x.href} target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-wh-terra hover:underline lg:mt-1">
+                        Get directions <ArrowUpRight aria-hidden className="size-4" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

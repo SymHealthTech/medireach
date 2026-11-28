@@ -211,7 +211,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate flex min-h-[700px] items-center overflow-hidden bg-sp-slate pb-36 pt-20 lg:min-h-[780px]">
+        <section id="top" aria-label="Introduction" className="relative isolate flex min-h-[700px] items-center overflow-hidden bg-sp-slate pb-36 pt-20 lg:min-h-[min(780px,calc(100svh-160px))] short:pb-28 short:pt-12">
           <BgSlides slides={photos.hero} variant="sp" interval={6000} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-sp-slate via-sp-slate/80 to-sp-slate/10" />
           <div
@@ -239,23 +239,23 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
                 {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
               </p>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-sans [&_h1]:!text-[42px] [&_h1]:!font-bold [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[56px] lg:[&_h1]:!text-[64px] [&_p]:!text-white/75 [&_p:first-of-type]:!text-rose-300 [&_svg]:!text-rose-300"
+                className="cm-rise mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[42px] [&_h1]:!font-bold [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[56px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/75 [&_p:first-of-type]:!text-rose-300 [&_svg]:!text-rose-300"
                 style={delay(120)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-4 text-lg font-semibold text-white/90" style={delay(200)}>
+                <p className="cm-rise mt-4 text-lg font-semibold text-white/90 short:mt-3" style={delay(200)}>
                   {d.degreesLine}
                   {d.systemLabel && <span className="ml-2 rounded-md bg-white/15 px-2 py-0.5 text-sm">{d.systemLabel}</span>}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-white/70" style={delay(280)}>
+                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-white/70 short:mt-3" style={delay(280)}>
                   {d.shortBio}
                 </p>
               )}
-              <div id="sp-hero-actions" className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(360)}>
+              <div id="sp-hero-actions" className="cm-rise mt-8 short:mt-5 flex flex-wrap gap-3" style={delay(360)}>
                 <a
                   href="#appointment"
                   className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-sp-crimson px-6 font-semibold text-white shadow-[0_16px_34px_-14px_rgb(194_30_58/0.9)] transition hover:-translate-y-0.5 hover:bg-sp-crimson-2"
@@ -335,7 +335,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
               )}
             >
               {kpis.map((k, i) => (
-                <div key={k.label} className="cm-reveal bg-white p-6" style={delay(i * 90)}>
+                <div key={k.label} className="cm-reveal bg-white p-6 short:py-4" style={delay(i * 90)}>
                   <dt className="text-xs font-bold uppercase tracking-[0.16em] text-sp-muted">{k.label}</dt>
                   <dd className="mt-2 flex items-end justify-between gap-3">
                     <span className="text-4xl font-bold tracking-tight text-sp-slate">

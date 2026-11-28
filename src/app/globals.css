@@ -15,6 +15,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Desktop screens that are short (most laptops): doctor-website heroes
+   tighten up so the info boxes below them show without scrolling. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 860px));
+
 :root {
   /* Self-hosted fonts (app/layout.tsx): latin-ext first, limited by
      unicode-range to ₹ and accented letters; everything else uses latin. */
