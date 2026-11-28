@@ -1,0 +1,101 @@
+# Nightly backup of the MediReach portfolio database (see BACKUP.md).
+#
+# mongodump → gzip archive → encrypted with BACKUP_PASSPHRASE (AES-256, gpg)
+# → stored as a workflow artifact: daily copies kept 30 days, Sunday copies
+# kept 90 days. This repository is PUBLIC, so the backup is never stored or
+# printed unencrypted, and the log shows sizes only.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   MONGODB_URI        the production connection string (read access is enough)
+#   BACKUP_PASSPHRASE  a long random password; keep a copy OUTSIDE GitHub,
+#                      without it the backups cannot be opened.
+name: Database backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *" # 02:00 India time, every day
+  workflow_dispatch: {} # "Run workflow" button for a backup on demand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DB_NAME: medireach_portfolio
+      TOOLS_URL: https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2404-x86_64-100.13.0.tgz
+      TOOLS_SHA256: 49f00ac68f25451c3e936b06011df38009f8418dafb5aa425c2810e59fd02029
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$MONGODB_URI" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            # Not set up yet (only test data so far): nightly runs skip quietly
+            # instead of failing and emailing every day. A manual run still fails.
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              echo "::notice::Backups are not set up yet: add the MONGODB_URI and BACKUP_PASSPHRASE secrets (see BACKUP.md)."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::Add the MONGODB_URI and BACKUP_PASSPHRASE repository secrets (see BACKUP.md)."
+            exit 1
+          fi
+          if [ "${#BACKUP_PASSPHRASE}" -lt 20 ]; then
+            echo "::error::BACKUP_PASSPHRASE is too short: use 20+ random characters."
+            exit 1
+          fi
+
+      - name: Install MongoDB Database Tools (checksum-verified)
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          curl -sSfL "$TOOLS_URL" -o tools.tgz
+          echo "$TOOLS_SHA256  tools.tgz" | sha256sum -c --quiet
+          mkdir tools && tar -xzf tools.tgz -C tools --strip-components=1
+          echo "$PWD/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Dump and encrypt
+        if: steps.check.outputs.skip != 'true'
+        id: dump
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          file="medireach-db-$stamp.archive.gz"
+          # Only the portfolio database, never the clinic software's "medireach" database.
+          mongodump --uri="$MONGODB_URI" --db="$DB_NAME" --archive="$file" --gzip --quiet
+          size=$(stat -c %s "$file")
+          if [ "$size" -lt 1024 ]; then echo "::error::The dump is suspiciously small ($size bytes)."; exit 1; fi
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-count 65011712 -o "$file.gpg" "$file"
+          # Prove the encrypted copy opens and matches before keeping it.
+          want=$(sha256sum "$file" | cut -d' ' -f1)
+          got=$(printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 0 -d "$file.gpg" | sha256sum | cut -d' ' -f1)
+          if [ "$want" != "$got" ]; then echo "::error::Encrypted backup did not verify."; exit 1; fi
+          shred -u "$file"
+          echo "file=$file.gpg" >> "$GITHUB_OUTPUT"
+          echo "name=medireach-db-$stamp" >> "$GITHUB_OUTPUT"
+          # Sunday copies are the weekly backups: kept longer.
+          if [ "$(TZ=Asia/Kolkata date +%u)" = "7" ]; then echo "days=90" >> "$GITHUB_OUTPUT"; else echo "days=30" >> "$GITHUB_OUTPUT"; fi
+          echo "Backup $stamp: $size bytes compressed, encrypted and verified." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the encrypted backup
+        if: steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ steps.dump.outputs.name }}
+          path: ${{ steps.dump.outputs.file }}
+          retention-days: ${{ steps.dump.outputs.days }}
+          compression-level: 0 # already compressed and encrypted
+          if-no-files-found: error
