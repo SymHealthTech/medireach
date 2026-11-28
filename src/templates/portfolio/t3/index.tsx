@@ -228,7 +228,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         <section
           id="top"
           aria-label="Introduction"
-          className="relative isolate -mt-[72px] flex min-h-[720px] items-end overflow-hidden bg-me-ink pb-20 pt-36 md:pb-28 lg:min-h-[min(880px,calc(100svh-240px))] lg:pb-12 lg:pt-28 short:pb-6 short:pt-[88px]"
+          className="relative isolate -mt-[72px] flex min-h-[720px] items-end overflow-hidden bg-me-ink pb-20 pt-36 md:pb-28 lg:min-h-[min(880px,calc(100svh-170px))] lg:pb-16 lg:pt-36 short:pb-12 short:pt-[112px]"
         >
           <HeroWipe slides={photos.hero} />
           <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-r from-me-ink via-me-ink/80 to-me-ink/20" />
@@ -243,26 +243,26 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
                 {place}
               </p>
               <div
-                className="cm-rise mt-7 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!uppercase [&_h1]:!leading-[0.95] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-white sm:[&_h1]:!text-[68px] lg:[&_h1]:!text-[80px] short:[&_h1]:!text-[52px] [&_p]:!text-white/75 [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.14em] [&_p:first-of-type]:!text-me-sky [&_svg]:!text-me-orange"
+                className="cm-rise mt-7 short:mt-5 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!uppercase [&_h1]:!leading-[0.95] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-white sm:[&_h1]:!text-[68px] lg:[&_h1]:!text-[80px] short:[&_h1]:!text-[64px] [&_p]:!text-white/75 [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.14em] [&_p:first-of-type]:!text-me-sky [&_svg]:!text-me-orange"
                 style={delay(120)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-4 text-lg font-semibold text-white short:mt-3" style={delay(220)}>
+                <p className="cm-rise mt-4 text-lg font-semibold text-white" style={delay(220)}>
                   {d.degreesLine}
                   {d.systemLabel && <span className="ml-2 bg-white/15 px-2 py-0.5 text-sm">{d.systemLabel}</span>}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 short:mt-3 max-w-xl border-l-[3px] border-me-orange pl-5 text-[17px] leading-relaxed text-white/75" style={delay(300)}>
+                <p className="cm-rise mt-5 short:mt-4 max-w-xl border-l-[3px] border-me-orange pl-5 text-[17px] leading-relaxed text-white/75" style={delay(300)}>
                   {d.shortBio}
                 </p>
               )}
-              <div id="me-hero-actions" className="cm-rise mt-9 short:mt-4 flex flex-wrap gap-3" style={delay(400)}>
+              <div id="me-hero-actions" className="cm-rise mt-9 short:mt-6 flex flex-wrap gap-3" style={delay(400)}>
                 <a
                   href="#appointment"
-                  className="group inline-flex h-14 items-center gap-3 bg-me-orange short:h-12 px-7 font-bold uppercase tracking-wider text-white transition hover:bg-me-orange-2"
+                  className="group inline-flex h-14 items-center gap-3 bg-me-orange px-7 font-bold uppercase tracking-wider text-white transition hover:bg-me-orange-2"
                 >
                   Book an appointment
                   <ArrowRight aria-hidden className="size-5 transition group-hover:translate-x-1" strokeWidth={2.5} />
@@ -270,7 +270,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
                 {phone && (
                   <a
                     href={`tel:+${phone}`}
-                    className="inline-flex h-14 items-center gap-3 px-6 font-bold text-white ring-1 short:h-12 ring-white/30 backdrop-blur transition hover:bg-white hover:text-me-ink"
+                    className="inline-flex h-14 items-center gap-3 px-6 font-bold text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-white hover:text-me-ink"
                   >
                     <Phone aria-hidden className="size-5" strokeWidth={2} />
                     Call the clinic
@@ -282,13 +282,13 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
                     target="_blank"
                     rel="noopener"
                     aria-label="WhatsApp"
-                    className="inline-flex size-14 items-center justify-center bg-[#25D366] short:size-12 text-white transition hover:brightness-110"
+                    className="inline-flex size-14 items-center justify-center bg-[#25D366] text-white transition hover:brightness-110"
                   >
                     <MessageCircle aria-hidden className="size-6" strokeWidth={2} />
                   </a>
                 )}
               </div>
-              <ul className="cm-rise mt-10 short:mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/75" style={delay(500)}>
+              <ul className="cm-rise mt-10 short:mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/75" style={delay(500)}>
                 {d.registration.council && (
                   <li className="inline-flex items-center gap-2">
                     <BadgeCheck aria-hidden className="size-5 text-me-sky" strokeWidth={2} />
@@ -310,7 +310,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         {ticker("lg:hidden")}
 
         {/* ── At a glance: bento ── */}
-        <section aria-label="At a glance" className="px-4 pt-20 sm:px-6 lg:pt-8 short:pt-4">
+        <section aria-label="At a glance" className="px-4 pt-20 sm:px-6 lg:pt-16">
           <div className="mx-auto grid max-w-[1280px] auto-rows-[minmax(110px,auto)] gap-4 md:auto-rows-[minmax(170px,auto)] md:grid-cols-4 lg:auto-rows-[minmax(150px,auto)] short:auto-rows-[minmax(128px,auto)]">
             {years && years > 0 ? (
               <div className="cm-reveal flex flex-col justify-between bg-me-ink p-7 text-white md:col-span-1 md:row-span-2 lg:justify-start lg:gap-5 short:gap-3 short:p-5">

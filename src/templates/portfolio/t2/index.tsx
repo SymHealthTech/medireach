@@ -239,7 +239,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-28 sm:pb-44 lg:min-h-[min(820px,calc(100svh-64px))] lg:pt-32 short:pb-[120px] short:pt-[88px]">
+        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-28 sm:pb-44 lg:min-h-0 lg:pb-[120px] lg:pt-36 short:pb-[100px] short:pt-[90px]">
           <HeroCarousel slides={photos.hero} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-cm-navy via-cm-navy/85 to-cm-navy/35" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-cm-navy/70 to-transparent" />
@@ -355,9 +355,9 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
           </div>
         </section>
 
-        {/* ── Quick info strip, overlapping the hero ── */}
+        {/* ── Quick info strip, overlapping the hero (desktop: a fixed 64px overlap and a fixed gap above it, so it sits the same on every screen) ── */}
         {clinic && (
-          <div className="relative z-20 -mt-28 px-4 sm:px-6">
+          <div className="relative z-20 -mt-28 px-4 sm:px-6 lg:-mt-16">
             <div className="cm-reveal mx-auto grid max-w-[1240px] overflow-hidden rounded-3xl bg-white shadow-cm-lg ring-1 ring-cm-line md:grid-cols-3">
               <div className="flex gap-4 p-6 sm:p-7 short:px-5 short:py-4">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cm-blue-soft text-cm-blue">

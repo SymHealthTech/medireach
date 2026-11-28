@@ -211,14 +211,14 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate flex min-h-[700px] items-center overflow-hidden bg-sp-slate pb-36 pt-20 lg:min-h-[min(780px,calc(100svh-160px))] short:pb-28 short:pt-12">
+        <section id="top" aria-label="Introduction" className="relative isolate flex min-h-[700px] flex-col overflow-hidden bg-sp-slate pb-10 pt-20 lg:min-h-[min(860px,calc(100svh-110px))] short:pb-8 short:pt-12">
           <BgSlides slides={photos.hero} variant="sp" interval={6000} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-sp-slate via-sp-slate/80 to-sp-slate/10" />
           <div
             aria-hidden
             className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:40px_40px]"
           />
-          <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="absolute inset-x-0 bottom-40 h-20 w-full opacity-40">
+          <svg aria-hidden viewBox="0 0 1200 120" preserveAspectRatio="none" className="absolute inset-x-0 bottom-16 h-20 w-full opacity-40">
             <path
               className="cm-ecg"
               d="M0 60 H420 L440 60 L452 18 L470 102 L486 34 L498 60 H760 L778 60 L790 8 L808 112 L824 40 L836 60 H1200"
@@ -229,7 +229,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
             />
           </svg>
 
-          <div className="relative z-10 mx-auto grid w-full max-w-[1180px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+          <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1180px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
             <div className="min-w-0">
               <p className="cm-rise inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/15 backdrop-blur">
                 <span className="relative flex size-2">
@@ -323,33 +323,33 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
               </ul>
             </div>
           </div>
-        </section>
 
-        {/* ── KPI strip ── */}
-        {kpis.length > 0 && (
-          <div className="relative z-10 -mt-20 px-4 sm:px-6">
-            <dl
-              className={cn(
-                "mx-auto grid max-w-[1180px] grid-cols-2 gap-px overflow-hidden rounded-2xl bg-sp-line shadow-sp-lg ring-1 ring-sp-line",
-                kpis.length >= 4 ? "lg:grid-cols-4" : kpis.length === 3 ? "lg:grid-cols-3" : "",
-              )}
-            >
-              {kpis.map((k, i) => (
-                <div key={k.label} className="cm-reveal bg-white p-6 short:py-4" style={delay(i * 90)}>
-                  <dt className="text-xs font-bold uppercase tracking-[0.16em] text-sp-muted">{k.label}</dt>
-                  <dd className="mt-2 flex items-end justify-between gap-3">
-                    <span className="text-4xl font-bold tracking-tight text-sp-slate">
-                      <CountUp value={k.value} suffix={k.suffix} />
-                    </span>
-                    <svg aria-hidden viewBox="0 0 60 20" className="h-6 w-16 text-sp-crimson">
-                      <path d="M0 10 H18 L22 10 L25 3 L29 17 L32 7 L34 10 H60" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                    </svg>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
+          {/* ── KPI strip: inside the hero, with space below it ── */}
+          {kpis.length > 0 && (
+            <div className="relative z-10 mt-12 px-4 sm:px-6 short:mt-8">
+              <dl
+                className={cn(
+                  "mx-auto grid max-w-[1180px] grid-cols-2 gap-px overflow-hidden rounded-2xl bg-sp-line shadow-sp-lg ring-1 ring-sp-line",
+                  kpis.length >= 4 ? "lg:grid-cols-4" : kpis.length === 3 ? "lg:grid-cols-3" : "",
+                )}
+              >
+                {kpis.map((k, i) => (
+                  <div key={k.label} className="cm-reveal bg-white p-6 short:py-4" style={delay(i * 90)}>
+                    <dt className="text-xs font-bold uppercase tracking-[0.16em] text-sp-muted">{k.label}</dt>
+                    <dd className="mt-2 flex items-end justify-between gap-3">
+                      <span className="text-4xl font-bold tracking-tight text-sp-slate">
+                        <CountUp value={k.value} suffix={k.suffix} />
+                      </span>
+                      <svg aria-hidden viewBox="0 0 60 20" className="h-6 w-16 text-sp-crimson">
+                        <path d="M0 10 H18 L22 10 L25 3 L29 17 L32 7 L34 10 H60" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                      </svg>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </section>
 
         {/* ── About ── */}
         <Section id="about">
