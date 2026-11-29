@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft, Download, FileText, ImageIcon } from "lucide-react";
 import { CardShare, PatientShare } from "@/components/cards/CardShare";
 import { CardView } from "@/components/cards/CardView";
-import { LogoWordmark } from "@/components/brand/Logo";
 import { cn } from "@/lib/cn";
 import { absUrl } from "@/lib/site";
 import type { ReadyTemplates } from "@/templates/registry";
@@ -56,13 +55,9 @@ export function CardPageHeader({ backHref, backLabel, toggle }: { backHref: stri
           <ArrowLeft className="size-4 shrink-0" strokeWidth={2} />
           <span className="truncate">{backLabel}</span>
         </a>
-        {toggle ? (
-          <CardViewToggle {...toggle} />
-        ) : (
-          <a href={absUrl("/")} aria-label="MediReach home" className="shrink-0">
-            <LogoWordmark className="text-lg" />
-          </a>
-        )}
+        {/* No MediReach logo here: the card belongs to the doctor's own site, so the
+            only way out is Back to it. MediReach is credited in the footer. */}
+        {toggle && <CardViewToggle {...toggle} />}
       </div>
     </header>
   );
