@@ -16,7 +16,7 @@ import { DOCTOR_PLANS, DOCTOR_SOURCES, DOCTOR_STATUSES } from "@/lib/constants";
 import { DOCTOR_PLAN_LABEL } from "@/lib/admin/labels";
 import { getEditorOptions } from "@/lib/doctors/options";
 import { timeAgo } from "@/lib/format";
-import { absUrl, paths, subdomainUrl } from "@/lib/site";
+import { absUrl, ownAddressUrl, paths } from "@/lib/site";
 import { DoctorProfile, type DoctorProfileDoc } from "@/models/DoctorProfile";
 import { backfillUids } from "@/lib/uid";
 
@@ -60,7 +60,7 @@ export default async function DoctorsPage({ searchParams }: { searchParams: Prom
       .sort(SORTS[sortKey])
       .skip((page - 1) * PAGE_SIZE)
       .limit(PAGE_SIZE)
-      .select({ uid: 1, title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, photo: 1, primarySpecialtyId: 1, clinics: { $slice: 1 }, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, founding: 1, foundingNumber: 1, updatedAt: 1, publishedAt: 1, salesAdminId: 1, plan: 1, "compliance.issues": 1 })
+      .select({ uid: 1, title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, photo: 1, primarySpecialtyId: 1, clinics: { $slice: 1 }, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, ownDomain: 1, founding: 1, foundingNumber: 1, updatedAt: 1, publishedAt: 1, salesAdminId: 1, plan: 1, "compliance.issues": 1 })
       .lean(),
   ]);
 
@@ -83,7 +83,7 @@ export default async function DoctorsPage({ searchParams }: { searchParams: Prom
       updatedAt: d.updatedAt,
       plan: d.plan,
       liveUrl: live ? absUrl(paths.doctor(d.citySlug!, d.slug!)) : undefined,
-      shareUrl: live ? (d.subdomain ? subdomainUrl(d.subdomain) : d.shortSlug ? absUrl(paths.short(d.shortSlug)) : undefined) : undefined,
+      shareUrl: live ? (ownAddressUrl(d) ?? (d.shortSlug ? absUrl(paths.short(d.shortSlug)) : undefined)) : undefined,
     };
   });
   const filtered = Object.keys(filter).length > 0;

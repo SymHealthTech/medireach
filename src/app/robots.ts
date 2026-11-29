@@ -1,18 +1,22 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
 import { SAMPLE_SUBDOMAINS } from "@/config/reserved";
+import { hostKind, OWN_DOMAIN_HEADER } from "@/lib/domains/shared";
 import { absUrl, ROOT_HOSTNAME, SITE_PORT, SITE_PROTOCOL } from "@/lib/site";
 
 /**
  * The apex names its sitemap index (every listing, hub and website). Each
  * site subdomain (amit.medireach.co.in) names its own /sitemap.xml, so Google
  * finds and indexes every new website as soon as it is published, without
- * anyone submitting it.
+ * anyone submitting it. A site's own domain (drshah.in) does the same; the
+ * middleware only lets robots.txt through there for a known domain.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const host = ((await headers()).get("host") ?? "").split(":")[0]!.toLowerCase();
-  const sub = host.endsWith(`.${ROOT_HOSTNAME}`) ? host.slice(0, -(ROOT_HOSTNAME.length + 1)) : "";
-  if (sub && sub !== "www" && !sub.includes(".") && !SAMPLE_SUBDOMAINS[sub]) {
+  const h = await headers();
+  const host = (h.get("host") ?? "").split(":")[0]!.toLowerCase();
+  const kind = hostKind(host);
+  const sub = kind === "subdomain" ? host.slice(0, -(ROOT_HOSTNAME.length + 1)) : "";
+  if ((sub && !SAMPLE_SUBDOMAINS[sub]) || (kind === "custom" && h.get(OWN_DOMAIN_HEADER) === "1")) {
     const origin = `${SITE_PROTOCOL}//${host}${SITE_PORT ? `:${SITE_PORT}` : ""}`;
     return { rules: [{ userAgent: "*", allow: "/" }], sitemap: `${origin}/sitemap.xml` };
   }

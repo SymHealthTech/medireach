@@ -1,3 +1,7 @@
+// MediReach's own hosts (apex and site subdomains), for the HSTS split below.
+const ROOT_HOST = new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").hostname;
+const OUR_HOSTS = `(?:.+\\.)?${ROOT_HOST.replace(/\./g, "\\.")}`;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -31,11 +35,17 @@ const nextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
       // Location: only the "use my location" button on the website forms; nothing else is ever needed.
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()" },
-      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     ];
+    // HSTS covers every subdomain of medireach.co.in, but never the subdomains
+    // of a doctor's own domain (drshah.in): those may be the doctor's email or
+    // other services, which we must not force onto HTTPS.
+    const hstsOurs = [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }];
+    const hstsOwnDomain = [{ key: "Strict-Transport-Security", value: "max-age=63072000" }];
     const privateArea = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
       { source: "/:path*", headers: security },
+      { source: "/:path*", has: [{ type: "host", value: OUR_HOSTS }], headers: hstsOurs },
+      { source: "/:path*", missing: [{ type: "host", value: OUR_HOSTS }], headers: hstsOwnDomain },
       { source: "/admin/:path*", headers: privateArea },
       { source: "/account/:path*", headers: privateArea },
       { source: "/api/:path*", headers: privateArea },

@@ -101,16 +101,16 @@ export const reviewPaymentsAction = adminAction({ schema: target, roles: ADMINS 
   };
 });
 
-/** The live address once published: the website (subdomain), which every live site has. */
+/** The live address once published: the website (own domain or subdomain), which every live site has. */
 async function liveUrlOf(kind: "doctor" | "site", id: string): Promise<string> {
   const d =
     kind === "doctor"
-      ? await DoctorProfile.findById(id).select({ status: 1, subdomain: 1, slug: 1, citySlug: 1 }).lean()
-      : await Establishment.findById(id).select({ status: 1, kind: 1, subdomain: 1, slug: 1, citySlug: 1 }).lean();
+      ? await DoctorProfile.findById(id).select({ status: 1, subdomain: 1, ownDomain: 1, slug: 1, citySlug: 1 }).lean()
+      : await Establishment.findById(id).select({ status: 1, kind: 1, subdomain: 1, ownDomain: 1, slug: 1, citySlug: 1 }).lean();
   if (!d) throw new ActionError("Not found.");
   if (d.status !== "published" || !d.slug || !d.citySlug) throw new ActionError("Publish first, then send the live link.");
   const siteKind = kind === "doctor" ? "doctor" : "kind" in d && d.kind === "hospital" ? "hospital" : "clinic";
-  return websiteUrl({ kind: siteKind, citySlug: d.citySlug, slug: d.slug, subdomain: d.subdomain });
+  return websiteUrl({ kind: siteKind, citySlug: d.citySlug, slug: d.slug, subdomain: d.subdomain, ownDomain: d.ownDomain });
 }
 
 const liveMessageFor = (name: string, what: string, url: string, uid: string) =>

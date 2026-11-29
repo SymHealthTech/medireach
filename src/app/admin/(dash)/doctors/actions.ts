@@ -1,6 +1,7 @@
 "use server";
 
 import { Types } from "mongoose";
+import type { OwnDomainLike } from "@/lib/site";
 import { z } from "zod";
 import { syncIntakeForSite, welcomeSiteFor } from "@/lib/intake/site-status";
 import { ActionError, adminAction, auditCtx } from "@/lib/admin/action";
@@ -33,6 +34,7 @@ import { Establishment } from "@/models/Establishment";
 import { Inquiry } from "@/models/Inquiry";
 import { UpdateRequest } from "@/models/UpdateRequest";
 import { syncEstablishmentDoctors } from "@/lib/establishments/links";
+import { releaseOwnDomain } from "@/lib/domains/server";
 
 const id = z.string().regex(/^[a-f0-9]{24}$/i, "Invalid id.");
 const stepKeys = STEPS.map((s) => s.key) as [StepKey, ...StepKey[]];
@@ -193,7 +195,7 @@ export const publishDoctorAction = adminAction(
  * UID and login). Needs the doctor's login email; never fails the publish.
  */
 async function welcomeOnFirstPublish(
-  doc: { _id: Types.ObjectId; ownerEmail?: string; uid?: string; status: string; citySlug?: string; slug?: string; subdomain?: string },
+  doc: { _id: Types.ObjectId; ownerEmail?: string; uid?: string; status: string; citySlug?: string; slug?: string; subdomain?: string; ownDomain?: OwnDomainLike | null },
   admin: Parameters<typeof auditCtx>[0],
 ): Promise<{ sent?: string; note?: string }> {
   if (!doc.ownerEmail) return { note: "No welcome email sent: turn on the doctor's login on the Contact step, then use Send login email." };
@@ -201,7 +203,7 @@ async function welcomeOnFirstPublish(
     const sent = await sendLoginLink(doc.ownerEmail, {
       welcome: true,
       uid: await ensureUid(DoctorProfile as never, doc, "doctor"),
-      site: await welcomeSiteFor({ _id: doc._id, kind: "doctor", status: doc.status, citySlug: doc.citySlug, slug: doc.slug, subdomain: doc.subdomain }),
+      site: await welcomeSiteFor({ _id: doc._id, kind: "doctor", status: doc.status, citySlug: doc.citySlug, slug: doc.slug, subdomain: doc.subdomain, ownDomain: doc.ownDomain }),
     });
     if (!sent) return { note: "The welcome email couldn't be sent. Use Send login email on the Contact step to try again." };
     await audit(auditCtx(admin), "doctor.send_login_email", { entity: "DoctorProfile", entityId: doc._id, diff: { to: doc.ownerEmail, on: "first publish" } });
@@ -250,6 +252,8 @@ export const deleteDoctorAction = adminAction(
     const name = [doc.firstName, doc.lastName].filter(Boolean).join(" ");
     const linked = (doc.establishmentIds ?? []).map(String);
     await DoctorProfile.deleteOne({ _id: doc._id });
+    // Its own domain no longer points at anything here.
+    if (doc.ownDomain?.name) await releaseOwnDomain(doc.ownDomain.name);
     const [inquiries] = await Promise.all([
       Inquiry.deleteMany({ doctorId: doc._id }),
       UpdateRequest.deleteMany({ doctorId: doc._id }),
@@ -292,6 +296,8 @@ export const duplicateDoctorAction = adminAction({ schema: z.object({ id }) }, a
     renewalPrice: _rp,
     renewalDueDate: _rd,
     renewalStatus: _rs,
+    // A domain belongs to one website.
+    ownDomain: _od,
     publishedAt: _pa,
     createdAt: _ca,
     updatedAt: _ua,
@@ -317,7 +323,7 @@ export const duplicateDoctorAction = adminAction({ schema: z.object({ id }) }, a
  * saved login email, so the toggle and email must be saved first.
  */
 export const sendDoctorLoginEmailAction = adminAction({ schema: z.object({ id }) }, async ({ id: doctorId }, admin) => {
-  const doc = await DoctorProfile.findById(doctorId).select({ ownerEmail: 1, uid: 1, status: 1, citySlug: 1, slug: 1, subdomain: 1, salesAdminId: 1 }).lean();
+  const doc = await DoctorProfile.findById(doctorId).select({ ownerEmail: 1, uid: 1, status: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, salesAdminId: 1 }).lean();
   if (!doc) throw new ActionError("Doctor not found.");
   assertOwned(admin, doc, "doctor");
   if (!doc.ownerEmail) throw new ActionError("Turn on self-edit login and save the doctor's email first.");

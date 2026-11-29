@@ -9,12 +9,13 @@ import { Degree } from "@/models/Degree";
 import { DoctorProfile, type DoctorProfileDoc } from "@/models/DoctorProfile";
 import { Specialty } from "@/models/Specialty";
 import { Establishment } from "@/models/Establishment";
-import { absUrl, paths, subdomainUrl, websiteUrl, type SiteRoute } from "@/lib/site";
+import { absUrl, liveDomain, paths, websiteUrl, type SiteRoute } from "@/lib/site";
 import { mapEmbedUrl } from "@/lib/maps";
 import { storyParagraphs } from "@/lib/format";
 import { pickHealthTips } from "@/lib/health-tips";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { CACHE_TAGS } from "@/lib/public/tags";
+import { wwwPartner } from "@/lib/domains/shared";
 import type { DoctorCardData, PublicClinic, PublicDoctor, PublicNamed } from "@/templates/types";
 
 /**
@@ -220,6 +221,9 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
   ) as PublicDoctor["links"];
 
   const fullBioHtml = sanitizeBioHtml(d.fullBio);
+  // The website address: own domain when live, else the subdomain.
+  const domain = liveDomain(d.ownDomain);
+  const site = d.subdomain || domain ? websiteUrl({ kind: "doctor", citySlug, slug, subdomain: d.subdomain, ownDomain: d.ownDomain }) : undefined;
 
   return {
     id: idStr(d._id),
@@ -227,10 +231,11 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
     slug,
     ...(d.shortSlug ? { shortSlug: d.shortSlug } : {}),
     ...(d.subdomain ? { subdomain: d.subdomain } : {}),
+    ...(domain ? { domain } : {}),
     url,
-    websiteUrl: d.subdomain ? subdomainUrl(d.subdomain) : url,
-    shareUrl: d.subdomain ? subdomainUrl(d.subdomain) : d.shortSlug ? absUrl(paths.short(d.shortSlug)) : url,
-    cardUrl: `${d.subdomain ? subdomainUrl(d.subdomain) : url}/card`,
+    websiteUrl: site ?? url,
+    shareUrl: site ?? (d.shortSlug ? absUrl(paths.short(d.shortSlug)) : url),
+    cardUrl: `${site ?? url}/card`,
     vcfUrl: absUrl(paths.doctorVcf(citySlug, slug)),
 
     title: d.title || "Dr.",
@@ -328,7 +333,7 @@ export function toCard(d: LeanDoctor, mi: MasterIndex): DoctorCardData {
   return {
     id: idStr(d._id),
     url: absUrl(paths.doctor(d.citySlug!, d.slug!)),
-    websiteUrl: websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain }),
+    websiteUrl: websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain, ownDomain: d.ownDomain }),
     fullName,
     sortName: `${d.firstName} ${d.lastName}`.toLowerCase(),
     ...(d.photo ? { photo: { url: d.photo.url, alt: d.photo.alt || fullName } } : {}),
@@ -383,9 +388,9 @@ export async function getLiveDoctor(citySlug: string, slug: string): Promise<Pub
 export async function siteLinksFor(ids: (Types.ObjectId | string | undefined | null)[]): Promise<SiteLinks> {
   const wanted = [...new Set(ids.map(idStr).filter(Boolean))];
   if (!wanted.length) return new Map();
-  const sites = await Establishment.find({ _id: { $in: wanted }, ...PUBLISHED_LIVE }).select({ kind: 1, name: 1, citySlug: 1, slug: 1, subdomain: 1 }).lean();
-  // The clinic/hospital's own website (its subdomain).
-  return new Map(sites.map((e) => [String(e._id), { name: e.name, url: websiteUrl({ kind: e.kind, citySlug: e.citySlug!, slug: e.slug!, subdomain: e.subdomain }) }]));
+  const sites = await Establishment.find({ _id: { $in: wanted }, ...PUBLISHED_LIVE }).select({ kind: 1, name: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1 }).lean();
+  // The clinic/hospital's own website (its own domain or subdomain).
+  return new Map(sites.map((e) => [String(e._id), { name: e.name, url: websiteUrl({ kind: e.kind, citySlug: e.citySlug!, slug: e.slug!, subdomain: e.subdomain, ownDomain: e.ownDomain }) }]));
 }
 
 /** All published doctors in a city as cards, in neutral alphabetical order. */
@@ -413,17 +418,62 @@ export interface DoctorRoute {
  * subdomain namespace (enforced on save by lib/url-keys.ts).
  */
 export const getRouteBySubdomain = unstable_cache(
-  async (subdomain: string): Promise<SiteRoute | null> => {
+  async (subdomain: string): Promise<(SiteRoute & { domain?: string }) | null> => {
     await connectToDatabase();
     const d = await DoctorProfile.findOne({ ...PUBLISHED_ROUTABLE, subdomain })
-      .select({ citySlug: 1, slug: 1 })
-      .lean<Pick<LeanDoctor, "citySlug" | "slug">>();
-    if (d) return { kind: "doctor", citySlug: d.citySlug!, slug: d.slug! };
-    const e = await Establishment.findOne({ ...PUBLISHED_ROUTABLE, subdomain }).select({ kind: 1, citySlug: 1, slug: 1 }).lean();
-    return e ? { kind: e.kind, citySlug: e.citySlug!, slug: e.slug! } : null;
+      .select({ citySlug: 1, slug: 1, ownDomain: 1 })
+      .lean<Pick<LeanDoctor, "citySlug" | "slug" | "ownDomain">>();
+    // `domain`: the site's own domain is live, so the subdomain redirects there.
+    const withDomain = (od: LeanDoctor["ownDomain"]) => (liveDomain(od) ? { domain: liveDomain(od) } : {});
+    if (d) return { kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, ...withDomain(d.ownDomain) };
+    const e = await Establishment.findOne({ ...PUBLISHED_ROUTABLE, subdomain }).select({ kind: 1, citySlug: 1, slug: 1, ownDomain: 1 }).lean();
+    return e ? { kind: e.kind, citySlug: e.citySlug!, slug: e.slug!, ...withDomain(e.ownDomain) } : null;
   },
-  // v2: the value now carries `kind` (older cached entries don't).
-  ["public-route-subdomain-v2"],
+  // v3: carries `domain` when the site's own domain is live.
+  ["public-route-subdomain-v3"],
+  { tags: [CACHE_TAGS.doctors, CACHE_TAGS.establishments], revalidate: DAY },
+);
+
+/** What an own domain (drshah.in, or its www/bare twin) serves. */
+export interface DomainRoute extends SiteRoute {
+  /** The domain as saved: visitors on the twin are redirected to it. */
+  domain: string;
+  subdomain?: string;
+  /** The add-on expired: the domain redirects to the site's subdomain website. */
+  expired: boolean;
+  /** Active and connected: this domain is the website address (canonical, sitemap). */
+  live: boolean;
+  /** Where an expired domain sends visitors. */
+  fallbackUrl: string;
+}
+
+/**
+ * Own domain → published site. A requested domain already serves the site
+ * (that is how the connection check sees it work); it only becomes the
+ * website address once it is active and connected (`liveDomain`).
+ */
+export const getRouteByDomain = unstable_cache(
+  async (host: string): Promise<DomainRoute | null> => {
+    await connectToDatabase();
+    const names = [host, ...(host.startsWith("www.") ? [host.slice(4)] : [`www.${host}`])];
+    const filter = { ...PUBLISHED_ROUTABLE, "ownDomain.name": { $in: names } };
+    const d = await DoctorProfile.findOne(filter).select({ citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1 }).lean<Pick<LeanDoctor, "citySlug" | "slug" | "subdomain" | "ownDomain">>();
+    const e = d ? null : await Establishment.findOne(filter).select({ kind: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1 }).lean();
+    const hit = d ? { kind: "doctor" as const, ...d } : e ? { ...e, kind: e.kind } : null;
+    if (!hit?.ownDomain) return null;
+    const route: SiteRoute = { kind: hit.kind, citySlug: hit.citySlug!, slug: hit.slug! };
+    // The bare/www twin only counts when it is the www pair of the saved name.
+    if (hit.ownDomain.name !== host && wwwPartner(hit.ownDomain.name) !== host) return null;
+    return {
+      ...route,
+      domain: hit.ownDomain.name,
+      ...(hit.subdomain ? { subdomain: hit.subdomain } : {}),
+      expired: hit.ownDomain.status === "expired",
+      live: liveDomain(hit.ownDomain) !== undefined,
+      fallbackUrl: websiteUrl({ ...route, subdomain: hit.subdomain }),
+    };
+  },
+  ["public-route-domain-v1"],
   { tags: [CACHE_TAGS.doctors, CACHE_TAGS.establishments], revalidate: DAY },
 );
 
@@ -441,20 +491,21 @@ export const getRouteByShortSlug = unstable_cache(
 
 /** Every published profile route + last-modified, for sitemaps and static params. */
 export const getPublishedRoutes = unstable_cache(
-  async (): Promise<(DoctorRoute & { subdomain?: string; updatedAt: string; noindex: boolean })[]> => {
+  async (): Promise<(DoctorRoute & { subdomain?: string; domain?: string; updatedAt: string; noindex: boolean })[]> => {
     await connectToDatabase();
     const docs = await DoctorProfile.find(PUBLISHED_LIVE)
-      .select({ citySlug: 1, slug: 1, subdomain: 1, updatedAt: 1, "seo.noindex": 1 })
+      .select({ citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, updatedAt: 1, "seo.noindex": 1 })
       .sort({ citySlug: 1, slug: 1 })
-      .lean<Pick<LeanDoctor, "citySlug" | "slug" | "subdomain" | "updatedAt" | "seo">[]>();
+      .lean<Pick<LeanDoctor, "citySlug" | "slug" | "subdomain" | "ownDomain" | "updatedAt" | "seo">[]>();
     return docs.map((d) => ({
       citySlug: d.citySlug!,
       slug: d.slug!,
       ...(d.subdomain ? { subdomain: d.subdomain } : {}),
+      ...(liveDomain(d.ownDomain) ? { domain: liveDomain(d.ownDomain) } : {}),
       updatedAt: new Date(d.updatedAt).toISOString(),
       noindex: Boolean(d.seo?.noindex),
     }));
   },
-  ["public-routes-v2"],
+  ["public-routes-v3"],
   { tags: [CACHE_TAGS.doctors], revalidate: DAY },
 );

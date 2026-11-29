@@ -37,8 +37,9 @@ export async function allSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
+    // Own domains are other hosts: each lists itself in its own /sitemap.xml.
     ...[...profiles, ...sites]
-      .filter((r) => !r.noindex && r.subdomain)
+      .filter((r) => !r.noindex && r.subdomain && !r.domain)
       .map((r) => ({ url: subdomainUrl(r.subdomain!), lastModified: r.updatedAt, changeFrequency: "weekly" as const, priority: 1 })),
     ...hubs.map((h) => ({ url: h.url, lastModified: h.lastModified, changeFrequency: "weekly" as const, priority: 0.6 })),
   ];

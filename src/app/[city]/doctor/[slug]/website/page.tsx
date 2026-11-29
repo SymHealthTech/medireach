@@ -11,8 +11,8 @@ import type { PublicDoctor } from "@/templates/types";
 
 /**
  * The doctor's own website, as served on their subdomain
- * (amit.medireach.co.in → middleware rewrite to /[city]/doctor/[slug]/website).
- * Its canonical is the subdomain itself, so Google lists the website under
+ * (amit.medireach.co.in → middleware rewrite to /[city]/doctor/[slug]/website)
+ * or their own domain (drshah.in). Its canonical is that address, so Google lists the website under
  * the doctor's own address; the folder URL is the separate MediReach listing.
  * The middleware 404s this path on the apex, and a doctor without a
  * subdomain has no page here (their folder URL is the website).
@@ -35,7 +35,7 @@ async function load(params: Promise<Params>): Promise<PublicDoctor | null> {
   const { city, slug } = await params;
   if (!SLUG_RE.test(city) || !SLUG_RE.test(slug)) return null;
   const d = await getPublishedDoctor(city, slug);
-  return d?.subdomain ? d : null;
+  return d?.subdomain || d?.domain ? d : null;
 }
 
 const ogImage = (d: PublicDoctor) => absUrl(`${paths.doctor(d.citySlug, d.slug)}/opengraph-image`);

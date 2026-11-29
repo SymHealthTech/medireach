@@ -90,8 +90,8 @@ async function DoctorSections({ me, prices, updatePrice }: { me: CurrentAccount;
 
   const live = d.status === "published" && d.citySlug && d.slug;
   const pagePath = live ? paths.doctor(d.citySlug!, d.slug!) : null;
-  // The website is the subdomain; the folder address is the MediReach listing.
-  const site = live ? websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain }) : null;
+  // The website is the own domain or subdomain; the folder address is the MediReach listing.
+  const site = live ? websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain, ownDomain: d.ownDomain }) : null;
   const priceLabel = d.freeUpdateUsed ? `₹${updatePrice.toLocaleString("en-IN")} per change` : "your first change is free";
   const status = displayRenewalStatus(d.renewalStatus, d.renewalDueDate);
   const renewalPrice = d.renewalPrice ?? listRenewalPrice("doctor", Boolean(d.founding || d.foundingDoctor), prices);
@@ -212,7 +212,7 @@ async function SiteSections({ me, prices }: { me: CurrentAccount; prices: Parame
         const status = displayRenewalStatus(s.renewalStatus, s.renewalDueDate);
         const live = s.status === "published" && s.citySlug && s.slug;
         const path = live ? sitePath({ kind: s.kind, citySlug: s.citySlug!, slug: s.slug! }) : null;
-        const site = live ? websiteUrl({ kind: s.kind, citySlug: s.citySlug!, slug: s.slug!, subdomain: s.subdomain }) : null;
+        const site = live ? websiteUrl({ kind: s.kind, citySlug: s.citySlug!, slug: s.slug!, subdomain: s.subdomain, ownDomain: s.ownDomain }) : null;
         const area = areaName(s.address?.areaId);
         return (
           <section key={String(s._id)} className={card} aria-labelledby={`site-${s._id}`}>

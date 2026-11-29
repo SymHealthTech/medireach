@@ -2,6 +2,7 @@ import "server-only";
 import { DEFAULT_CLINIC_THEME, DEFAULT_HOSPITAL_THEME } from "@/themes/specialty";
 import { Types, type HydratedDocument } from "mongoose";
 import { ActionError } from "@/lib/admin/action";
+import { applyOwnDomain, ownDomainToForm } from "@/lib/domains/server";
 import { can, type CurrentAdmin } from "@/lib/auth/admin";
 import { scanFields, type ComplianceIssue } from "@/lib/compliance/scan";
 import { toDateInput } from "@/lib/format";
@@ -142,12 +143,7 @@ export function docToForm(d: EstablishmentDoc): EstablishmentForm {
     renewalPrice: d.renewalPrice ?? undefined,
     renewalDueDate: date(d.renewalDueDate),
     renewalStatus: d.renewalStatus ?? "active",
-    ownDomain: {
-      name: s(d.ownDomain?.name),
-      status: d.ownDomain?.status ?? "requested",
-      cost: d.ownDomain?.cost ?? undefined,
-      renewalDate: date(d.ownDomain?.renewalDate),
-    },
+    ownDomain: ownDomainToForm(d.ownDomain),
     salesExecutive: s(d.salesExecutive),
     salesExecutiveId: s(d.salesExecutiveId),
     source: d.source ?? "",
@@ -335,9 +331,7 @@ export async function applySection<K extends StepKey>(doc: EstablishmentDocument
         doc.renewalPrice = d.renewalPrice ?? listRenewalPrice(doc.kind, d.founding, prices);
         doc.setupPaidAt = d.setupPaidAt;
         doc.renewalDueDate = d.renewalDueDate ?? (d.setupPaidAt ? firstRenewalDue(d.setupPaidAt) : undefined);
-        doc.ownDomain = d.ownDomain.name
-          ? { name: d.ownDomain.name, status: d.ownDomain.status, cost: d.ownDomain.cost, renewalDate: d.ownDomain.renewalDate }
-          : undefined;
+        await applyOwnDomain(doc, d.ownDomain, { kind: "establishment", id: doc._id });
       }
       if (doc.renewalStatus !== "lapsed") doc.renewalStatus = computeRenewalStatus(doc.renewalDueDate);
       break;

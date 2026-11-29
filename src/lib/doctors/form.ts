@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeDomain, ownDomainError, type OwnDomainFormValue } from "@/lib/domains/shared";
 import {
   APPROVAL_CHANNELS,
   CLINIC_TYPES,
@@ -131,7 +132,7 @@ export interface DoctorForm {
   renewalDueDate: string; // yyyy-mm-dd; empty = setup date + 1 year
   renewalStatus: RenewalStatus; // computed by the server, shown read-only
   freeUpdateUsed: boolean;
-  ownDomain: { name: string; status: (typeof DOMAIN_STATUSES)[number]; cost: number | undefined; renewalDate: string };
+  ownDomain: OwnDomainFormValue;
   /** Clinics/hospitals this doctor belongs to (clinic links are added automatically). */
   establishmentIds: string[];
   salesExecutive: string;
@@ -594,9 +595,9 @@ export const sectionSchemas = {
     ownDomain: z.object({
       name: z
         .string()
-        .trim()
-        .toLowerCase()
-        .refine((s) => s === "" || /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s), "Enter a domain like drshah.in"),
+        .max(300)
+        .transform(normalizeDomain)
+        .refine((s) => s === "" || ownDomainError(s) === null, (s) => ({ message: ownDomainError(s) ?? "" })),
       status: z.enum(DOMAIN_STATUSES),
       cost: z.number().min(0).max(100000).optional(),
       renewalDate: dateStr,

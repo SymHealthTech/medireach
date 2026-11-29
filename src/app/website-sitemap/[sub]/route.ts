@@ -1,12 +1,12 @@
 import { getPublishedDoctor, getRouteBySubdomain } from "@/lib/public/data";
 import { getPublishedEstablishment } from "@/lib/public/establishments";
-import { subdomainUrl } from "@/lib/site";
 import { subdomainError } from "@/lib/slug";
 
 /**
- * A site's own sitemap: amit.medireach.co.in/sitemap.xml (middleware rewrite;
- * 404 on the apex). Lists the website's home page, which is all it has to
- * index; robots.txt on the subdomain points here. The apex sitemaps list the
+ * A site's own sitemap: amit.medireach.co.in/sitemap.xml, or drshah.in/sitemap.xml
+ * on its own domain (middleware rewrite; 404 on the apex). Lists the website's
+ * home page, which is all it has to index, and only on the host that is the
+ * website address (a subdomain whose own domain is live redirects there). The apex sitemaps list the
  * MediReach listings (and these websites too, for a Search Console domain
  * property).
  */
@@ -22,7 +22,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ sub: st
       : await getPublishedEstablishment(route.kind, route.citySlug, route.slug);
   if (!site || site.lapsed) return new Response("Not found", { status: 404 });
 
-  const urls = site.seo.noindex ? [] : [{ loc: subdomainUrl(sub), lastmod: site.updatedAt }];
+  // The website address: the middleware only serves this on that host (a not-yet-live own domain gets a 404).
+  const urls = site.seo.noindex ? [] : [{ loc: site.websiteUrl, lastmod: site.updatedAt }];
   const body =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +

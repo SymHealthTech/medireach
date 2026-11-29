@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
 import { subdomainError } from "@/lib/slug";
+import { wwwPartner } from "@/lib/domains/shared";
 
 /**
  * Subdomains (amit.medireach.co.in) and short links are one namespace across
@@ -21,6 +22,22 @@ export async function sharedUrlKeyTaken(key: SharedUrlKey, value: string, owner?
   const [d, e] = await Promise.all([
     DoctorProfile.exists({ [key]: value, ...excl("doctor") }),
     Establishment.exists({ [key]: value, ...excl("establishment") }),
+  ]);
+  return Boolean(d || e);
+}
+
+/**
+ * Is this own domain (or its www / bare twin, which serves the same site) already
+ * another site's? Domains are one namespace across doctors and clinics/hospitals.
+ */
+export async function ownDomainTaken(name: string, owner?: UrlKeyOwner): Promise<boolean> {
+  const partner = wwwPartner(name);
+  const names = partner ? [name, partner] : [name];
+  const excl = (kind: UrlKeyOwner["kind"]) =>
+    owner?.kind === kind && owner.id ? { _id: { $ne: new Types.ObjectId(String(owner.id)) } } : {};
+  const [d, e] = await Promise.all([
+    DoctorProfile.exists({ "ownDomain.name": { $in: names }, ...excl("doctor") }),
+    Establishment.exists({ "ownDomain.name": { $in: names }, ...excl("establishment") }),
   ]);
   return Boolean(d || e);
 }

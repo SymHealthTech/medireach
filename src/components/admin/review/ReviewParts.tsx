@@ -15,6 +15,8 @@ import { createLiveLinkAction, createPreviewLinkAction, emailLiveLinkAction, ema
 import { PAYMENT_MODE_LABEL, PAYMENT_PURPOSE_LABEL, RENEWAL_STATUS_LABEL, RENEWAL_STATUS_TONE } from "@/lib/admin/labels";
 import { DOMAIN_STATUSES, type PaymentPurpose, type RenewalStatus } from "@/lib/constants";
 import { cn } from "@/lib/cn";
+import type { OwnDomainFormValue } from "@/lib/domains/shared";
+import { DomainConnection } from "@/components/admin/review/DomainConnection";
 
 /**
  * The Review and Publish steps, shared by the doctor, clinic and hospital
@@ -474,7 +476,10 @@ export function SetupRenewal({
 }
 
 // ---------------------------------------------------------------- Own domain
-export type OwnDomainValue = { name: string; status: (typeof DOMAIN_STATUSES)[number]; cost: number | undefined; renewalDate: string };
+export type OwnDomainValue = OwnDomainFormValue;
+
+/** Values the server changed after a payment or a domain check: shown without an unsaved change. */
+export type BusinessServerValues = Partial<BusinessDates> & { ownDomain?: OwnDomainValue };
 
 export function OwnDomain({
   value,
@@ -483,6 +488,10 @@ export function OwnDomain({
   readOnly,
   err,
   placeholder,
+  target,
+  published,
+  onSaveAll,
+  onServer,
 }: {
   value: OwnDomainValue;
   onChange: (v: OwnDomainValue) => void;
@@ -490,14 +499,31 @@ export function OwnDomain({
   readOnly: boolean;
   err: (path: string) => string | undefined;
   placeholder: string;
+  target: ReviewTarget;
+  published: boolean;
+  onSaveAll: () => Promise<boolean>;
+  onServer: (v: BusinessServerValues) => void;
 }) {
   const locked = readOnly || !isAdmin;
   return (
+    <div className="space-y-4">
+    <p className="text-sm text-muted-foreground">
+      The website opens on the doctor&apos;s own domain instead of the subdomain. Nothing is rebuilt: the same website, card and links move to the
+      domain once it is connected, and the old subdomain redirects there.
+    </p>
     <div className={grid2}>
-      <Field label="Domain" htmlFor="ownDomain.name" error={err("ownDomain.name")} help="Optional. Charged at actual cost; this records the request.">
-        <Input id="ownDomain.name" placeholder={placeholder} value={value.name} disabled={locked} onChange={(e) => onChange({ ...value, name: e.target.value })} />
+      <Field label="Domain" htmlFor="ownDomain.name" error={err("ownDomain.name")} help="Like drshah.in or www.drshah.in: what visitors will see. Charged at actual cost.">
+        <Input
+          id="ownDomain.name"
+          placeholder={placeholder}
+          value={value.name}
+          disabled={locked}
+          autoComplete="off"
+          // A different domain starts unconnected (the server drops the old connection on save too).
+          onChange={(e) => onChange({ name: e.target.value, status: value.status, cost: value.cost, renewalDate: value.renewalDate })}
+        />
       </Field>
-      <Field label="Status" htmlFor="ownDomain.status">
+      <Field label="Status" htmlFor="ownDomain.status" help="Becomes Active by itself when the check passes. Expired sends visitors back to the subdomain.">
         <NativeSelect id="ownDomain.status" value={value.status} disabled={locked} onChange={(e) => onChange({ ...value, status: e.target.value as OwnDomainValue["status"] })}>
           {DOMAIN_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -512,6 +538,18 @@ export function OwnDomain({
       <Field label="Renewal date" htmlFor="ownDomain.renewalDate">
         <Input id="ownDomain.renewalDate" type="date" value={value.renewalDate} disabled={locked} onChange={(e) => onChange({ ...value, renewalDate: e.target.value })} />
       </Field>
+    </div>
+    {isAdmin && (
+      <DomainConnection
+        target={target.kind}
+        siteId={target.id}
+        value={value}
+        published={published}
+        disabled={readOnly}
+        onSaveAll={onSaveAll}
+        onServer={(ownDomain) => onServer({ ownDomain })}
+      />
+    )}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 import type { Model, Types } from "mongoose";
 import { sendEmail } from "@/lib/integrations/email";
 import { optionalEnv } from "@/lib/env";
-import { MEDIREACH_PHONE } from "@/lib/site";
+import { MEDIREACH_PHONE, type OwnDomainLike } from "@/lib/site";
 import { revalidateSiteRoute } from "@/lib/public/revalidate";
 import {
   computeRenewalStatus,
@@ -66,6 +66,7 @@ interface Row {
   citySlug?: string;
   slug?: string;
   subdomain?: string;
+  ownDomain?: OwnDomainLike;
   ownerEmail?: string;
   founding: boolean;
   renewalPrice?: number;
@@ -78,6 +79,7 @@ const RENEWAL_FIELDS = {
   citySlug: 1,
   slug: 1,
   subdomain: 1,
+  ownDomain: 1,
   ownerEmail: 1,
   founding: 1,
   renewalPrice: 1,
@@ -101,6 +103,7 @@ async function loadRows(): Promise<Row[]> {
         citySlug: d.citySlug,
         slug: d.slug,
         subdomain: d.subdomain,
+        ownDomain: d.ownDomain,
         ownerEmail: d.ownerEmail,
         founding: Boolean(d.founding || d.foundingDoctor),
         renewalPrice: d.renewalPrice,
@@ -117,6 +120,7 @@ async function loadRows(): Promise<Row[]> {
         citySlug: e.citySlug,
         slug: e.slug,
         subdomain: e.subdomain,
+        ownDomain: e.ownDomain,
         ownerEmail: e.ownerEmail,
         founding: Boolean(e.founding),
         renewalPrice: e.renewalPrice,
@@ -133,7 +137,7 @@ const modelOf = (r: Row) => (r.kind === "doctor" ? DoctorProfile : Establishment
 
 function linkOf(r: Row): string | undefined {
   if (!r.citySlug || !r.slug) return undefined;
-  return websiteUrl({ kind: r.kind, citySlug: r.citySlug, slug: r.slug, subdomain: r.subdomain });
+  return websiteUrl({ kind: r.kind, citySlug: r.citySlug, slug: r.slug, subdomain: r.subdomain, ownDomain: r.ownDomain });
 }
 
 /** Where the team's digest goes. */

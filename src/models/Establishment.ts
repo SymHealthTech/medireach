@@ -23,9 +23,11 @@ import {
   geoSchema,
   hasString,
   imageSchema,
+  ownDomainSchema,
   type DayTimings,
   type GalleryItem,
   type ImageRef,
+  type OwnDomainDoc,
 } from "@/models/shared";
 import { nextUid } from "@/lib/uid";
 import { THEME_KEYS, type ThemeKey } from "@/themes/specialty";
@@ -132,7 +134,7 @@ export interface EstablishmentDoc {
   renewalStatus: RenewalStatus;
   /** Reminder emails already sent, as "<due date YYYY-MM-DD>:<days before>" (lib/renewals-job.ts). */
   renewalRemindersSent: string[];
-  ownDomain?: { name: string; status: (typeof DOMAIN_STATUSES)[number]; cost?: number; renewalDate?: Date };
+  ownDomain?: OwnDomainDoc;
   salesExecutive?: string;
   /** The sales executive's staff ID. */
   salesExecutiveId?: string;
@@ -282,18 +284,7 @@ const establishmentSchema = new Schema<EstablishmentDoc>(
     renewalDueDate: { type: Date },
     renewalStatus: { type: String, enum: RENEWAL_STATUSES, default: "active" },
     renewalRemindersSent: { type: [String], default: [] },
-    ownDomain: {
-      type: new Schema(
-        {
-          name: { type: String, required: true, lowercase: true, trim: true },
-          status: { type: String, enum: DOMAIN_STATUSES, default: "requested" },
-          cost: { type: Number, min: 0 },
-          renewalDate: { type: Date },
-        },
-        { _id: false },
-      ),
-      default: undefined,
-    },
+    ownDomain: { type: ownDomainSchema(DOMAIN_STATUSES), default: undefined },
     salesExecutive: str,
     salesExecutiveId: str,
     salesAdminId: { type: Schema.Types.ObjectId, ref: "Admin", index: true },
@@ -339,6 +330,8 @@ establishmentSchema.index({ uid: 1 }, { unique: true, ...hasString("uid") });
 establishmentSchema.index({ citySlug: 1, slug: 1 }, { unique: true, ...hasString("slug") });
 establishmentSchema.index({ shortSlug: 1 }, { unique: true, ...hasString("shortSlug") });
 establishmentSchema.index({ subdomain: 1 }, { unique: true, ...hasString("subdomain") });
+// Own-domain lookups (middleware). Uniqueness across doctors and clinics/hospitals is checked on save (lib/url-keys.ts).
+establishmentSchema.index({ "ownDomain.name": 1 }, hasString("ownDomain.name"));
 establishmentSchema.index(
   { foundingNumber: 1 },
   { unique: true, partialFilterExpression: { foundingNumber: { $type: "number" } } },

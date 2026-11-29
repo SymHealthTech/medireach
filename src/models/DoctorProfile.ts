@@ -31,9 +31,11 @@ import {
   geoSchema,
   hasString,
   imageSchema,
+  ownDomainSchema,
   type DayTimings,
   type GalleryItem,
   type ImageRef,
+  type OwnDomainDoc,
 } from "@/models/shared";
 
 export type { DayTimings, ImageRef, TimeSlot } from "@/models/shared";
@@ -182,12 +184,7 @@ export interface DoctorProfileDoc {
   /** Reminder emails already sent, as "<due date YYYY-MM-DD>:<days before>" (lib/renewals-job.ts). */
   renewalRemindersSent: string[];
   freeUpdateUsed: boolean;
-  ownDomain?: {
-    name: string;
-    status: (typeof DOMAIN_STATUSES)[number];
-    cost?: number;
-    renewalDate?: Date;
-  };
+  ownDomain?: OwnDomainDoc;
   /** @deprecated v1; replaced by establishmentIds (removed in step 3). */
   hospitalAccountId?: Types.ObjectId;
   /** Clinics/hospitals this doctor belongs to (two-way with Establishment.doctors). */
@@ -390,18 +387,7 @@ const doctorProfileSchema = new Schema<DoctorProfileDoc>(
     renewalStatus: { type: String, enum: RENEWAL_STATUSES, default: "active" },
     renewalRemindersSent: { type: [String], default: [] },
     freeUpdateUsed: { type: Boolean, default: false },
-    ownDomain: {
-      type: new Schema(
-        {
-          name: { type: String, required: true, lowercase: true, trim: true },
-          status: { type: String, enum: DOMAIN_STATUSES, default: "requested" },
-          cost: { type: Number, min: 0 },
-          renewalDate: { type: Date },
-        },
-        { _id: false },
-      ),
-      default: undefined,
-    },
+    ownDomain: { type: ownDomainSchema(DOMAIN_STATUSES), default: undefined },
     hospitalAccountId: { type: Schema.Types.ObjectId, ref: "Establishment" },
     establishmentIds: { type: [{ type: Schema.Types.ObjectId, ref: "Establishment" }], default: [] },
     salesExecutive: { type: String, trim: true },
@@ -450,6 +436,8 @@ doctorProfileSchema.index({ uid: 1 }, { unique: true, ...hasString("uid") });
 doctorProfileSchema.index({ citySlug: 1, slug: 1 }, { unique: true, ...hasString("slug") });
 doctorProfileSchema.index({ shortSlug: 1 }, { unique: true, ...hasString("shortSlug") });
 doctorProfileSchema.index({ subdomain: 1 }, { unique: true, ...hasString("subdomain") });
+// Own-domain lookups (middleware). Uniqueness across doctors and clinics/hospitals is checked on save (lib/url-keys.ts).
+doctorProfileSchema.index({ "ownDomain.name": 1 }, hasString("ownDomain.name"));
 doctorProfileSchema.index({ ownerEmail: 1 }, { unique: true, ...hasString("ownerEmail") });
 doctorProfileSchema.index(
   { foundingNumber: 1 },

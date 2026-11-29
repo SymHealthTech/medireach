@@ -68,3 +68,46 @@ export const currentYear = () => new Date().getFullYear();
 
 /** Only for partial unique indexes on optional string keys (drafts may not have them yet). */
 export const hasString = (field: string) => ({ partialFilterExpression: { [field]: { $type: "string" } } });
+
+/** A DNS record the domain provider must have (`DnsRecord` in lib/domains/shared.ts). */
+const dnsRecordSchema = new Schema({ type: { type: String, required: true }, name: { type: String, required: true }, value: { type: String, required: true } }, { _id: false });
+
+/**
+ * The own-domain add-on (drshah.in). `status` is the add-on as sold
+ * (requested → active → expired); `connectedAt` is set once the connection
+ * check saw the domain serve this site. The domain is the website address only
+ * while it is active and connected (`liveDomain` in lib/site.ts).
+ */
+export interface OwnDomainDoc {
+  name: string;
+  status: "requested" | "active" | "expired";
+  cost?: number;
+  renewalDate?: Date;
+  connectedAt?: Date;
+  check?: { state: "connected" | "pending" | "error"; message: string; at: Date; records: { type: "A" | "CNAME" | "TXT"; name: string; value: string }[] };
+}
+
+export function ownDomainSchema(statuses: readonly string[]) {
+  return new Schema(
+    {
+      name: { type: String, required: true, lowercase: true, trim: true },
+      status: { type: String, enum: statuses, default: "requested" },
+      cost: { type: Number, min: 0 },
+      renewalDate: { type: Date },
+      connectedAt: { type: Date },
+      check: {
+        type: new Schema(
+          {
+            state: { type: String, enum: ["connected", "pending", "error"], required: true },
+            message: { type: String, default: "" },
+            at: { type: Date, required: true },
+            records: { type: [dnsRecordSchema], default: [] },
+          },
+          { _id: false },
+        ),
+        default: undefined,
+      },
+    },
+    { _id: false },
+  );
+}

@@ -70,11 +70,13 @@ export interface PublicDoctor {
   slug: string;
   shortSlug?: string;
   subdomain?: string;
+  /** The doctor's own domain (drshah.in), when the add-on is live; it then replaces the subdomain everywhere. */
+  domain?: string;
   /** MediReach listing page: the folder URL on the apex domain. */
   url: string;
-  /** The doctor's own website: subdomain URL (every live page has one), else `url`. Canonical of the website. */
+  /** The doctor's own website: own domain, else subdomain URL (every live page has one), else `url`. Canonical of the website. */
   websiteUrl: string;
-  /** What QR codes and cards point to: subdomain URL, else short link, else canonical. */
+  /** What QR codes and cards point to: own domain / subdomain URL, else short link, else canonical. */
   shareUrl: string;
   vcfUrl: string;
   /** Digital visiting card page; defaults to `${url}/card` (sample pages set their own). */
@@ -251,7 +253,9 @@ export interface PublicEstablishment {
   slug: string;
   /** MediReach listing page: the folder URL on the apex domain. */
   url: string;
-  /** The site's own website: subdomain URL (every live site has one), else `url`. Canonical of the website. */
+  /** The site's own domain (shreeclinic.in), when the add-on is live; it then replaces the subdomain everywhere. */
+  domain?: string;
+  /** The site's own website: own domain, else subdomain URL (every live site has one), else `url`. Canonical of the website. */
   websiteUrl: string;
   shareUrl: string;
   /** Visiting-card page; absent for sample sites. */

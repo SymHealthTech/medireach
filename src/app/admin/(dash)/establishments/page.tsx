@@ -18,7 +18,7 @@ import { getEstablishmentEditorOptions } from "@/lib/establishments/options";
 import { backfillUids } from "@/lib/uid";
 import { timeAgo } from "@/lib/format";
 import { displayRenewalStatus } from "@/lib/renewals";
-import { absUrl, paths, subdomainUrl } from "@/lib/site";
+import { absUrl, ownAddressUrl, paths } from "@/lib/site";
 import { Establishment, type EstablishmentDoc } from "@/models/Establishment";
 import { getTheme } from "@/themes/specialty";
 
@@ -58,7 +58,7 @@ export default async function EstablishmentsPage({ searchParams }: { searchParam
   // Sales executives see only their own sites.
   const docs = await Establishment.find({ ...filter, ...ownedScope(admin) })
     .sort(SORTS[sortKey])
-    .select({ uid: 1, name: 1, kind: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, categoryId: 1, themeKey: 1, logo: 1, address: 1, founding: 1, foundingNumber: 1, renewalDueDate: 1, renewalStatus: 1, doctors: 1, updatedAt: 1, publishedAt: 1, salesAdminId: 1, "compliance.issues": 1 })
+    .select({ uid: 1, name: 1, kind: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, ownDomain: 1, categoryId: 1, themeKey: 1, logo: 1, address: 1, founding: 1, foundingNumber: 1, renewalDueDate: 1, renewalStatus: 1, doctors: 1, updatedAt: 1, publishedAt: 1, salesAdminId: 1, "compliance.issues": 1 })
     .limit(5000)
     .lean();
   const now = new Date();
@@ -89,7 +89,7 @@ export default async function EstablishmentsPage({ searchParams }: { searchParam
       hasDue: Boolean(d.renewalDueDate),
       updatedAt: d.updatedAt,
       liveUrl: live ? absUrl(d.kind === "hospital" ? paths.hospital(d.citySlug!, d.slug!) : paths.clinic(d.citySlug!, d.slug!)) : undefined,
-      shareUrl: live ? (d.subdomain ? subdomainUrl(d.subdomain) : d.shortSlug ? absUrl(paths.short(d.shortSlug)) : undefined) : undefined,
+      shareUrl: live ? (ownAddressUrl(d) ?? (d.shortSlug ? absUrl(paths.short(d.shortSlug)) : undefined)) : undefined,
     };
   });
   const filtered = Object.keys(filter).length > 1 || Boolean(renewal);

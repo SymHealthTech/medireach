@@ -12,7 +12,7 @@ import { isObjectId, pageOf, param, searchRegex, type SearchParams } from "@/lib
 import { connectToDatabase } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { fillShareTemplate } from "@/lib/share-message";
-import { absUrl, paths, subdomainUrl } from "@/lib/site";
+import { absUrl, ownAddressUrl, paths } from "@/lib/site";
 import { DoctorProfile, type DoctorProfileDoc } from "@/models/DoctorProfile";
 import { CardView } from "@/components/cards/CardView";
 import { loadDoctorForCard } from "@/lib/cards/admin";
@@ -47,7 +47,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
       .sort({ updatedAt: -1 })
       .skip((page - 1) * PER_PAGE)
       .limit(PER_PAGE)
-      .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1 })
+      .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, ownDomain: 1 })
       .lean(),
   ]);
 
@@ -55,9 +55,9 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
   const cards = await Promise.all(
     docs.map(async (d) => {
       const name = d.displayName || `${d.title || "Dr."} ${d.firstName} ${d.lastName}`;
-      // Cards and QR codes use the subdomain when set, otherwise the short link.
-      const shareUrl = d.subdomain
-        ? subdomainUrl(d.subdomain)
+      // Cards and QR codes use the website (own domain or subdomain) when set, otherwise the short link.
+      const shareUrl = ownAddressUrl(d)
+        ? ownAddressUrl(d)
         : d.shortSlug
           ? absUrl(paths.short(d.shortSlug))
           : d.slug && d.citySlug
@@ -139,11 +139,11 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
 /** One doctor's card on its own: print and phone card, downloads, QR, contact file and the WhatsApp message. */
 async function OneDoctorCard({ id, scope }: { id: string; scope: Record<string, unknown> }) {
   // Check it exists (and, for a sales executive, is theirs) before building the card.
-  const d = await DoctorProfile.findOne({ _id: id, ...scope }).select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1 }).lean();
+  const d = await DoctorProfile.findOne({ _id: id, ...scope }).select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, ownDomain: 1 }).lean();
   if (!d) return <EmptyState icon={IdCard} title="Not found" description="This doctor no longer exists." />;
   const [settings, publicDoctor, ready] = await Promise.all([getSettings(), loadDoctorForCard(id), getReadyTemplates()]);
   const name = d.displayName || `${d.title || "Dr."} ${d.firstName} ${d.lastName}`;
-  const shareUrl = d.subdomain ? subdomainUrl(d.subdomain) : d.shortSlug ? absUrl(paths.short(d.shortSlug)) : d.slug && d.citySlug ? absUrl(paths.doctor(d.citySlug, d.slug)) : undefined;
+  const shareUrl = ownAddressUrl(d) ? ownAddressUrl(d) : d.shortSlug ? absUrl(paths.short(d.shortSlug)) : d.slug && d.citySlug ? absUrl(paths.doctor(d.citySlug, d.slug)) : undefined;
   const qrSvg = shareUrl ? await QRCode.toString(shareUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0A3F3F", light: "#FFFFFF" } }) : undefined;
   const published = d.status === "published" && d.slug && d.citySlug;
   return (

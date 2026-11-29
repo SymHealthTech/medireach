@@ -15,7 +15,7 @@ import { checkEstablishmentUrlKeyAction, sendEstablishmentLoginEmailAction } fro
 import { APPROVAL_CHANNELS, ESTABLISHMENT_SOURCES } from "@/lib/constants";
 import type { EstablishmentForm, StepKey } from "@/lib/establishments/form";
 import { establishmentDescription, establishmentTitle } from "@/lib/seo/establishment";
-import { absUrl, paths, ROOT_HOSTNAME, subdomainUrl } from "@/lib/site";
+import { absUrl, domainUrl, liveDomain, paths, ROOT_HOSTNAME, subdomainUrl } from "@/lib/site";
 import { slugify } from "@/lib/slug";
 import { cn } from "@/lib/cn";
 import {
@@ -28,7 +28,7 @@ import {
   SetupRenewal,
   StepGroup,
   useCloseToDashboard,
-  type BusinessDates,
+  type BusinessServerValues,
 } from "@/components/admin/review/ReviewParts";
 import type { EStepProps } from "../shared";
 
@@ -345,7 +345,7 @@ export interface EReviewProps {
   onSaveAll: () => Promise<boolean>;
   saving: boolean;
   /** Setup/renewal dates after a payment was recorded (applied without an unsaved change). */
-  onBusinessDates: (d: BusinessDates) => void;
+  onBusinessDates: (d: BusinessServerValues) => void;
 }
 
 /** Step 11 "Review" (phase "check") and step 12 "Publish" (phase "publish"). */
@@ -365,7 +365,8 @@ export function ReviewStep({ form: f, set, err, options, readOnly, role, review:
     : f.founding
       ? options.prices.foundingRenewal
       : options.prices.renewalClinic;
-  const address = f.subdomain ? subdomainUrl(f.subdomain) : absUrl((hospital ? paths.hospital : paths.clinic)(f.citySlug || "city", f.slug || "…"));
+  const own = liveDomain(f.ownDomain);
+  const address = own ? domainUrl(own) : f.subdomain ? subdomainUrl(f.subdomain) : absUrl((hospital ? paths.hospital : paths.clinic)(f.citySlug || "city", f.slug || "…"));
 
   if (phase === "check") {
     return (
@@ -488,7 +489,18 @@ export function ReviewStep({ form: f, set, err, options, readOnly, role, review:
       </StepGroup>
 
       <StepGroup n={4} title="Own domain (optional)">
-        <OwnDomain value={f.ownDomain} onChange={(ownDomain) => set({ ownDomain }, { step: "business" })} isAdmin={isAdmin} readOnly={readOnly} err={err} placeholder="shreeclinic.in" />
+        <OwnDomain
+          value={f.ownDomain}
+          onChange={(ownDomain) => set({ ownDomain }, { step: "business" })}
+          isAdmin={isAdmin}
+          readOnly={readOnly}
+          err={err}
+          placeholder="shreeclinic.in"
+          target={target}
+          published={f.status === "published"}
+          onSaveAll={r.onSaveAll}
+          onServer={r.onBusinessDates}
+        />
       </StepGroup>
       </>
       )}

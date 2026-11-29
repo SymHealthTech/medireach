@@ -1,9 +1,11 @@
 "use server";
 
 import type { Types } from "mongoose";
+import type { OwnDomainLike } from "@/lib/site";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { syncIntakeForSite, welcomeSiteFor } from "@/lib/intake/site-status";
+import { releaseOwnDomain } from "@/lib/domains/server";
 import { ActionError, adminAction, auditCtx, fieldErrorsOf } from "@/lib/admin/action";
 import { audit, shallowDiff } from "@/lib/api/audit";
 import { assignSalesOwner } from "@/lib/admin/ownership";
@@ -179,7 +181,7 @@ export const publishEstablishmentAction = adminAction({ schema: z.object({ id, a
  * UID and login). Needs the owner's login email; never fails the publish.
  */
 async function welcomeOnFirstPublish(
-  doc: { _id: Types.ObjectId; kind: string; ownerEmail?: string; uid?: string; status: string; citySlug?: string; slug?: string; subdomain?: string },
+  doc: { _id: Types.ObjectId; kind: string; ownerEmail?: string; uid?: string; status: string; citySlug?: string; slug?: string; subdomain?: string; ownDomain?: OwnDomainLike | null },
   admin: Parameters<typeof auditCtx>[0],
 ): Promise<{ sent?: string; note?: string }> {
   const kind = doc.kind === "hospital" ? "hospital" : "clinic";
@@ -188,7 +190,7 @@ async function welcomeOnFirstPublish(
     const sent = await sendLoginLink(doc.ownerEmail, {
       welcome: true,
       uid: await ensureUid(Establishment as never, doc, kind),
-      site: await welcomeSiteFor({ _id: doc._id, kind, status: doc.status, citySlug: doc.citySlug, slug: doc.slug, subdomain: doc.subdomain }),
+      site: await welcomeSiteFor({ _id: doc._id, kind, status: doc.status, citySlug: doc.citySlug, slug: doc.slug, subdomain: doc.subdomain, ownDomain: doc.ownDomain }),
     });
     if (!sent) return { note: "The welcome email couldn't be sent. Use Send login email on the Business step to try again." };
     await audit(auditCtx(admin), "establishment.send_login_email", { entity: "Establishment", entityId: doc._id, diff: { to: doc.ownerEmail, on: "first publish" } });
@@ -232,6 +234,8 @@ export const deleteEstablishmentAction = adminAction({ schema: z.object({ id }) 
   assertCanDelete(admin, doc);
   const route: Route = { kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug };
   await Establishment.deleteOne({ _id: doc._id });
+  // Its own domain no longer points at anything here.
+  if (doc.ownDomain?.name) await releaseOwnDomain(doc.ownDomain.name);
   // Every doctor that points at it, whichever side the link was made from.
   const linked = await DoctorProfile.find({ $or: [{ establishmentIds: doc._id }, { "clinics.establishmentId": doc._id }] }).select({ _id: 1 }).lean();
   await syncDoctorLinksFromEstablishment(doc._id, linked.map((d) => String(d._id)), []);
@@ -251,7 +255,7 @@ export const deleteEstablishmentAction = adminAction({ schema: z.object({ id }) 
  * saved owner email, so it must be saved on the Business step first.
  */
 export const sendEstablishmentLoginEmailAction = adminAction({ schema: z.object({ id }) }, async ({ id: establishmentId }, admin) => {
-  const doc = await Establishment.findById(establishmentId).select({ ownerEmail: 1, uid: 1, kind: 1, status: 1, citySlug: 1, slug: 1, subdomain: 1, salesAdminId: 1 }).lean();
+  const doc = await Establishment.findById(establishmentId).select({ ownerEmail: 1, uid: 1, kind: 1, status: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, salesAdminId: 1 }).lean();
   if (!doc) throw new ActionError("Clinic or hospital not found.");
   assertOwned(admin, doc, "clinic or hospital");
   if (!doc.ownerEmail) throw new ActionError("Save the owner's login email first.");

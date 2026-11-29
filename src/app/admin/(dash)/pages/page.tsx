@@ -13,7 +13,7 @@ import { SEO_HEALTH_SELECT, SITE_SEO_HEALTH_SELECT, seoHealth, siteSeoHealth } f
 import { DOCTOR_STATUSES, PRODUCTS, type Product } from "@/lib/constants";
 import { connectToDatabase } from "@/lib/db";
 import { timeAgo } from "@/lib/format";
-import { absUrl, paths, sitePath, subdomainUrl } from "@/lib/site";
+import { absUrl, ownAddressUrl, paths, sitePath } from "@/lib/site";
 import { DoctorProfile, type DoctorProfileDoc } from "@/models/DoctorProfile";
 import { Establishment, type EstablishmentDoc } from "@/models/Establishment";
 import { TemplateSlot } from "@/models/TemplateSlot";
@@ -68,14 +68,14 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       : DoctorProfile.find(doctorFilter)
           .sort({ updatedAt: -1 })
           .limit(MAX_ROWS)
-          .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, portfolioTemplateId: 1, updatedAt: 1, ...SEO_HEALTH_SELECT })
+          .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, status: 1, slug: 1, citySlug: 1, shortSlug: 1, subdomain: 1, ownDomain: 1, portfolioTemplateId: 1, updatedAt: 1, ...SEO_HEALTH_SELECT })
           .lean(),
     type === "doctor"
       ? Promise.resolve([])
       : Establishment.find(siteFilter)
           .sort({ updatedAt: -1 })
           .limit(MAX_ROWS)
-          .select({ kind: 1, name: 1, status: 1, slug: 1, citySlug: 1, subdomain: 1, siteTemplateId: 1, themeKey: 1, updatedAt: 1, ...SITE_SEO_HEALTH_SELECT })
+          .select({ kind: 1, name: 1, status: 1, slug: 1, citySlug: 1, subdomain: 1, ownDomain: 1, siteTemplateId: 1, themeKey: 1, updatedAt: 1, ...SITE_SEO_HEALTH_SELECT })
           .lean(),
     TemplateSlot.find().select({ type: 1, key: 1, name: 1 }).lean(),
   ]);
@@ -91,7 +91,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       ...(d.slug && d.citySlug ? { canonical: absUrl(paths.doctor(d.citySlug, d.slug)) } : {}),
       details: [
         d.shortSlug ? `Short: /${d.shortSlug}` : "",
-        d.subdomain ? `Site: ${subdomainUrl(d.subdomain).replace(/^https?:\/\//, "")}` : "",
+        ownAddressUrl(d) ? `Site: ${ownAddressUrl(d)!.replace(/^https?:\/\//, "")}` : "",
         `Design: ${designName("portfolio", d.portfolioTemplateId)}`,
       ].filter(Boolean),
       updatedAt: d.updatedAt,
@@ -105,7 +105,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       editHref: `/admin/establishments/${e._id}`,
       ...(e.slug && e.citySlug ? { canonical: absUrl(sitePath({ kind: e.kind, citySlug: e.citySlug, slug: e.slug })) } : {}),
       details: [
-        e.subdomain ? `Site: ${subdomainUrl(e.subdomain).replace(/^https?:\/\//, "")}` : "",
+        ownAddressUrl(e) ? `Site: ${ownAddressUrl(e)!.replace(/^https?:\/\//, "")}` : "",
         `Design: ${designName(e.kind, e.siteTemplateId)}`,
         `Theme: ${e.themeKey}`,
       ].filter(Boolean),

@@ -15,7 +15,7 @@ import { formatDate, formatINR } from "@/lib/format";
 import { whatsappHref } from "@/lib/public/site-data";
 import { displayRenewalStatus, listRenewalPrice, renewalReminderText, type RenewalProduct } from "@/lib/renewals";
 import { getSettings } from "@/lib/settings";
-import { absUrl, paths, subdomainUrl } from "@/lib/site";
+import { absUrl, ownAddressUrl, paths } from "@/lib/site";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
 import { PaymentDialog } from "../PaymentDialog";
@@ -93,6 +93,7 @@ export default async function RenewalsPage({ searchParams }: { searchParams: Pro
         citySlug: 1,
         slug: 1,
         subdomain: 1,
+        ownDomain: 1,
       })
       .limit(5000)
       .lean(),
@@ -131,7 +132,7 @@ export default async function RenewalsPage({ searchParams }: { searchParams: Pro
         ...(waNumber(d.whatsapp || d.mobile) ? { phone: waNumber(d.whatsapp || d.mobile) } : {}),
         ...(live
           ? {
-              link: d.subdomain ? subdomainUrl(d.subdomain) : absUrl(paths.doctor(d.citySlug!, d.slug!)),
+              link: ownAddressUrl(d) ?? absUrl(paths.doctor(d.citySlug!, d.slug!)),
             }
           : {}),
         editHref: `/admin/doctors/${d._id}?step=business`,

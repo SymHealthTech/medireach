@@ -61,11 +61,16 @@ clinic can be given it. A domain added to a specific project
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | yes | International format without `+`: `919890626581`. Used until a number is saved in Settings (the code falls back to the same number). (The spec calls this `WHATSAPP_NUMBER`.) |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | yes | Shown on Contact, Terms and Privacy. |
 | `GOOGLE_SITE_VERIFICATION` | optional | Only for the HTML-tag method in Search Console (see §5). |
+| `VERCEL_API_TOKEN` | for own domains | A Vercel token (Account → Settings → Tokens) with access to this project. Lets **Connect and check** add a doctor's own domain to the project. Without it, add each domain by hand (step 5). |
+| `VERCEL_PROJECT_ID` | for own domains | The project's ID (Project → Settings → General), e.g. `prj_…`. |
+| `VERCEL_TEAM_ID` | if the project is in a team | The team's ID (Team → Settings → General), e.g. `team_…`. |
 
 5. *Settings → Domains*: add `medireach.co.in` (primary), `www.medireach.co.in`
    (redirect to the apex; the app also redirects www itself) and
    `*.medireach.co.in`. `clinicapp.medireach.co.in` belongs to the clinic project; a specific
    subdomain on another project takes precedence over this wildcard.
+   Doctors' own domains (the add-on) are added here too, by the dashboard
+   when `VERCEL_API_TOKEN` is set (see §8 *Own domains*).
 6. Deploy.
 
 ## 3. Clinic software (separate repository)
@@ -200,6 +205,24 @@ reminder goes out (30 days before the due date).
   `npm run renewals` (dry run) shows what the next run will do.
 - **Builds.** Don't run `next build` while `next dev` is running in the same
   folder; they share `.next`.
+- **Own domains (add-on).** A doctor, clinic or hospital can use their own
+  domain (drshah.in) instead of the subdomain. Nothing is built per site: the
+  domain points at this project and the middleware serves the same website.
+  1. Editor → Review → *Own domain*: enter the domain (drshah.in or
+     www.drshah.in, whichever visitors should see; the other one redirects).
+  2. **Connect and check** adds it (and its www twin) to the Vercel project
+     and shows the DNS records to add at the domain provider (A `@` and
+     CNAME `www`, or one CNAME for a subdomain such as clinic.drshah.in; plus
+     a TXT record when the domain was used on another Vercel account).
+  3. Once the DNS works, **Check again**: when the domain serves the site over
+     HTTPS it turns *Active* and becomes the website address. Canonicals,
+     QR codes, cards, emails and share links move to it, and the subdomain
+     redirects there (old printed cards keep working).
+  4. Set the status to *Expired* to stop: the website address goes back to the
+     subdomain and the domain redirects there. Clearing or changing the
+     domain takes the old one off Vercel. Deleting a site does too.
+  Google: add the domain in Search Console as its own property if the doctor
+  wants reports. Its robots.txt names its own sitemap, so it gets indexed anyway.
 - **Rolling back (deploys).** Vercel → Deployments → *Promote to Production* on the
   previous deployment. Database changes are not rolled back (the v2 migration
   keeps the old fields until `--drop-legacy`, so v1 code still works after it).

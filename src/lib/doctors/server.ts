@@ -11,6 +11,7 @@ import { getSettings } from "@/lib/settings";
 import { Establishment } from "@/models/Establishment";
 import { freeSubdomain, sharedUrlKeyTaken } from "@/lib/url-keys";
 import { ActionError } from "@/lib/admin/action";
+import { applyOwnDomain, ownDomainToForm } from "@/lib/domains/server";
 import {
   ALL_DAYS,
   complianceTextFields,
@@ -156,12 +157,7 @@ export function docToForm(d: DoctorProfileDoc): DoctorForm {
     renewalDueDate: d.renewalDueDate ? toDateInput(d.renewalDueDate) : "",
     renewalStatus: d.renewalStatus ?? "active",
     freeUpdateUsed: d.freeUpdateUsed,
-    ownDomain: {
-      name: s(d.ownDomain?.name),
-      status: d.ownDomain?.status ?? "requested",
-      cost: d.ownDomain?.cost ?? undefined,
-      renewalDate: d.ownDomain?.renewalDate ? toDateInput(d.ownDomain.renewalDate) : "",
-    },
+    ownDomain: ownDomainToForm(d.ownDomain),
     establishmentIds: linkedEstablishmentIds(d),
     salesExecutive: s(d.salesExecutive),
     salesExecutiveId: s(d.salesExecutiveId),
@@ -335,9 +331,7 @@ export async function applySection<K extends StepKey>(
         doc.renewalPrice = d.renewalPrice ?? (d.founding ? prices.foundingRenewal : prices.renewalDoctor);
         doc.setupPaidAt = d.setupPaidAt;
         doc.renewalDueDate = d.renewalDueDate ?? (d.setupPaidAt ? firstRenewalDue(d.setupPaidAt) : undefined);
-        doc.ownDomain = d.ownDomain.name
-          ? { name: d.ownDomain.name, status: d.ownDomain.status, cost: d.ownDomain.cost, renewalDate: d.ownDomain.renewalDate }
-          : undefined;
+        await applyOwnDomain(doc, d.ownDomain, { kind: "doctor", id: doc._id });
       }
       // A lapsed site stays lapsed until a renewal is recorded (renewals job / payments).
       if (doc.renewalStatus !== "lapsed") doc.renewalStatus = computeRenewalStatus(doc.renewalDueDate);

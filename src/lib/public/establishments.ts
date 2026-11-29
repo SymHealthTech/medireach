@@ -7,7 +7,7 @@ import { getMasters, indexMasters, normalizeIndianPhone, PUBLISHED_LIVE, PUBLISH
 import { CACHE_TAGS } from "@/lib/public/tags";
 import { departmentMemberKeys, siteDoctorKey } from "@/lib/establishments/form";
 import { sanitizeBioHtml } from "@/lib/sanitize";
-import { absUrl, sitePath, subdomainUrl } from "@/lib/site";
+import { absUrl, liveDomain, sitePath, websiteUrl } from "@/lib/site";
 import { ClinicCategory } from "@/models/ClinicCategory";
 import { DoctorProfile, type DoctorProfileDoc } from "@/models/DoctorProfile";
 import { Establishment, type EstablishmentDoc } from "@/models/Establishment";
@@ -66,6 +66,8 @@ export function toPublicEstablishment(
   if (!area || !city || !e.citySlug || !e.slug) return null;
 
   const url = absUrl(sitePath({ kind: e.kind, citySlug: e.citySlug, slug: e.slug }));
+  // The website address: own domain when live, else the subdomain, else the folder URL.
+  const site = websiteUrl({ kind: e.kind, citySlug: e.citySlug, slug: e.slug, subdomain: e.subdomain, ownDomain: e.ownDomain });
   const category = categories.find((c) => c.id === idStr(e.categoryId));
   const fullAddress = [e.address.line1, e.address.line2, area.name, `${city.name} ${e.address.pincode ?? ""}`.trim(), e.address.state]
     .filter(Boolean)
@@ -128,9 +130,10 @@ export function toPublicEstablishment(
     citySlug: e.citySlug,
     slug: e.slug,
     url,
-    websiteUrl: e.subdomain ? subdomainUrl(e.subdomain) : url,
-    shareUrl: e.subdomain ? subdomainUrl(e.subdomain) : url,
-    cardUrl: `${e.subdomain ? subdomainUrl(e.subdomain) : url}/card`,
+    ...(liveDomain(e.ownDomain) ? { domain: liveDomain(e.ownDomain) } : {}),
+    websiteUrl: site,
+    shareUrl: site,
+    cardUrl: `${site}/card`,
     name: e.name,
     ...(category ? { category: { name: category.name, slug: category.slug, plural: category.plural } } : {}),
     themeKey: e.themeKey,
@@ -221,19 +224,20 @@ export async function getLiveEstablishment(kind: "clinic" | "hospital", citySlug
 
 /** Every live clinic/hospital route, for static params and sitemaps. */
 export const getPublishedEstablishmentRoutes = unstable_cache(
-  async (): Promise<{ kind: "clinic" | "hospital"; citySlug: string; slug: string; subdomain?: string; updatedAt: string; noindex: boolean }[]> => {
+  async (): Promise<{ kind: "clinic" | "hospital"; citySlug: string; slug: string; subdomain?: string; domain?: string; updatedAt: string; noindex: boolean }[]> => {
     await connectToDatabase();
-    const rows = await Establishment.find(PUBLISHED_LIVE).select({ kind: 1, citySlug: 1, slug: 1, subdomain: 1, updatedAt: 1, "seo.noindex": 1 }).sort({ citySlug: 1, slug: 1 }).lean();
+    const rows = await Establishment.find(PUBLISHED_LIVE).select({ kind: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, updatedAt: 1, "seo.noindex": 1 }).sort({ citySlug: 1, slug: 1 }).lean();
     return rows.map((r) => ({
       kind: r.kind,
       citySlug: r.citySlug!,
       slug: r.slug!,
       ...(r.subdomain ? { subdomain: r.subdomain } : {}),
+      ...(liveDomain(r.ownDomain) ? { domain: liveDomain(r.ownDomain) } : {}),
       updatedAt: new Date(r.updatedAt).toISOString(),
       noindex: Boolean(r.seo?.noindex),
     }));
   },
-  ["public-establishment-routes-v2"],
+  ["public-establishment-routes-v3"],
   { tags: [CACHE_TAGS.establishments], revalidate: DAY },
 );
 

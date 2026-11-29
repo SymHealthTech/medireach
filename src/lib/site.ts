@@ -67,12 +67,44 @@ export function sitePath(r: SiteRoute): string {
   return r.kind === "doctor" ? paths.doctor(r.citySlug, r.slug) : r.kind === "clinic" ? paths.clinic(r.citySlug, r.slug) : paths.hospital(r.citySlug, r.slug);
 }
 
+/** A site's own domain URL ("https://drshah.in"; http and the dev port locally). */
+export function domainUrl(domain: string): string {
+  const port = SITE_PORT ? `:${SITE_PORT}` : "";
+  return `${SITE_PROTOCOL}//${domain}${port}`;
+}
+
+/** The own-domain record as stored on a doctor / clinic / hospital (or as the editor form holds it). */
+export interface OwnDomainLike {
+  name?: string | null;
+  status?: string | null;
+  connectedAt?: Date | string | null;
+}
+
 /**
- * A site's website address: its own subdomain (https://amit.medireach.co.in)
- * whenever it has one, else the MediReach page. Every published site gets a
- * subdomain on publish, so this is what cards, QR codes, emails, share links
- * and Google show.
+ * The site's own domain when it is live: the add-on is active and the
+ * connection check has seen the domain serve this site. Until then (and after
+ * it expires) the subdomain stays the website address.
  */
-export function websiteUrl(r: SiteRoute & { subdomain?: string | null }): string {
-  return r.subdomain ? subdomainUrl(r.subdomain) : absUrl(sitePath(r));
+export function liveDomain(od: OwnDomainLike | null | undefined): string | undefined {
+  return od?.name && od.status === "active" && od.connectedAt ? od.name : undefined;
+}
+
+/**
+ * A site's website address: its own domain (https://drshah.in) when that is
+ * live, else its subdomain (https://amit.medireach.co.in), else the MediReach
+ * page. Every published site gets a subdomain on publish, so this is what
+ * cards, QR codes, emails, share links and Google show.
+ */
+export function websiteUrl(r: SiteRoute & { subdomain?: string | null; ownDomain?: OwnDomainLike | null }): string {
+  const domain = liveDomain(r.ownDomain);
+  return domain ? domainUrl(domain) : r.subdomain ? subdomainUrl(r.subdomain) : absUrl(sitePath(r));
+}
+
+/**
+ * The site's own address without the MediReach fallback: own domain when
+ * live, else the subdomain; undefined when it has neither yet.
+ */
+export function ownAddressUrl(r: { subdomain?: string | null; ownDomain?: OwnDomainLike | null }): string | undefined {
+  const domain = liveDomain(r.ownDomain);
+  return domain ? domainUrl(domain) : r.subdomain ? subdomainUrl(r.subdomain) : undefined;
 }
