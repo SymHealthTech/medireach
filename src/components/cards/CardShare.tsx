@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Mail, MessageCircle, Share2 } from "lucide-react";
+import { Check, Copy, Download, Mail, MessageCircle, Share2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 async function nativeShare(url: string, title: string, text: string) {
@@ -33,11 +33,14 @@ function useCopy(url: string) {
 
 /**
  * Patient view: one "Share this card" button (the phone's share sheet, or
- * WhatsApp on desktop) and a quiet Copy link.
+ * WhatsApp on desktop), then Download PDF (the whole card, buttons working)
+ * and Copy link side by side.
  */
-export function PatientShare({ url, title }: { url: string; title: string }) {
+export function PatientShare({ url, title, pdfHref }: { url: string; title: string; /** The card's phone.pdf with ?download=1. */ pdfHref?: string }) {
   const { copied, copy } = useCopy(url);
   const text = `${title}: timings, address and contact`;
+  const secondary =
+    "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-paper px-3 text-sm font-semibold text-ink transition hover:border-lagoon/40 hover:bg-mint active:scale-[.98]";
   return (
     <div className="space-y-3">
       <button
@@ -48,14 +51,18 @@ export function PatientShare({ url, title }: { url: string; title: string }) {
         <Share2 className="size-5" strokeWidth={1.9} />
         Share this card
       </button>
-      <button
-        type="button"
-        onClick={copy}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-lagoon transition hover:bg-surface"
-      >
-        {copied ? <Check className="size-4" strokeWidth={2} /> : <Copy className="size-4" strokeWidth={1.75} />}
-        {copied ? "Link copied" : "Copy link"}
-      </button>
+      <div className={cn("grid gap-3", pdfHref && "grid-cols-2")}>
+        {pdfHref && (
+          <a href={pdfHref} download className={secondary}>
+            <Download className="size-4 text-lagoon" strokeWidth={1.9} />
+            Download PDF
+          </a>
+        )}
+        <button type="button" onClick={copy} className={cn(secondary, copied && "border-leaf-text/40 text-leaf-text")}>
+          {copied ? <Check className="size-4" strokeWidth={2} /> : <Copy className="size-4 text-lagoon" strokeWidth={1.75} />}
+          {copied ? "Link copied" : "Copy link"}
+        </button>
+      </div>
     </div>
   );
 }

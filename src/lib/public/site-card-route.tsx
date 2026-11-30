@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CardFrame } from "@/components/cards/CardFrame";
 import { PatientShare } from "@/components/cards/CardShare";
-import { CardPageHeader } from "@/components/cards/DigitalCardPage";
+import { CardPageHeader, cardPdfHref } from "@/components/cards/DigitalCardPage";
 import { CARD_FILES, resolveSiteCardTemplate, siteCardFileResponse, siteCardProps, type CardFile } from "@/lib/cards/render";
 import { getLiveEstablishment } from "@/lib/public/establishments";
 import { absUrl } from "@/lib/site";
@@ -15,7 +15,8 @@ import { CARD_SIZE, type PublicEstablishment } from "@/templates/types";
  * also {subdomain}.medireach.co.in/card; noindex) and its downloads
  * (phone.png, phone.pdf, print.png, print.pdf). The page shows the phone card
  * in the colours of the site's design, with working Call / WhatsApp /
- * Directions / Website buttons (they work in both PDFs too).
+ * Directions / Website buttons (they work in both PDFs too), then Share,
+ * Download PDF (phone.pdf) and Copy link.
  */
 
 type Params = { city: string; slug: string };
@@ -53,7 +54,8 @@ export function siteCardRoute(kind: "clinic" | "hospital") {
           <CardFrame width={width} height={height} label={`${s.name} – visiting card`} className="rounded-3xl" interactive fallbackScale={0.33}>
             <Card {...siteCardProps(s, "phone", "html", { links: true })} />
           </CardFrame>
-          <PatientShare url={siteCardPageUrl(s)} title={s.name} />
+          {/* Relative, so it stays on this host (folder URL, subdomain or own domain). */}
+          <PatientShare url={siteCardPageUrl(s)} title={s.name} pdfHref={cardPdfHref("card", s.updatedAt)} />
         </main>
         <footer className="mt-auto px-4 pb-6 pt-2 text-center text-sm text-muted-foreground sm:pb-10">
           Information provided by {s.name}. Card by{" "}

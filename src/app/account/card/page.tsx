@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CardViewToggle, DoctorCardView, PatientCardView } from "@/components/cards/DigitalCardPage";
+import { CardViewToggle, DoctorCardView, PatientCardView, cardPdfHref } from "@/components/cards/DigitalCardPage";
 import { requireDoctorPage } from "@/lib/auth/doctor";
 import { getPublishedDoctor } from "@/lib/public/data";
 import { getReadyTemplates } from "@/lib/public/templates";
@@ -47,7 +47,7 @@ export default async function AccountCardPage({ searchParams }: { searchParams: 
         <CardViewToggle current={current} patientHref="/account/card?view=patient" doctorHref="/account/card" />
       </div>
       {current === "patient" ? (
-        <PatientCardView doctor={d} cardUrl={cardUrl} ready={await getReadyTemplates()} />
+        <PatientCardView doctor={d} cardUrl={cardUrl} pdfHref={cardPdfHref(cardPath, d.updatedAt)} ready={await getReadyTemplates()} />
       ) : (
         <DoctorCardView doctor={d} cardUrl={cardUrl} filesBase={cardPath} version={d.updatedAt} ready={await getReadyTemplates()} />
       )}

@@ -88,14 +88,30 @@ function LiveCard({ doctor: d, ready }: { doctor: PublicDoctor; ready?: ReadyTem
   );
 }
 
-/** What patients see: the card and one Share button. */
-export function PatientCardView({ doctor: d, cardUrl, ready }: { doctor: PublicDoctor; cardUrl: string; ready?: ReadyTemplates }) {
+/** Download link of a card's full PDF (phone.pdf; its buttons work), cache-busted by `version`. */
+export function cardPdfHref(filesBase: string, version?: string) {
+  return `${filesBase}/phone.pdf?${version ? `v=${encodeURIComponent(version)}&` : ""}download=1`;
+}
+
+/** What patients see: the card, one Share button, then Download PDF and Copy link. */
+export function PatientCardView({
+  doctor: d,
+  cardUrl,
+  pdfHref,
+  ready,
+}: {
+  doctor: PublicDoctor;
+  cardUrl: string;
+  /** See `cardPdfHref`. */
+  pdfHref?: string;
+  ready?: ReadyTemplates;
+}) {
   return (
     // The card as large as a phone screen allows, with Share underneath. The footer sits at the bottom of the screen.
     <main className="mx-auto flex w-full max-w-[460px] flex-col gap-4 px-4 pb-4 pt-5 sm:gap-5 sm:py-12">
       <LiveCard doctor={d} ready={ready} />
       <div>
-        <PatientShare url={cardUrl} title={`${d.fullName}${d.primarySpecialty ? `, ${d.primarySpecialty.name}` : ""}`} />
+        <PatientShare url={cardUrl} title={`${d.fullName}${d.primarySpecialty ? `, ${d.primarySpecialty.name}` : ""}`} pdfHref={pdfHref} />
       </div>
     </main>
   );

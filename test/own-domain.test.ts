@@ -227,6 +227,9 @@ describe("middleware on own domains", () => {
     const home = await middleware(request("drshah.in"));
     expect(home.headers.get("x-middleware-rewrite")).toMatch(/\/pune\/doctor\/dr-amit-shah-dentist\/website$/);
     expect((await middleware(request("drshah.in", "/card"))).headers.get("x-middleware-rewrite")).toMatch(/\/pune\/doctor\/dr-amit-shah-dentist\/card$/);
+    // The card page's Download PDF link is relative (card/phone.pdf), so the files are served on the domain too.
+    expect((await middleware(request("drshah.in", "/card/phone.pdf"))).headers.get("x-middleware-rewrite")).toMatch(/\/pune\/doctor\/dr-amit-shah-dentist\/card\/phone\.pdf$/);
+    expect((await middleware(request("drshah.in", "/card/other.pdf"))).status).toBe(308);
     expect((await middleware(request("drshah.in", "/sitemap.xml"))).headers.get("x-middleware-rewrite")).toMatch(/\/website-sitemap\/dramitshah$/);
     expect((await middleware(request("drshah.in", "/admin"))).headers.get("x-middleware-rewrite")).toMatch(/__not-found$/);
     const ping = await middleware(request("drshah.in", shared.DOMAIN_PING_PATH));

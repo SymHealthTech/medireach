@@ -101,6 +101,9 @@ function movedTo(url: string) {
   return res;
 }
 
+/** The card page's downloads (phone.pdf etc.), linked relative to /card. */
+const CARD_FILE_PATH = /^\/card\/(phone|print)\.(png|pdf)$/;
+
 function rewriteTo(req: NextRequest, pathname: string) {
   const url = req.nextUrl.clone();
   url.pathname = pathname;
@@ -138,7 +141,7 @@ function serveSite(req: NextRequest, route: SiteRoute, sitemapSub: string | unde
   if (path === "/sitemap.xml") return rewriteTo(req, sitemapSub ? `${WEBSITE_SITEMAP_PATH}/${sitemapSub}` : NOT_FOUND_PATH);
   // The contact file is doctor-only; every site has a card page.
   if (route.kind === "doctor" && path === "/contact.vcf") return rewriteTo(req, `${profile}/contact.vcf`);
-  if (path === "/card") return rewriteTo(req, `${profile}/card`);
+  if (path === "/card" || CARD_FILE_PATH.test(path)) return rewriteTo(req, `${profile}${path}`);
   if (path === "/opengraph-image" || path.startsWith("/opengraph-image")) {
     return rewriteTo(req, `${profile}${path}`);
   }
@@ -155,7 +158,7 @@ async function handleSubdomain(req: NextRequest, sub: string) {
   // Built-in sample doctors (homepage visiting cards): served from /sample/{key}, no lookup.
   const sample = SAMPLE_SUBDOMAINS[sub];
   if (sample) {
-    if (path === "/" || path === "/card" || path === "/contact.vcf" || path === "/login" || path === "/admin" || path.startsWith("/admin/")) {
+    if (path === "/" || path === "/card" || CARD_FILE_PATH.test(path) || path === "/contact.vcf" || path === "/login" || path === "/admin" || path.startsWith("/admin/")) {
       return rewriteTo(req, `/sample/${sample}${path === "/" ? "" : path}`);
     }
     return NextResponse.redirect(`${SITE_URL}${path}${req.nextUrl.search}`, 308);

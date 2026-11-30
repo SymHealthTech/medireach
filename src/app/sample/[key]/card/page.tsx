@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CardPageFooter, CardPageHeader, PatientCardView } from "@/components/cards/DigitalCardPage";
+import { CardPageFooter, CardPageHeader, PatientCardView, cardPdfHref } from "@/components/cards/DigitalCardPage";
 import { SAMPLE_KEYS, SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { absUrl } from "@/lib/site";
 
@@ -37,7 +37,7 @@ export default async function SampleCardPage({ params }: { params: Promise<{ key
         backLabel="Back"
         toggle={{ current: "patient", patientHref: `/sample/${key}/card`, doctorHref: `/sample/${key}/card/doctor` }}
       />
-      <PatientCardView doctor={doctor} cardUrl={absUrl(`/sample/${key}/card`)} />
+      <PatientCardView doctor={doctor} cardUrl={absUrl(`/sample/${key}/card`)} pdfHref={cardPdfHref("card")} />
       <CardPageFooter />
     </div>
   );
