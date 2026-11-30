@@ -53,7 +53,7 @@ import { SiteAppointmentForm } from "./SiteAppointmentForm";
  * appointment form, map, quick facts and a full footer with the clinic login.
  *
  * Every section hides itself when its data is empty. Presentation only: the
- * H1, intro, breadcrumbs, quick facts and JSON-LD come from SiteView. NMC: no
+ * H1, intro, quick facts and JSON-LD come from SiteView. NMC: no
  * ratings, reviews, testimonials, before/after or superiority claims.
  */
 
@@ -359,7 +359,6 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         {/* ----------------------------------------------------------- About */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-20 px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="mx-auto max-w-[1240px]">
-            <div className="mb-10 text-sm [&_a]:text-bc-blue [&_nav]:text-bc-muted">{seo.breadcrumbs}</div>
             <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
               <div className="cm-reveal cm-left relative mx-auto w-full max-w-[560px] pb-10 pr-6 sm:pr-14 lg:sticky lg:top-28">
                 <div className="relative aspect-[4/3.4] overflow-hidden rounded-[28px] shadow-bc-lg">

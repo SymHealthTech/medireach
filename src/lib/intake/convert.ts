@@ -1,6 +1,7 @@
 import "server-only";
 import mongoose, { type Types } from "mongoose";
 import { LIMITS, PRACTITIONER_TYPES, SYSTEMS_OF_MEDICINE, GENDERS, TEMPLATE_KEYS, type IntakeKind, type TemplateKey } from "@/lib/constants";
+import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 import { DEFAULT_HOSPITAL_CATEGORY } from "@/data/masters";
 import { escapeRegExp } from "@/lib/admin/list";
@@ -88,7 +89,7 @@ const paragraphs = (v: unknown) =>
     : undefined;
 const image = (p?: IntakePhoto, alt?: string) => (p ? { publicId: p.publicId, url: p.url, ...(alt ? { alt } : {}) } : undefined);
 const gallery = (ps: IntakePhoto[], max: number) =>
-  ps.slice(0, max).map((p) => ({ publicId: p.publicId, url: p.url, caption: p.caption ?? "", ...(p.description ? { description: p.description.slice(0, 300) } : {}) }));
+  ps.slice(0, max).map((p) => ({ publicId: p.publicId, url: p.url, caption: p.caption ?? "", ...(p.description ? { description: p.description.slice(0, PHOTO_DESCRIPTION_MAX) } : {}) }));
 /** Pinned location → geo, and a maps link when none was pasted. */
 const place = (v: Record<string, unknown>) => {
   const geo = parseLocation(v.location);

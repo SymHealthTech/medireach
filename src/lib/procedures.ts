@@ -24,6 +24,9 @@ export function photosHaveDetails(kind: "doctor" | "clinic" | "hospital", type?:
 /** A photo goes to "Treatments and procedures" when it has both a name and a description. */
 export const isDetailedPhoto = (p: { caption?: string | null; description?: string | null }) => Boolean(p.caption?.trim() && p.description?.trim());
 
+/** Longest treatment description: a few paragraphs, like a short blog post (the website shows a few lines with "Read more"). */
+export const PHOTO_DESCRIPTION_MAX = 2000;
+
 /** Form wording, shared by the Get started form and the editors. */
 export const PHOTO_DETAILS_HELP =
-  "Add a name and a short description to show a photo in “Treatments and procedures” on your website, e.g. “Root canal treatment – Done in one or two visits with a rotary machine.” Photos without them go to the gallery.";
+  "Add a name and a description to show a photo in “Treatments and procedures” on your website, e.g. “Root canal treatment” with what it is, how it is done and how many visits it takes. Write a few lines or a few paragraphs: the website shows the start with “Read more”. Photos without a name and description go to the gallery.";

@@ -9,7 +9,7 @@ import { ClassicSite } from "@/templates/site/ClassicSite";
 import type { PublicEstablishment } from "@/templates/types";
 
 const render = (s: PublicEstablishment) =>
-  renderToStaticMarkup(createElement(ClassicSite, { site: s, seo: { heading: createElement("h1", null, s.name), intro: "INTRO", breadcrumbs: null, quickFacts: null } }));
+  renderToStaticMarkup(createElement(ClassicSite, { site: s, seo: { heading: createElement("h1", null, s.name), intro: "INTRO", quickFacts: null } }));
 const count = (html: string, text: string) => html.split(text).length - 1;
 
 describe("clinic website page shows what the admin editor asks", () => {

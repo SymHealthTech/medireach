@@ -1,3 +1,4 @@
+import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { z } from "zod";
 import { normalizeDomain, ownDomainError, type OwnDomainFormValue } from "@/lib/domains/shared";
 import {
@@ -492,7 +493,7 @@ export const sectionSchemas = {
     visitingHours: t(200),
   }),
   gallery: z.object({
-    gallery: z.array(image.extend({ caption: t(150).transform((v) => v ?? ""), description: z.string().trim().max(300, "Use at most 300 characters.").optional().transform((v) => v || undefined) })).max(LIMITS.hospitalGalleryMax),
+    gallery: z.array(image.extend({ caption: t(150).transform((v) => v ?? ""), description: z.string().trim().max(PHOTO_DESCRIPTION_MAX, `Use at most ${PHOTO_DESCRIPTION_MAX} characters.`).optional().transform((v) => v || undefined) })).max(LIMITS.hospitalGalleryMax),
   }),
   seo: z.object({
     slug: z

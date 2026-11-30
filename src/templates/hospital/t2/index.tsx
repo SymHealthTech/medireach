@@ -34,7 +34,7 @@ import { departmentIcon } from "@/templates/hospital/department-icons";
 import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { SiteTemplateProps } from "@/templates/types";
-import { DepartmentExplorer, DoctorDirectory, FindDoctor, ProcedureShowcase } from "./Interactive";
+import { DepartmentExplorer, DoctorDirectory, FindDoctor, TreatmentArticles } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
 
 /**
@@ -54,7 +54,7 @@ import { Nav, type NavLink } from "./Nav";
  * login; phone bar with Emergency / Call / Book.
  *
  * Every section hides itself when empty. Presentation only: H1, intro,
- * breadcrumbs, quick facts and JSON-LD come from SiteView. NMC: no ratings,
+ * quick facts and JSON-LD come from SiteView. NMC: no ratings,
  * reviews, testimonials, before/after or superiority claims. Shared parts
  * (open badge, week table, form, back to top, hero photos) come from Bright
  * Care, re-coloured by `.pc-theme`.
@@ -257,7 +257,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
 
       <main>
         {/* ------------------------------------------------------------ Hero */}
-        <section id="hero" aria-label={s.name} className="relative isolate flex flex-col overflow-hidden text-white lg:h-[calc(100svh-168px)] lg:max-h-[880px] lg:min-h-[520px]">
+        <section id="hero" aria-label={s.name} className="relative isolate flex min-h-[calc(100svh-176px)] flex-col overflow-hidden text-white sm:min-h-0 lg:min-h-[min(860px,calc(100svh-178px))]">
           <HeroSlides
             slides={slides}
             slideClass="pc-slide"
@@ -268,7 +268,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
           {/* Black-and-white photos under one even navy veil: the same shade on every screen whatever part of the photo shows. */}
           <div aria-hidden className="absolute inset-0 z-[3] bg-pc-deep/75" />
 
-          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-10 px-4 pb-10 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:py-6 xl:gap-16">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1280px] flex-1 items-center gap-10 px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:py-6 xl:gap-16 short:py-4">
             <div className="min-w-0">
               <p className="cm-rise inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white/90 ring-1 ring-white/20 backdrop-blur sm:text-sm">
                 {[
@@ -405,7 +405,6 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         {/* ----------------------------------------------------------- About */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1280px]">
-            <div className="mb-12 text-sm [&_a]:text-pc-blue [&_nav]:text-pc-muted">{seo.breadcrumbs}</div>
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
               <div className="cm-reveal cm-left relative mx-auto w-full max-w-[480px]">
                 <span aria-hidden className="absolute -left-4 -top-4 size-40 rounded-2xl bg-pc-sky" />
@@ -495,9 +494,14 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         {s.procedures.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
-              <SectionHead id="treatments-title" eyebrow="Treatments and procedures" title={`What we do at ${s.name}`} intro="Operations, treatments and care done here, with what to expect." />
+              <SectionHead
+                id="treatments-title"
+                eyebrow="Treatments and procedures"
+                title={`What we do at ${s.name}`}
+                intro="Operations, treatments and care done here, and what to expect from each."
+              />
               <div className="cm-reveal">
-                <ProcedureShowcase items={s.procedures} />
+                <TreatmentArticles items={s.procedures} />
               </div>
             </div>
           </section>
@@ -714,10 +718,13 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
               {s.equipment.length > 0 && (
                 <div className={cn("cm-reveal text-center", s.facilities.length > 0 && "mt-12")}>
                   <p className="text-sm font-bold uppercase tracking-[0.18em] text-pc-muted">Equipment</p>
-                  <ul className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  <ul className="mt-5 grid grid-cols-2 gap-2 text-left sm:flex sm:flex-wrap sm:justify-center sm:gap-2.5">
                     {s.equipment.map((e) => (
-                      <li key={e.name} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-pc-navy ring-1 ring-pc-line">
-                        <CheckCircle2 aria-hidden className="size-4 text-pc-green" /> {e.name}
+                      <li
+                        key={e.name}
+                        className="flex items-start gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-bold text-pc-navy ring-1 ring-pc-line sm:items-center sm:rounded-full sm:px-4 sm:py-2"
+                      >
+                        <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-pc-green sm:mt-0" /> {e.name}
                       </li>
                     ))}
                   </ul>

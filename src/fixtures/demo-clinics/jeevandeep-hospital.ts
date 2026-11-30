@@ -68,7 +68,11 @@ export const JEEVANDEEP_HOSPITAL: DemoClinic = {
   },
   services: [
     { group: "Emergency and critical care", name: "24×7 emergency", description: "Doctors on duty round the clock for accidents, chest pain, breathlessness, fever and poisoning." },
-    { group: "Emergency and critical care", name: "Intensive care (ICU)", description: "Two ICU beds with monitors, ventilator support and a doctor on call all night." },
+    {
+      group: "Emergency and critical care",
+      name: "Intensive care (ICU)",
+      description: "Two ICU beds with monitors, ventilator support and a doctor on call all night.",
+    },
     { group: "Emergency and critical care", name: "Ambulance", description: "Our own ambulance with oxygen, for pick-ups and transfers." },
     { group: "Surgery", name: "General and laparoscopic surgery", description: "Appendix, gall bladder, hernia and other operations, most of them keyhole." },
     { group: "Surgery", name: "Fracture and joint surgery", description: "Fracture fixation, arthroscopy and knee and hip replacement." },
@@ -154,27 +158,32 @@ export const JEEVANDEEP_HOSPITAL: DemoClinic = {
   procedures: [
     {
       name: "Laparoscopic surgery",
-      description: "Gall bladder, appendix and hernia operations through small cuts. Most patients walk the same day and go home in one or two days.",
+      description:
+        "Laparoscopic (keyhole) surgery is done through three or four small cuts instead of one long opening. A thin camera shows the inside of the abdomen on a screen, and the surgeon works with fine instruments through the other cuts.\n\nAt Jeevandeep Hospital it is used for gall bladder stones, appendicitis, hernias and ovarian cysts. You meet the surgeon and the anaesthetist before the day, with blood tests and a sonography if needed. Most patients walk the same evening and go home in one or two days; desk work can usually start again in about a week.\n\nThe surgeon explains whether keyhole surgery suits you, what the other options are, and the expected cost before you decide. Cashless treatment is available with most insurers.",
       photo: { url: `${P}/laparoscopy.jpg`, alt: "Operation theatre prepared for laparoscopic surgery" },
     },
     {
       name: "Fracture and joint replacement surgery",
-      description: "Fracture fixation with a C-arm in the theatre, arthroscopy and knee and hip replacement, followed by physiotherapy from the next day.",
+      description:
+        "Broken bones are set and fixed in our operation theatre with a C-arm, a live X-ray that lets the surgeon see the bone while fixing it with plates, nails or screws. Many fractures can be fixed through small cuts.\n\nFor worn-out knees and hips, the orthopaedic surgeon first tries medicines, exercises and injections. When pain stops you from walking, a knee or hip replacement may be advised. Arthroscopy (keyhole joint surgery) is used for torn ligaments and cartilage in the knee and shoulder.\n\nPhysiotherapy starts the next day in the ward, and the physiotherapist gives you exercises to continue at home. Follow-up visits are booked before you leave.",
       photo: { url: `${P}/joint-replacement.jpg`, alt: "Operating table in the orthopaedic theatre" },
     },
     {
       name: "Intensive care (ICU)",
-      description: "Two ICU beds with monitors and ventilator support, watched by trained nurses and a doctor through the night.",
+      description:
+        "Our two-bed intensive care unit looks after patients who need close watching: after a major operation, with a severe infection, breathing trouble, a heart rhythm problem or after an accident.\n\nEach bed has a multipara monitor, oxygen and suction, and a ventilator is available. Trained nurses stay with the patients round the clock, and the anaesthetist and physician see them on rounds and whenever needed at night.\n\nFamilies get an update from the doctor every day and can meet the patient for 15 minutes at 6 pm. If a patient needs a facility we don't have, such as dialysis or a cath lab, the team arranges a safe transfer by ambulance.",
       photo: { url: `${P}/icu.jpg`, alt: "Nurse checking a patient monitor in the ICU" },
     },
     {
       name: "Normal and caesarean delivery",
-      description: "Labour room with fetal monitoring, a gynaecologist and anaesthetist on call, and a paediatrician for the baby at every delivery.",
+      description:
+        "Our gynaecologist follows you through pregnancy with regular check-ups, sonography and the routine blood tests, and plans the delivery with you.\n\nThe labour room has fetal monitoring (CTG), so the baby's heartbeat is watched during labour. A normal delivery is always the first aim; when a caesarean is safer for the mother or the baby, it is done in our own operation theatre with an anaesthetist present. A paediatrician checks every newborn.\n\nAfter delivery, mother and baby stay together in the room. The nurses help with breastfeeding, and the first vaccines and the newborn check are done before you go home.",
       photo: { url: `${P}/nursing.jpg`, alt: "Nurse caring for a mother after delivery" },
     },
     {
       name: "24×7 emergency and ambulance",
-      description: "Emergency room open day and night, with our own ambulance with oxygen for pick-ups and transfers in Wakad, Hinjawadi and nearby.",
+      description:
+        "Our emergency room is open 24 hours a day, every day. A doctor is always on duty for accidents, chest pain, breathlessness, high fever, fits, poisoning and other emergencies, and the specialists are on call.\n\nOur own ambulance carries oxygen and a trained attendant for pick-ups in Wakad, Hinjawadi, Pimple Saudagar and nearby, and for transfers to other hospitals when needed.\n\nIn an emergency, please call before you set out so the team is ready when you arrive. Bring any old reports and the list of medicines the patient takes.",
       photo: { url: `${P}/ambulance.jpg`, alt: "The hospital ambulance on a road near Pune" },
     },
   ],

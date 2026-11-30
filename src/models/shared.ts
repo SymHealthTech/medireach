@@ -1,3 +1,4 @@
+import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { Schema } from "mongoose";
 
 /** Sub-schemas shared by DoctorProfile and Establishment. */
@@ -53,7 +54,7 @@ export const galleryItemSchema = new Schema<GalleryItem>(
     publicId: { type: String, required: true },
     url: { type: String, required: true },
     caption: { type: String, default: "", trim: true },
-    description: { type: String, trim: true, maxlength: 300 },
+    description: { type: String, trim: true, maxlength: PHOTO_DESCRIPTION_MAX },
     alt: { type: String, trim: true },
   },
   { _id: false },

@@ -47,7 +47,7 @@ import { Nav, type NavLink } from "./Nav";
  * map; quick facts; dark emerald footer with the clinic login.
  *
  * Every section hides itself when empty. Presentation only: H1, intro,
- * breadcrumbs, quick facts and JSON-LD come from SiteView. NMC: no ratings,
+ * quick facts and JSON-LD come from SiteView. NMC: no ratings,
  * reviews, testimonials, before/after or superiority claims. Shared parts
  * (open badge, week table, form, back to top) come from Bright Care,
  * re-coloured by `.ec-theme`.
@@ -247,7 +247,6 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         {/* ----------------------------------------------------------- About */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1240px]">
-            <div className="mb-12 text-sm [&_a]:text-ec-emerald [&_nav]:text-ec-muted">{seo.breadcrumbs}</div>
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
               <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px] pb-8 pl-8">
                 <span aria-hidden className="absolute bottom-0 left-0 top-8 w-[88%] rounded-[4px] border border-ec-gold" />

@@ -52,7 +52,7 @@ import { Nav, type NavLink } from "./Nav";
  * quick facts; light footer with the clinic login.
  *
  * Every section hides itself when empty. Presentation only: H1, intro,
- * breadcrumbs, quick facts and JSON-LD come from SiteView. NMC: no ratings,
+ * quick facts and JSON-LD come from SiteView. NMC: no ratings,
  * reviews, testimonials, before/after or superiority claims. Shared parts
  * (open badge, form, back to top) come from Bright Care, re-coloured by
  * `.fw-theme`.
@@ -323,7 +323,6 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         {/* ----------------------------------------------------------- About */}
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-16">
           <div className="mx-auto max-w-[1220px]">
-            <div className="mb-10 text-sm [&_a]:text-fw-violet [&_nav]:text-fw-muted">{seo.breadcrumbs}</div>
             <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
               <div className="min-w-0">
                 <div className="cm-reveal">

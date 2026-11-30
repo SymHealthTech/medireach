@@ -331,8 +331,6 @@ export interface SiteSeoSlots {
   heading: ReactNode;
   /** "{Name} is a {category} in {Area}, {City}, with {n} doctors." */
   intro: ReactNode;
-  /** Visible breadcrumb trail. */
-  breadcrumbs: ReactNode;
   /** Quick facts Q&A block. */
   quickFacts: ReactNode;
 }

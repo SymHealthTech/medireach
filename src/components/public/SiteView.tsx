@@ -1,8 +1,6 @@
 import { MapPin } from "lucide-react";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
-  establishmentBreadcrumbs,
   establishmentIntro,
   establishmentJsonLd,
   establishmentQuickFacts,
@@ -15,7 +13,7 @@ import type { PublicEstablishment } from "@/templates/types";
 
 /**
  * The shared SEO wrapper around a clinic/hospital site template: JSON-LD, H1,
- * intro sentence, breadcrumbs and quick facts are rendered here, identically
+ * intro sentence and quick facts are rendered here, identically
  * for every design. Used by the public pages and the admin preview.
  */
 export function SiteView({ site: s, ready, jsonLd = true }: { site: PublicEstablishment; ready?: ReadyTemplates; jsonLd?: boolean }) {
@@ -53,7 +51,6 @@ export function SiteView({ site: s, ready, jsonLd = true }: { site: PublicEstabl
         seo={{
           heading,
           intro: <p>{establishmentIntro(seoInputOf(s))}</p>,
-          breadcrumbs: <Breadcrumbs crumbs={establishmentBreadcrumbs(s)} />,
           quickFacts,
         }}
       />

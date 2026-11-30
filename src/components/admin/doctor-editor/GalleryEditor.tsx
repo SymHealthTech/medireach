@@ -8,7 +8,7 @@ import { GripVertical, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { isDetailedPhoto, PHOTO_DETAILS_HELP } from "@/lib/procedures";
+import { isDetailedPhoto, PHOTO_DESCRIPTION_MAX, PHOTO_DETAILS_HELP } from "@/lib/procedures";
 import { useUploadSigner } from "@/components/admin/form/upload-signer";
 import { uploadImage } from "@/lib/client/upload-image";
 import type { DoctorForm } from "@/lib/doctors/form";
@@ -85,16 +85,16 @@ function SortablePhoto({
       {details && (
         <>
           <label htmlFor={`gallery.${index}.description`} className="mt-2 block text-xs font-semibold text-ink">
-            Short description <span className="font-normal text-muted-foreground">(optional)</span>
+            Description <span className="font-normal text-muted-foreground">(optional, a few lines or paragraphs)</span>
           </label>
           <Textarea
             id={`gallery.${index}.description`}
             value={item.description ?? ""}
             disabled={disabled}
-            maxLength={300}
-            rows={3}
+            maxLength={PHOTO_DESCRIPTION_MAX}
+            rows={5}
             onChange={(e) => onDescription(e.target.value)}
-            placeholder="What it is and how it helps, in one or two lines"
+            placeholder="What it is, how it is done, how long it takes and how it helps"
             className="mt-1 text-sm"
             aria-invalid={descriptionError ? true : undefined}
           />

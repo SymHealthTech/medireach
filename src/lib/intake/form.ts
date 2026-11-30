@@ -1,3 +1,4 @@
+import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { z } from "zod";
 import { LIMITS, type IntakeKind } from "@/lib/constants";
 import { SEED_CLINIC_CATEGORIES } from "@/data/masters";
@@ -1322,7 +1323,7 @@ export const intakePhotoSchema = z.object({
   description: z
     .string()
     .trim()
-    .max(300, "Keep the description under 300 characters.")
+    .max(PHOTO_DESCRIPTION_MAX, `Keep the description under ${PHOTO_DESCRIPTION_MAX} characters.`)
     .optional()
     .transform((v) => v || undefined),
 });

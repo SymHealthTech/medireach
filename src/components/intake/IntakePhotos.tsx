@@ -6,7 +6,7 @@ import { WhatsAppIcon } from "@/components/marketing/WhatsAppLink";
 import { uploadImage, type UploadSigner } from "@/lib/client/upload-image";
 import { LIMITS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
-import { isDetailedPhoto, PHOTO_DETAILS_HELP } from "@/lib/procedures";
+import { isDetailedPhoto, PHOTO_DESCRIPTION_MAX, PHOTO_DETAILS_HELP } from "@/lib/procedures";
 import { photosWhatsappText, type IntakePhoto, type IntakePhotos, type PhotoConfig, type SinglePhotoKey } from "@/lib/intake/form";
 import { inputClass, SectionCard } from "./IntakeFields";
 import { PhotoCropDialog, type CropMode } from "./PhotoCropDialog";
@@ -210,11 +210,11 @@ export function IntakePhotosSection({
                   {details && (
                     <>
                       <textarea
-                        aria-label={`Short description for photo ${i + 1}`}
-                        placeholder="Short description (optional): what it is and how it helps"
+                        aria-label={`Description for photo ${i + 1}`}
+                        placeholder="Description (optional): what it is, how it is done and how it helps. A few lines or paragraphs."
                         value={g.description ?? ""}
-                        maxLength={300}
-                        rows={3}
+                        maxLength={PHOTO_DESCRIPTION_MAX}
+                        rows={5}
                         disabled={disabled}
                         onChange={(e) => set({ ...photos, gallery: photos.gallery.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })}
                         className={cn(inputClass, "min-h-0 py-2 text-sm")}

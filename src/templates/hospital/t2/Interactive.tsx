@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronDown, Search, Users } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, CheckCircle2, ChevronDown, Search, Users } from "lucide-react";
+import { ReadMore } from "@/components/public/ReadMore";
 import { cn } from "@/lib/cn";
 import { initials } from "@/templates/clinic/helpers";
 import { departmentIcon } from "@/templates/hospital/department-icons";
@@ -23,20 +24,6 @@ export interface Department {
 
 const pick = (name: string) => window.dispatchEvent(new CustomEvent("bc:pick-doctor", { detail: name }));
 
-function DoctorFace({ d, className, sizes = "64px" }: { d: PublicSiteDoctor; className?: string; sizes?: string }) {
-  return (
-    <span className={cn("relative block overflow-hidden bg-gradient-to-br from-pc-navy to-pc-blue", className)}>
-      {d.photo ? (
-        <Image src={d.photo.url} alt="" fill sizes={sizes} className="object-cover object-top" />
-      ) : (
-        <span aria-hidden className="flex size-full items-center justify-center font-extrabold text-white">
-          {initials(d.name)}
-        </span>
-      )}
-    </span>
-  );
-}
-
 // ------------------------------------------------------------ Find a doctor
 
 /** Hero card: choose a department (or speciality), then a doctor, then book. */
@@ -55,12 +42,12 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
   const label = departments.length ? "Department" : "Speciality";
 
   return (
-    <div className="rounded-2xl bg-white p-6 text-pc-text shadow-pc-lg ring-1 ring-white/60">
+    <div className="rounded-2xl bg-white p-5 text-pc-text shadow-pc-lg ring-1 ring-white/60 short:p-4">
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-pc-green-2">
         <Search aria-hidden className="size-4" strokeWidth={2.4} /> Find a doctor
       </p>
-      <p className="mt-1 text-xl font-extrabold tracking-tight text-pc-navy">Book with the right specialist</p>
-      <div className="mt-5 space-y-3">
+      <p className="mt-1 text-lg font-extrabold tracking-tight text-pc-navy">Book with the right specialist</p>
+      <div className="mt-4 space-y-2.5 short:mt-3 short:space-y-2">
         <label className="block">
           <span className="text-sm font-semibold text-pc-muted">{label}</span>
           <span className="relative mt-1 block">
@@ -103,22 +90,22 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
         </label>
       </div>
       {chosen && (
-        <div key={chosen.name} className="pc-in mt-4 flex items-center gap-3 rounded-xl bg-pc-sky/60 p-3">
-          <DoctorFace d={chosen} className="size-12 shrink-0 rounded-lg" sizes="48px" />
-          <span className="min-w-0">
-            <span className="block truncate font-bold text-pc-navy">{chosen.name}</span>
-            <span className="block truncate text-sm text-pc-muted">{chosen.specialty ?? chosen.qualifications}</span>
+        <p key={chosen.name} className="pc-in mt-3 flex items-center gap-2 truncate rounded-lg bg-pc-mint/70 px-3 py-2 text-sm text-pc-text">
+          <CheckCircle2 aria-hidden className="size-4 shrink-0 text-pc-green-2" />
+          <span className="truncate">
+            <span className="font-bold text-pc-navy">{chosen.name}</span>
+            {chosen.specialty ? ` · ${chosen.specialty}` : ""}
           </span>
-        </div>
+        </p>
       )}
       <a
         href="#appointment"
         onClick={() => chosen && pick(chosen.name)}
-        className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-pc-green font-bold text-white shadow-[0_14px_26px_-14px_rgb(30_158_106/0.9)] transition hover:bg-pc-green-2"
+        className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-pc-green font-bold text-white shadow-[0_14px_26px_-14px_rgb(30_158_106/0.9)] transition hover:bg-pc-green-2"
       >
         <CalendarCheck aria-hidden className="size-5" /> Book appointment
       </a>
-      <a href="#doctors" className="mt-3 flex items-center justify-center gap-1 text-sm font-bold text-pc-blue hover:text-pc-navy">
+      <a href="#doctors" className="mt-2.5 flex items-center justify-center gap-1 text-sm font-bold text-pc-blue hover:text-pc-navy short:hidden">
         See all {doctors.length} doctors <ArrowRight aria-hidden className="size-4" />
       </a>
     </div>
@@ -190,8 +177,10 @@ export function DepartmentExplorer({ departments }: { departments: Department[] 
               </p>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {dep.doctors.map((d) => (
-                  <li key={d.name} className="flex flex-col items-start gap-4 rounded-2xl bg-pc-ice p-4 ring-1 ring-pc-line min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-5">
-                    <DoctorFace d={d} className="aspect-[4/5] w-24 shrink-0 rounded-xl sm:w-28" sizes="112px" />
+                  <li key={d.name} className="flex items-start gap-4 rounded-2xl bg-pc-ice p-4 ring-1 ring-pc-line">
+                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-pc-navy text-sm font-extrabold text-white">
+                      {initials(d.name)}
+                    </span>
                     <span className="min-w-0 flex-1">
                       {d.role && <span className="mb-1.5 inline-block rounded-md bg-pc-mint px-2 py-0.5 text-xs font-bold text-pc-green-2">{d.role}</span>}
                       <span className="block text-lg font-extrabold leading-snug text-pc-navy">{d.name}</span>
@@ -236,88 +225,76 @@ export interface Procedure {
   photo: PublicImage;
 }
 
-/**
- * Treatments and procedures: on large screens a big photo beside a numbered
- * list (the open one shows its description; it moves on by itself until the
- * visitor picks one); on phones a row of swipeable cards.
- */
-export function ProcedureShowcase({ items }: { items: Procedure[] }) {
-  const [active, setActive] = useState(0);
-  const [held, setHeld] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+const SHOW_FIRST = 7;
 
-  // Moves on every 6 s while the showcase is on screen, until the visitor hovers or picks one.
-  useEffect(() => {
-    if (held || items.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => {
-      const r = box.current?.getBoundingClientRect();
-      if (document.visibilityState === "visible" && r && r.height > 0 && r.top < window.innerHeight && r.bottom > 0) setActive((a) => (a + 1) % items.length);
-    }, 6000);
-    return () => window.clearInterval(t);
-  }, [held, items.length]);
-
-  const cur = items[active] ?? items[0]!;
+function TreatmentCard({ p, n, featured }: { p: Procedure; n: number; featured?: boolean }) {
   return (
-    <>
-      {/* Phones and tablets: swipeable cards. */}
-      <ul className="pc-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 lg:hidden">
-        {items.map((p, i) => (
-          <li key={p.name} className="w-[82%] max-w-[380px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-pc ring-1 ring-pc-line">
-            <div className="relative aspect-[4/3]">
-              <Image src={p.photo.url} alt={p.photo.alt} fill sizes="80vw" className="object-cover" />
-              <span className="absolute left-3 top-3 rounded-md bg-pc-navy/85 px-2 py-1 text-xs font-bold text-white">{String(i + 1).padStart(2, "0")}</span>
-            </div>
-            <div className="p-5">
-              <h3 className="text-lg font-extrabold leading-snug text-pc-navy">{p.name}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-pc-muted">{p.description}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {/* Large screens: photo + list. */}
-      <div ref={box} className="hidden gap-10 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-pc-navy shadow-pc-lg">
-          <div key={cur.name} className="pc-fade absolute inset-0">
-            <Image src={cur.photo.url} alt={cur.photo.alt} fill sizes="(min-width:1280px) 700px, 58vw" className="object-cover" />
-          </div>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-pc-deep/85 to-transparent" />
-          <div key={`t-${cur.name}`} className="pc-in absolute inset-x-0 bottom-0 p-8 text-white">
-            <p className="text-sm font-bold text-pc-green">
-              {String(active + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-            </p>
-            <p className="mt-1 text-3xl font-extrabold tracking-tight">{cur.name}</p>
-          </div>
-        </div>
-        <ol className="flex flex-col justify-center divide-y divide-pc-line border-y border-pc-line">
-          {items.map((p, i) => {
-            const on = i === active;
-            return (
-              <li key={p.name}>
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  onClick={() => {
-                    setActive(i);
-                    setHeld(true);
-                  }}
-                  className="group flex w-full items-start gap-5 py-5 text-left"
-                >
-                  <span className={cn("mt-0.5 text-sm font-extrabold tabular-nums transition", on ? "text-pc-green" : "text-pc-muted/70")}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block text-xl font-extrabold tracking-tight transition", on ? "text-pc-navy" : "text-pc-text/60 group-hover:text-pc-navy")}>{p.name}</span>
-                    <span className={cn("grid transition-all duration-500", on ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
-                      <span className="overflow-hidden text-[15px] leading-relaxed text-pc-muted">{p.description}</span>
-                    </span>
-                  </span>
-                  <ArrowUpRight aria-hidden className={cn("mt-1 size-5 shrink-0 transition", on ? "rotate-45 text-pc-green" : "text-pc-muted/50 group-hover:text-pc-navy")} />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+    <article
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-pc ring-1 ring-pc-line transition duration-300 hover:shadow-pc-lg",
+        featured && "lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]",
+      )}
+    >
+      <div className={cn("relative aspect-[16/10] overflow-hidden bg-pc-navy", featured && "lg:aspect-auto lg:min-h-[380px]")}>
+        <Image
+          src={p.photo.url}
+          alt={p.photo.alt}
+          fill
+          sizes={featured ? "(min-width:1280px) 680px, (min-width:1024px) 54vw, 92vw" : "(min-width:1280px) 400px, (min-width:640px) 45vw, 92vw"}
+          className="object-cover transition duration-700 group-hover:scale-105"
+        />
+        <span className="absolute left-4 top-4 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-extrabold tabular-nums text-pc-navy shadow">{String(n).padStart(2, "0")}</span>
       </div>
-    </>
+      <div className={cn("flex flex-1 flex-col p-6", featured && "lg:justify-center lg:p-10")}>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-pc-green-2">Treatment</p>
+        <h3 className={cn("mt-2 font-extrabold leading-snug tracking-tight text-pc-navy", featured ? "text-2xl sm:text-3xl" : "text-xl")}>{p.name}</h3>
+        <span aria-hidden className="mt-4 block h-1 w-10 rounded-full bg-pc-green" />
+        <ReadMore text={p.description} lines={featured ? 7 : 4} className="mt-4 text-[15px] leading-relaxed text-pc-muted" buttonClassName="text-pc-green-2 hover:text-pc-green" />
+        <a href="#appointment" className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-bold text-pc-navy hover:text-pc-blue">
+          <CalendarCheck aria-hidden className="size-4 text-pc-green" /> Ask about this treatment
+        </a>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * Treatments and procedures as articles: the first one large, the rest in a
+ * grid; each with its photo, name and description (a few lines, "Read more"
+ * for the rest). Long lists show the first seven and a "Show all" button.
+ */
+export function TreatmentArticles({ items }: { items: Procedure[] }) {
+  const [all, setAll] = useState(false);
+  const [first, ...rest] = items;
+  if (!first) return null;
+  const shown = all ? rest : rest.slice(0, SHOW_FIRST - 1);
+  const cols = rest.length === 1 ? "" : rest.length === 2 || rest.length === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
+  return (
+    <div className="space-y-6">
+      <TreatmentCard p={first} n={1} featured />
+      {shown.length > 0 && (
+        <ul className={cn("grid gap-6", cols)}>
+          {shown.map((p, i) => (
+            <li key={`${p.name}-${i}`} className={cn(i >= SHOW_FIRST - 1 && "pc-in")}>
+              <TreatmentCard p={p} n={i + 2} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {rest.length > SHOW_FIRST - 1 && (
+        <div className="text-center">
+          <button
+            type="button"
+            aria-expanded={all}
+            onClick={() => setAll((a) => !a)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-white px-6 font-bold text-pc-navy ring-1 ring-pc-line transition hover:ring-pc-blue"
+          >
+            {all ? "Show fewer treatments" : `Show all ${items.length} treatments`}
+            <ChevronDown aria-hidden className={cn("size-4 transition-transform", all && "rotate-180")} />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -344,7 +321,7 @@ export function DoctorDirectory({ doctors, departments }: { doctors: PublicSiteD
   return (
     <>
       {filters.length > 1 && (
-        <div className="pc-noscroll -mx-4 mb-8 flex gap-2 overflow-x-auto px-4 sm:flex-wrap sm:justify-center">
+        <div className="pc-noscroll -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 py-2 sm:flex-wrap sm:justify-center">
           {["", ...filters].map((f) => (
             <button
               key={f || "all"}

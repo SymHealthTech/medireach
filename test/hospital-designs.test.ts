@@ -9,6 +9,7 @@ import { JEEVANDEEP_HOSPITAL } from "@/fixtures/demo-clinics/jeevandeep-hospital
 import { scanText } from "@/lib/compliance/scan";
 import { sectionPayload, sectionSchemas } from "@/lib/establishments/form";
 import { DESIGN_GROUPS, intakeDataSchema } from "@/lib/intake/form";
+import { SiteView } from "@/components/public/SiteView";
 import { departmentIcon } from "@/templates/hospital/department-icons";
 import HospitalPrimeCare from "@/templates/hospital/t2";
 import { HOSPITAL_DESIGNS, siteDesignByValue, siteDesignPalette, siteDesignValue } from "@/templates/site-designs";
@@ -20,7 +21,7 @@ const render = (s: PublicEstablishment) =>
   renderToStaticMarkup(
     createElement(HospitalPrimeCare, {
       site: s,
-      seo: { heading: createElement("h1", null, s.name), intro: "INTRO", breadcrumbs: null, quickFacts: null },
+      seo: { heading: createElement("h1", null, s.name), intro: "INTRO", quickFacts: null },
     }),
   ).replace(/%2F/gi, "/");
 
@@ -84,6 +85,24 @@ describe("hospital design 1: Prime Care (hospital slot t2)", () => {
     const open = render({ ...bare, is24x7: true });
     expect(open).toContain(`href="tel:+${site.phones[0]}"`);
     expect(open).toContain("24×7 Emergency");
+  });
+
+  it("shows no MediReach breadcrumb trail on clinic and hospital websites (it's their own site)", () => {
+    for (const s of Object.values(DEMO_PUBLIC_CLINICS)) {
+      const html = renderToStaticMarkup(createElement(SiteView, { site: s, ready: { portfolio: [], [s.kind]: [s.siteTemplateId] }, jsonLd: false }));
+      expect(html, s.name).toContain(s.name);
+      expect(html, s.name).not.toContain('aria-label="Breadcrumb"');
+    }
+  });
+
+  it("shows treatments as articles with Read more, and a Show all button past seven", () => {
+    const long = { ...site.procedures[0]!, description: "A long description.\n\nWith a second paragraph." };
+    const many = Array.from({ length: 9 }, (_, i) => ({ ...long, name: `Treatment ${i + 1}` }));
+    const html = render({ ...site, procedures: many });
+    expect(html).toContain("Treatment 7");
+    expect(html).not.toContain("Treatment 8"); // folded until "Show all"
+    expect(html).toContain("Show all 9 treatments");
+    expect(html).toContain("whitespace-pre-line"); // paragraphs kept
   });
 
   it("gives departments sensible icons", () => {

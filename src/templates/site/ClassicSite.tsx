@@ -1,3 +1,4 @@
+import { ReadMore } from "@/components/public/ReadMore";
 import { Fragment } from "react";
 import Image from "next/image";
 import {
@@ -36,7 +37,7 @@ import { getTheme, sectionLabel, sectionsFor, themeCssVars, type SiteSection } f
  * visiting hours. Every section hides itself
  * when empty.
  *
- * Presentation only: H1, intro, breadcrumbs, quick facts and JSON-LD come from
+ * Presentation only: H1, intro, quick facts and JSON-LD come from
  * the shared wrapper. NMC: no ratings, reviews, testimonials or before/after.
  */
 
@@ -261,7 +262,7 @@ export function ClassicSite({ site: s, seo }: SiteTemplateProps) {
                       </div>
                       <div className="p-5">
                         <h3 className={cn("font-display text-xl font-semibold", T.primaryText)}>{p.name}</h3>
-                        <p className="mt-2 text-[15px] leading-relaxed text-body/85">{p.description}</p>
+                        <ReadMore text={p.description} className="mt-2 text-[15px] leading-relaxed text-body/85" buttonClassName={T.primaryText} />
                       </div>
                     </li>
                   ))}
@@ -485,7 +486,6 @@ export function ClassicSite({ site: s, seo }: SiteTemplateProps) {
       <main>
         <section className={cn("relative overflow-hidden px-4 pb-16 pt-8 sm:px-6 sm:pt-10 lg:pb-20", T.softBg)}>
           <div className="relative mx-auto max-w-content space-y-6">
-            {seo.breadcrumbs}
             <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16">
               <div className="min-w-0 space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
