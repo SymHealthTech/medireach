@@ -6,7 +6,8 @@ import { Field, NativeSelect } from "@/components/admin/form/fields";
 import { DesignPicker } from "@/components/intake/DesignPickers";
 import { Group } from "@/components/admin/doctor-editor/shared";
 import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, hospitalTypeFor } from "@/lib/intake/form";
-import { getTheme, isThemeKey, type ThemeKey } from "@/themes/specialty";
+import { clinicDesignByValue, siteDesignValue } from "@/templates/site-designs";
+import { getTheme, isThemeKey } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
 
 // The same picker as the website forms and the homepage (Get started → Clinic / Hospital).
@@ -20,8 +21,17 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
   const theme = getTheme(f.themeKey, kind);
   const layouts = options.templates.filter((t) => t.type === kind && t.status === "ready");
 
-  const formDesign = hints?.websiteDesign && isThemeKey(hints.websiteDesign) ? getTheme(hints.websiteDesign, kind).name : undefined;
-  const canUseForm = formDesign && hints?.websiteDesign !== f.themeKey;
+  const formClinicDesign = kind === "clinic" ? clinicDesignByValue(hints?.websiteDesign) : undefined;
+  const formDesign = formClinicDesign?.name ?? (hints?.websiteDesign && isThemeKey(hints.websiteDesign) ? getTheme(hints.websiteDesign, kind).name : undefined);
+  const current = siteDesignValue(kind, f.siteTemplateId, f.themeKey);
+  const canUseForm = formDesign && hints?.websiteDesign !== current;
+  const chosenDesign = kind === "clinic" ? clinicDesignByValue(current) : undefined;
+  /** A specialty design is the Classic layout in its colours; a clinic design is its own layout. */
+  const pick = (v: string) => {
+    const own = kind === "clinic" ? clinicDesignByValue(v) : undefined;
+    if (own) set({ siteTemplateId: own.key });
+    else if (isThemeKey(v)) set({ themeKey: v, ...(chosenDesign ? { siteTemplateId: "classic" } : {}) });
+  };
 
   return (
     <fieldset disabled={readOnly} className="min-w-0 space-y-5">
@@ -40,7 +50,7 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
               size="sm"
               variant="outline"
               className="shrink-0"
-              onClick={() => set({ themeKey: hints.websiteDesign as ThemeKey })}
+              onClick={() => pick(hints.websiteDesign!)}
             >
               Use their choice
             </Button>
@@ -55,15 +65,15 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
         <DesignPicker
           id="themeKey"
           field={website}
-          value={f.themeKey}
+          value={current}
           // The picker opens on the type: the clinic's or hospital's category.
           context={{ [DESIGN_TYPE_FIELD[kind]]: kind === "clinic" ? (category?.slug ?? "") : hospitalTypeFor(category?.slug ?? "") }}
-          onChange={(v) => v && isThemeKey(v) && set({ themeKey: v })}
+          onChange={(v) => v && pick(v)}
           undecided={false}
         />
         <p className="text-sm text-muted-foreground">
-          Chosen: <strong className="text-ink">{theme.name}</strong>
-          {category && category.defaultThemeKey === f.themeKey && " (the design for this type)"}
+          Chosen: <strong className="text-ink">{chosenDesign?.name ?? theme.name}</strong>
+          {!chosenDesign && category && category.defaultThemeKey === f.themeKey && " (the design for this type)"}
         </p>
         {layouts.length > 1 ? (
           <Field label="Layout" htmlFor="siteTemplateId">
@@ -86,7 +96,7 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
       <p className="flex items-start gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-body">
         <IdCard className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />
         <span>
-          The digital visiting card comes with the website design (<strong className="text-ink">{theme.name}</strong>): same colours, with Call, WhatsApp,
+          The digital visiting card comes with the website design (<strong className="text-ink">{chosenDesign?.name ?? theme.name}</strong>): same colours, with Call, WhatsApp,
           Directions and Website buttons. The card page, WhatsApp image and PDFs all follow it.
         </span>
       </p>

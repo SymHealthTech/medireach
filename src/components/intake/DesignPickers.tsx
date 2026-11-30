@@ -7,6 +7,7 @@ import { ThemeMiniPreview } from "@/components/public/ThemeMiniPreview";
 import { cn } from "@/lib/cn";
 import type { IntakeKind } from "@/lib/constants";
 import { DESIGN_GROUPS, DESIGN_OPTIONS, DESIGN_TYPE_FIELD, NOT_SURE, type DesignGroup, type FieldDef } from "@/lib/intake/form";
+import { designPreviewTheme } from "@/templates/site-designs";
 import { BrandLoader } from "@/components/loading/BrandLoader";
 import { THEME_ICONS } from "@/themes/icons";
 import { getTheme } from "@/themes/specialty";
@@ -406,7 +407,7 @@ function TypedDesignPicker({
                 key={d.value}
                 name={d.label}
                 sub={d.ready ? d.sub : "Coming soon"}
-                preview={d.ready ? <ThemeMiniPreview theme={getTheme(d.value, kind)} /> : <ComingSoonPreview themeKey={group.themeKey} kind={kind} />}
+                preview={d.ready ? <ThemeMiniPreview theme={designPreviewTheme(d.value, kind)} /> : <ComingSoonPreview themeKey={group.themeKey} kind={kind} />}
                 selected={d.ready && value === d.value}
                 disabled={!d.ready}
                 onView={d.ready ? () => setViewing(d.value) : undefined}

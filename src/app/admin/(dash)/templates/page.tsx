@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { KindTabs, type ProductKind } from "@/components/admin/KindTabs";
 import { rolesFor } from "@/components/admin/nav";
 import { ThemeMiniPreview } from "@/components/public/ThemeMiniPreview";
+import { designPreviewTheme } from "@/templates/site-designs";
 import { requireAdminPage } from "@/lib/auth/admin";
 import type { SiteTemplateType } from "@/lib/constants";
 import { connectToDatabase } from "@/lib/db";
@@ -138,7 +139,7 @@ export default async function DesignsAdminPage({ searchParams }: { searchParams:
                   {g.designs.map((d) => (
                     <li key={d.value} className="min-w-0 space-y-1">
                       <div className={d.ready ? "" : "opacity-40 grayscale"}>
-                        <ThemeMiniPreview theme={getTheme(d.ready ? d.value : g.themeKey, kind)} />
+                        <ThemeMiniPreview theme={d.ready ? designPreviewTheme(d.value, kind) : getTheme(g.themeKey, kind)} />
                       </div>
                       <p className="truncate text-xs font-medium text-ink">{d.label}</p>
                       {d.ready ? (

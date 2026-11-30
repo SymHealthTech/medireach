@@ -30,6 +30,7 @@ import {
 } from "@/lib/intake/form";
 import { parseQualificationLine } from "@/lib/intake/hints";
 import { ROWS } from "@/lib/intake/rows";
+import { clinicDesignByValue } from "@/templates/site-designs";
 import { ensureMasterLists, findOrCreateMaster } from "@/lib/masters/server";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { parseTimingsText } from "@/lib/timings";
@@ -468,6 +469,8 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     name,
     ...(category ? { categoryId: category._id, themeKey: category.defaultThemeKey } : {}),
     ...(isThemeKey(str(d.websiteDesign)) ? { themeKey: str(d.websiteDesign) } : {}),
+    // A general clinic design (e.g. Bright Care) is a layout; the theme stays the type's specialty design.
+    ...(kind === "clinic" && clinicDesignByValue(str(d.websiteDesign)) ? { siteTemplateId: clinicDesignByValue(str(d.websiteDesign))!.key } : {}),
     logo: image(intake.photos?.logo, `${name} logo`),
     coverPhoto: image(intake.photos?.cover, name),
     tagline: str(d.tagline).slice(0, 200) || undefined,
