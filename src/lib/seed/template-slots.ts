@@ -22,6 +22,7 @@ const BUILT: { type: SiteTemplateType; key: TemplateKey; name: string; oldNames:
   { type: "clinic", key: "t2", name: "Bright Care", oldNames: ["Bold Photo"] },
   { type: "clinic", key: "t3", name: "Fresh Wellness", oldNames: ["Calm Minimal"] },
   { type: "clinic", key: "t4", name: "Emerald Care", oldNames: ["Heritage"] },
+  { type: "hospital", key: "t2", name: "Prime Care", oldNames: ["Hospital Design 2"] },
 ];
 
 export interface SlotChange {

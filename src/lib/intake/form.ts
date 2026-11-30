@@ -5,7 +5,7 @@ import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import type { SuggestKey } from "@/lib/suggestions";
 import type { RowsKind } from "./rows";
 import { DEFAULT_HOSPITAL_THEME, SPECIALTY_THEMES, type ThemeIconKey } from "@/themes/specialty";
-import { CLINIC_DESIGNS } from "@/templates/site-designs";
+import { CLINIC_DESIGNS, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
 
 /**
  * Self-filled website forms ("Get started" → Doctor / Clinic / Hospital).
@@ -277,7 +277,10 @@ export const DESIGN_OPTIONS: Record<IntakeKind, readonly { value: string; label:
     ...CLINIC_DESIGNS.filter((d) => d.ready && d.sample).map((d) => ({ value: d.value, label: d.name, ready: true, sampleHref: `/sample/clinic/${d.sample}` })),
     ...[...SPECIALTY_THEMES].sort((a, b) => Number(b.kind === "clinic") - Number(a.kind === "clinic")).map((t) => ({ value: t.key, label: t.name, ready: true, sampleHref: `/designs/${t.key}` })),
   ],
-  hospital: [...SPECIALTY_THEMES].sort((a, b) => Number(b.kind === "hospital") - Number(a.kind === "hospital")).map((t) => ({ value: t.key, label: t.name, ready: true, sampleHref: `/designs/${t.key}` })),
+  hospital: [
+    ...HOSPITAL_DESIGNS.filter((d) => d.ready && d.sample).map((d) => ({ value: d.value, label: d.name, ready: true, sampleHref: `/sample/hospital/${d.sample}` })),
+    ...[...SPECIALTY_THEMES].sort((a, b) => Number(b.kind === "hospital") - Number(a.kind === "hospital")).map((t) => ({ value: t.key, label: t.name, ready: true, sampleHref: `/designs/${t.key}` })),
+  ],
 };
 
 export const HEALTH_TIPS_CHOICES = [
@@ -550,7 +553,7 @@ export interface DesignGroup {
   designs: DesignChoice[];
 }
 
-const designGroup = (value: string, label: string, icon: ThemeIconKey, built: string[], previewTheme = built[0]!): DesignGroup => ({
+const designGroup = (value: string, label: string, icon: ThemeIconKey, built: string[], previewTheme = built[0]!, kind: "clinic" | "hospital" = "clinic"): DesignGroup => ({
   value,
   label,
   icon,
@@ -558,11 +561,11 @@ const designGroup = (value: string, label: string, icon: ThemeIconKey, built: st
   designs: Array.from({ length: DESIGNS_PER_TYPE }, (_, i): DesignChoice => {
     const key = built[i];
     const theme = SPECIALTY_THEMES.find((t) => t.key === key);
-    const own = CLINIC_DESIGNS.find((d) => d.ready && d.value === key);
+    const own = SITE_DESIGNS[kind].find((d) => d.ready && d.value === key);
     return theme
       ? { value: theme.key, label: `Design ${i + 1}`, sub: theme.name, ready: true, sampleHref: `/designs/${theme.key}` }
       : own?.sample
-        ? { value: own.value, label: `Design ${i + 1}`, sub: own.name, ready: true, sampleHref: `/sample/clinic/${own.sample}` }
+        ? { value: own.value, label: `Design ${i + 1}`, sub: own.name, ready: true, sampleHref: `/sample/${kind}/${own.sample}` }
         : { value: `${value}:${i + 1}`, label: `Design ${i + 1}`, ready: false, sampleHref: "" };
   }),
 });
@@ -572,8 +575,8 @@ const designGroup = (value: string, label: string, icon: ThemeIconKey, built: st
  * (templates/site-designs.ts, in that order), which replace its specialty
  * design; types without them keep their specialty design.
  */
-const clinicBuilt = (slug: string, themeKey: string) => {
-  const own = CLINIC_DESIGNS.filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value);
+const clinicBuilt = (slug: string, themeKey: string, kind: "clinic" | "hospital" = "clinic") => {
+  const own = SITE_DESIGNS[kind].filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value);
   return own.length ? own : [themeKey];
 };
 
@@ -585,7 +588,9 @@ const clinicBuilt = (slug: string, themeKey: string) => {
  */
 export const DESIGN_GROUPS: Record<"clinic" | "hospital", DesignGroup[]> = {
   clinic: SEED_CLINIC_CATEGORIES.filter((c) => c.kind === "clinic").map((c) => designGroup(c.slug, c.name, c.icon, clinicBuilt(c.slug, c.defaultThemeKey), c.defaultThemeKey)),
-  hospital: HOSPITAL_TYPES.filter((t) => t.value !== "other").map((t) => designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", [DEFAULT_HOSPITAL_THEME])),
+  hospital: HOSPITAL_TYPES.filter((t) => t.value !== "other").map((t) =>
+    designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", clinicBuilt(t.value, DEFAULT_HOSPITAL_THEME, "hospital"), DEFAULT_HOSPITAL_THEME, "hospital"),
+  ),
 };
 
 /** The form field holding the clinic or hospital type (the design picker opens on it). */

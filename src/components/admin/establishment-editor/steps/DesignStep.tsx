@@ -6,7 +6,7 @@ import { Field, NativeSelect } from "@/components/admin/form/fields";
 import { DesignPicker } from "@/components/intake/DesignPickers";
 import { Group } from "@/components/admin/doctor-editor/shared";
 import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, hospitalTypeFor } from "@/lib/intake/form";
-import { clinicDesignByValue, siteDesignValue } from "@/templates/site-designs";
+import { siteDesignByValue, siteDesignValue } from "@/templates/site-designs";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
 
@@ -21,14 +21,14 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
   const theme = getTheme(f.themeKey, kind);
   const layouts = options.templates.filter((t) => t.type === kind && t.status === "ready");
 
-  const formClinicDesign = kind === "clinic" ? clinicDesignByValue(hints?.websiteDesign) : undefined;
+  const formClinicDesign = siteDesignByValue(kind, hints?.websiteDesign);
   const formDesign = formClinicDesign?.name ?? (hints?.websiteDesign && isThemeKey(hints.websiteDesign) ? getTheme(hints.websiteDesign, kind).name : undefined);
   const current = siteDesignValue(kind, f.siteTemplateId, f.themeKey);
   const canUseForm = formDesign && hints?.websiteDesign !== current;
-  const chosenDesign = kind === "clinic" ? clinicDesignByValue(current) : undefined;
+  const chosenDesign = siteDesignByValue(kind, current);
   /** A specialty design is the Classic layout in its colours; a clinic design is its own layout. */
   const pick = (v: string) => {
-    const own = kind === "clinic" ? clinicDesignByValue(v) : undefined;
+    const own = siteDesignByValue(kind, v);
     if (own) set({ siteTemplateId: own.key });
     else if (isThemeKey(v)) set({ themeKey: v, ...(chosenDesign ? { siteTemplateId: "classic" } : {}) });
   };

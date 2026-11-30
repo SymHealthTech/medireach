@@ -1,9 +1,9 @@
 import { getTheme, type SpecialtyTheme, type ThemePalette } from "@/themes/specialty";
 
 /**
- * Clinic website designs with their own colours (not the specialty theme's).
- * `key` is the clinic layout slot (siteTemplateId); `sample` the demo clinic
- * at /sample/clinic/{sample}. The visiting card of a site in one of these
+ * Clinic and hospital website designs with their own colours (not the
+ * specialty theme's). `key` is the layout slot (siteTemplateId); `sample` the
+ * demo site at /sample/{clinic|hospital}/{sample}. The visiting card of a site in one of these
  * designs uses `palette` (templates/card/classic/site.tsx). The order here is
  * the order in the pickers and on the demo switcher (Design 1, 2, 3).
  */
@@ -13,7 +13,7 @@ export interface SiteDesign {
   ready: boolean;
   /** Value stored as `websiteDesign` by the design pickers (Get started, Designs page, editors). */
   value: string;
-  /** Clinic types (category slugs) whose picker offers it; there they replace the type's specialty design. */
+  /** Types whose picker offers it (clinic category slugs, hospital type values); there they replace the type's specialty design. */
   types: string[];
   sample?: string;
   colours?: string;
@@ -58,21 +58,46 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
   },
 ];
 
+/**
+ * Hospital designs. Offered for every hospital type, in place of the Small
+ * hospital specialty design.
+ */
+export const HOSPITAL_DESIGNS: readonly SiteDesign[] = [
+  {
+    key: "t2",
+    name: "Prime Care",
+    ready: true,
+    value: "prime-care",
+    types: ["multispecialty", "general", "maternity", "children", "orthopaedic", "surgical", "eye", "ent", "other"],
+    sample: "jeevandeep-hospital",
+    colours: "Deep navy and steel blue with fresh green; red only for emergency",
+    swatches: ["#0D2F45", "#1A6496", "#1E9E6A"],
+    palette: { primary: "#0D2F45", accent: "#3DD68C", soft: "#EEF5FA" },
+  },
+  { key: "t3", name: "Hospital design 2", ready: false, value: "hospital-design-2", types: [] },
+  { key: "t4", name: "Hospital design 3", ready: false, value: "hospital-design-3", types: [] },
+];
+
+export const SITE_DESIGNS: Record<"clinic" | "hospital", readonly SiteDesign[]> = { clinic: CLINIC_DESIGNS, hospital: HOSPITAL_DESIGNS };
+
+/** A built design of this kind by its picker value ("bright-care", "prime-care"). */
+export const siteDesignByValue = (kind: "clinic" | "hospital", value: unknown): SiteDesign | undefined => SITE_DESIGNS[kind].find((d) => d.ready && d.value === value);
+
 /** A built clinic design by its picker value ("bright-care"). */
-export const clinicDesignByValue = (value: unknown): SiteDesign | undefined => CLINIC_DESIGNS.find((d) => d.ready && d.value === value);
+export const clinicDesignByValue = (value: unknown): SiteDesign | undefined => siteDesignByValue("clinic", value);
 
-/** The picker value of a site's design: its clinic design when it has one, else its specialty theme. */
+/** The picker value of a site's design: its own design when it has one, else its specialty theme. */
 export const siteDesignValue = (kind: "clinic" | "hospital", siteTemplateId: string, themeKey: string): string =>
-  (kind === "clinic" && CLINIC_DESIGNS.find((d) => d.ready && d.key === siteTemplateId)?.value) || themeKey;
+  SITE_DESIGNS[kind].find((d) => d.ready && d.key === siteTemplateId)?.value || themeKey;
 
-/** Theme-shaped stand-in for small previews: a clinic design's own name and colours, else the specialty theme. */
+/** Theme-shaped stand-in for small previews: a design's own name and colours, else the specialty theme. */
 export function designPreviewTheme(value: string, kind: "clinic" | "hospital"): SpecialtyTheme {
-  const d = clinicDesignByValue(value);
-  const base = getTheme(d ? "general-opd" : value, kind);
+  const d = siteDesignByValue(kind, value);
+  const base = getTheme(d ? (kind === "hospital" ? "small-hospital" : "general-opd") : value, kind);
   return d?.palette ? { ...base, name: d.name, palette: { ...d.palette, primary: d.swatches?.[0] ?? d.palette.primary, accent: d.swatches?.[2] ?? d.palette.accent } } : base;
 }
 
 /** The design's own palette for a site, when its layout is one of these designs. */
 export function siteDesignPalette(kind: "clinic" | "hospital", siteTemplateId: string): ThemePalette | undefined {
-  return kind === "clinic" ? CLINIC_DESIGNS.find((d) => d.key === siteTemplateId && d.ready)?.palette : undefined;
+  return SITE_DESIGNS[kind].find((d) => d.key === siteTemplateId && d.ready)?.palette;
 }

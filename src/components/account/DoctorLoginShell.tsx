@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { CalendarCheck, IdCard, ImageIcon, Newspaper, Stethoscope, UserRound } from "lucide-react";
+import { BedDouble, Building2, CalendarCheck, IdCard, ImageIcon, Newspaper, Stethoscope, UserRound } from "lucide-react";
 
 const WHAT = {
   doctor: [
@@ -14,6 +14,13 @@ const WHAT = {
     { icon: ImageIcon, text: "Change your logo and clinic photos" },
     { icon: IdCard, text: "Share your digital visiting card" },
   ],
+  hospital: [
+    { icon: CalendarCheck, text: "See appointment requests, by doctor" },
+    { icon: Building2, text: "Update departments and their doctors" },
+    { icon: BedDouble, text: "Keep beds, OPD and visiting hours current" },
+    { icon: ImageIcon, text: "Show treatments, facilities and photos" },
+    { icon: IdCard, text: "Share the hospital's digital visiting card" },
+  ],
 };
 
 /**
@@ -27,17 +34,21 @@ export function DoctorLoginShell({
   children,
   footer,
   audience = "doctor",
+  photo,
 }: {
   doctor?: { name: string; specialty?: string; photo?: string; siteUrl?: string };
   children: React.ReactNode;
   footer?: React.ReactNode;
-  audience?: "doctor" | "site";
+  audience?: "doctor" | "site" | "hospital";
+  /** Background photo of the left panel (a clinic's or hospital's own); a clinic photo by default. */
+  photo?: string;
 }) {
-  const fit = audience === "site" ? "object-cover bg-white" : "object-cover object-top";
+  const fit = audience === "doctor" ? "object-cover object-top" : "object-cover bg-white";
+  const hospital = audience === "hospital";
   return (
     <main className="grid min-h-dvh bg-paper lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden overflow-hidden lg:block">
-        <Image src="/templates/clinic-modern/hero-2.jpg" alt="" fill priority sizes="55vw" className="object-cover" />
+        <Image src={photo ?? "/templates/clinic-modern/hero-2.jpg"} alt="" fill priority sizes="55vw" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-[#0b2545]/95 via-[#0b2545]/85 to-[#0f766e]/80" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           {doctor ? (
@@ -56,8 +67,8 @@ export function DoctorLoginShell({
             <span />
           )}
           <div>
-            <p className="max-w-md text-[40px] font-extrabold leading-[1.1] tracking-tight">Your website, in your hands.</p>
-            <p className="mt-3 max-w-md text-white/75">Log in to your website dashboard.</p>
+            <p className="max-w-md text-[40px] font-extrabold leading-[1.1] tracking-tight">{hospital ? "Your hospital's website, in your hands." : "Your website, in your hands."}</p>
+            <p className="mt-3 max-w-md text-white/75">{hospital ? "Log in to the hospital's website dashboard." : "Log in to your website dashboard."}</p>
             <ul className="mt-10 space-y-4">
               {WHAT[audience].map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-3">

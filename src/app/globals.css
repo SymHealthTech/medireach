@@ -819,8 +819,79 @@
 /* Drop cap for the first paragraph of the About text. */
 .ec-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-size: 3.6em; line-height: .85; padding: .08em .12em 0 0; color: var(--color-ec-emerald); font-weight: 600; }
 
+/* ---------------------------------------------------------------------------
+   Hospital design — Prime Care (templates/hospital/t2): deep navy and steel
+   blue with fresh green for booking; red only for emergency. Reuses Bright
+   Care's interactive parts, re-coloured by .pc-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-pc-navy: #0d2f45;
+  --color-pc-navy-2: #123e5a;
+  --color-pc-deep: #08202f;
+  --color-pc-blue: #1a6496;
+  --color-pc-blue-2: #14527c;
+  --color-pc-sky: #e3eff8;
+  --color-pc-ice: #f4f8fb;
+  --color-pc-green: #1e9e6a;
+  --color-pc-green-2: #178257;
+  --color-pc-mint: #ddf3e9;
+  --color-pc-red: #d93636;
+  --color-pc-red-2: #b92828;
+  --color-pc-red-soft: #fdecec;
+  --color-pc-text: #142433;
+  --color-pc-muted: #5b6b7a;
+  --color-pc-line: #dce6ee;
+  --shadow-pc: 0 1px 2px rgb(13 47 69 / 0.05), 0 12px 30px -14px rgb(13 47 69 / 0.22);
+  --shadow-pc-lg: 0 2px 6px rgb(13 47 69 / 0.06), 0 30px 60px -26px rgb(13 47 69 / 0.45);
+}
+.pc-theme {
+  --color-bc-navy: #0d2f45;
+  --color-bc-navy-2: #123e5a;
+  --color-bc-blue: #1a6496;
+  --color-bc-blue-2: #14527c;
+  --color-bc-sky: #e3eff8;
+  --color-bc-ice: #f4f8fb;
+  --color-bc-coral: #1e9e6a;
+  --color-bc-coral-2: #178257;
+  --color-bc-coral-soft: #ddf3e9;
+  --color-bc-mint: #1e9e6a;
+  --color-bc-mint-soft: #ddf3e9;
+  --color-bc-sun: #f2b43c;
+  --color-bc-text: #142433;
+  --color-bc-muted: #5b6b7a;
+  --color-bc-line: #dce6ee;
+  --shadow-bc: 0 1px 2px rgb(13 47 69 / 0.05), 0 12px 30px -14px rgb(13 47 69 / 0.22);
+  --shadow-bc-lg: 0 2px 6px rgb(13 47 69 / 0.06), 0 30px 60px -26px rgb(13 47 69 / 0.45);
+}
+/* Hero carousel: each photo wipes in from the right and settles from a slow zoom. */
+.pc-slide { clip-path: inset(0 0 0 100%); transition: clip-path 1200ms cubic-bezier(.75,0,.2,1); z-index: 0; }
+.pc-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.pc-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.pc-slide img { transform: scale(1.1); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.pc-slide[data-active="true"] img { transform: scale(1); }
+/* Heading underline: a short green bar that grows as the title appears. */
+.cm-armed .pc-bar { transform: scaleX(0); transform-origin: left; transition: transform 800ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed [data-shown] .pc-bar, .cm-armed .pc-bar[data-shown] { transform: scaleX(1); }
+/* Emergency dot: a soft red pulse. */
+@keyframes pc-pulse { 0% { box-shadow: 0 0 0 0 rgb(217 54 54 / 0.6); } 70% { box-shadow: 0 0 0 10px rgb(217 54 54 / 0); } 100% { box-shadow: 0 0 0 0 rgb(217 54 54 / 0); } }
+.pc-pulse { animation: pc-pulse 1.8s ease-out infinite; }
+/* Panels that swap in the departments and treatments viewers. */
+@keyframes pc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pc-in { animation: pc-in 500ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pc-fade { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.pc-fade { animation: pc-fade 700ms cubic-bezier(.2,.7,.2,1) both; }
+/* Doctor cards: the photo lifts and the booking strip slides up on hover. */
+.pc-doc img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.pc-doc:hover img { transform: scale(1.05); }
+/* Insurers: a slow marquee that pauses on hover. */
+@keyframes pc-marquee { to { transform: translateX(-50%); } }
+.pc-marquee { animation: pc-marquee 40s linear infinite; }
+.pc-marquee-wrap:hover .pc-marquee { animation-play-state: paused; }
+.pc-noscroll::-webkit-scrollbar { display: none; }
+.pc-noscroll { scrollbar-width: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

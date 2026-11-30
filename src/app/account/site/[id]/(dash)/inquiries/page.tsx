@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { InquiryList, type InquiryRow } from "@/components/account/InquiryList";
 import { InquiryStatusTabs, statusFilter } from "@/components/account/InquiryStatusTabs";
 import { requireAccountPage } from "@/lib/auth/doctor";
@@ -39,10 +37,7 @@ export default async function SiteInquiriesPage({ params, searchParams }: { para
   }));
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 pb-24 pt-8 sm:px-6">
-      <Link href="/account" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-ink hover:text-lagoon">
-        <ArrowLeft className="size-4" /> My account
-      </Link>
+    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Appointment requests</h1>
         <p className="mt-1 text-body">

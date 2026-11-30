@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarClock, Clock, ExternalLink, IdCard, ImageIcon, MapPin, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
+import { CalendarCheck, CalendarClock, LayoutDashboard, Clock, ExternalLink, IdCard, ImageIcon, MapPin, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
 import { ChangeRequestForm } from "@/components/account/ChangeRequestForm";
+import { LogoutButton } from "@/components/account/LogoutButton";
+import { LogoWordmark } from "@/components/brand/Logo";
 import { DoctorOverview } from "@/components/account/DoctorOverview";
 import { UidBadge } from "@/components/account/UidBadge";
 import { requireAccountPage, type CurrentAccount } from "@/lib/auth/doctor";
@@ -60,7 +62,7 @@ export default async function AccountPage() {
   const settings = await getSettings();
   const what = [me.doctor ? "your website" : "", me.sites.length ? (me.sites.length === 1 ? "your site" : "your sites") : ""].filter(Boolean).join(" and ");
 
-  return (
+  const page = (
     <main className={me.doctor ? "max-w-3xl space-y-6 pb-24 pt-6 lg:pt-0" : "mx-auto max-w-3xl space-y-6 px-4 pb-24 pt-8 sm:px-6 sm:pt-12"}>
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Hello, {me.name}</h1>
@@ -70,6 +72,20 @@ export default async function AccountPage() {
       {me.doctor && <DoctorSections me={me} prices={settings.prices} updatePrice={settings.prices.updatePrice} />}
       {me.sites.length > 0 && <SiteSections me={me} prices={settings.prices} />}
     </main>
+  );
+  if (me.doctor) return page;
+  return (
+    <>
+      <header className="border-b border-line bg-paper">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" aria-label="MediReach home">
+            <LogoWordmark className="text-xl" />
+          </Link>
+          <LogoutButton />
+        </div>
+      </header>
+      {page}
+    </>
   );
 }
 
@@ -245,7 +261,10 @@ async function SiteSections({ me, prices }: { me: CurrentAccount; prices: Parame
             )}
             <div className="flex flex-wrap gap-2">
               <Link href={`/account/site/${s._id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-ink px-4 text-sm font-semibold text-paper hover:bg-ink-700">
-                <PencilLine className="size-4" strokeWidth={1.9} /> Update website
+                <LayoutDashboard className="size-4" strokeWidth={1.9} /> Open dashboard
+              </Link>
+              <Link href={`/account/site/${s._id}/website`} className={btn}>
+                <PencilLine className="size-4" strokeWidth={1.75} /> Update website
               </Link>
               <Link href={`/account/site/${s._id}/inquiries`} className={btn}>
                 <CalendarCheck className="size-4" strokeWidth={1.75} /> Appointment requests

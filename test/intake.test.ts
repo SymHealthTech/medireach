@@ -695,6 +695,17 @@ describe("creating the website draft", () => {
     ]);
   });
 
+  it("hospital import: the Prime Care design sets the hospital layout", async () => {
+    const data = { ...emptyIntakeData("hospital"), name: "Prime Test Hospital", hospitalType: "multispecialty", websiteDesign: "prime-care" };
+    const r = await saveIntake({ kind: "hospital", email: "prime@example.com", data, photos: {} }, "prime@example.com");
+    expect(r.ok).toBe(true);
+    const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
+    const e = await Establishment.findById(made.id).lean();
+    expect(e!.kind).toBe("hospital");
+    expect(e!.siteTemplateId).toBe("t2");
+    expect(e!.themeKey).toBe("small-hospital");
+  });
+
   it("hospital import: OPD hours go in the appointment note when open 24×7, and types added later get their category", async () => {
     await ClinicCategory.create({ name: "Cancer Hospital", plural: "Cancer Hospitals", slug: "cancer-hospital", kind: "hospital", defaultThemeKey: "small-hospital", icon: "hospital" });
     const data = { ...emptyIntakeData("hospital"), name: "Open All Day Hospital", hospitalType: "cancer-hospital", is24x7: true, timings: "Mon–Sat: 9 am – 1 pm\nSunday: closed", appointmentNote: "Call ahead." };

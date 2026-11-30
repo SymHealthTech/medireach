@@ -243,7 +243,8 @@ export const SEED_TEMPLATE_SLOTS = {
   // Clinic designs with their own colours: slot 3 Fresh Wellness, slot 2 Bright Care, slot 4 Emerald Care (pickers: Design 1, 2, 3).
   clinic: ["Classic", "Bright Care", "Fresh Wellness", "Emerald Care", "Multi-doctor Grid"],
   // DESIGN_BRIEF.md §11: hospital slots 2–5 are reserved without names yet.
-  hospital: ["Classic", "Hospital Design 2", "Hospital Design 3", "Hospital Design 4", "Hospital Design 5"],
+  // Hospital slot 2 is hospital design 1 (Prime Care).
+  hospital: ["Classic", "Prime Care", "Hospital Design 3", "Hospital Design 4", "Hospital Design 5"],
 } as const;
 
 /**

@@ -7,11 +7,12 @@ import type { EstablishmentEditorOptions } from "@/lib/establishments/options";
 import { mapEmbedUrl } from "@/lib/maps";
 import { absUrl, subdomainUrl } from "@/lib/site";
 import { slugify } from "@/lib/slug";
-import { CLINIC_DESIGNS } from "@/templates/site-designs";
+import { SITE_DESIGNS } from "@/templates/site-designs";
 import type { PublicEstablishment } from "@/templates/types";
 import { SANJEEVANI_CLINIC } from "./sanjeevani-clinic";
 import { SWASTHYA_CLINIC } from "./swasthya-clinic";
 import { GOYAL_CLINIC } from "./goyal-clinic";
+import { JEEVANDEEP_HOSPITAL } from "./jeevandeep-hospital";
 import type { DemoClinic } from "./types";
 
 export type { DemoClinic } from "./types";
@@ -24,15 +25,28 @@ export type { DemoClinic } from "./types";
  * under public/demo/{key}/, list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, JEEVANDEEP_HOSPITAL];
 
 export const demoClinic = (key: string) => DEMO_CLINICS.find((c) => c.key === key);
 
+/** "clinic" or "hospital". */
+export const demoKind = (c: DemoClinic): "clinic" | "hospital" => c.kind ?? "clinic";
+
+/** Where a demo site lives: /sample/clinic/{key} or /sample/hospital/{key}. */
+export const demoBase = (c: DemoClinic) => `/sample/${demoKind(c)}/${c.key}`;
+
+/** "Clinic" / "Hospital", for labels. */
+export const demoNoun = (c: DemoClinic) => (demoKind(c) === "hospital" ? "Hospital" : "Clinic");
+
 /** The demo clinic's website UID (shown in its demo dashboard). */
-export const demoClinicUid = (c: DemoClinic) => `MRC-${String(100001 + DEMO_CLINICS.indexOf(c)).padStart(6, "0")}`;
+export const demoClinicUid = (c: DemoClinic) => `${demoKind(c) === "hospital" ? "MRH" : "MRC"}-${String(100001 + DEMO_CLINICS.filter((x) => demoKind(x) === demoKind(c)).indexOf(c)).padStart(6, "0")}`;
 
 /** Dummy login shown on the demo login page. */
 export const DEMO_CLINIC_LOGIN = { email: "clinic@demo.medireach.co.in", password: "Demo@1234" } as const;
+export const DEMO_HOSPITAL_LOGIN = { email: "hospital@demo.medireach.co.in", password: "Demo@1234" } as const;
+
+/** The demo login shown on a demo site's login page. */
+export const demoLogin = (c: DemoClinic) => (demoKind(c) === "hospital" ? DEMO_HOSPITAL_LOGIN : DEMO_CLINIC_LOGIN);
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const digits = (p: string) => `91${p}`;
@@ -41,16 +55,18 @@ function toPublic(c: DemoClinic): PublicEstablishment {
   const a = c.address;
   const fullAddress = [a.line1, a.line2, a.area.name, `${a.city.name} ${a.pincode}`, a.city.state].filter(Boolean).join(", ");
   const site = subdomainUrl(c.subdomain);
+  const base = demoBase(c);
+  const doctors = c.doctors.map((d) => ({ ...d }));
   return {
     id: `demo-site-${c.key}`,
-    kind: "clinic",
+    kind: demoKind(c),
     citySlug: a.city.slug,
     slug: c.key,
-    url: absUrl(`/sample/clinic/${c.key}`),
+    url: absUrl(base),
     websiteUrl: site,
     shareUrl: site,
-    cardUrl: `/sample/clinic/${c.key}/card`,
-    loginUrl: `/sample/clinic/${c.key}/login`,
+    cardUrl: `${base}/card`,
+    loginUrl: `${base}/login`,
     name: c.name,
     category: c.category,
     themeKey: c.themeKey,
@@ -79,18 +95,25 @@ function toPublic(c: DemoClinic): PublicEstablishment {
     phones: c.phones.map(digits),
     whatsapp: digits(c.whatsapp),
     email: c.email,
+    ...(c.emergencyPhone ? { emergencyPhone: digits(c.emergencyPhone) } : {}),
     is24x7: c.is24x7,
     timings: c.timings,
     appointmentNote: c.appointmentNote,
+    ...(c.visitingHours ? { visitingHours: c.visitingHours } : {}),
     services: c.services,
     facilities: c.facilities,
     equipment: c.equipment,
-    doctors: c.doctors.map((d) => ({ ...d })),
-    departments: [],
+    doctors,
+    departments: (c.departments ?? []).map((dep) => ({
+      name: dep.name,
+      ...(dep.description ? { description: dep.description } : {}),
+      doctors: doctors.filter((d) => dep.doctors.includes(d.name)),
+    })),
+    ...(c.beds ? { beds: c.beds } : {}),
     insurance: c.insurance,
     languages: c.languages,
     gallery: c.gallery,
-    procedures: [],
+    procedures: (c.procedures ?? []).map((p) => ({ name: p.name, description: p.description, photo: { ...p.photo, caption: p.name } })),
     links: c.links,
     siteTemplateId: c.siteTemplateId,
     seo: { noindex: true },
@@ -120,7 +143,7 @@ export function demoClinicInquiries(c: DemoClinic, now = Date.now()): InquiryRow
 
 /** The demo clinic as the owner's editor sees it (slugs stand in for database ids; nothing is saved). */
 export function demoClinicForm(c: DemoClinic): EstablishmentForm {
-  const base = emptyEstablishmentForm("clinic");
+  const base = emptyEstablishmentForm(demoKind(c));
   return {
     ...base,
     id: `demo-site-${c.key}`,
@@ -172,7 +195,19 @@ export function demoClinicForm(c: DemoClinic): EstablishmentForm {
     registration: { ...c.registration },
     awards: c.awards.map((a) => ({ title: a.title, awardingBody: a.awardingBody ?? "", year: a.year })),
     insurance: { cashless: c.insurance.cashless, providers: [...c.insurance.providers] },
-    gallery: c.gallery.map((g, i) => ({ publicId: `demo/${c.key}/gallery-${i + 1}`, url: g.url, alt: g.alt, caption: g.caption ?? "" })),
+    gallery: [
+      ...(c.procedures ?? []).map((p, i) => ({ publicId: `demo/${c.key}/procedure-${i + 1}`, url: p.photo.url, alt: p.photo.alt, caption: p.name, description: p.description })),
+      ...c.gallery.map((g, i) => ({ publicId: `demo/${c.key}/gallery-${i + 1}`, url: g.url, alt: g.alt, caption: g.caption ?? "" })),
+    ],
+    emergencyPhone: c.emergencyPhone ?? "",
+    visitingHours: c.visitingHours ?? "",
+    beds: c.beds ? { total: c.beds.total, types: c.beds.types.map((b) => ({ type: b.type, count: b.count })) } : base.beds,
+    departments: (c.departments ?? []).map((dep, i) => ({
+      key: `dep${i + 1}`,
+      name: dep.name,
+      description: dep.description ?? "",
+      doctorIds: c.doctors.flatMap((d, j) => (dep.doctors.includes(d.name) ? [`d${j + 1}`] : [])),
+    })),
     citySlug: c.address.city.slug,
     slug: c.key,
     subdomain: c.subdomain,
@@ -191,7 +226,7 @@ export function demoSiteEditorOptions(): EstablishmentEditorOptions {
         type,
         key,
         name: SEED_TEMPLATE_SLOTS[type][i]!,
-        status: key === "classic" || (type === "clinic" && CLINIC_DESIGNS.some((d) => d.key === key && d.ready)) ? "ready" : "coming_soon",
+        status: key === "classic" || SITE_DESIGNS[type].some((d) => d.key === key && d.ready) ? "ready" : "coming_soon",
       })),
     ),
     prices: { doctorAddon: 0, renewalClinic: 0, renewalHospital: 0, foundingRenewal: 0, foundingRenewalHospital: 0, clinicSetup: 0, hospitalSetup: 0 },

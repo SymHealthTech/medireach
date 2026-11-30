@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
-import Link from "next/link";
 import { AccountNav } from "@/components/account/AccountNav";
 import { LogoutButton } from "@/components/account/LogoutButton";
-import { LogoWordmark } from "@/components/brand/Logo";
 import { getCurrentAccount } from "@/lib/auth/doctor";
 import { paths } from "@/lib/site";
 import { Inquiry } from "@/models/Inquiry";
@@ -38,17 +36,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
     );
   }
 
+  // Clinic and hospital owners: the account hub draws its own header; each site's dashboard has its own.
   return (
     <div className="min-h-dvh bg-paper">
       <Toaster position="top-center" />
-      <header className="border-b border-line bg-paper">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="MediReach home">
-            <LogoWordmark className="text-xl" />
-          </Link>
-          <LogoutButton />
-        </div>
-      </header>
       {children}
     </div>
   );

@@ -20,7 +20,18 @@ function todayIST() {
  * owner's account. "Book appointment" on a doctor's card picks that doctor
  * here (`bc:pick-doctor` event). Asks for a call back, never promises a slot.
  */
-export function SiteAppointmentForm({ siteId, siteName, doctors }: { siteId: string; siteName: string; doctors: { name: string; specialty?: string }[] }) {
+export function SiteAppointmentForm({
+  siteId,
+  siteName,
+  doctors,
+  noun = "clinic",
+}: {
+  siteId: string;
+  siteName: string;
+  doctors: { name: string; specialty?: string }[];
+  /** "clinic" or "hospital", for the wording. */
+  noun?: "clinic" | "hospital";
+}) {
   const [state, action, pending] = useActionState<InquiryFormState, FormData>(sendSiteInquiryAction, {});
   const [minDate, setMinDate] = useState<string>();
   const doctorSelect = useRef<HTMLSelectElement>(null);
@@ -48,10 +59,10 @@ export function SiteAppointmentForm({ siteId, siteName, doctors }: { siteId: str
         <h3 className="mt-5 text-2xl font-extrabold text-bc-navy">Request sent</h3>
         <p className="mt-2 max-w-sm text-bc-muted">
           {state.demo
-            ? "This is a demo website, so nothing was sent. On a real site the clinic gets your request by email and in its dashboard straight away."
+            ? `This is a demo website, so nothing was sent. On a real site the ${noun} gets your request by email and in its dashboard straight away.`
             : `Thank you. ${siteName} will call you back to confirm a time.`}
         </p>
-        <p className="mt-4 text-sm text-bc-muted">For anything urgent, please call the clinic directly.</p>
+        <p className="mt-4 text-sm text-bc-muted">For anything urgent, please call the {noun} directly.</p>
       </div>
     );
   }
@@ -151,7 +162,7 @@ export function SiteAppointmentForm({ siteId, siteName, doctors }: { siteId: str
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3 text-sm text-bc-muted">
           <input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0 accent-[var(--color-bc-blue)]" {...invalid("consent")} />
-          <span>I agree that the clinic may call or message me about this request. My details are shared only with {siteName}.</span>
+          <span>I agree that the {noun} may call or message me about this request. My details are shared only with {siteName}.</span>
         </label>
         <Err k="consent" />
       </div>

@@ -25,15 +25,28 @@ const TABS = [
   { key: "design", title: "Website design", Step: DesignStep },
 ] as const satisfies readonly { key: StepKey; title: string; Step: (p: EStepProps) => React.ReactNode }[];
 
-type Tab = (typeof TABS)[number]["key"];
+export type SiteEditorTab = (typeof TABS)[number]["key"];
+type Tab = SiteEditorTab;
 
 /**
  * A clinic or hospital owner's full self-editor: every section of the team's
  * editor except the page address, business details and publishing, as tabs.
  */
-export function SiteSelfEditor({ initial, options, demo }: { initial: EstablishmentForm; options: EstablishmentEditorOptions; /** Sample dashboard: changes stay on screen only. */ demo?: boolean }) {
+export function SiteSelfEditor({
+  initial,
+  options,
+  demo,
+  initialTab,
+}: {
+  initial: EstablishmentForm;
+  options: EstablishmentEditorOptions;
+  /** Sample dashboard: changes stay on screen only. */
+  demo?: boolean;
+  /** Open on this tab (the dashboard's quick links: ?tab=doctors). */
+  initialTab?: string;
+}) {
   const [form, setForm] = useState(initial);
-  const [tab, setTab] = useState<Tab>("basics");
+  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === initialTab) ? (initialTab as Tab) : "basics");
   const [dirty, setDirty] = useState<Set<Tab>>(new Set());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
