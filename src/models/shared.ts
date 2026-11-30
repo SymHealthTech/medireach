@@ -20,7 +20,8 @@ export interface DayTimings {
   slots: TimeSlot[];
 }
 
-export type GalleryItem = ImageRef & { caption: string };
+/** `description` (clinics and hospitals): with a caption it puts the photo in "Treatments and procedures" (lib/procedures.ts). */
+export type GalleryItem = ImageRef & { caption: string; description?: string };
 
 export const imageSchema = new Schema<ImageRef>(
   {
@@ -52,6 +53,7 @@ export const galleryItemSchema = new Schema<GalleryItem>(
     publicId: { type: String, required: true },
     url: { type: String, required: true },
     caption: { type: String, default: "", trim: true },
+    description: { type: String, trim: true, maxlength: 300 },
     alt: { type: String, trim: true },
   },
   { _id: false },

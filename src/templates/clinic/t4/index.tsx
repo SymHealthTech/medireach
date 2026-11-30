@@ -121,7 +121,9 @@ function DoctorCard({ d, i }: { d: PublicSiteDoctor; i: number }) {
   );
 }
 
-export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
+export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
+  // General clinics keep one simple gallery: photos given a description join it too.
+  const s = { ...site, gallery: [...site.procedures.map((p) => p.photo), ...site.gallery], procedures: [] };
   const typeName = s.category?.name ?? (s.kind === "hospital" ? "Hospital" : "Clinic");
   const area = s.address.area.name;
   const city = s.address.city.name;

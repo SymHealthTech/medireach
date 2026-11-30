@@ -105,7 +105,8 @@ export interface EstablishmentForm {
   visitingHours: string;
 
   // 7 Gallery
-  gallery: (ImageValue & { caption: string })[];
+  /** A photo with a caption (its name) and a description is shown in "Treatments and procedures" (lib/procedures.ts). */
+  gallery: (ImageValue & { caption: string; description?: string })[];
 
   // 8 SEO
   citySlug: string;
@@ -340,7 +341,10 @@ export function complianceTextFields(f: EstablishmentForm): Record<string, strin
     out[`departments.${i}.name`] = d.name;
     out[`departments.${i}.description`] = d.description;
   });
-  f.gallery.forEach((g, i) => (out[`gallery.${i}.caption`] = g.caption));
+  f.gallery.forEach((g, i) => {
+    out[`gallery.${i}.caption`] = g.caption;
+    out[`gallery.${i}.description`] = g.description ?? "";
+  });
   return out;
 }
 
@@ -488,7 +492,7 @@ export const sectionSchemas = {
     visitingHours: t(200),
   }),
   gallery: z.object({
-    gallery: z.array(image.extend({ caption: t(150).transform((v) => v ?? "") })).max(LIMITS.hospitalGalleryMax),
+    gallery: z.array(image.extend({ caption: t(150).transform((v) => v ?? ""), description: z.string().trim().max(300, "Use at most 300 characters.").optional().transform((v) => v || undefined) })).max(LIMITS.hospitalGalleryMax),
   }),
   seo: z.object({
     slug: z

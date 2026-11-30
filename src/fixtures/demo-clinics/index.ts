@@ -90,6 +90,7 @@ function toPublic(c: DemoClinic): PublicEstablishment {
     insurance: c.insurance,
     languages: c.languages,
     gallery: c.gallery,
+    procedures: [],
     links: c.links,
     siteTemplateId: c.siteTemplateId,
     seo: { noindex: true },

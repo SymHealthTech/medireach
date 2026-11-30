@@ -34,6 +34,7 @@ import { IntakeCodeForm } from "./IntakeCodeForm";
 import { IntakeContextProvider } from "./IntakeContext";
 import { IntakeSection, SectionCard, inputClass } from "./IntakeFields";
 import { IntakeStart, type StartedWith } from "./IntakeStart";
+import { photosHaveDetails } from "@/lib/procedures";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
 
@@ -487,6 +488,7 @@ export function IntakeForm({
               name={name}
               disabled={!editable}
               error={errors.photos}
+              details={kind !== "doctor" && photosHaveDetails(kind, kind === "clinic" ? String(data.clinicType ?? "") : undefined)}
             />
 
             {sections

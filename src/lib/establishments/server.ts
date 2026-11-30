@@ -133,7 +133,7 @@ export function docToForm(d: EstablishmentDoc): EstablishmentForm {
     },
     insurance: { cashless: Boolean(d.insurance?.cashless), providers: [...(d.insurance?.providers ?? [])] },
     visitingHours: s(d.visitingHours),
-    gallery: (d.gallery ?? []).map((g) => ({ publicId: g.publicId, url: g.url, alt: g.alt, caption: g.caption ?? "" })),
+    gallery: (d.gallery ?? []).map((g) => ({ publicId: g.publicId, url: g.url, alt: g.alt, caption: g.caption ?? "", description: g.description ?? "" })),
     citySlug: s(d.citySlug),
     slug: s(d.slug),
     shortSlug: s(d.shortSlug),

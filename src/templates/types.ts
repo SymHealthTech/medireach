@@ -308,7 +308,10 @@ export interface PublicEstablishment {
   beds?: { total: number; types: { type: string; count?: number }[] };
   insurance?: { cashless: boolean; providers: string[] };
   languages: string[];
+  /** Photos without a name and description (or general clinics' photos). */
   gallery: PublicImage[];
+  /** "Treatments and procedures": photos the site named and described (lib/procedures.ts). */
+  procedures: { name: string; description: string; photo: PublicImage }[];
   links: Partial<Record<"googleBusiness" | "practo" | "instagram" | "facebook" | "youtube" | "website", string>>;
 
   /** Where "Clinic login" in the footer goes (demo sites have their own); defaults to the standalone login. */

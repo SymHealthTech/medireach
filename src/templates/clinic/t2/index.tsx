@@ -126,7 +126,9 @@ function DoctorCard({ d, i }: { d: PublicSiteDoctor; i: number }) {
   );
 }
 
-export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
+export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
+  // General clinics keep one simple gallery: photos given a description join it too.
+  const s = { ...site, gallery: [...site.procedures.map((p) => p.photo), ...site.gallery], procedures: [] };
   const theme = getTheme(s.themeKey, s.kind);
   const TypeIcon = THEME_ICONS[theme.icon];
   const typeName = s.category?.name ?? (s.kind === "hospital" ? "Hospital" : "Clinic");

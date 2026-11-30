@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import {
   ArrowUpRight,
@@ -229,26 +230,45 @@ export function ClassicSite({ site: s, seo }: SiteTemplateProps) {
         );
       case "services":
         return (
-          <Section key={x} id="services" label={label(x)} tone={tone(i)}>
-            <div className="space-y-8">
-              {groupedServices(s, theme.serviceGroups).map((g) => (
-                <div key={g.group || "all"}>
-                  {g.group && <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">{g.group}</h3>}
-                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {g.items.map((svc) => (
-                      <li key={svc.name} className="rounded-xl bg-surface p-4 shadow-soft ring-1 ring-ink/5">
-                        <span className="flex items-center gap-2 font-semibold text-ink">
-                          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", T.accentBg)} />
-                          {svc.name}
-                        </span>
-                        {svc.description && <span className="mt-1 block text-sm text-body/80">{svc.description}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Section>
+          <Fragment key={x}>
+            <Section id="services" label={label(x)} tone={tone(i)}>
+              <div className="space-y-8">
+                {groupedServices(s, theme.serviceGroups).map((g) => (
+                  <div key={g.group || "all"}>
+                    {g.group && <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">{g.group}</h3>}
+                    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {g.items.map((svc) => (
+                        <li key={svc.name} className="rounded-xl bg-surface p-4 shadow-soft ring-1 ring-ink/5">
+                          <span className="flex items-center gap-2 font-semibold text-ink">
+                            <span aria-hidden className={cn("size-2 shrink-0 rounded-full", T.accentBg)} />
+                            {svc.name}
+                          </span>
+                          {svc.description && <span className="mt-1 block text-sm text-body/80">{svc.description}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </Section>
+            {s.procedures.length > 0 && (
+              <Section id="procedures" label={hospital ? "Treatments and facilities" : "Treatments and procedures"} tone={tone(i) === "white" ? "plain" : "white"}>
+                <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {s.procedures.map((p) => (
+                    <li key={p.photo.url} className="group overflow-hidden rounded-2xl bg-surface shadow-soft ring-1 ring-ink/5 transition hover:-translate-y-1 hover:shadow-lift">
+                      <div className="relative aspect-[4/3] overflow-hidden">
+                        <Image src={p.photo.url} alt={p.photo.alt} fill sizes="(min-width:1024px) 380px, (min-width:640px) 45vw, 92vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                      </div>
+                      <div className="p-5">
+                        <h3 className={cn("font-display text-xl font-semibold", T.primaryText)}>{p.name}</h3>
+                        <p className="mt-2 text-[15px] leading-relaxed text-body/85">{p.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+          </Fragment>
         );
       case "doctors":
         return (

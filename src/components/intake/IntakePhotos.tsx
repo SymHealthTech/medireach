@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/marketing/WhatsAppLink";
 import { uploadImage, type UploadSigner } from "@/lib/client/upload-image";
 import { LIMITS } from "@/lib/constants";
 import { cn } from "@/lib/cn";
+import { isDetailedPhoto, PHOTO_DETAILS_HELP } from "@/lib/procedures";
 import { photosWhatsappText, type IntakePhoto, type IntakePhotos, type PhotoConfig, type SinglePhotoKey } from "@/lib/intake/form";
 import { inputClass, SectionCard } from "./IntakeFields";
 import { PhotoCropDialog, type CropMode } from "./PhotoCropDialog";
@@ -35,7 +36,10 @@ export function IntakePhotosSection({
   name,
   disabled,
   error,
+  details,
 }: {
+  /** Specialty clinics and hospitals: each photo gets a name and a description (lib/procedures.ts). */
+  details?: boolean;
   config: PhotoConfig;
   photos: IntakePhotos;
   onChange: (p: IntakePhotos) => void;
@@ -183,6 +187,11 @@ export function IntakePhotosSection({
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-marigold-700" aria-hidden />
             <span>{config.galleryHelp}</span>
           </p>
+          {details && (
+            <p className="mt-2 rounded-lg bg-lagoon/10 px-3 py-2 text-sm text-body">
+              <strong className="text-ink">Treatments and procedures:</strong> {PHOTO_DETAILS_HELP}
+            </p>
+          )}
           <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {photos.gallery.map((g, i) => (
               <li key={g.publicId} className="overflow-hidden rounded-xl border border-line bg-paper">
@@ -190,14 +199,31 @@ export function IntakePhotosSection({
                 <img src={thumb(g.url)} alt={g.caption || `Photo ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
                 <div className="space-y-2 p-2">
                   <input
-                    aria-label={`Caption for photo ${i + 1}`}
-                    placeholder="What is this? e.g. Pune Marathon 2024"
+                    aria-label={details ? `Name for photo ${i + 1}` : `Caption for photo ${i + 1}`}
+                    placeholder={details ? "Name, e.g. Root canal treatment" : "What is this? e.g. Pune Marathon 2024"}
                     value={g.caption ?? ""}
                     maxLength={120}
                     disabled={disabled}
                     onChange={(e) => set({ ...photos, gallery: photos.gallery.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)) })}
                     className={cn(inputClass, "h-9 text-sm")}
                   />
+                  {details && (
+                    <>
+                      <textarea
+                        aria-label={`Short description for photo ${i + 1}`}
+                        placeholder="Short description (optional): what it is and how it helps"
+                        value={g.description ?? ""}
+                        maxLength={300}
+                        rows={3}
+                        disabled={disabled}
+                        onChange={(e) => set({ ...photos, gallery: photos.gallery.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })}
+                        className={cn(inputClass, "min-h-0 py-2 text-sm")}
+                      />
+                      <p className={cn("rounded-md px-2 py-1 text-xs font-medium", isDetailedPhoto(g) ? "bg-leaf/10 text-leaf-text" : "bg-mist text-body/70")}>
+                        {isDetailedPhoto(g) ? "Shown in Treatments and procedures" : "Shown in the gallery"}
+                      </p>
+                    </>
+                  )}
                   <button
                     type="button"
                     disabled={disabled}

@@ -16,6 +16,7 @@ import { galleryMax, type EstablishmentForm, type NamedValue } from "@/lib/estab
 import { coordsFromMapsUrl, mapsLinkFor, parseLocation } from "@/lib/intake/form";
 import { equipmentSuggestions, facilitySuggestions, LANGUAGE_SUGGESTIONS, APPOINTMENT_NOTE_SUGGESTIONS, serviceSuggestions } from "@/lib/suggestions";
 import { parseTimingsText, timingsToText } from "@/lib/timings";
+import { photosHaveDetails } from "@/lib/procedures";
 import { getTheme } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
 
@@ -374,16 +375,26 @@ export function ServicesStep({ form: f, set, err, readOnly, options, hints }: ES
 }
 
 // ---------------------------------------------------------------- Gallery
-export function GalleryStep({ form: f, set, err, readOnly }: EStepProps) {
+export function GalleryStep({ form: f, set, err, readOnly, options }: EStepProps) {
+  const type = options.categories.find((c) => c.id === f.categoryId)?.slug;
+  const details = photosHaveDetails(f.kind, type ?? (f.kind === "clinic" && f.themeKey !== "general-opd" ? f.themeKey : undefined));
   return (
-    <Group title="Photos" description="Premises, equipment and team only. No patients and no before/after pictures, for any specialty.">
+    <Group
+      title={details ? "Photos, treatments and procedures" : "Photos"}
+      description="Premises, equipment, team and the treatments you offer. No patients' faces and no before/after pictures, for any specialty."
+    >
       <GalleryEditor
         value={f.gallery}
         onChange={(gallery) => set({ gallery })}
         maxPhotos={galleryMax(f.kind)}
         disabled={readOnly}
         errorFor={err}
-        note="Reception, waiting area, rooms, equipment and signboard. Never patients or before/after pictures."
+        details={details}
+        note={
+          details
+            ? "Reception, rooms, equipment, treatments and procedures. Never patients' faces or before/after pictures."
+            : "Reception, waiting area, rooms, equipment and signboard. Never patients or before/after pictures."
+        }
       />
     </Group>
   );

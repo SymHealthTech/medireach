@@ -122,6 +122,7 @@ function build(theme: SpecialtyTheme): PublicEstablishment {
   return {
     id: `sample-${theme.key}`,
     awards: [],
+    procedures: [],
     kind: theme.kind,
     citySlug: "pune",
     slug: theme.key,

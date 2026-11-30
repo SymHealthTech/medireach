@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { mapEmbedUrl } from "@/lib/maps";
+import { isDetailedPhoto } from "@/lib/procedures";
 import { getMasters, indexMasters, normalizeIndianPhone, PUBLISHED_LIVE, PUBLISHED_ROUTABLE, toCard, type Masters } from "@/lib/public/data";
 import { CACHE_TAGS } from "@/lib/public/tags";
 import { departmentMemberKeys, siteDoctorKey } from "@/lib/establishments/form";
@@ -182,7 +183,10 @@ export function toPublicEstablishment(
     ...(e.kind === "hospital" ? bedsOf(e.beds) : {}),
     ...(e.insurance && (e.insurance.cashless || e.insurance.providers.length) ? { insurance: { cashless: e.insurance.cashless, providers: e.insurance.providers } } : {}),
     languages: e.languages ?? [],
-    gallery: (e.gallery ?? []).map((g) => ({ url: g.url, alt: g.alt || `${e.name} – ${g.caption || what}`, ...(g.caption ? { caption: g.caption } : {}) })),
+    gallery: (e.gallery ?? []).filter((g) => !isDetailedPhoto(g)).map((g) => ({ url: g.url, alt: g.alt || `${e.name} – ${g.caption || what}`, ...(g.caption ? { caption: g.caption } : {}) })),
+    procedures: (e.gallery ?? [])
+      .filter(isDetailedPhoto)
+      .map((g) => ({ name: g.caption.trim(), description: g.description!.trim(), photo: { url: g.url, alt: g.alt || `${g.caption.trim()} at ${e.name}`, caption: g.caption.trim() } })),
     links,
     siteTemplateId: e.siteTemplateId ?? "classic",
     seo: {

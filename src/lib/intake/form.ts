@@ -122,6 +122,8 @@ export interface IntakePhoto {
   publicId: string;
   url: string;
   caption?: string;
+  /** Specialty clinics and hospitals: with a caption it shows the photo in "Treatments and procedures". */
+  description?: string;
 }
 export type SinglePhotoKey = "profile" | "logo" | "cover" | "beyond";
 export interface IntakePhotos {
@@ -1310,6 +1312,12 @@ export const intakePhotoSchema = z.object({
     .string()
     .trim()
     .max(120)
+    .optional()
+    .transform((v) => v || undefined),
+  description: z
+    .string()
+    .trim()
+    .max(300, "Keep the description under 300 characters.")
     .optional()
     .transform((v) => v || undefined),
 });

@@ -87,7 +87,8 @@ const paragraphs = (v: unknown) =>
       )
     : undefined;
 const image = (p?: IntakePhoto, alt?: string) => (p ? { publicId: p.publicId, url: p.url, ...(alt ? { alt } : {}) } : undefined);
-const gallery = (ps: IntakePhoto[], max: number) => ps.slice(0, max).map((p) => ({ publicId: p.publicId, url: p.url, caption: p.caption ?? "" }));
+const gallery = (ps: IntakePhoto[], max: number) =>
+  ps.slice(0, max).map((p) => ({ publicId: p.publicId, url: p.url, caption: p.caption ?? "", ...(p.description ? { description: p.description.slice(0, 300) } : {}) }));
 /** Pinned location → geo, and a maps link when none was pasted. */
 const place = (v: Record<string, unknown>) => {
   const geo = parseLocation(v.location);

@@ -7,27 +7,37 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { isDetailedPhoto, PHOTO_DETAILS_HELP } from "@/lib/procedures";
 import { useUploadSigner } from "@/components/admin/form/upload-signer";
 import { uploadImage } from "@/lib/client/upload-image";
 import type { DoctorForm } from "@/lib/doctors/form";
 
-type Item = DoctorForm["gallery"][number];
+type Item = DoctorForm["gallery"][number] & { description?: string };
 
 function SortablePhoto({
   item,
   index,
   onCaption,
+  onDescription,
   onRemove,
   disabled,
   error,
+  descriptionError,
+  details,
 }: {
   item: Item;
   index: number;
   onCaption: (c: string) => void;
+  onDescription: (d: string) => void;
   onRemove: () => void;
   disabled?: boolean;
   error?: string;
+  descriptionError?: string;
+  /** Specialty clinics and hospitals: a name and a description ("Treatments and procedures"). */
+  details?: boolean;
 }) {
+  const detailed = details && isDetailedPhoto(item);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.publicId, disabled });
   return (
     <li
@@ -57,16 +67,43 @@ function SortablePhoto({
           <Trash2 className="size-4" />
         </button>
       </div>
+      {details && (
+        <label htmlFor={`gallery.${index}.caption`} className="mt-2 block text-xs font-semibold text-ink">
+          Name
+        </label>
+      )}
       <Input
         id={`gallery.${index}.caption`}
         value={item.caption}
         disabled={disabled}
         onChange={(e) => onCaption(e.target.value)}
-        placeholder="Caption (e.g. Clinic reception)"
-        className="mt-2 h-10"
+        placeholder={details ? "e.g. Root canal treatment, ICU" : "Caption (e.g. Clinic reception)"}
+        className={details ? "mt-1 h-10" : "mt-2 h-10"}
         aria-invalid={error ? true : undefined}
       />
       {error && <p className="mt-1 text-xs text-clay-text">{error}</p>}
+      {details && (
+        <>
+          <label htmlFor={`gallery.${index}.description`} className="mt-2 block text-xs font-semibold text-ink">
+            Short description <span className="font-normal text-muted-foreground">(optional)</span>
+          </label>
+          <Textarea
+            id={`gallery.${index}.description`}
+            value={item.description ?? ""}
+            disabled={disabled}
+            maxLength={300}
+            rows={3}
+            onChange={(e) => onDescription(e.target.value)}
+            placeholder="What it is and how it helps, in one or two lines"
+            className="mt-1 text-sm"
+            aria-invalid={descriptionError ? true : undefined}
+          />
+          {descriptionError && <p className="mt-1 text-xs text-clay-text">{descriptionError}</p>}
+          <p className={`mt-1.5 rounded-md px-2 py-1 text-xs font-medium ${detailed ? "bg-leaf/10 text-leaf-text" : "bg-mist text-muted-foreground"}`}>
+            {detailed ? "Shown in Treatments and procedures" : "Shown in the gallery"}
+          </p>
+        </>
+      )}
     </li>
   );
 }
@@ -82,6 +119,7 @@ export function GalleryEditor({
   disabled,
   errorFor,
   note,
+  details,
 }: {
   value: Item[];
   onChange: (v: Item[]) => void;
@@ -90,6 +128,8 @@ export function GalleryEditor({
   errorFor: (path: string) => string | undefined;
   /** Replaces the default (doctor) guidance under the photos. */
   note?: string;
+  /** Specialty clinics and hospitals: each photo gets a name and description (lib/procedures.ts). */
+  details?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -128,6 +168,7 @@ export function GalleryEditor({
 
   return (
     <div className="space-y-3">
+      {details && <p className="rounded-lg bg-mist px-3 py-2 text-sm text-body">{PHOTO_DETAILS_HELP}</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={value.map((x) => x.publicId)} strategy={rectSortingStrategy}>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -138,7 +179,10 @@ export function GalleryEditor({
                 index={i}
                 disabled={disabled}
                 error={errorFor(`gallery.${i}.caption`)}
+                descriptionError={errorFor(`gallery.${i}.description`)}
+                details={details}
                 onCaption={(caption) => onChange(value.map((x, j) => (j === i ? { ...x, caption } : x)))}
+                onDescription={(description) => onChange(value.map((x, j) => (j === i ? { ...x, description } : x)))}
                 onRemove={() => onChange(value.filter((_, j) => j !== i))}
               />
             ))}
