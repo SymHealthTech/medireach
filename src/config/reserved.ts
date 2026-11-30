@@ -114,6 +114,7 @@ export const RESERVED_SUBDOMAINS = [
   // Demo clinics (fixtures/demo-clinics).
   "sanjeevaniclinic",
   "swasthyaclinic",
+  "sethiclinic",
 ] as const;
 
 /**
@@ -131,6 +132,7 @@ export const SAMPLE_SUBDOMAINS: Record<string, string> = {
   drkunalbhatia: "kunal-bhatia",
   sanjeevaniclinic: "clinic/sanjeevani-clinic",
   swasthyaclinic: "clinic/swasthya-clinic",
+  sethiclinic: "clinic/sethi-clinic",
 };
 
 /** Prefix that marks a top-level doctor short slug (`/dr-amit-shah`). */

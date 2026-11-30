@@ -45,7 +45,17 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the design's sun yellow (as on its dark bands): coral on blue is too faint for text.
     palette: { primary: "#1F5FBF", accent: "#FFC24B", soft: "#EAF2FF" },
   },
-  { key: "t4", name: "Clinic design 3", ready: false, value: "clinic-design-3", types: [] },
+  {
+    key: "t4",
+    name: "Emerald Care",
+    ready: true,
+    value: "emerald-care",
+    types: ["general-opd", "multispecialty"],
+    sample: "sethi-clinic",
+    colours: "Deep emerald and soft gold on cream",
+    swatches: ["#0F3D33", "#0F6E56", "#C9A24D"],
+    palette: { primary: "#0F3D33", accent: "#C9A24D", soft: "#FBF7EF" },
+  },
 ];
 
 /** A built clinic design by its picker value ("bright-care"). */

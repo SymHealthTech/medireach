@@ -760,8 +760,67 @@
 .fw-doc img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
 .fw-doc:hover img { transform: scale(1.05); }
 
+/* ---------------------------------------------------------------------------
+   Clinic design — Emerald Care (templates/clinic/t4): deep emerald, soft gold
+   and warm cream, serif headings. Reuses Bright Care's interactive parts,
+   re-coloured by .ec-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-ec-forest: #0f3d33;
+  --color-ec-forest-2: #154d41;
+  --color-ec-emerald: #0f6e56;
+  --color-ec-emerald-2: #0b5a46;
+  --color-ec-mint: #dcefe7;
+  --color-ec-gold: #c9a24d;
+  --color-ec-gold-2: #b08a38;
+  --color-ec-gold-soft: #f4ead3;
+  --color-ec-cream: #fbf7ef;
+  --color-ec-sand: #f3ecdf;
+  --color-ec-text: #1d2b27;
+  --color-ec-muted: #5e6b66;
+  --color-ec-line: #e6ddcb;
+  --shadow-ec: 0 1px 2px rgb(15 61 51 / 0.05), 0 14px 34px -16px rgb(15 61 51 / 0.25);
+  --shadow-ec-lg: 0 2px 6px rgb(15 61 51 / 0.06), 0 34px 70px -30px rgb(15 61 51 / 0.5);
+}
+.ec-theme {
+  --color-bc-navy: #0f3d33;
+  --color-bc-navy-2: #154d41;
+  --color-bc-blue: #0f6e56;
+  --color-bc-blue-2: #0b5a46;
+  --color-bc-sky: #dcefe7;
+  --color-bc-ice: #fbf7ef;
+  --color-bc-coral: #0f6e56;
+  --color-bc-coral-2: #0b5a46;
+  --color-bc-coral-soft: #dcefe7;
+  --color-bc-mint: #1f9d6b;
+  --color-bc-mint-soft: #e3f4ec;
+  --color-bc-sun: #c9a24d;
+  --color-bc-text: #1d2b27;
+  --color-bc-muted: #5e6b66;
+  --color-bc-line: #e6ddcb;
+  --shadow-bc: 0 1px 2px rgb(15 61 51 / 0.05), 0 14px 34px -16px rgb(15 61 51 / 0.25);
+  --shadow-bc-lg: 0 2px 6px rgb(15 61 51 / 0.06), 0 34px 70px -30px rgb(15 61 51 / 0.5);
+}
+/* Hero carousel: each photo rises in from the bottom over the last one. */
+.ec-slide { clip-path: inset(100% 0 0 0); transition: clip-path 1300ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.ec-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.ec-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.ec-slide img { transform: scale(1.08) translateY(2%); transition: transform 8s cubic-bezier(.2,.7,.2,1); }
+.ec-slide[data-active="true"] img { transform: none; }
+/* Gold line ornament that draws itself as a section title appears. */
+.cm-armed .ec-ornament { transform: scaleX(0); transition: transform 1000ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed [data-shown] .ec-ornament, .cm-armed .ec-ornament[data-shown] { transform: scaleX(1); }
+/* Services accordion: the chevron turns as a category opens. */
+.ec-acc[open] .ec-chev { transform: rotate(180deg); }
+.ec-acc summary::-webkit-details-marker { display: none; }
+/* Doctor portraits: the gold ring turns slowly on hover. */
+@keyframes ec-spin { to { transform: rotate(360deg); } }
+.ec-doc:hover .ec-ring { animation: ec-spin 8s linear infinite; }
+/* Drop cap for the first paragraph of the About text. */
+.ec-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-size: 3.6em; line-height: .85; padding: .08em .12em 0 0; color: var(--color-ec-emerald); font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }
