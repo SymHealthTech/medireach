@@ -15,5 +15,5 @@ Downloaded 2026-11-30 from `images.pexels.com/photos/<id>/`.
 | hero-2.jpg | 39192383 | Doctor talking with a patient |
 | hero-3.jpg | 7789616 | Bright consultation room |
 | hero-4.jpg | 39192345 | Blood pressure check |
-| band.jpg | 8819145 | Father and daughter hugging at home |
+| band.jpg | 18394078 | Grandparents with their grandchild in a garden |
 | family.jpg | 9345661 | Mother and son at a meal |

@@ -442,7 +442,7 @@ export default function ClinicFreshWellness({ site: s, seo }: SiteTemplateProps)
         <section aria-label="Care for the family" className="px-4 sm:px-6">
           <div className="mx-auto grid max-w-[1220px] overflow-hidden rounded-[36px] bg-fw-indigo text-white lg:grid-cols-2">
             <div className="relative min-h-[260px] lg:min-h-[420px]">
-              <Image src={`${P}/band.jpg`} alt="A father and daughter hugging at home" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
+              <Image src={`${P}/band.jpg`} alt="Grandparents laughing with their grandchild in the garden" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-fw-indigo/50 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-fw-indigo/40" />
             </div>
             <div className="cm-reveal p-8 sm:p-12">
