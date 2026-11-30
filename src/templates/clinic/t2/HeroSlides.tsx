@@ -25,6 +25,7 @@ export function HeroSlides({
   controlsClass = "bottom-24 right-4 sm:right-6 lg:bottom-28 lg:right-10",
   barClass = "bg-white/35 hover:bg-white/60",
   pauseClass = "text-white ring-white/35 hover:bg-white/15",
+  imageClass,
 }: {
   slides: HeroSlide[];
   /** The slide transition (globals.css): "bc-slide" sweeps in on a slant, "fw-slide" opens from the centre. */
@@ -33,6 +34,8 @@ export function HeroSlides({
   controlsClass?: string;
   barClass?: string;
   pauseClass?: string;
+  /** Extra classes on each photo (Emerald Care turns them black and white so its veil tints every crop the same). */
+  imageClass?: string;
 }) {
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState(-1);
@@ -68,7 +71,7 @@ export function HeroSlides({
       <div className="absolute inset-0 overflow-hidden bg-bc-navy">
         {slides.map((s, i) => (
           <div key={s.src} className={cn(slideClass, "absolute inset-0 overflow-hidden")} data-active={i === active} data-prev={i === prev && i !== active}>
-            {i < loaded && <Image src={s.src} alt={i === active ? s.alt : ""} fill priority={i === 0} sizes="100vw" className="object-cover" />}
+            {i < loaded && <Image src={s.src} alt={i === active ? s.alt : ""} fill priority={i === 0} sizes="100vw" className={cn("object-cover", imageClass)} />}
           </div>
         ))}
       </div>

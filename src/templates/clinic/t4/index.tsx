@@ -93,7 +93,7 @@ function DoctorCard({ d, i }: { d: PublicSiteDoctor; i: number }) {
           <span aria-hidden className="absolute inset-0 rounded-full ring-4 ring-ec-gold-soft" />
           {d.photo ? (
             <span className="relative block size-full overflow-hidden rounded-full">
-              <Image src={d.photo.url} alt={d.photo.alt} fill sizes="208px" className="object-cover object-[50%_20%] transition duration-700 group-hover:scale-105" />
+              <Image src={d.photo.url} alt={d.photo.alt} fill sizes="208px" className="object-cover object-center transition duration-700 group-hover:scale-105" />
             </span>
           ) : (
             <span aria-hidden className="relative flex size-full items-center justify-center rounded-full bg-gradient-to-br from-ec-forest to-ec-emerald">
@@ -167,9 +167,10 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
           aria-label={s.name}
           className="relative isolate -mt-[78px] flex min-h-[700px] flex-col overflow-hidden pt-[78px] text-white sm:min-h-[760px] lg:h-[calc(100svh-40px)] lg:max-h-[880px] lg:min-h-[600px]"
         >
-          <HeroSlides slides={slides} slideClass="ec-slide" controlsClass="bottom-36 right-6 lg:bottom-40 lg:right-10" />
-          {/* One even veil, the same on every screen size. */}
-          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/65" />
+          <HeroSlides slides={slides} slideClass="ec-slide" imageClass="grayscale" controlsClass="bottom-36 right-6 lg:bottom-40 lg:right-10" />
+          {/* Black-and-white photos under one even emerald veil: phones and desktops crop the photos
+              differently, and this keeps the shade the same whatever part of the photo shows. */}
+          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/75" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-14 text-center sm:px-6 sm:pt-10">
             <div className="cm-rise">
