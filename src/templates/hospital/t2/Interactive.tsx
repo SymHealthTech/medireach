@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarCheck, CheckCircle2, ChevronDown, Search, Users } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Check, ChevronDown, Phone, Search, Stethoscope, Users } from "lucide-react";
 import { ReadMore } from "@/components/public/ReadMore";
 import { cn } from "@/lib/cn";
 import { initials } from "@/templates/clinic/helpers";
@@ -26,6 +26,112 @@ const pick = (name: string) => window.dispatchEvent(new CustomEvent("bc:pick-doc
 
 // ------------------------------------------------------------ Find a doctor
 
+interface PickerOption {
+  value: string;
+  label: string;
+  sub?: string;
+}
+
+/**
+ * A small dropdown that closes as soon as an option is picked (or on a click
+ * outside, Escape or Tab). Its list floats over what is below, so the hero
+ * never cuts it off. Keyboard: arrows move, Enter picks.
+ */
+function Picker({ label, value, options, onChange }: { label: string; value: string; options: PickerOption[]; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const current = options.find((o) => o.value === value) ?? options[0]!;
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+
+  const choose = (v: string) => {
+    onChange(v);
+    setOpen(false);
+    button.current?.focus();
+  };
+  const show = () => {
+    setActive(
+      Math.max(
+        0,
+        options.findIndex((o) => o.value === value),
+      ),
+    );
+    setOpen(true);
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" || e.key === "Tab") return setOpen(false);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) return show();
+      setActive((a) => (a + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length);
+    }
+    if ((e.key === "Enter" || e.key === " ") && open) {
+      e.preventDefault();
+      choose(options[active]!.value);
+    }
+  };
+
+  return (
+    <div ref={root} className="relative" onKeyDown={onKey}>
+      <span id={`${id}-label`} className="text-xs font-bold uppercase tracking-[0.12em] text-pc-muted">
+        {label}
+      </span>
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={`${id}-label ${id}-value`}
+        onClick={() => (open ? setOpen(false) : show())}
+        className={cn(
+          "mt-1 flex h-11 w-full items-center gap-2 rounded-lg border bg-pc-ice pl-3.5 pr-3 text-left font-semibold text-pc-navy outline-none transition",
+          open ? "border-pc-blue ring-2 ring-pc-blue/20" : "border-pc-line hover:border-pc-blue/50 focus-visible:border-pc-blue focus-visible:ring-2 focus-visible:ring-pc-blue/20",
+        )}
+      >
+        <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
+          {current.label}
+          {current.sub && <span className="font-normal text-pc-muted"> · {current.sub}</span>}
+        </span>
+        <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-pc-muted transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-labelledby={`${id}-label`}
+          className="pc-in absolute inset-x-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto rounded-xl bg-white py-1.5 shadow-pc-lg ring-1 ring-pc-line"
+        >
+          {options.map((o, i) => (
+            <li
+              key={o.value || "all"}
+              role="option"
+              aria-selected={o.value === value}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => choose(o.value)}
+              className={cn("flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-sm", i === active && "bg-pc-sky/70", o.value === value ? "font-bold text-pc-navy" : "text-pc-text")}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{o.label}</span>
+                {o.sub && <span className="block truncate text-xs font-normal text-pc-muted">{o.sub}</span>}
+              </span>
+              {o.value === value && <Check aria-hidden className="size-4 shrink-0 text-pc-green-2" strokeWidth={2.6} />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Hero card: choose a department (or speciality), then a doctor, then book. */
 export function FindDoctor({ departments, doctors }: { departments: Department[]; doctors: PublicSiteDoctor[] }) {
   // Departments when the hospital lists them, else the doctors' specialities.
@@ -39,7 +145,7 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
   const list = group ? (groups.find((g) => g.name === group)?.doctors ?? []) : doctors;
   const [doctor, setDoctor] = useState("");
   const chosen = list.find((d) => d.name === doctor) ?? (list.length === 1 ? list[0] : undefined);
-  const label = departments.length ? "Department" : "Speciality";
+  const byDepartment = departments.length > 0;
 
   return (
     <div className="rounded-2xl bg-white p-5 text-pc-text shadow-pc-lg ring-1 ring-white/60 short:p-4">
@@ -47,63 +153,29 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
         <Search aria-hidden className="size-4" strokeWidth={2.4} /> Find a doctor
       </p>
       <p className="mt-1 text-lg font-extrabold tracking-tight text-pc-navy">Book with the right specialist</p>
-      <div className="mt-4 space-y-2.5 short:mt-3 short:space-y-2">
-        <label className="block">
-          <span className="text-sm font-semibold text-pc-muted">{label}</span>
-          <span className="relative mt-1 block">
-            <select
-              value={group}
-              onChange={(e) => {
-                setGroup(e.target.value);
-                setDoctor("");
-              }}
-              className="h-12 w-full appearance-none rounded-lg border border-pc-line bg-pc-ice pl-3.5 pr-10 font-semibold text-pc-navy outline-none transition focus:border-pc-blue focus:ring-2 focus:ring-pc-blue/20"
-            >
-              <option value="">All {label === "Department" ? "departments" : "specialities"}</option>
-              {groups.map((g) => (
-                <option key={g.name} value={g.name}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-pc-muted" />
-          </span>
-        </label>
-        <label className="block">
-          <span className="text-sm font-semibold text-pc-muted">Doctor</span>
-          <span className="relative mt-1 block">
-            <select
-              value={chosen?.name ?? ""}
-              onChange={(e) => setDoctor(e.target.value)}
-              className="h-12 w-full appearance-none rounded-lg border border-pc-line bg-pc-ice pl-3.5 pr-10 font-semibold text-pc-navy outline-none transition focus:border-pc-blue focus:ring-2 focus:ring-pc-blue/20"
-            >
-              <option value="">Any doctor</option>
-              {list.map((d) => (
-                <option key={d.name} value={d.name}>
-                  {d.name}
-                  {d.specialty ? ` – ${d.specialty}` : ""}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-pc-muted" />
-          </span>
-        </label>
+      <div className="mt-4 space-y-3 short:mt-3 short:space-y-2.5">
+        <Picker
+          label={byDepartment ? "Department" : "Speciality"}
+          value={group}
+          options={[{ value: "", label: byDepartment ? "All departments" : "All specialities" }, ...groups.map((g) => ({ value: g.name, label: g.name }))]}
+          onChange={(v) => {
+            setGroup(v);
+            setDoctor("");
+          }}
+        />
+        <Picker
+          label="Doctor"
+          value={chosen?.name ?? ""}
+          options={[{ value: "", label: "Any doctor" }, ...list.map((d) => ({ value: d.name, label: d.name, ...(d.specialty ? { sub: d.specialty } : {}) }))]}
+          onChange={setDoctor}
+        />
       </div>
-      {chosen && (
-        <p key={chosen.name} className="pc-in mt-3 flex items-center gap-2 truncate rounded-lg bg-pc-mint/70 px-3 py-2 text-sm text-pc-text">
-          <CheckCircle2 aria-hidden className="size-4 shrink-0 text-pc-green-2" />
-          <span className="truncate">
-            <span className="font-bold text-pc-navy">{chosen.name}</span>
-            {chosen.specialty ? ` · ${chosen.specialty}` : ""}
-          </span>
-        </p>
-      )}
       <a
         href="#appointment"
         onClick={() => chosen && pick(chosen.name)}
         className="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-pc-green font-bold text-white shadow-[0_14px_26px_-14px_rgb(30_158_106/0.9)] transition hover:bg-pc-green-2"
       >
-        <CalendarCheck aria-hidden className="size-5" /> Book appointment
+        <CalendarCheck aria-hidden className="size-5" /> {chosen ? `Book with ${chosen.name}` : "Book appointment"}
       </a>
       <a href="#doctors" className="mt-2.5 flex items-center justify-center gap-1 text-sm font-bold text-pc-blue hover:text-pc-navy short:hidden">
         See all {doctors.length} doctors <ArrowRight aria-hidden className="size-4" />
@@ -114,106 +186,85 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
 
 // -------------------------------------------------------------- Departments
 
-/** Departments as tabs (a row of chips on phones), with the open one's description and doctors. */
-export function DepartmentExplorer({ departments }: { departments: Department[] }) {
-  const [active, setActive] = useState(0);
-  const dep = departments[active] ?? departments[0]!;
-  const Icon = departmentIcon(dep.name);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
-      <ul role="tablist" aria-label="Departments" className="pc-noscroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-        {departments.map((d, i) => {
-          const DIcon = departmentIcon(d.name);
-          const on = i === active;
-          return (
-            <li key={d.name} className="shrink-0 lg:shrink">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls="pc-dep-panel"
-                onClick={() => setActive(i)}
-                className={cn(
-                  "group flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition lg:py-3.5",
-                  on ? "bg-pc-navy text-white shadow-pc-lg" : "bg-white text-pc-navy ring-1 ring-pc-line hover:ring-pc-blue/40",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-lg transition",
-                    on ? "bg-white/10 text-pc-green" : "bg-pc-sky text-pc-blue group-hover:bg-pc-blue group-hover:text-white",
-                  )}
-                >
-                  <DIcon aria-hidden className="size-5" strokeWidth={1.9} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block whitespace-nowrap font-bold lg:whitespace-normal">{d.name}</span>
-                  <span className={cn("hidden text-xs font-semibold lg:block", on ? "text-white/60" : "text-pc-muted")}>
-                    {d.doctors.length ? `${d.doctors.length} doctor${d.doctors.length === 1 ? "" : "s"}` : "Department"}
-                  </span>
-                </span>
-                <ArrowRight
-                  aria-hidden
-                  className={cn("hidden size-4 shrink-0 transition lg:block", on ? "translate-x-0 text-pc-green" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100")}
-                />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+/** Shows the doctors of one department in the doctors section ("Meet the doctors"). */
+const showDoctors = (department: string) => window.dispatchEvent(new CustomEvent("pc:filter-doctors", { detail: department }));
 
-      <div id="pc-dep-panel" role="tabpanel" aria-label={dep.name} className="relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-pc ring-1 ring-pc-line">
-        <Icon aria-hidden className="pointer-events-none absolute -right-6 -top-6 size-44 text-pc-sky" strokeWidth={1} />
-        <div key={dep.name} className="pc-in relative flex-1 p-6 sm:p-9">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-pc-green text-white shadow-[0_14px_26px_-14px_rgb(30_158_106/0.9)]">
-            <Icon aria-hidden className="size-7" strokeWidth={1.8} />
+/**
+ * Departments as cards: icon, name, what it treats, its doctors by name,
+ * and links to book or to meet the doctors (the doctors section filters to
+ * the department). A navy card at the end helps visitors who aren't sure
+ * which department they need.
+ */
+export function DepartmentGrid({ departments, phone }: { departments: Department[]; phone?: string }) {
+  const cells = departments.length + 1;
+  return (
+    <ul className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", cells % 4 === 0 && cells % 3 !== 0 && "xl:grid-cols-4")}>
+      {departments.map((d, i) => {
+        const Icon = departmentIcon(d.name);
+        return (
+          <li key={d.name} className="cm-reveal" style={{ ["--cm-delay" as string]: `${(i % 4) * 80}ms` }}>
+            <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-pc ring-1 ring-pc-line transition duration-300 hover:-translate-y-1 hover:shadow-pc-lg sm:p-7">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-pc-green to-pc-blue transition-transform duration-500 group-hover:scale-x-100" />
+              <span aria-hidden className="absolute right-6 top-5 text-4xl font-extrabold tabular-nums text-pc-sky transition group-hover:text-pc-mint">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-pc-sky text-pc-blue transition duration-300 group-hover:bg-pc-green group-hover:text-white group-hover:shadow-[0_14px_26px_-14px_rgb(30_158_106/0.9)]">
+                <Icon aria-hidden className="size-7" strokeWidth={1.7} />
+              </span>
+              <h3 className="mt-5 pr-10 text-xl font-extrabold leading-snug tracking-tight text-pc-navy">{d.name}</h3>
+              {d.description && <p className="mt-2 text-[15px] leading-relaxed text-pc-muted">{d.description}</p>}
+              {d.doctors.length > 0 && (
+                <ul className="mt-5 space-y-1.5 border-t border-dashed border-pc-line pt-4">
+                  {d.doctors.map((doc) => (
+                    <li key={doc.name} className="flex items-baseline gap-2 text-sm">
+                      <Stethoscope aria-hidden className="size-4 shrink-0 translate-y-0.5 text-pc-green-2" />
+                      <span className="min-w-0">
+                        <span className="font-bold text-pc-navy">{doc.name}</span>
+                        {doc.specialty && <span className="text-pc-muted"> · {doc.specialty}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
+                <a
+                  href="#appointment"
+                  onClick={() => d.doctors.length === 1 && pick(d.doctors[0]!.name)}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-pc-green-2 hover:text-pc-green"
+                >
+                  <CalendarCheck aria-hidden className="size-4" /> Book appointment
+                </a>
+                {d.doctors.length > 0 && (
+                  <a href="#doctors" onClick={() => showDoctors(d.name)} className="inline-flex items-center gap-1 text-sm font-bold text-pc-navy hover:text-pc-blue">
+                    Meet the {d.doctors.length === 1 ? "doctor" : "doctors"} <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
+                  </a>
+                )}
+              </div>
+            </article>
+          </li>
+        );
+      })}
+      <li className="cm-reveal" style={{ ["--cm-delay" as string]: `${(departments.length % 4) * 80}ms` }}>
+        <div className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-pc-navy p-6 text-white shadow-pc-lg sm:p-7">
+          <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-pc-blue/40 blur-2xl" />
+          <span className="relative flex size-14 items-center justify-center rounded-2xl bg-white/10 text-pc-green">
+            <Users aria-hidden className="size-7" strokeWidth={1.7} />
           </span>
-          <h3 className="mt-5 text-2xl font-extrabold tracking-tight text-pc-navy sm:text-3xl">{dep.name}</h3>
-          {dep.description && <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-pc-muted">{dep.description}</p>}
-          {dep.doctors.length > 0 && (
-            <>
-              <p className="mt-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-pc-muted">
-                <Users aria-hidden className="size-4" /> Doctors in this department
-              </p>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-                {dep.doctors.map((d) => (
-                  <li key={d.name} className="flex items-start gap-4 rounded-2xl bg-pc-ice p-4 ring-1 ring-pc-line">
-                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-pc-navy text-sm font-extrabold text-white">
-                      {initials(d.name)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      {d.role && <span className="mb-1.5 inline-block rounded-md bg-pc-mint px-2 py-0.5 text-xs font-bold text-pc-green-2">{d.role}</span>}
-                      <span className="block text-lg font-extrabold leading-snug text-pc-navy">{d.name}</span>
-                      {d.specialty && <span className="block text-sm font-semibold text-pc-blue">{d.specialty}</span>}
-                      {d.qualifications && <span className="mt-1 block text-sm text-pc-muted">{d.qualifications}</span>}
-                      <a
-                        href="#appointment"
-                        onClick={() => pick(d.name)}
-                        className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-bold text-pc-green-2 ring-1 ring-pc-line transition hover:bg-pc-green hover:text-white hover:ring-pc-green"
-                      >
-                        <CalendarCheck aria-hidden className="size-4" /> Book appointment
-                      </a>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <h3 className="relative mt-5 text-xl font-extrabold leading-snug tracking-tight">Not sure which department?</h3>
+          <p className="relative mt-2 text-[15px] leading-relaxed text-white/75">Tell us what the problem is when you book or call. The front desk will guide you to the right doctor.</p>
+          <div className="relative mt-auto flex flex-wrap gap-2 pt-6">
+            <a href="#appointment" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-pc-green px-4 text-sm font-bold text-white transition hover:bg-pc-green-2">
+              <CalendarCheck aria-hidden className="size-4" /> Book appointment
+            </a>
+            {phone && (
+              <a href={`tel:+${phone}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-bold text-white ring-1 ring-white/30 transition hover:bg-white/10">
+                <Phone aria-hidden className="size-4" /> Call us
+              </a>
+            )}
+          </div>
         </div>
-        <div className="relative flex flex-col gap-3 border-t border-pc-line bg-pc-ice/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-9">
-          <p className="text-sm font-semibold text-pc-muted">
-            {dep.doctors.length > 0 ? `Need to see someone in ${dep.name}? Send a request and the front desk will call you back.` : `Ask the front desk about ${dep.name}.`}
-          </p>
-          <a
-            href="#appointment"
-            onClick={() => dep.doctors.length === 1 && pick(dep.doctors[0]!.name)}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-pc-green px-5 text-sm font-bold text-white transition hover:bg-pc-green-2"
-          >
-            <CalendarCheck aria-hidden className="size-4" /> Book an appointment
-          </a>
-        </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   );
 }
 
@@ -316,6 +367,14 @@ export function DoctorDirectory({ doctors, departments }: { doctors: PublicSiteD
     return [...departments.map((d) => d.name).filter((n) => used.has(n)), ...[...used].filter((n) => !departments.some((d) => d.name === n))];
   }, [tags, departments]);
   const [filter, setFilter] = useState("");
+  useEffect(() => {
+    const on = (e: Event) => {
+      const dep = (e as CustomEvent<string>).detail;
+      if (filters.includes(dep)) setFilter(dep);
+    };
+    window.addEventListener("pc:filter-doctors", on);
+    return () => window.removeEventListener("pc:filter-doctors", on);
+  }, [filters]);
   const shown = filter ? doctors.filter((d) => tags.get(d.name)?.includes(filter)) : doctors;
 
   return (

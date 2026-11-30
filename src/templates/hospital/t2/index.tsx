@@ -34,7 +34,7 @@ import { departmentIcon } from "@/templates/hospital/department-icons";
 import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { SiteTemplateProps } from "@/templates/types";
-import { DepartmentExplorer, DoctorDirectory, FindDoctor, TreatmentArticles } from "./Interactive";
+import { DepartmentGrid, DoctorDirectory, FindDoctor, TreatmentArticles } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
 
 /**
@@ -257,7 +257,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
 
       <main>
         {/* ------------------------------------------------------------ Hero */}
-        <section id="hero" aria-label={s.name} className="relative isolate flex min-h-[calc(100svh-176px)] flex-col overflow-hidden text-white sm:min-h-0 lg:min-h-[min(860px,calc(100svh-178px))]">
+        <section id="hero" aria-label={s.name} className="relative isolate z-20 flex min-h-[calc(100svh-250px)] flex-col text-white sm:min-h-0 lg:min-h-[min(860px,calc(100svh-178px))]">
           <HeroSlides
             slides={slides}
             slideClass="pc-slide"
@@ -353,10 +353,10 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
           </div>
 
           {/* Quick actions: inside the hero so they are always on the first screen. */}
-          <div className="relative z-10 mx-auto hidden w-full max-w-[1280px] px-4 pb-6 sm:block sm:px-6 lg:pb-0">
+          <div className="relative z-10 mx-auto hidden w-full max-w-[1280px] px-4 pb-6 sm:block sm:px-6 lg:pb-7 short:pb-5">
             <ul
               className={cn(
-                "grid grid-cols-2 gap-3 lg:gap-0 lg:overflow-hidden lg:rounded-t-2xl lg:bg-white lg:shadow-pc-lg",
+                "grid grid-cols-2 gap-3 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:bg-white lg:shadow-pc-lg",
                 tiles.length === 4 ? "lg:grid-cols-4" : tiles.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2",
               )}
             >
@@ -481,10 +481,10 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
                 id="departments-title"
                 eyebrow="Departments"
                 title="Specialists under one roof"
-                intro={`${departments.length} departments working as one team. Choose a department to see what it treats and who looks after you.`}
+                intro={`${departments.length} departments working as one team, with specialists for every stage of care.`}
               />
               <div className="cm-reveal">
-                <DepartmentExplorer departments={departments} />
+                <DepartmentGrid departments={departments} phone={phone} />
               </div>
             </div>
           </section>
