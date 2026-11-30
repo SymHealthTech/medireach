@@ -88,21 +88,24 @@ function DoctorCard({ d, i }: { d: PublicSiteDoctor; i: number }) {
   return (
     <li className="cm-reveal" style={{ ["--cm-delay" as string]: `${(i % 3) * 100}ms` }}>
       <article className="ec-doc group flex h-full flex-col items-center rounded-[6px] border border-ec-line bg-white px-6 pb-7 pt-9 text-center shadow-ec transition duration-300 hover:-translate-y-1 hover:shadow-ec-lg">
-        <div className="relative size-40">
+        <div className="relative size-48 sm:size-52">
           <span aria-hidden className="ec-ring absolute -inset-2 rounded-full border border-dashed border-ec-gold" />
           <span aria-hidden className="absolute inset-0 rounded-full ring-4 ring-ec-gold-soft" />
           {d.photo ? (
-            <span className="relative block size-40 overflow-hidden rounded-full">
-              <Image src={d.photo.url} alt={d.photo.alt} fill sizes="160px" className="object-cover object-top transition duration-700 group-hover:scale-105" />
+            <span className="relative block size-full overflow-hidden rounded-full">
+              <Image src={d.photo.url} alt={d.photo.alt} fill sizes="208px" className="object-cover object-[50%_20%] transition duration-700 group-hover:scale-105" />
             </span>
           ) : (
-            <span aria-hidden className="relative flex size-40 items-center justify-center rounded-full bg-gradient-to-br from-ec-forest to-ec-emerald">
-              <span className="font-display text-5xl font-semibold tracking-wide text-ec-gold">{initials(d.name)}</span>
+            <span aria-hidden className="relative flex size-full items-center justify-center rounded-full bg-gradient-to-br from-ec-forest to-ec-emerald">
+              <span className="font-display text-6xl font-semibold tracking-wide text-ec-gold">{initials(d.name)}</span>
             </span>
           )}
         </div>
-        {d.role && <p className="mt-6 rounded-full bg-ec-gold-soft px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-ec-gold-2">{d.role}</p>}
-        <h3 className={cn("font-display text-2xl font-semibold text-ec-forest", d.role ? "mt-3" : "mt-6")}>{d.name}</h3>
+        {/* The badge keeps its space when there is no role, so names line up across cards. */}
+        <p className={cn("mt-6 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.12em]", d.role ? "bg-ec-gold-soft text-ec-gold-2" : "invisible")} aria-hidden={!d.role || undefined}>
+          {d.role ?? "Doctor"}
+        </p>
+        <h3 className="mt-3 font-display text-2xl font-semibold text-ec-forest">{d.name}</h3>
         {d.specialty && <p className="mt-1 font-semibold text-ec-emerald">{d.specialty}</p>}
         {d.qualifications && <p className="mt-2 flex-1 text-sm text-ec-muted">{d.qualifications}</p>}
         <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-ec-line pt-4">
@@ -165,8 +168,8 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
           className="relative isolate -mt-[78px] flex min-h-[700px] flex-col overflow-hidden pt-[78px] text-white sm:min-h-[760px] lg:h-[calc(100svh-40px)] lg:max-h-[880px] lg:min-h-[600px]"
         >
           <HeroSlides slides={slides} slideClass="ec-slide" controlsClass="bottom-36 right-6 lg:bottom-40 lg:right-10" />
-          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/50" />
-          <div aria-hidden className="absolute inset-0 z-[3] bg-[radial-gradient(ellipse_at_center,rgb(15_61_51/0.15),rgb(15_61_51/0.75))]" />
+          {/* One even veil, the same on every screen size. */}
+          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/65" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-14 text-center sm:px-6 sm:pt-10">
             <div className="cm-rise">
@@ -340,7 +343,15 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Your doctor" : "Meet our doctors"} intro={specialties.length > 1 ? specialties.join(" · ") : undefined} />
-              <ul className={cn("mx-auto grid gap-6 sm:grid-cols-2", s.doctors.length >= 3 && "lg:grid-cols-3", s.doctors.length === 2 && "max-w-3xl", s.doctors.length === 1 && "max-w-sm sm:grid-cols-1")}>
+              <ul
+                className={cn(
+                  "mx-auto grid gap-6 sm:grid-cols-2",
+                  s.doctors.length === 3 && "lg:grid-cols-3",
+                  s.doctors.length >= 4 && "xl:grid-cols-4",
+                  s.doctors.length === 2 && "max-w-3xl",
+                  s.doctors.length === 1 && "max-w-sm sm:grid-cols-1",
+                )}
+              >
                 {s.doctors.map((d, i) => (
                   <DoctorCard key={d.id ?? d.name} d={d} i={i} />
                 ))}

@@ -1,31 +1,31 @@
 import type { DemoClinic } from "./types";
 
-const P = "/demo/sethi-clinic";
+const P = "/demo/goyal-clinic";
 
 /**
  * FICTIONAL demo clinic for the Emerald Care clinic design. Every name,
  * number, registration and address is made up; phone numbers are
- * +91 20000 0xxxx, which no real number can be. Two doctors have no photo,
- * to show the design's serif monograms. Photos: Pexels (public/demo/sethi-clinic/CREDITS.md).
+ * +91 20000 0xxxx, which no real number can be. Photos: Pexels and Unsplash
+ * (public/demo/goyal-clinic/CREDITS.md).
  */
-export const SETHI_CLINIC: DemoClinic = {
-  key: "sethi-clinic",
-  subdomain: "sethiclinic",
+export const GOYAL_CLINIC: DemoClinic = {
+  key: "goyal-clinic",
+  subdomain: "goyalclinic",
   siteTemplateId: "t4",
   themeKey: "general-opd",
-  name: "Sethi Family Clinic",
+  name: "Goyal Family Clinic",
   category: { slug: "general-opd", name: "General Clinic", plural: "General Clinics" },
   tagline: "A family doctor for three generations in Aundh",
   shortDescription: "A family clinic in Aundh, Pune since 1998: everyday illness, long-term conditions, women's and children's health, and health check-ups.",
   about: [
-    "Dr. Harjeet Singh Sethi opened Sethi Family Clinic in Aundh in 1998. Many of the families he first saw still come here, now with their children and grandchildren, and the clinic keeps every patient's history in one place.",
+    "Dr. Ramesh Goyal opened Goyal Family Clinic in Aundh in 1998. Many of the families he first saw still come here, now with their children and grandchildren, and the clinic keeps every patient's history in one place. His son, Dr. Amit Goyal, joined in 2016 and looks after diabetes and long-term conditions.",
     "A gynaecologist and a paediatrician consult here on fixed days, so most of a family's needs are looked after under one roof. Blood tests and ECG are done at the clinic, and the doctors explain every report in person.",
     "Appointments are recommended in the evening. Senior citizens can ask for a home visit when they cannot travel.",
   ],
   yearStarted: 1998,
   languages: ["English", "Hindi", "Punjabi", "Marathi"],
-  logo: { url: `${P}/logo.jpg`, alt: "Sethi Family Clinic logo" },
-  cover: { url: `${P}/cover.jpg`, alt: "Reception at Sethi Family Clinic, Aundh" },
+  logo: { url: `${P}/logo.jpg`, alt: "Goyal Family Clinic logo" },
+  cover: { url: `${P}/cover.jpg`, alt: "Reception at Goyal Family Clinic, Aundh" },
   address: {
     line1: "Ground floor, Ashirwad Apartments, Plot 14",
     line2: "ITI Road",
@@ -38,9 +38,9 @@ export const SETHI_CLINIC: DemoClinic = {
   geo: { lat: 18.5589, lng: 73.8085 },
   phones: ["2000000301", "2000000302"],
   whatsapp: "2000000301",
-  email: "care@sethiclinic.example",
+  email: "care@goyalclinic.example",
   links: {
-    googleBusiness: "https://maps.google.com/?q=Sethi+Family+Clinic+Aundh",
+    googleBusiness: "https://maps.google.com/?q=Goyal+Family+Clinic+Aundh",
     facebook: "https://www.facebook.com/",
   },
   is24x7: false,
@@ -72,14 +72,32 @@ export const SETHI_CLINIC: DemoClinic = {
   equipment: [{ name: "12-lead ECG machine" }, { name: "Nebuliser" }, { name: "Glucometer" }, { name: "Digital BP monitor" }, { name: "Peak flow meter" }],
   doctors: [
     {
-      name: "Dr. Harjeet Singh Sethi",
+      name: "Dr. Ramesh Goyal",
       specialty: "Family Physician",
       qualifications: "MBBS, MD (General Medicine)",
       role: "Founder",
-      photo: { url: `${P}/doctor-1.jpg`, alt: "Dr. Harjeet Singh Sethi, family physician" },
+      photo: { url: `${P}/doctor-1.jpg`, alt: "Dr. Ramesh Goyal, family physician" },
     },
-    { name: "Dr. Neelam Arora", specialty: "Gynaecologist", qualifications: "MBBS, DGO", role: "Visiting consultant" },
-    { name: "Dr. Vivek Rao", specialty: "Paediatrician", qualifications: "MBBS, MD (Paediatrics)", role: "Visiting consultant" },
+    {
+      name: "Dr. Amit Goyal",
+      specialty: "Consultant Physician",
+      qualifications: "MBBS, MD (Medicine), Fellowship in Diabetology",
+      photo: { url: `${P}/doctor-2.jpg`, alt: "Dr. Amit Goyal, consultant physician" },
+    },
+    {
+      name: "Dr. Kavita Sharma",
+      specialty: "Gynaecologist",
+      qualifications: "MBBS, MS (Obstetrics and Gynaecology)",
+      role: "Visiting consultant",
+      photo: { url: `${P}/doctor-3.jpg`, alt: "Dr. Kavita Sharma, gynaecologist" },
+    },
+    {
+      name: "Dr. Harjeet Singh Sethi",
+      specialty: "Paediatrician",
+      qualifications: "MBBS, MD (Paediatrics)",
+      role: "Visiting consultant",
+      photo: { url: `${P}/doctor-4.jpg`, alt: "Dr. Harjeet Singh Sethi, paediatrician" },
+    },
   ],
   awards: [
     { title: "Registered clinic", awardingBody: "Pune Municipal Corporation", year: 1998 },
@@ -94,9 +112,9 @@ export const SETHI_CLINIC: DemoClinic = {
     { url: `${P}/consult-room.jpg`, alt: "Examination room", caption: "Examination room" },
   ],
   inquiries: [
-    { name: "Gurpreet Kaur", phone: "2000000331", daysAgo: 0, preferredInDays: 1, preferredTime: "evening", doctor: "Dr. Harjeet Singh Sethi", message: "Sugar review for my father (68).", status: "new" },
-    { name: "Rahul Deshpande", phone: "2000000332", daysAgo: 1, preferredTime: "morning", doctor: "Dr. Vivek Rao", message: "Son's 5-year vaccines.", status: "new" },
-    { name: "Sneha Patil", phone: "2000000333", email: "sneha.p@example.com", daysAgo: 2, preferredInDays: 3, doctor: "Dr. Neelam Arora", message: "Pregnancy check-up, 12 weeks.", status: "contacted" },
+    { name: "Gurpreet Kaur", phone: "2000000331", daysAgo: 0, preferredInDays: 1, preferredTime: "evening", doctor: "Dr. Amit Goyal", message: "Sugar review for my father (68).", status: "new" },
+    { name: "Rahul Deshpande", phone: "2000000332", daysAgo: 1, preferredTime: "morning", doctor: "Dr. Harjeet Singh Sethi", message: "Son's 5-year vaccines.", status: "new" },
+    { name: "Sneha Patil", phone: "2000000333", email: "sneha.p@example.com", daysAgo: 2, preferredInDays: 3, doctor: "Dr. Kavita Sharma", message: "Pregnancy check-up, 12 weeks.", status: "contacted" },
     { name: "Mohan Iyer", phone: "2000000334", daysAgo: 5, message: "Home visit for my mother, she has a fever.", status: "booked" },
   ],
 };

@@ -173,8 +173,6 @@ export default function ClinicFreshWellness({ site: s, seo }: SiteTemplateProps)
           {/* Light veil: text sits on white at the left, the photos show at the right. */}
           <div aria-hidden className="absolute inset-0 z-[3] bg-white/80 sm:bg-transparent sm:bg-gradient-to-r sm:from-white sm:via-white/85 sm:to-white/0 lg:via-white/80 lg:to-white/0" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-32 bg-gradient-to-t from-white/70 to-transparent" />
-          <div aria-hidden className="fw-drift absolute -left-24 top-24 z-[3] size-80 rounded-full bg-fw-mint/25 blur-3xl" />
-          <div aria-hidden className="fw-drift fw-drift-late absolute left-1/3 top-1/2 z-[3] size-72 rounded-full bg-fw-violet/15 blur-3xl" />
 
           <div className="relative z-10 mx-auto grid w-full max-w-[1220px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-14">
             <div className="min-w-0 max-w-3xl">

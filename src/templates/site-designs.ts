@@ -51,7 +51,7 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     ready: true,
     value: "emerald-care",
     types: ["general-opd", "multispecialty"],
-    sample: "sethi-clinic",
+    sample: "goyal-clinic",
     colours: "Deep emerald and soft gold on cream",
     swatches: ["#0F3D33", "#0F6E56", "#C9A24D"],
     palette: { primary: "#0F3D33", accent: "#C9A24D", soft: "#FBF7EF" },
