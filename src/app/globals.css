@@ -529,6 +529,7 @@
   .sc-spin, .sc-blob, .sc-petal, .me-ticker, .me-up, .me-scrollbar, .me-slide[data-active="true"] img { animation: none !important; }
   .me-slide { transition: none !important; }
   .cm-armed .sc-line { transform: none !important; }
+  .cm-armed .gc-curve path { stroke-dashoffset: 0 !important; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -890,8 +891,78 @@
 .pc-noscroll::-webkit-scrollbar { display: none; }
 .pc-noscroll { scrollbar-width: none; }
 
+/* ---------------------------------------------------------------------------
+   Hospital design — Grace Care (templates/hospital/t3): deep plum and rose
+   on soft blush, Fraunces headings; red only for emergency. Reuses Bright
+   Care's interactive parts and the hospital Picker, re-coloured by .gc-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-gc-plum: #4b1d3f;
+  --color-gc-plum-2: #5e2750;
+  --color-gc-deep: #2e1027;
+  --color-gc-rose: #c2386b;
+  --color-gc-rose-2: #a62c5a;
+  --color-gc-rose-soft: #fbe4ec;
+  --color-gc-blush: #fdf4f7;
+  --color-gc-cream: #fffbf8;
+  --color-gc-teal: #127a73;
+  --color-gc-mint: #ddf2ef;
+  --color-gc-gold: #e3a857;
+  --color-gc-red: #dc2626;
+  --color-gc-red-2: #b91c1c;
+  --color-gc-red-soft: #fee2e2;
+  --color-gc-text: #2b1b27;
+  --color-gc-muted: #6f5b69;
+  --color-gc-line: #eedde5;
+  --shadow-gc: 0 1px 2px rgb(75 29 63 / 0.05), 0 14px 34px -16px rgb(75 29 63 / 0.25);
+  --shadow-gc-lg: 0 2px 6px rgb(75 29 63 / 0.06), 0 34px 70px -28px rgb(75 29 63 / 0.45);
+}
+.gc-theme {
+  --color-bc-navy: #4b1d3f;
+  --color-bc-navy-2: #5e2750;
+  --color-bc-blue: #c2386b;
+  --color-bc-blue-2: #a62c5a;
+  --color-bc-sky: #fbe4ec;
+  --color-bc-ice: #fdf4f7;
+  --color-bc-coral: #c2386b;
+  --color-bc-coral-2: #a62c5a;
+  --color-bc-coral-soft: #fbe4ec;
+  --color-bc-mint: #127a73;
+  --color-bc-mint-soft: #ddf2ef;
+  --color-bc-sun: #e3a857;
+  --color-bc-text: #2b1b27;
+  --color-bc-muted: #6f5b69;
+  --color-bc-line: #eedde5;
+  --shadow-bc: 0 1px 2px rgb(75 29 63 / 0.05), 0 14px 34px -16px rgb(75 29 63 / 0.25);
+  --shadow-bc-lg: 0 2px 6px rgb(75 29 63 / 0.06), 0 34px 70px -28px rgb(75 29 63 / 0.45);
+}
+/* Hero photos in the arch: a soft cross-fade with a slow zoom. */
+.gc-slide { opacity: 0; transition: opacity 1400ms ease; z-index: 0; }
+.gc-slide[data-active="true"] { opacity: 1; z-index: 2; }
+.gc-slide[data-prev="true"] { opacity: 1; z-index: 1; transition: none; }
+.gc-slide img { transform: scale(1.12); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.gc-slide[data-active="true"] img { transform: scale(1); }
+/* Floating hero cards bob gently; the dashed ring behind the arch turns slowly. */
+@keyframes gc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.gc-float { animation: gc-float 6s ease-in-out infinite; }
+.gc-float-2 { animation: gc-float 7s ease-in-out 1.2s infinite; }
+@keyframes gc-spin { to { transform: rotate(360deg); } }
+.gc-ring { animation: gc-spin 60s linear infinite; }
+/* A hand-drawn curve under section titles that draws itself as the title appears. */
+.cm-armed .gc-curve path { stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1100ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed [data-shown] .gc-curve path, .cm-armed .gc-curve[data-shown] path { stroke-dashoffset: 0; }
+/* Emergency dot. */
+@keyframes gc-pulse { 0% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.6); } 70% { box-shadow: 0 0 0 10px rgb(220 38 38 / 0); } 100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0); } }
+.gc-pulse { animation: gc-pulse 1.8s ease-out infinite; }
+@keyframes gc-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.gc-in { animation: gc-in 450ms cubic-bezier(.2,.7,.2,1) both; }
+/* Speciality dialog. */
+.gc-dialog::backdrop { background: rgb(46 16 39 / 0.55); backdrop-filter: blur(3px); }
+.gc-noscroll::-webkit-scrollbar { display: none; }
+.gc-noscroll { scrollbar-width: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarCheck, Check, ChevronDown, Phone, Search, Stethoscope, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarCheck, ChevronDown, Phone, Search, Stethoscope, Users } from "lucide-react";
 import { ReadMore } from "@/components/public/ReadMore";
 import { cn } from "@/lib/cn";
+import { Picker } from "@/templates/hospital/Picker";
 import { initials } from "@/templates/clinic/helpers";
 import { departmentIcon } from "@/templates/hospital/department-icons";
 import type { PublicImage, PublicSiteDoctor } from "@/templates/types";
@@ -25,112 +26,6 @@ export interface Department {
 const pick = (name: string) => window.dispatchEvent(new CustomEvent("bc:pick-doctor", { detail: name }));
 
 // ------------------------------------------------------------ Find a doctor
-
-interface PickerOption {
-  value: string;
-  label: string;
-  sub?: string;
-}
-
-/**
- * A small dropdown that closes as soon as an option is picked (or on a click
- * outside, Escape or Tab). Its list floats over what is below, so the hero
- * never cuts it off. Keyboard: arrows move, Enter picks.
- */
-function Picker({ label, value, options, onChange }: { label: string; value: string; options: PickerOption[]; onChange: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const id = useId();
-  const current = options.find((o) => o.value === value) ?? options[0]!;
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  const choose = (v: string) => {
-    onChange(v);
-    setOpen(false);
-    button.current?.focus();
-  };
-  const show = () => {
-    setActive(
-      Math.max(
-        0,
-        options.findIndex((o) => o.value === value),
-      ),
-    );
-    setOpen(true);
-  };
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape" || e.key === "Tab") return setOpen(false);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (!open) return show();
-      setActive((a) => (a + (e.key === "ArrowDown" ? 1 : options.length - 1)) % options.length);
-    }
-    if ((e.key === "Enter" || e.key === " ") && open) {
-      e.preventDefault();
-      choose(options[active]!.value);
-    }
-  };
-
-  return (
-    <div ref={root} className="relative" onKeyDown={onKey}>
-      <span id={`${id}-label`} className="text-xs font-bold uppercase tracking-[0.12em] text-pc-muted">
-        {label}
-      </span>
-      <button
-        ref={button}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}-value`}
-        onClick={() => (open ? setOpen(false) : show())}
-        className={cn(
-          "mt-1 flex h-11 w-full items-center gap-2 rounded-lg border bg-pc-ice pl-3.5 pr-3 text-left font-semibold text-pc-navy outline-none transition",
-          open ? "border-pc-blue ring-2 ring-pc-blue/20" : "border-pc-line hover:border-pc-blue/50 focus-visible:border-pc-blue focus-visible:ring-2 focus-visible:ring-pc-blue/20",
-        )}
-      >
-        <span id={`${id}-value`} className="min-w-0 flex-1 truncate">
-          {current.label}
-          {current.sub && <span className="font-normal text-pc-muted"> · {current.sub}</span>}
-        </span>
-        <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-pc-muted transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <ul
-          role="listbox"
-          aria-labelledby={`${id}-label`}
-          className="pc-in absolute inset-x-0 top-full z-50 mt-1.5 max-h-64 overflow-y-auto rounded-xl bg-white py-1.5 shadow-pc-lg ring-1 ring-pc-line"
-        >
-          {options.map((o, i) => (
-            <li
-              key={o.value || "all"}
-              role="option"
-              aria-selected={o.value === value}
-              onMouseEnter={() => setActive(i)}
-              onClick={() => choose(o.value)}
-              className={cn("flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-sm", i === active && "bg-pc-sky/70", o.value === value ? "font-bold text-pc-navy" : "text-pc-text")}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{o.label}</span>
-                {o.sub && <span className="block truncate text-xs font-normal text-pc-muted">{o.sub}</span>}
-              </span>
-              {o.value === value && <Check aria-hidden className="size-4 shrink-0 text-pc-green-2" strokeWidth={2.6} />}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 /** Hero card: choose a department (or speciality), then a doctor, then book. */
 export function FindDoctor({ departments, doctors }: { departments: Department[]; doctors: PublicSiteDoctor[] }) {

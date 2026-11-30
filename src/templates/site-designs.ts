@@ -74,7 +74,17 @@ export const HOSPITAL_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#0D2F45", "#1A6496", "#1E9E6A"],
     palette: { primary: "#0D2F45", accent: "#3DD68C", soft: "#EEF5FA" },
   },
-  { key: "t3", name: "Hospital design 2", ready: false, value: "hospital-design-2", types: [] },
+  {
+    key: "t3",
+    name: "Grace Care",
+    ready: true,
+    value: "grace-care",
+    types: ["multispecialty", "general", "maternity", "children", "orthopaedic", "surgical", "eye", "ent", "other"],
+    sample: "vatsalya-hospital",
+    colours: "Deep plum and rose on soft blush; red only for emergency",
+    swatches: ["#4B1D3F", "#C2386B", "#FBE4EC"],
+    palette: { primary: "#4B1D3F", accent: "#E86A92", soft: "#FDF4F7" },
+  },
   { key: "t4", name: "Hospital design 3", ready: false, value: "hospital-design-3", types: [] },
 ];
 
