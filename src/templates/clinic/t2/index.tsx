@@ -284,7 +284,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 </p>
               )}
               {s.shortDescription && (
-                <p className="cm-rise mt-3 max-w-2xl text-[17px] leading-relaxed text-white/75 [@media(min-width:64rem)_and_(max-height:800px)]:hidden" style={{ ["--cm-delay" as string]: "300ms" }}>
+                <p className="cm-rise mt-3 hidden max-w-2xl text-[17px] leading-relaxed text-white/75 sm:block [@media(min-width:64rem)_and_(max-height:800px)]:hidden" style={{ ["--cm-delay" as string]: "300ms" }}>
                   {s.shortDescription}
                 </p>
               )}
@@ -302,7 +302,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 </a>
               </div>
               {withPhotos.length > 1 && (
-                <div className="cm-rise mt-8 flex items-center gap-4 [@media(min-width:64rem)_and_(max-height:940px)]:hidden" style={{ ["--cm-delay" as string]: "460ms" }}>
+                <div className="cm-rise mt-8 hidden items-center gap-4 sm:flex [@media(min-width:64rem)_and_(max-height:940px)]:hidden" style={{ ["--cm-delay" as string]: "460ms" }}>
                   <ul className="flex -space-x-3">
                     {withPhotos.map((d) => (
                       <li key={d.name} className="relative size-11 overflow-hidden rounded-full ring-[3px] ring-bc-navy">
