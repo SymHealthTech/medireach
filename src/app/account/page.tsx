@@ -257,9 +257,9 @@ async function SiteSections({ me, prices }: { me: CurrentAccount; prices: Parame
                 </a>
               )}
               {path && status !== "lapsed" && (
-                <a href={`${path}/card`} target="_blank" rel="noopener" className={btn}>
+                <Link href={`/account/site/${s._id}/card`} className={btn}>
                   <IdCard className="size-4" strokeWidth={1.75} /> Visiting card
-                </a>
+                </Link>
               )}
             </div>
             <RenewalLine due={s.renewalDueDate} status={status} price={s.renewalPrice ?? listRenewalPrice(product, Boolean(s.founding), prices)} />

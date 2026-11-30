@@ -168,7 +168,7 @@ export function doctorHints(ref: string, data: IntakeData, intakeId?: string): D
   };
 }
 
-const rowNames = (kind: "services" | "facilities" | "equipment", v: unknown) => splitLines(v).map((line) => ROWS[kind].parse(line).name || line);
+const rowNames = (kind: "siteServices" | "facilities" | "equipment", v: unknown) => splitLines(v).map((line) => ROWS[kind].parse(line).name || line);
 
 export function siteHints(ref: string, kind: "clinic" | "hospital", data: IntakeData, intakeId?: string): SiteFormHints {
   const typeKey = kind === "clinic" ? "clinicType" : "hospitalType";
@@ -194,7 +194,7 @@ export function siteHints(ref: string, kind: "clinic" | "hospital", data: Intake
     ...opt("designDecision", data.designDecision),
     awards: splitLines(data.awards),
     // Names only ("Name – short description" rows); the import copies the descriptions too.
-    services: rowNames("services", data.services),
+    services: rowNames("siteServices", data.services),
     facilities: rowNames("facilities", data.facilities),
     equipment: rowNames("equipment", data.equipment),
     insurance: splitLines(data.insurance),

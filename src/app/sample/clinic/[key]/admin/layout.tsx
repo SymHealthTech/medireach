@@ -38,7 +38,7 @@ export default async function DemoClinicAdminLayout({ children, params }: { chil
           newCount={c.inquiries.filter((q) => q.status === "new").length}
           pageUrl={`/sample/clinic/${key}`}
           base={`/sample/clinic/${key}/admin`}
-          cardHref={`/sample/clinic/${key}/card`}
+          cardHref={`/sample/clinic/${key}/card/clinic`}
         />
         <div className="min-w-0">{children}</div>
       </div>

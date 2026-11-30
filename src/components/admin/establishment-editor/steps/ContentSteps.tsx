@@ -287,6 +287,9 @@ function NamedList({
   );
 }
 
+/** Common categories for a clinic's services (the editor's suggestions; any text is allowed). */
+const SERVICE_CATEGORY_IDEAS = ["Family medicine", "Women and children", "Specialist care", "Tests and diagnostics", "Preventive care", "Procedures"];
+
 export function ServicesStep({ form: f, set, err, readOnly, options, hints }: EStepProps) {
   const theme = getTheme(f.themeKey, f.kind);
   const type = options.categories.find((c) => c.id === f.categoryId)?.slug ?? f.themeKey;
@@ -294,9 +297,19 @@ export function ServicesStep({ form: f, set, err, readOnly, options, hints }: ES
   const addServices = (names: string[]) =>
     set((p) => ({ services: [...p.services.filter((x) => x.name.trim()), ...names.map((name) => ({ name, description: "", group: groupOf(name) }))] }));
   const have = f.services.map((x) => x.name);
+  // Category ideas: the design's groups, the ones already used here, then common clinic categories.
+  const categoryIdeas = [...new Set([...theme.serviceGroups, ...f.services.map((x) => x.group.trim()).filter(Boolean), ...SERVICE_CATEGORY_IDEAS])];
   return (
     <div className="space-y-5">
-      <Group title="Services" description={theme.serviceGroups.length ? `Grouped on the page as: ${theme.serviceGroups.join(" · ")}.` : "Listed on the page in this order."}>
+      <Group
+        title="Services"
+        description={`Services with the same category are shown together on the website (as tabs in some designs).${theme.serviceGroups.length ? ` Suggested categories: ${theme.serviceGroups.join(" · ")}.` : " Leave it empty for one simple list."}`}
+      >
+        <datalist id="service-categories">
+          {categoryIdeas.map((g) => (
+            <option key={g} value={g} />
+          ))}
+        </datalist>
         {hints && hints.services.length > 0 && <SuggestionChips tone="form" label={`Website form ${hints.ref}`} items={hints.services} have={have} disabled={readOnly} onAdd={addServices} />}
         <SuggestionChips items={serviceSuggestions(f.kind, type)} have={have} disabled={readOnly} onAdd={addServices} />
         {f.services.map((s, i) => (
@@ -305,18 +318,17 @@ export function ServicesStep({ form: f, set, err, readOnly, options, hints }: ES
               <Field label="Name" htmlFor={`services.${i}.name`} required error={err(`services.${i}.name`)}>
                 <Input id={`services.${i}.name`} value={s.name} disabled={readOnly} onChange={(e) => set((p) => ({ services: updateAt(p.services, i, { name: e.target.value }) }))} />
               </Field>
-              {theme.serviceGroups.length > 0 && (
-                <Field label="Group" htmlFor={`services.${i}.group`}>
-                  <NativeSelect id={`services.${i}.group`} value={s.group} disabled={readOnly} onChange={(e) => set((p) => ({ services: updateAt(p.services, i, { group: e.target.value }) }))}>
-                    <option value="">Other</option>
-                    {theme.serviceGroups.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Field>
-              )}
+              <Field label="Category (optional)" htmlFor={`services.${i}.group`} error={err(`services.${i}.group`)}>
+                <Input
+                  id={`services.${i}.group`}
+                  list="service-categories"
+                  maxLength={60}
+                  value={s.group}
+                  placeholder="e.g. Women and children"
+                  disabled={readOnly}
+                  onChange={(e) => set((p) => ({ services: updateAt(p.services, i, { group: e.target.value }) }))}
+                />
+              </Field>
               <Field label="Description (optional)" htmlFor={`services.${i}.description`} error={err(`services.${i}.description`)} className="sm:col-span-2">
                 <Textarea id={`services.${i}.description`} rows={2} value={s.description} disabled={readOnly} onChange={(e) => set((p) => ({ services: updateAt(p.services, i, { description: e.target.value }) }))} />
               </Field>

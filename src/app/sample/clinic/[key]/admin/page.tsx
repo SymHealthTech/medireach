@@ -68,7 +68,7 @@ export default async function DemoClinicOverviewPage({ params }: { params: Promi
           <a href={`/sample/clinic/${key}`} target="_blank" rel="noopener" className={btn}>
             <ExternalLink className="size-4" strokeWidth={1.75} /> View website
           </a>
-          <Link href={`/sample/clinic/${key}/card`} className={btn}>
+          <Link href={`/sample/clinic/${key}/card/clinic`} className={btn}>
             <IdCard className="size-4" strokeWidth={1.75} /> Visiting card: share, download, print
           </Link>
         </div>

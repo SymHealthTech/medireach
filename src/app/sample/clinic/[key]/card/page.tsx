@@ -30,7 +30,11 @@ export default async function DemoClinicCardPage({ params }: { params: Promise<{
           Get your own
         </Link>
       </div>
-      <CardPageHeader backHref={`/sample/clinic/${key}`} backLabel="Back" />
+      <CardPageHeader
+        backHref={`/sample/clinic/${key}`}
+        backLabel="Back"
+        toggle={{ current: "patient", patientHref: `/sample/clinic/${key}/card`, doctorHref: `/sample/clinic/${key}/card/clinic`, ownerLabel: "Clinic" }}
+      />
       <main className="mx-auto flex w-full max-w-[420px] flex-col gap-4 px-4 pb-4 pt-5 sm:py-12">
         <h1 className="sr-only">{s.name} – visiting card</h1>
         <CardFrame width={width} height={height} label={`${s.name} – visiting card`} className="rounded-3xl" interactive fallbackScale={0.33}>

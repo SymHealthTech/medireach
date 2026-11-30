@@ -11,7 +11,7 @@ import { BED_TYPE_SUGGESTIONS, DEGREE_SUGGESTIONS } from "@/lib/suggestions";
  * Pure module: used by the browser and the server.
  */
 
-export type RowsKind = "qualifications" | "degrees" | "services" | "facilities" | "equipment" | "bedTypes" | "awards" | "memberships" | "publications";
+export type RowsKind = "qualifications" | "degrees" | "services" | "siteServices" | "facilities" | "equipment" | "bedTypes" | "awards" | "memberships" | "publications";
 
 export interface RowColumn {
   key: string;
@@ -136,6 +136,23 @@ export const ROWS: Record<RowsKind, RowsDef> = {
     parse: (line) => {
       const [name = "", ...rest] = line.split(DASH);
       return { name: name.trim(), description: rest.join(" – ").trim() };
+    },
+  },
+  // Clinic and hospital services: as above plus an optional category ("Women and children"), stored after " | ".
+  siteServices: {
+    item: "Service",
+    max: 60,
+    columns: [
+      { key: "name", label: "Name", placeholder: "Diabetes care", required: true },
+      { key: "description", label: "Short description (optional)", placeholder: "Check-ups, diet advice and follow-up" },
+      { key: "group", label: "Category (optional)", placeholder: "Family medicine" },
+    ],
+    format: (r) => join([r.name, r.description]) + (clean(r.group) ? ` | ${clean(r.group)}` : ""),
+    parse: (line) => {
+      const at = line.lastIndexOf(" | ");
+      const base = at >= 0 ? line.slice(0, at) : line;
+      const [name = "", ...rest] = base.split(DASH);
+      return { name: name.trim(), description: rest.join(" – ").trim(), group: at >= 0 ? clean(line.slice(at + 3)) : "" };
     },
   },
   facilities: named("Facility", 40, "Wheelchair access", "Ramp at the entrance and a lift"),

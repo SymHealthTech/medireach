@@ -4,6 +4,17 @@ import { doctorHints } from "@/lib/intake/hints";
 import { ROWS, rowsToText, textToRows } from "@/lib/intake/rows";
 
 describe("website-form rows (qualifications, services, awards, memberships)", () => {
+  it("clinic services keep an optional category after the description", () => {
+    const rows = [
+      { name: "Diabetes care", description: "Check-ups – diet advice", group: "Family medicine" },
+      { name: "Pregnancy care", description: "", group: "Women and children" },
+      { name: "ECG", description: "12-lead", group: "" },
+    ];
+    for (const r of rows) expect(ROWS.siteServices.parse(ROWS.siteServices.format(r))).toEqual(r);
+    // Older answers without a category still read the same.
+    expect(ROWS.siteServices.parse("Acne – Medicines and peels")).toEqual({ name: "Acne", description: "Medicines and peels", group: "" });
+  });
+
   it("writes text that reads back into the same rows", () => {
     const cases: Record<"qualifications" | "services" | "awards" | "memberships", Record<string, string>[]> = {
       qualifications: [

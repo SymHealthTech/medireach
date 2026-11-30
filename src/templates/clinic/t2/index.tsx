@@ -210,9 +210,14 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
     ...(groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
-    ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     { label: "Contact", href: "#contact" },
+    ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
+  ];
+  // The footer lists every section, the nav only the main ones.
+  const footerLinks: NavLink[] = [
+    ...nav.filter((l) => l.href.startsWith("#")),
+    ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
   ];
 
   const stats = [
@@ -244,7 +249,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
 
       <main>
         {/* ------------------------------------------------------------ Hero */}
-        <section id="hero" aria-label={s.name} className="relative isolate -mt-[76px] flex min-h-[680px] flex-col justify-center overflow-hidden pb-28 pt-[124px] text-white sm:min-h-[720px] lg:min-h-[min(820px,100svh)] lg:pb-36 short:pb-28 short:pt-[108px]">
+        <section id="hero" aria-label={s.name} className="relative isolate -mt-[76px] flex min-h-[680px] flex-col justify-center overflow-hidden pb-28 pt-[124px] text-white sm:min-h-[720px] lg:h-[calc(100svh-120px)] lg:max-h-[800px] lg:min-h-[540px] lg:pb-32 lg:pt-[100px]">
           <HeroSlides slides={slides} />
           <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-r from-bc-navy/95 via-bc-navy/80 to-bc-navy/25" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-40 bg-gradient-to-t from-bc-navy/70 to-transparent" />
@@ -268,22 +273,22 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 <OpenNow timings={s.timings} is24x7={s.is24x7} />
               </div>
               <div
-                className="cm-rise mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[36px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.06] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[62px] short:[&_h1]:!text-[52px] [&_p]:!text-white/85 [&_svg]:!text-bc-sun"
+                className="cm-rise mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[36px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.06] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[58px] short:[&_h1]:!text-[48px] [&_p]:!text-white/85 [&_svg]:!text-bc-sun"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
               </div>
               {s.tagline && (
-                <p className="cm-rise mt-5 max-w-2xl text-lg font-semibold leading-relaxed text-white sm:text-xl short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
+                <p className="cm-rise mt-4 max-w-2xl text-lg font-semibold leading-relaxed text-white sm:text-xl short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
                   {s.tagline}
                 </p>
               )}
               {s.shortDescription && (
-                <p className="cm-rise mt-3 max-w-2xl text-[17px] leading-relaxed text-white/75 short:hidden" style={{ ["--cm-delay" as string]: "300ms" }}>
+                <p className="cm-rise mt-3 max-w-2xl text-[17px] leading-relaxed text-white/75 [@media(min-width:64rem)_and_(max-height:800px)]:hidden" style={{ ["--cm-delay" as string]: "300ms" }}>
                   {s.shortDescription}
                 </p>
               )}
-              <div id="hero-actions" className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-6" style={{ ["--cm-delay" as string]: "380ms" }}>
+              <div id="hero-actions" className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={{ ["--cm-delay" as string]: "380ms" }}>
                 <a href="#appointment" className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-bc-coral px-7 font-bold text-white shadow-[0_16px_30px_-14px_rgb(244_93_72/0.95)] transition hover:-translate-y-0.5 hover:bg-bc-coral-2">
                   <CalendarCheck aria-hidden className="size-5" strokeWidth={2.2} /> Book appointment
                 </a>
@@ -297,7 +302,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 </a>
               </div>
               {withPhotos.length > 1 && (
-                <div className="cm-rise mt-9 flex items-center gap-4 short:hidden" style={{ ["--cm-delay" as string]: "460ms" }}>
+                <div className="cm-rise mt-8 flex items-center gap-4 [@media(min-width:64rem)_and_(max-height:940px)]:hidden" style={{ ["--cm-delay" as string]: "460ms" }}>
                   <ul className="flex -space-x-3">
                     {withPhotos.map((d) => (
                       <li key={d.name} className="relative size-11 overflow-hidden rounded-full ring-[3px] ring-bc-navy">
@@ -317,7 +322,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
 
             {/* Glass card with this week's hours (large screens). */}
             {hasTimings && (
-              <div className="bc-float relative hidden lg:block short:hidden">
+              <div className="bc-float relative hidden lg:block [@media(min-width:64rem)_and_(max-height:720px)]:hidden">
                 <div className="rounded-3xl bg-white/12 p-6 ring-1 ring-white/25 backdrop-blur-xl">
                   <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-bc-sun">
                     <Clock aria-hidden className="size-4" /> Clinic hours
@@ -417,9 +422,15 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 <div className="relative aspect-[4/3.4] overflow-hidden rounded-[28px] shadow-bc-lg">
                   <Image src={aboutMain.url} alt={aboutMain.alt} fill sizes="(min-width:1024px) 520px, 90vw" className="object-cover" />
                 </div>
-                <div className="absolute bottom-0 right-0 aspect-square w-[44%] overflow-hidden rounded-3xl border-[6px] border-white shadow-bc-lg">
-                  <Image src={aboutInset.url} alt={aboutInset.alt} fill sizes="240px" className="object-cover" />
-                </div>
+                {s.logo ? (
+                  <div className="absolute bottom-0 right-0 flex aspect-square w-[40%] items-center justify-center rounded-3xl border-[6px] border-white bg-white p-[9%] shadow-bc-lg ring-1 ring-bc-line">
+                    <Image src={s.logo.url} alt={s.logo.alt} width={240} height={240} className="h-full w-full rounded-2xl object-contain" />
+                  </div>
+                ) : (
+                  <div className="absolute bottom-0 right-0 aspect-square w-[44%] overflow-hidden rounded-3xl border-[6px] border-white shadow-bc-lg">
+                    <Image src={aboutInset.url} alt={aboutInset.alt} fill sizes="240px" className="object-cover" />
+                  </div>
+                )}
                 {years ? (
                   <div className="bc-float absolute -left-2 top-8 flex flex-col items-center justify-center rounded-3xl bg-bc-coral px-5 py-4 text-center text-white shadow-bc-lg sm:-left-6">
                     <span className="text-4xl font-extrabold leading-none">
@@ -427,13 +438,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                     </span>
                     <span className="mt-1 text-xs font-bold uppercase tracking-wider text-white/90">Years of care</span>
                   </div>
-                ) : (
-                  s.logo && (
-                    <div className="bc-float absolute -left-2 top-8 overflow-hidden rounded-3xl bg-white p-2 shadow-bc-lg sm:-left-6">
-                      <Image src={s.logo.url} alt={s.logo.alt} width={88} height={88} className="size-20 rounded-2xl object-cover" />
-                    </div>
-                  )
-                )}
+                ) : null}
               </div>
 
               <div className="min-w-0">
@@ -911,7 +916,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
             <nav aria-label="Footer">
               <p className="text-sm font-bold uppercase tracking-[0.14em] text-bc-sun">Quick links</p>
               <ul className="mt-4 space-y-2.5 text-sm">
-                {nav.map((l) => (
+                {footerLinks.map((l) => (
                   <li key={l.href}>
                     <a href={l.href} className="text-white/75 transition hover:text-white">
                       {l.label}

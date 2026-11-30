@@ -670,6 +670,31 @@ describe("creating the website draft", () => {
     expect((await DoctorProfile.findById(drMade.id).lean())!.establishmentIds.map(String)).toContain(String(made.id));
   });
 
+  it("clinic import: Bright Care design, service categories, year started and accreditations", async () => {
+    const data = {
+      ...emptyIntakeData("clinic"),
+      name: "Bright Family Clinic",
+      clinicType: "general-opd",
+      websiteDesign: "bright-care",
+      yearStarted: "2011",
+      awards: "NABH entry-level certification – NABH – 2022\nFire safety certificate",
+      services: "General consultation – Everyday illnesses | Family medicine\nPregnancy care | Women and children\nVaccinations",
+    };
+    const r = await saveIntake({ kind: "clinic", email: "bright@example.com", data, photos: {} }, "bright@example.com");
+    expect(r.ok).toBe(true);
+    const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
+    const e = await Establishment.findById(made.id).lean();
+    expect(e!.siteTemplateId).toBe("t2");
+    expect(e!.themeKey).toBe("general-opd");
+    expect(e!.yearStarted).toBe(2011);
+    expect(e!.awards).toEqual([{ title: "NABH entry-level certification", awardingBody: "NABH", year: 2022 }, { title: "Fire safety certificate" }]);
+    expect(e!.services.map((x) => [x.name, x.description ?? "", x.group ?? ""])).toEqual([
+      ["General consultation", "Everyday illnesses", "Family medicine"],
+      ["Pregnancy care", "", "Women and children"],
+      ["Vaccinations", "", ""],
+    ]);
+  });
+
   it("hospital import: OPD hours go in the appointment note when open 24×7, and types added later get their category", async () => {
     await ClinicCategory.create({ name: "Cancer Hospital", plural: "Cancer Hospitals", slug: "cancer-hospital", kind: "hospital", defaultThemeKey: "small-hospital", icon: "hospital" });
     const data = { ...emptyIntakeData("hospital"), name: "Open All Day Hospital", hospitalType: "cancer-hospital", is24x7: true, timings: "Mon–Sat: 9 am – 1 pm\nSunday: closed", appointmentNote: "Call ahead." };

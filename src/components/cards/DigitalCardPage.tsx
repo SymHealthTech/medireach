@@ -25,10 +25,12 @@ export interface CardViewToggleProps {
   current: "patient" | "doctor";
   patientHref: string;
   doctorHref: string;
+  /** Who the second view is for ("Doctor" by default; "Clinic" / "Hospital" on site cards). */
+  ownerLabel?: string;
 }
 
 /** "Patient preview / Doctor preview" switch for the card navbar. */
-export function CardViewToggle({ current, patientHref, doctorHref }: CardViewToggleProps) {
+export function CardViewToggle({ current, patientHref, doctorHref, ownerLabel = "Doctor" }: CardViewToggleProps) {
   const item = (active: boolean) =>
     cn(
       "inline-flex min-h-9 items-center rounded-full px-3 text-xs font-semibold transition sm:px-4 sm:text-sm",
@@ -40,7 +42,7 @@ export function CardViewToggle({ current, patientHref, doctorHref }: CardViewTog
         Patient<span className="hidden sm:inline">&nbsp;preview</span>
       </Link>
       <Link href={doctorHref} scroll={false} aria-current={current === "doctor" ? "page" : undefined} className={item(current === "doctor")}>
-        Doctor<span className="hidden sm:inline">&nbsp;preview</span>
+        {ownerLabel}<span className="hidden sm:inline">&nbsp;preview</span>
       </Link>
     </nav>
   );
@@ -63,10 +65,10 @@ export function CardPageHeader({ backHref, backLabel, toggle }: { backHref: stri
   );
 }
 
-export function CardPageFooter({ className }: { className?: string }) {
+export function CardPageFooter({ className, by = "the doctor" }: { className?: string; /** Whose details these are ("the clinic" on site cards). */ by?: string }) {
   return (
     <footer className={cn("mt-auto px-4 pb-6 pt-2 text-center text-sm text-muted-foreground sm:pb-10", className)}>
-      Information provided by the doctor. Card by{" "}
+      Information provided by {by}. Card by{" "}
       <a href={absUrl("/")} className="underline underline-offset-2">
         MediReach
       </a>

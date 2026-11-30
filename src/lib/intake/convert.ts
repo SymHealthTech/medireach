@@ -457,9 +457,11 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
   // Services get their group from the design's suggested services, as when added in the editor.
   const themeKey = isThemeKey(str(d.websiteDesign)) ? str(d.websiteDesign) : category?.defaultThemeKey;
   const suggested = getTheme(themeKey, kind).suggestedServices;
-  const services = namedRows("services", d.services, 120).map((sv) => {
-    const group = suggested.find((x) => x.name.toLowerCase() === sv.name.toLowerCase())?.group;
-    return group ? { ...sv, group } : sv;
+  const services = splitLines(d.services).map((line) => {
+    const r = ROWS.siteServices.parse(line);
+    const name = (r.name || line).slice(0, 120);
+    const group = (r.group || suggested.find((x) => x.name.toLowerCase() === name.toLowerCase())?.group || "").slice(0, 60);
+    return { name, ...(r.description ? { description: r.description.slice(0, 300) } : {}), ...(group ? { group } : {}) };
   });
 
   const doc = new Establishment({
