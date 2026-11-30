@@ -5,8 +5,9 @@ const week = (days: number[], slots: { open: string; close: string }[]) => days.
 
 /**
  * FICTIONAL demo clinic for the Fresh Wellness clinic design. Every name,
- * number, registration and address is made up; phone numbers are in the
- * unused 98000 002xx range. One doctor has no photo, to show how the design
+ * number, registration and address is made up; phone numbers are
+ * +91 20000 0xxxx: a Pune landline format whose local number starts with 0,
+ * which no real number does, so Call and WhatsApp never reach anyone. One doctor has no photo, to show how the design
  * draws doctors without one. Photos: Pexels (public/demo/swasthya-clinic/CREDITS.md).
  */
 export const SWASTHYA_CLINIC: DemoClinic = {
@@ -37,8 +38,8 @@ export const SWASTHYA_CLINIC: DemoClinic = {
     parkingNote: "Two-wheeler parking in front; cars on the service road.",
   },
   geo: { lat: 18.5986, lng: 73.7653 },
-  phones: ["9800000251", "9800000252"],
-  whatsapp: "9800000251",
+  phones: ["2000000251", "2000000252"],
+  whatsapp: "2000000251",
   email: "hello@swasthyaclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Swasthya+Family+Clinic+Wakad",
@@ -118,10 +119,10 @@ export const SWASTHYA_CLINIC: DemoClinic = {
     { url: `${P}/prescription.jpg`, alt: "Doctor writing a prescription", caption: "Your prescription, explained" },
   ],
   inquiries: [
-    { name: "Kavita Pawar", phone: "9800000271", daysAgo: 0, preferredInDays: 1, preferredTime: "morning", doctor: "Dr. Ananya Bora", message: "Daughter's 18-month vaccines are due.", status: "new" },
-    { name: "Suresh Menon", phone: "9800000272", email: "suresh.m@example.com", daysAgo: 1, preferredTime: "evening", doctor: "Dr. Rohan Shetty", message: "HbA1c report review, 7.9.", status: "new" },
-    { name: "Pooja Jadhav", phone: "9800000273", daysAgo: 2, preferredInDays: 2, doctor: "Dr. Nitin Gokhale", message: "First pregnancy visit.", status: "contacted" },
-    { name: "Arjun Rao", phone: "9800000274", daysAgo: 4, message: "Fever for three days, body ache.", status: "booked" },
-    { name: "Lata Kamble", phone: "9800000275", daysAgo: 6, doctor: "Dr. Meera Iyer", message: "BP check for my mother (72).", status: "closed" },
+    { name: "Kavita Pawar", phone: "2000000271", daysAgo: 0, preferredInDays: 1, preferredTime: "morning", doctor: "Dr. Ananya Bora", message: "Daughter's 18-month vaccines are due.", status: "new" },
+    { name: "Suresh Menon", phone: "2000000272", email: "suresh.m@example.com", daysAgo: 1, preferredTime: "evening", doctor: "Dr. Rohan Shetty", message: "HbA1c report review, 7.9.", status: "new" },
+    { name: "Pooja Jadhav", phone: "2000000273", daysAgo: 2, preferredInDays: 2, doctor: "Dr. Nitin Gokhale", message: "First pregnancy visit.", status: "contacted" },
+    { name: "Arjun Rao", phone: "2000000274", daysAgo: 4, message: "Fever for three days, body ache.", status: "booked" },
+    { name: "Lata Kamble", phone: "2000000275", daysAgo: 6, doctor: "Dr. Meera Iyer", message: "BP check for my mother (72).", status: "closed" },
   ],
 };

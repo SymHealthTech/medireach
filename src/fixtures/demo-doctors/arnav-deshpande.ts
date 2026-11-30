@@ -66,7 +66,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
       area: { slug: "kothrud", name: "Kothrud" },
       pincode: "411038",
       geo: { lat: 18.5074, lng: 73.8077 },
-      phone: "9800000101",
+      phone: "2000000101",
       timings: [
         ...monToSat([
           { open: "09:30", close: "13:30" },
@@ -85,15 +85,15 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
       area: { slug: "erandwane", name: "Erandwane" },
       pincode: "411004",
       geo: { lat: 18.5133, lng: 73.8338 },
-      phone: "9800000102",
+      phone: "2000000102",
       timings: [2, 4, 6].map((day) => ({ day, slots: [{ open: "16:00", close: "17:30" }] })),
       appointmentNote: "By appointment only.",
       fee: 700,
       showFee: true,
     },
   ],
-  mobile: "9800000101",
-  whatsapp: "9800000101",
+  mobile: "2000000101",
+  whatsapp: "2000000101",
   email: "care@deshpandeclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Deshpande+Family+Clinic+Kothrud",
@@ -142,7 +142,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
   inquiries: [
     {
       name: "Meera Kulkarni",
-      phone: "9800000201",
+      phone: "2000000201",
       email: "meera.k@example.com",
       daysAgo: 0,
       preferredInDays: 1,
@@ -153,7 +153,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
     },
     {
       name: "Rahul Patil",
-      phone: "9800000202",
+      phone: "2000000202",
       daysAgo: 1,
       preferredInDays: 3,
       preferredTime: "evening",
@@ -163,7 +163,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
     },
     {
       name: "Sneha Joshi",
-      phone: "9800000203",
+      phone: "2000000203",
       email: "sneha.joshi@example.com",
       daysAgo: 2,
       preferredTime: "afternoon",
@@ -173,7 +173,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
     },
     {
       name: "Vikas Shinde",
-      phone: "9800000204",
+      phone: "2000000204",
       daysAgo: 4,
       preferredInDays: -2,
       preferredTime: "evening",
@@ -183,7 +183,7 @@ export const ARNAV_DESHPANDE: DemoDoctor = {
     },
     {
       name: "Anjali Gokhale",
-      phone: "9800000205",
+      phone: "2000000205",
       daysAgo: 9,
       preferredTime: "any",
       message: "Can you do a home visit for my mother in Karve Nagar? She is bedridden after a hip fracture.",

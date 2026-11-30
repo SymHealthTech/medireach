@@ -167,7 +167,7 @@ export default function ClinicFreshWellness({ site: s, seo }: SiteTemplateProps)
         <section
           id="hero"
           aria-label={s.name}
-          className="relative isolate -mt-[76px] flex min-h-[620px] flex-col justify-start overflow-hidden pb-28 pt-[112px] sm:min-h-[700px] sm:justify-center sm:pt-[124px] lg:h-[calc(100svh-120px)] lg:max-h-[820px] lg:min-h-[560px] lg:pb-28 lg:pt-[96px]"
+          className="relative isolate -mt-[76px] flex min-h-[650px] flex-col justify-start overflow-hidden pb-28 pt-[140px] sm:min-h-[700px] sm:justify-center sm:pt-[124px] lg:h-[calc(100svh-120px)] lg:max-h-[820px] lg:min-h-[560px] lg:pb-28 lg:pt-[96px]"
         >
           <HeroSlides slides={slides} slideClass="fw-slide" controlsClass="bottom-28 right-6 lg:bottom-24 lg:right-10" />
           {/* Light veil: text sits on white at the left, the photos show at the right. */}
@@ -442,7 +442,7 @@ export default function ClinicFreshWellness({ site: s, seo }: SiteTemplateProps)
         <section aria-label="Care for the family" className="px-4 sm:px-6">
           <div className="mx-auto grid max-w-[1220px] overflow-hidden rounded-[36px] bg-fw-indigo text-white lg:grid-cols-2">
             <div className="relative min-h-[260px] lg:min-h-[420px]">
-              <Image src={`${P}/band.jpg`} alt="An elderly couple at home" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
+              <Image src={`${P}/band.jpg`} alt="A father and daughter hugging at home" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-fw-indigo/50 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-fw-indigo/40" />
             </div>
             <div className="cm-reveal p-8 sm:p-12">

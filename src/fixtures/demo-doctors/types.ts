@@ -9,8 +9,9 @@ import type { InquiryStatus, InquiryTime } from "@/lib/inquiries";
  *
  * Master lists are referenced by slug (resolved when seeding) and also carry
  * their display names, so the page renders without the database.
- * Registration numbers start with "DEMO-" and phone numbers are in the unused
- * 98000 001xx range, so nothing can be mistaken for a real practice.
+ * Registration numbers start with "DEMO-" and phone numbers are +91 20000 0xxxx
+ * (a Pune landline format whose local number starts with 0, which no real
+ * number has), so nothing can be mistaken for, or ring, a real practice.
  */
 
 export interface DemoNamed {

@@ -5,8 +5,9 @@ const week = (days: number[], slots: { open: string; close: string }[]) => days.
 
 /**
  * FICTIONAL demo clinic for clinic design 1 (Bright Care). Every name,
- * number, registration and address is made up; phone numbers are in the
- * unused 98000 002xx range. Photos: Pexels (public/demo/sanjeevani-clinic/CREDITS.md).
+ * number, registration and address is made up; phone numbers are
+ * +91 20000 0xxxx: a Pune landline format whose local number starts with 0,
+ * which no real number does, so Call and WhatsApp never reach anyone. Photos: Pexels (public/demo/sanjeevani-clinic/CREDITS.md).
  */
 export const SANJEEVANI_CLINIC: DemoClinic = {
   key: "sanjeevani-clinic",
@@ -37,8 +38,8 @@ export const SANJEEVANI_CLINIC: DemoClinic = {
     parkingNote: "Free car and two-wheeler parking in the complex basement.",
   },
   geo: { lat: 18.5597, lng: 73.7868 },
-  phones: ["9800000201", "9800000202"],
-  whatsapp: "9800000201",
+  phones: ["2000000201", "2000000202"],
+  whatsapp: "2000000201",
   email: "care@sanjeevaniclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Sanjeevani+Multispeciality+Clinic+Baner",
@@ -150,11 +151,11 @@ export const SANJEEVANI_CLINIC: DemoClinic = {
     { url: `${P}/corridor.jpg`, alt: "Corridor to the consultation rooms", caption: "Consultation rooms" },
   ],
   inquiries: [
-    { name: "Meenal Gokhale", phone: "9800000231", daysAgo: 0, preferredInDays: 1, preferredTime: "morning", doctor: "Dr. Neha Joshi", message: "My son (4 years) has had a cough and mild fever since yesterday.", status: "new" },
-    { name: "Prakash Sawant", phone: "9800000232", email: "prakash.s@example.com", daysAgo: 0, preferredInDays: 2, preferredTime: "evening", doctor: "Dr. Vikram Kulkarni", message: "Sugar report review. Fasting was 168.", status: "new" },
-    { name: "Ritu Agarwal", phone: "9800000233", daysAgo: 1, preferredInDays: 3, preferredTime: "afternoon", doctor: "Dr. Sunita Deshmukh", message: "First pregnancy check-up, 7 weeks.", status: "contacted" },
-    { name: "Sameer Kale", phone: "9800000234", daysAgo: 2, doctor: "Dr. Aditya Patwardhan", message: "Knee pain after running for two weeks.", status: "booked" },
-    { name: "Farah Shaikh", phone: "9800000235", email: "farah.s@example.com", daysAgo: 3, preferredTime: "evening", doctor: "Dr. Rahul Shinde", message: "Hair fall and dandruff.", status: "booked" },
-    { name: "Anil Pawar", phone: "9800000236", daysAgo: 5, message: "Is home sample collection available in Pashan?", status: "closed" },
+    { name: "Meenal Gokhale", phone: "2000000231", daysAgo: 0, preferredInDays: 1, preferredTime: "morning", doctor: "Dr. Neha Joshi", message: "My son (4 years) has had a cough and mild fever since yesterday.", status: "new" },
+    { name: "Prakash Sawant", phone: "2000000232", email: "prakash.s@example.com", daysAgo: 0, preferredInDays: 2, preferredTime: "evening", doctor: "Dr. Vikram Kulkarni", message: "Sugar report review. Fasting was 168.", status: "new" },
+    { name: "Ritu Agarwal", phone: "2000000233", daysAgo: 1, preferredInDays: 3, preferredTime: "afternoon", doctor: "Dr. Sunita Deshmukh", message: "First pregnancy check-up, 7 weeks.", status: "contacted" },
+    { name: "Sameer Kale", phone: "2000000234", daysAgo: 2, doctor: "Dr. Aditya Patwardhan", message: "Knee pain after running for two weeks.", status: "booked" },
+    { name: "Farah Shaikh", phone: "2000000235", email: "farah.s@example.com", daysAgo: 3, preferredTime: "evening", doctor: "Dr. Rahul Shinde", message: "Hair fall and dandruff.", status: "booked" },
+    { name: "Anil Pawar", phone: "2000000236", daysAgo: 5, message: "Is home sample collection available in Pashan?", status: "closed" },
   ],
 };

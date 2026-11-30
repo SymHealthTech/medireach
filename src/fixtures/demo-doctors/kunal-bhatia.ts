@@ -66,7 +66,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
       area: { slug: "koregaon-park", name: "Koregaon Park" },
       pincode: "411001",
       geo: { lat: 18.5362, lng: 73.894 },
-      phone: "9800000141",
+      phone: "2000000141",
       timings: monToSat([
         { open: "11:00", close: "14:00" },
         { open: "18:00", close: "20:30" },
@@ -82,15 +82,15 @@ export const KUNAL_BHATIA: DemoDoctor = {
       area: { slug: "kalyani-nagar", name: "Kalyani Nagar" },
       pincode: "411006",
       geo: { lat: 18.5463, lng: 73.9033 },
-      phone: "9800000142",
+      phone: "2000000142",
       timings: [2, 4, 6].map((day) => ({ day, slots: [{ open: "09:00", close: "11:00" }] })),
       appointmentNote: "Cath lab procedures and admissions. OPD by appointment only.",
       fee: 1500,
       showFee: true,
     },
   ],
-  mobile: "9800000141",
-  whatsapp: "9800000141",
+  mobile: "2000000141",
+  whatsapp: "2000000141",
   email: "desk@bhatiaheartclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Bhatia+Heart+Clinic+Koregaon+Park",
@@ -139,7 +139,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
   inquiries: [
     {
       name: "Harish Nair",
-      phone: "9800000241",
+      phone: "2000000241",
       email: "harish.nair@example.com",
       daysAgo: 0,
       preferredInDays: 1,
@@ -150,7 +150,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
     },
     {
       name: "Gurpreet Sandhu",
-      phone: "9800000242",
+      phone: "2000000242",
       daysAgo: 1,
       preferredInDays: 3,
       preferredTime: "evening",
@@ -160,7 +160,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
     },
     {
       name: "Ritu Agarwal",
-      phone: "9800000243",
+      phone: "2000000243",
       email: "ritu.a@example.com",
       daysAgo: 2,
       preferredTime: "morning",
@@ -170,7 +170,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
     },
     {
       name: "Sameer Khan",
-      phone: "9800000244",
+      phone: "2000000244",
       daysAgo: 5,
       preferredInDays: -1,
       preferredTime: "afternoon",
@@ -180,7 +180,7 @@ export const KUNAL_BHATIA: DemoDoctor = {
     },
     {
       name: "Leela Fernandes",
-      phone: "9800000245",
+      phone: "2000000245",
       daysAgo: 12,
       preferredTime: "any",
       message: "Palpitations at night for a month. Is a Holter test needed?",

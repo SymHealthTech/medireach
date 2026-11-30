@@ -66,7 +66,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
       area: { slug: "wakad", name: "Wakad" },
       pincode: "411057",
       geo: { lat: 18.5975, lng: 73.7708 },
-      phone: "9800000131",
+      phone: "2000000131",
       timings: [
         ...monToSat([
           { open: "10:00", close: "13:00" },
@@ -85,15 +85,15 @@ export const PRACHI_BHAVE: DemoDoctor = {
       area: { slug: "pimple-saudagar", name: "Pimple Saudagar" },
       pincode: "411027",
       geo: { lat: 18.5913, lng: 73.7997 },
-      phone: "9800000132",
+      phone: "2000000132",
       timings: [1, 3, 5].map((day) => ({ day, slots: [{ open: "14:00", close: "15:30" }] })),
       appointmentNote: "NICU and newborn care. OPD by appointment only.",
       fee: 900,
       showFee: true,
     },
   ],
-  mobile: "9800000131",
-  whatsapp: "9800000131",
+  mobile: "2000000131",
+  whatsapp: "2000000131",
   email: "hello@littlestepsclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Little+Steps+Childrens+Clinic+Wakad",
@@ -142,7 +142,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
   inquiries: [
     {
       name: "Sayali Patwardhan",
-      phone: "9800000231",
+      phone: "2000000231",
       email: "sayali.p@example.com",
       daysAgo: 0,
       preferredInDays: 1,
@@ -153,7 +153,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
     },
     {
       name: "Amol Wagh",
-      phone: "9800000232",
+      phone: "2000000232",
       daysAgo: 1,
       preferredInDays: 1,
       preferredTime: "evening",
@@ -163,7 +163,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
     },
     {
       name: "Rupali Sathe",
-      phone: "9800000233",
+      phone: "2000000233",
       email: "rupali.sathe@example.com",
       daysAgo: 3,
       preferredTime: "afternoon",
@@ -173,7 +173,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
     },
     {
       name: "Neeraj Kale",
-      phone: "9800000234",
+      phone: "2000000234",
       daysAgo: 6,
       preferredInDays: -2,
       preferredTime: "morning",
@@ -183,7 +183,7 @@ export const PRACHI_BHAVE: DemoDoctor = {
     },
     {
       name: "Pallavi Deo",
-      phone: "9800000235",
+      phone: "2000000235",
       daysAgo: 10,
       preferredTime: "any",
       message: "My 13-year-old is not eating well and seems tired all the time. Would like a check-up.",

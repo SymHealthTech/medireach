@@ -120,7 +120,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
       area: { slug: "viman-nagar", name: "Viman Nagar" },
       pincode: "411014",
       geo: { lat: 18.5679, lng: 73.9143 },
-      phone: "9800000121",
+      phone: "2000000121",
       timings: monToSat([
         { open: "10:00", close: "13:00" },
         { open: "18:00", close: "21:00" },
@@ -136,7 +136,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
       area: { slug: "kharadi", name: "Kharadi" },
       pincode: "411014",
       geo: { lat: 18.5515, lng: 73.9442 },
-      phone: "9800000122",
+      phone: "2000000122",
       timings: [1, 3, 5].map((day) => ({
         day,
         slots: [{ open: "15:00", close: "17:00" }],
@@ -146,8 +146,8 @@ export const SIDDHARTH_RANE: DemoDoctor = {
       showFee: true,
     },
   ],
-  mobile: "9800000121",
-  whatsapp: "9800000121",
+  mobile: "2000000121",
+  whatsapp: "2000000121",
   email: "desk@ranebonejoint.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Rane+Bone+and+Joint+Clinic+Viman+Nagar",
@@ -228,7 +228,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
   inquiries: [
     {
       name: "Aditya Jadhav",
-      phone: "9800000221",
+      phone: "2000000221",
       email: "aditya.j@example.com",
       daysAgo: 0,
       preferredInDays: 1,
@@ -239,7 +239,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
     },
     {
       name: "Shalini Menon",
-      phone: "9800000222",
+      phone: "2000000222",
       daysAgo: 1,
       preferredInDays: 3,
       preferredTime: "morning",
@@ -249,7 +249,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
     },
     {
       name: "Karan Mehta",
-      phone: "9800000223",
+      phone: "2000000223",
       email: "karan.m@example.com",
       daysAgo: 2,
       preferredTime: "afternoon",
@@ -259,7 +259,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
     },
     {
       name: "Farah Shaikh",
-      phone: "9800000224",
+      phone: "2000000224",
       daysAgo: 6,
       preferredInDays: -2,
       preferredTime: "evening",
@@ -269,7 +269,7 @@ export const SIDDHARTH_RANE: DemoDoctor = {
     },
     {
       name: "Rohan Gaikwad",
-      phone: "9800000225",
+      phone: "2000000225",
       daysAgo: 12,
       preferredTime: "any",
       message: "Lower back pain after long hours at my desk. Do you also give a physiotherapy plan?",

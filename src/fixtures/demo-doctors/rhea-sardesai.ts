@@ -126,7 +126,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
       area: { slug: "baner", name: "Baner" },
       pincode: "411045",
       geo: { lat: 18.559, lng: 73.7868 },
-      phone: "9800000111",
+      phone: "2000000111",
       timings: monToSat([
         { open: "10:00", close: "13:30" },
         { open: "17:30", close: "20:30" },
@@ -142,7 +142,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
       area: { slug: "aundh", name: "Aundh" },
       pincode: "411007",
       geo: { lat: 18.5603, lng: 73.8079 },
-      phone: "9800000112",
+      phone: "2000000112",
       timings: [2, 4, 6].map((day) => ({
         day,
         slots: [{ open: "14:30", close: "16:30" }],
@@ -152,8 +152,8 @@ export const RHEA_SARDESAI: DemoDoctor = {
       showFee: true,
     },
   ],
-  mobile: "9800000111",
-  whatsapp: "9800000111",
+  mobile: "2000000111",
+  whatsapp: "2000000111",
   email: "care@sardesaiwomensclinic.example",
   links: {
     googleBusiness: "https://maps.google.com/?q=Sardesai+Womens+Clinic+Baner",
@@ -237,7 +237,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
   inquiries: [
     {
       name: "Pooja Deshmukh",
-      phone: "9800000211",
+      phone: "2000000211",
       email: "pooja.d@example.com",
       daysAgo: 0,
       preferredInDays: 2,
@@ -248,7 +248,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
     },
     {
       name: "Nikita Rao",
-      phone: "9800000212",
+      phone: "2000000212",
       daysAgo: 1,
       preferredInDays: 4,
       preferredTime: "evening",
@@ -258,7 +258,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
     },
     {
       name: "Smita Kale",
-      phone: "9800000213",
+      phone: "2000000213",
       email: "smita.kale@example.com",
       daysAgo: 3,
       preferredTime: "afternoon",
@@ -268,7 +268,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
     },
     {
       name: "Anita Bhosale",
-      phone: "9800000214",
+      phone: "2000000214",
       daysAgo: 5,
       preferredInDays: -1,
       preferredTime: "morning",
@@ -278,7 +278,7 @@ export const RHEA_SARDESAI: DemoDoctor = {
     },
     {
       name: "Vandana Iyer",
-      phone: "9800000215",
+      phone: "2000000215",
       daysAgo: 11,
       preferredTime: "any",
       message: "Hot flushes and poor sleep for six months. I am 51. Would like to discuss menopause treatment options.",

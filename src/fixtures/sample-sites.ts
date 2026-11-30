@@ -106,7 +106,7 @@ const SPECS: Record<ThemeKey, SampleSpec> = {
   },
 };
 
-const FAKE_PHONE = "919800000000";
+const FAKE_PHONE = "912000000000";
 const WEEKDAY_TIMINGS = [1, 2, 3, 4, 5, 6].map((day) => ({ day, slots: [{ open: "10:00", close: "13:30" }, { open: "17:00", close: "20:30" }] }));
 
 /** Sample site URL (the gallery page itself). */

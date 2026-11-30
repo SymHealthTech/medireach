@@ -21,7 +21,7 @@ describe("sample sites (design gallery)", () => {
       expect(s.name, s.themeKey).toMatch(/Sample/);
       expect(s.seo.noindex).toBe(true);
       expect(s.url).toMatch(new RegExp(`/designs/${s.themeKey}$`));
-      expect(s.phones).toEqual(["919800000000"]); // not a real number
+      expect(s.phones).toEqual(["912000000000"]); // no real number: a Pune landline format whose local part starts with 0
       expect(s.cardUrl).toBeUndefined(); // no card button on samples
       expect(s.services.length, s.themeKey).toBeGreaterThan(0);
     }

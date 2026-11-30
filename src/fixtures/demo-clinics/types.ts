@@ -4,7 +4,7 @@ import type { ThemeKey } from "@/themes/specialty";
 /**
  * A FICTIONAL demo clinic: everything needed to show a complete clinic
  * website (/sample/clinic/{key}) and its demo dashboard without a database.
- * Phone numbers are in the unused 98000 002xx range; registration numbers
+ * Phone numbers are +91 20000 0xxxx (a Pune landline format with a local number starting 0, which no real number has); registration numbers
  * start with "DEMO-".
  */
 export interface DemoClinic {
