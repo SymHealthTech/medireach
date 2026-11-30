@@ -51,6 +51,8 @@ export interface EstablishmentForm {
   tagline: string;
   shortDescription: string;
   about: string; // sanitised HTML
+  /** Year the clinic/hospital opened (optional). */
+  yearStarted: number | undefined;
 
   // Design (as in the doctor editor)
   themeKey: ThemeKey;
@@ -94,6 +96,8 @@ export interface EstablishmentForm {
 
   // 6 Registration and hospital extras
   registration: { authority: string; number: string };
+  /** Accreditations and awards, facts only. */
+  awards: { title: string; awardingBody: string; year: number | undefined }[];
   /** `doctorIds`: keys of the doctors (from the Doctors step, with or without a portfolio) in the department. */
   departments: { key: string; name: string; description: string; doctorIds: string[] }[];
   beds: { total: number | undefined; types: { type: string; count: number | undefined }[] };
@@ -166,6 +170,7 @@ export function emptyEstablishmentForm(kind: EstablishmentKind = "clinic"): Esta
     tagline: "",
     shortDescription: "",
     about: "",
+    yearStarted: undefined,
     siteTemplateId: "classic",
     address: { line1: "", line2: "", cityId: "", areaId: "", state: "Maharashtra", pincode: "", landmark: "", parkingNote: "" },
     mapsUrl: "",
@@ -185,6 +190,7 @@ export function emptyEstablishmentForm(kind: EstablishmentKind = "clinic"): Esta
     equipment: [],
     doctors: [],
     registration: { authority: "", number: "" },
+    awards: [],
     departments: [],
     beds: { total: undefined, types: [] },
     insurance: { cashless: false, providers: [] },
@@ -326,6 +332,10 @@ export function complianceTextFields(f: EstablishmentForm): Record<string, strin
   list("facilities");
   list("equipment");
   f.doctors.forEach((d, i) => (out[`doctors.${i}.role`] = d.role));
+  f.awards.forEach((a, i) => {
+    out[`awards.${i}.title`] = a.title;
+    out[`awards.${i}.awardingBody`] = a.awardingBody;
+  });
   f.departments.forEach((d, i) => {
     out[`departments.${i}.name`] = d.name;
     out[`departments.${i}.description`] = d.description;
@@ -341,7 +351,7 @@ export function stepForField(path: string): StepKey {
   if (head === "appointmentNote") return "timings";
   if (["services", "facilities", "equipment"].includes(head)) return "services";
   if (head === "doctors") return "doctors";
-  if (["departments", "visitingHours"].includes(head)) return "extras";
+  if (["departments", "visitingHours", "awards", "registration"].includes(head)) return "extras";
   if (head === "gallery") return "gallery";
   if (head === "seo") return "seo";
   return "basics";
@@ -390,6 +400,7 @@ export const sectionSchemas = {
     tagline: t(120),
     shortDescription: t(LIMITS.shortBio),
     about: z.string().max(10_000),
+    yearStarted: z.number().int().min(1900, "Enter a year from 1900.").max(new Date().getFullYear(), "The year can't be in the future.").optional(),
   }),
   design: z.object({
     themeKey: z.enum(THEME_KEYS as [ThemeKey, ...ThemeKey[]]),
@@ -452,6 +463,15 @@ export const sectionSchemas = {
   }),
   extras: z.object({
     registration: z.object({ authority: t(120), number: t(60) }),
+    awards: z
+      .array(
+        z.object({
+          title: z.string().trim().min(1, "Add the accreditation or award.").max(120),
+          awardingBody: t(120),
+          year: z.number().int().min(1900, "Enter a year from 1900.").max(new Date().getFullYear(), "The year can't be in the future.").optional(),
+        }),
+      )
+      .max(15),
     departments: z
       .array(z.object({ key: z.string().max(40), name: z.string().trim().min(1, "Add a name.").max(80), description: t(300), doctorIds: z.array(z.string().regex(/^[\w-]{1,40}$/)).max(60) }))
       .max(30),
@@ -536,6 +556,7 @@ export function sectionPayload(step: StepKey, f: EstablishmentForm): unknown {
         tagline: f.tagline,
         shortDescription: f.shortDescription,
         about: f.about,
+        yearStarted: f.yearStarted,
       };
     case "design":
       return { themeKey: f.themeKey, siteTemplateId: f.siteTemplateId };
@@ -560,7 +581,7 @@ export function sectionPayload(step: StepKey, f: EstablishmentForm): unknown {
       // A linked portfolio brings its own photo and page; the outside link and photo are for doctors added by name.
       return { doctors: f.doctors.map((d) => (d.doctorProfileId ? { ...d, photo: undefined, profileUrl: "" } : d)) };
     case "extras":
-      return { registration: f.registration, departments: f.departments, beds: f.beds, insurance: f.insurance, visitingHours: f.visitingHours };
+      return { registration: f.registration, awards: f.awards, departments: f.departments, beds: f.beds, insurance: f.insurance, visitingHours: f.visitingHours };
     case "gallery":
       return { gallery: f.gallery };
     case "seo":

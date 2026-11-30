@@ -71,6 +71,7 @@ export function docToForm(d: EstablishmentDoc): EstablishmentForm {
     tagline: s(d.tagline),
     shortDescription: s(d.shortDescription),
     about: s(d.about),
+    yearStarted: d.yearStarted ?? undefined,
     siteTemplateId: d.siteTemplateId ?? "classic",
     address: {
       line1: s(d.address?.line1),
@@ -118,6 +119,7 @@ export function docToForm(d: EstablishmentDoc): EstablishmentForm {
       profileUrl: s(x.profileUrl),
     })),
     registration: { authority: s(d.registration?.authority), number: s(d.registration?.number) },
+    awards: (d.awards ?? []).map((a) => ({ title: a.title, awardingBody: s(a.awardingBody), year: a.year ?? undefined })),
     departments: (d.departments ?? []).map((x, i) => ({
       key: `d${i}`,
       name: x.name,
@@ -185,6 +187,7 @@ export async function applySection<K extends StepKey>(doc: EstablishmentDocument
         tagline: d.tagline,
         shortDescription: d.shortDescription,
         about: d.about ? sanitizeBioHtml(d.about) : undefined,
+        yearStarted: d.yearStarted,
       });
       break;
     }
@@ -273,6 +276,7 @@ export async function applySection<K extends StepKey>(doc: EstablishmentDocument
       const d = input as SectionData<"extras">;
       const registration = d.registration.authority || d.registration.number ? d.registration : undefined;
       const insurance = d.insurance.cashless || d.insurance.providers.length ? d.insurance : undefined;
+      doc.set({ awards: d.awards });
       if (doc.kind !== "hospital") {
         // Departments, beds and visiting hours are hospital-only.
         doc.set({ registration, insurance, departments: [], beds: undefined, visitingHours: undefined });

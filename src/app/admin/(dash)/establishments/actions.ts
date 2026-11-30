@@ -25,6 +25,7 @@ import { sitePath } from "@/lib/site";
 import { RESERVED_SUBDOMAINS } from "@/config/reserved";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
+import { Inquiry } from "@/models/Inquiry";
 import { ensureUid } from "@/lib/uid";
 import { DEFAULT_CLINIC_THEME, DEFAULT_HOSPITAL_THEME } from "@/themes/specialty";
 
@@ -234,6 +235,8 @@ export const deleteEstablishmentAction = adminAction({ schema: z.object({ id }) 
   assertCanDelete(admin, doc);
   const route: Route = { kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug };
   await Establishment.deleteOne({ _id: doc._id });
+  // Appointment requests sent from its website go with it (patients' details aren't kept without a site).
+  await Inquiry.deleteMany({ siteId: doc._id });
   // Its own domain no longer points at anything here.
   if (doc.ownDomain?.name) await releaseOwnDomain(doc.ownDomain.name);
   // Every doctor that points at it, whichever side the link was made from.

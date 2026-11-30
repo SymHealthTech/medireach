@@ -121,6 +121,7 @@ function build(theme: SpecialtyTheme): PublicEstablishment {
   const doctors: PublicSiteDoctor[] = spec.doctors.map((d) => ({ ...d }));
   return {
     id: `sample-${theme.key}`,
+    awards: [],
     kind: theme.kind,
     citySlug: "pune",
     slug: theme.key,

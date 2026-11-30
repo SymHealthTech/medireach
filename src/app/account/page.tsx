@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, Clock, ExternalLink, IdCard, ImageIcon, MapPin, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
+import { CalendarCheck, CalendarClock, Clock, ExternalLink, IdCard, ImageIcon, MapPin, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
 import { ChangeRequestForm } from "@/components/account/ChangeRequestForm";
 import { DoctorOverview } from "@/components/account/DoctorOverview";
 import { UidBadge } from "@/components/account/UidBadge";
@@ -203,6 +203,11 @@ async function SiteSections({ me, prices }: { me: CurrentAccount; prices: Parame
     Promise.all(me.sites.map((s) => ensureUid(Establishment as never, s, s.kind === "hospital" ? "hospital" : "clinic"))),
   ]);
   const areaName = (id: unknown) => areas.find((a) => String(a._id) === String(id))?.name ?? "";
+  const newBySite = await Inquiry.aggregate<{ _id: unknown; n: number }>([
+    { $match: { siteId: { $in: me.sites.map((s) => s._id) }, status: "new" } },
+    { $group: { _id: "$siteId", n: { $sum: 1 } } },
+  ]);
+  const newCount = (id: unknown) => newBySite.find((x) => String(x._id) === String(id))?.n ?? 0;
 
   return (
     <>
@@ -241,6 +246,10 @@ async function SiteSections({ me, prices }: { me: CurrentAccount; prices: Parame
             <div className="flex flex-wrap gap-2">
               <Link href={`/account/site/${s._id}`} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-ink px-4 text-sm font-semibold text-paper hover:bg-ink-700">
                 <PencilLine className="size-4" strokeWidth={1.9} /> Update website
+              </Link>
+              <Link href={`/account/site/${s._id}/inquiries`} className={btn}>
+                <CalendarCheck className="size-4" strokeWidth={1.75} /> Appointment requests
+                {newCount(s._id) > 0 && <span className="rounded-full bg-marigold px-1.5 text-xs font-bold text-white">{newCount(s._id)} new</span>}
               </Link>
               {path && (
                 <a href={path} target="_blank" rel="noopener" className={btn}>

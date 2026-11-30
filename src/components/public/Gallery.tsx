@@ -10,6 +10,13 @@ import type { PublicImage } from "@/templates/types";
  * Photo grid (2 columns on mobile) with a tap-to-open lightbox. "mosaic" makes
  * the first photo a large feature tile with captions over the photos.
  */
+/** After the 2×2 feature tile and 4 small photos, rows hold 2 (phones) or 4 (large screens) photos. */
+function lastSpan(n: number): string {
+  const lg = (n - 5) % 4;
+  const sm = (n - 1) % 2;
+  return cn(sm === 1 && "col-span-2", lg === 1 && "lg:col-span-4", lg === 2 && "lg:col-span-3", lg === 3 && "lg:col-span-2");
+}
+
 export function Gallery({ images, layout = "grid" }: { images: PublicImage[]; layout?: "grid" | "mosaic" }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<PublicImage | null>(null);
@@ -38,6 +45,8 @@ export function Gallery({ images, layout = "grid" }: { images: PublicImage[]; la
                 // Feature tile first; with 4 photos the last one spans two columns to close the gap.
                 i === 0 && images.length >= 3 && "col-span-2 row-span-2",
                 i === 3 && images.length === 4 && "col-span-2",
+                // 6+ photos (clinic galleries): the last photo stretches to close the gap in its row.
+                i === images.length - 1 && images.length >= 6 && lastSpan(images.length),
               )}
             >
               <button

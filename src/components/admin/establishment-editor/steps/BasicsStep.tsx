@@ -3,7 +3,7 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/admin/form/fields";
+import { Field, NumberInput } from "@/components/admin/form/fields";
 import { MasterSelect } from "@/components/admin/form/MasterSelect";
 import { ImageUpload } from "@/components/admin/form/ImageUpload";
 import { FormNote, SuggestionChips } from "@/components/admin/form/Suggestions";
@@ -13,8 +13,6 @@ import { Group, grid2 } from "@/components/admin/doctor-editor/shared";
 import { LIMITS } from "@/lib/constants";
 import { DEFAULT_CLINIC_THEME, DEFAULT_HOSPITAL_THEME } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
-
-const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
  * Basics, laid out like the doctor editor's: name and type, short texts,
@@ -53,7 +51,6 @@ export function BasicsStep({ form: f, set, err, options, readOnly, hints }: ESte
   ]
     .filter(Boolean)
     .map((x) => x.slice(0, LIMITS.shortBio));
-  const awards = hints?.awards ?? [];
 
   return (
     <div className="space-y-5">
@@ -84,6 +81,9 @@ export function BasicsStep({ form: f, set, err, options, readOnly, hints }: ESte
           </Field>
           <Field label="Tagline (optional)" htmlFor="tagline" error={err("tagline")} help="Factual, e.g. “Skin and hair care in Baner since 2012”.">
             <Input id="tagline" maxLength={120} value={f.tagline} disabled={readOnly} onChange={(e) => set({ tagline: e.target.value })} />
+          </Field>
+          <Field label="Year started (optional)" htmlFor="yearStarted" error={err("yearStarted")} help={`Shown as “Since …” on the website.${since && f.yearStarted !== Number(since) ? ` Form answer: ${since}.` : ""}`}>
+            <NumberInput id="yearStarted" value={f.yearStarted} placeholder="e.g. 2012" disabled={readOnly} onChange={(yearStarted) => set({ yearStarted })} />
           </Field>
           {!f.tagline && taglineIdeas.length > 0 && (
             <div className="sm:col-span-2">
@@ -126,26 +126,15 @@ export function BasicsStep({ form: f, set, err, options, readOnly, hints }: ESte
       </Group>
 
       <Group title={`About the ${what}`} description="Facts only: what you offer, since when, who runs it. No claims or comparisons.">
-        {hints && (since || awards.length > 0) && (
+        {hints && since && !f.yearStarted && (
           <FormNote
             action={
-              awards.length > 0 && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={readOnly || f.about.includes(escapeHtml(awards[0]!))}
-                  onClick={() =>
-                    set((p) => ({ about: `${p.about}<p><strong>Accreditations and awards</strong></p><ul>${awards.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>` }))
-                  }
-                >
-                  Add awards to About
-                </Button>
-              )
+              <Button type="button" size="sm" variant="outline" disabled={readOnly} onClick={() => set({ yearStarted: Number(since) })}>
+                Use {since}
+              </Button>
             }
           >
-            Website form {hints.ref}:{since && <> started in <strong>{since}</strong>.</>}
-            {awards.length > 0 && <> Accreditations and awards: {awards.join("; ")}.</>}
+            Website form {hints.ref}: started in <strong>{since}</strong>.
           </FormNote>
         )}
         <Field label="About (optional)" htmlFor="about" error={err("about")}>

@@ -5,7 +5,7 @@ export { INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime }
 
 /**
  * Inquiry — an appointment request or question sent from the contact form on a
- * doctor's page. The doctor sees it in their account (/account/inquiries) and
+ * doctor's page or a clinic/hospital site. The doctor sees it in their account (/account/inquiries) and
  * gets an email. Patients' details stay private: never shown on public pages,
  * and only the owning doctor (and the team's dashboard) can read them.
  *
@@ -14,7 +14,12 @@ export { INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime }
 
 export interface InquiryDoc {
   _id: Types.ObjectId;
-  doctorId: Types.ObjectId;
+  /** Sent from a doctor's page… */
+  doctorId?: Types.ObjectId;
+  /** …or from a clinic/hospital site (exactly one of the two is set). */
+  siteId?: Types.ObjectId;
+  /** Site forms: the doctor the patient would like to see (as typed on the site). */
+  doctorName?: string;
   name: string;
   phone: string;
   email?: string;
@@ -36,7 +41,9 @@ export interface InquiryDoc {
 
 const inquirySchema = new Schema<InquiryDoc>(
   {
-    doctorId: { type: Schema.Types.ObjectId, ref: "DoctorProfile", required: true },
+    doctorId: { type: Schema.Types.ObjectId, ref: "DoctorProfile" },
+    siteId: { type: Schema.Types.ObjectId, ref: "Establishment" },
+    doctorName: { type: String, trim: true, maxlength: 120 },
     name: { type: String, required: true, trim: true, maxlength: 100 },
     phone: { type: String, required: true, trim: true, maxlength: 20 },
     email: { type: String, trim: true, lowercase: true, maxlength: 254 },
@@ -55,6 +62,7 @@ const inquirySchema = new Schema<InquiryDoc>(
 
 inquirySchema.index({ doctorId: 1, createdAt: -1 });
 inquirySchema.index({ doctorId: 1, status: 1 });
+inquirySchema.index({ siteId: 1, createdAt: -1 }, { partialFilterExpression: { siteId: { $exists: true } } });
 
 export const Inquiry: Model<InquiryDoc> =
   (mongoose.models.Inquiry as Model<InquiryDoc>) || mongoose.model<InquiryDoc>("Inquiry", inquirySchema);

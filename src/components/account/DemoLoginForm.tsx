@@ -9,7 +9,7 @@ import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail } from "lucide-react";
  * email and password are printed on the page; nothing is checked against a
  * server. Real doctors log in with a one-time email code (/doctor-login).
  */
-export function DemoLoginForm({ email, password, next }: { email: string; password: string; next: string }) {
+export function DemoLoginForm({ email, password, next, greeting = "Welcome back, doctor" }: { email: string; password: string; next: string; greeting?: string }) {
   const router = useRouter();
   const [form, setForm] = useState({ email, password });
   const [show, setShow] = useState(false);
@@ -18,7 +18,7 @@ export function DemoLoginForm({ email, password, next }: { email: string; passwo
   return (
     <div>
       <p className="text-sm font-semibold uppercase tracking-[0.12em] text-lagoon">Website dashboard</p>
-      <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight text-ink">Welcome back, doctor</h1>
+      <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight text-ink">{greeting}</h1>
       <p className="mt-3 text-body/85">Log in to see appointment requests and update your website.</p>
 
       <div className="mt-6 rounded-2xl border border-dashed border-marigold/60 bg-marigold/10 p-4 text-sm">

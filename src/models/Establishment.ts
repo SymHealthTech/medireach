@@ -69,6 +69,10 @@ export interface EstablishmentDoc {
   tagline?: string;
   about?: string; // sanitised HTML
   shortDescription?: string;
+  /** Year the clinic/hospital opened. */
+  yearStarted?: number;
+  /** Accreditations and awards (facts only: title, who gave it, year). */
+  awards: { title: string; awardingBody?: string; year?: number }[];
   registration?: { authority?: string; number?: string };
 
   address: {
@@ -187,6 +191,11 @@ const establishmentSchema = new Schema<EstablishmentDoc>(
     tagline: str,
     about: { type: String },
     shortDescription: { type: String, trim: true, maxlength: LIMITS.shortBio },
+    yearStarted: { type: Number, min: 1900, max: 2100 },
+    awards: {
+      type: [new Schema({ title: { type: String, required: true, trim: true, maxlength: 120 }, awardingBody: str, year: { type: Number, min: 1900, max: 2100 } }, { _id: false })],
+      default: [],
+    },
     registration: {
       type: new Schema({ authority: str, number: str }, { _id: false }),
       default: undefined,

@@ -237,16 +237,18 @@ const inquiryUpdateSchema = z.object({
   note: z.string().trim().max(500, "Use at most 500 characters.").optional(),
 });
 
-/** Change an appointment request's status or private note (only the doctor's own). */
+/** Change an appointment request's status or private note (only the doctor's own, or one sent to the owner's clinic/hospital site). */
 export async function updateInquiryAction(raw: unknown): Promise<ActionResult<{ id: string }>> {
   return run(async () => {
-    const me = await requireDoctor();
+    const me = await requireAccount();
     const input = parseOrThrow(inquiryUpdateSchema, raw);
     await connectToDatabase();
     const set: Record<string, unknown> = {};
     if (input.status) set.status = input.status;
     if (input.note !== undefined) set.note = input.note;
-    const res = await Inquiry.updateOne({ _id: input.id, doctorId: me.doctor._id }, { $set: set });
+    const owned = [...(me.doctor ? [{ doctorId: me.doctor._id }] : []), ...(me.sites.length ? [{ siteId: { $in: me.sites.map((x) => x._id) } }] : [])];
+    if (!owned.length) throw new ActionError("That request isn't available any more. Please reload the page.");
+    const res = await Inquiry.updateOne({ _id: input.id, $or: owned }, { $set: set });
     if (res.matchedCount === 0) throw new ActionError("That request isn't available any more. Please reload the page.");
     return { id: input.id };
   });

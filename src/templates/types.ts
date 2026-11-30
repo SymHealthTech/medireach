@@ -268,6 +268,10 @@ export interface PublicEstablishment {
   tagline?: string;
   shortDescription?: string;
   aboutHtml?: string;
+  /** Year the clinic/hospital opened ("Since 2009"). */
+  yearStarted?: number;
+  /** Accreditations and awards (NABH, certificates), facts only. */
+  awards: { title: string; awardingBody?: string; year?: number }[];
   registration?: { authority?: string; number?: string };
 
   address: {
@@ -307,6 +311,8 @@ export interface PublicEstablishment {
   gallery: PublicImage[];
   links: Partial<Record<"googleBusiness" | "practo" | "instagram" | "facebook" | "youtube" | "website", string>>;
 
+  /** Where "Clinic login" in the footer goes (demo sites have their own); defaults to the standalone login. */
+  loginUrl?: string;
   /** Page layout; the visiting card follows the site's design (theme colours). */
   siteTemplateId: string;
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };

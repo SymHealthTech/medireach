@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarDays, Check, Clock, Loader2, Mail, MapPin, MessageCircle, Phone, StickyNote } from "lucide-react";
+import { CalendarDays, Check, Clock, Loader2, Mail, MapPin, MessageCircle, Phone, Stethoscope, StickyNote } from "lucide-react";
 import { updateInquiryAction } from "@/app/account/actions";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
@@ -14,6 +14,8 @@ export interface InquiryRow {
   phone: string;
   email?: string;
   clinicName?: string;
+  /** Clinic/hospital sites: the doctor the patient asked for. */
+  doctorName?: string;
   preferredDate?: string;
   preferredTime?: InquiryTime;
   message?: string;
@@ -88,6 +90,11 @@ function InquiryCard({ row: r, demo, onChange }: { row: InquiryRow; demo?: boole
             {r.clinicName && (
               <span className="inline-flex items-center gap-1.5">
                 <MapPin aria-hidden className="size-3.5" /> {r.clinicName}
+              </span>
+            )}
+            {r.doctorName && (
+              <span className="inline-flex items-center gap-1.5">
+                <Stethoscope aria-hidden className="size-3.5" /> {r.doctorName}
               </span>
             )}
           </p>

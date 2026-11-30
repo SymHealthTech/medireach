@@ -31,7 +31,7 @@ type Tab = (typeof TABS)[number]["key"];
  * A clinic or hospital owner's full self-editor: every section of the team's
  * editor except the page address, business details and publishing, as tabs.
  */
-export function SiteSelfEditor({ initial, options }: { initial: EstablishmentForm; options: EstablishmentEditorOptions }) {
+export function SiteSelfEditor({ initial, options, demo }: { initial: EstablishmentForm; options: EstablishmentEditorOptions; /** Sample dashboard: changes stay on screen only. */ demo?: boolean }) {
   const [form, setForm] = useState(initial);
   const [tab, setTab] = useState<Tab>("basics");
   const [dirty, setDirty] = useState<Set<Tab>>(new Set());
@@ -50,6 +50,11 @@ export function SiteSelfEditor({ initial, options }: { initial: EstablishmentFor
 
   const save = () =>
     start(async () => {
+      if (demo) {
+        setDirty(new Set());
+        setMessage({ ok: true, text: "Demo: on a real account your website updates straight away." });
+        return;
+      }
       for (const step of TABS.map((t) => t.key).filter((k) => dirty.has(k))) {
         const res = await saveMySiteSectionAction({ id: form.id, step, data: sectionPayload(step, form) });
         if (!res.ok) {
@@ -72,7 +77,7 @@ export function SiteSelfEditor({ initial, options }: { initial: EstablishmentFor
   const stepProps: EStepProps = { form, set, err, options, readOnly: false, role: "superadmin", audience: "owner" };
 
   return (
-    <UploadSignerProvider value={signAccountUploadAction}>
+    <UploadSignerProvider value={demo ? undefined : signAccountUploadAction}>
       <div className="space-y-5">
         <nav aria-label="Sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <ul className="flex min-w-max gap-2 sm:min-w-0 sm:flex-wrap">

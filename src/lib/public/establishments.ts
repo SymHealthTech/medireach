@@ -142,6 +142,8 @@ export function toPublicEstablishment(
     ...(e.tagline ? { tagline: e.tagline } : {}),
     ...(e.shortDescription ? { shortDescription: e.shortDescription } : {}),
     ...(aboutHtml ? { aboutHtml } : {}),
+    ...(e.yearStarted ? { yearStarted: e.yearStarted } : {}),
+    awards: (e.awards ?? []).map((a) => ({ title: a.title, ...(a.awardingBody ? { awardingBody: a.awardingBody } : {}), ...(a.year ? { year: a.year } : {}) })),
     ...(e.registration?.number || e.registration?.authority ? { registration: { ...(e.registration.authority ? { authority: e.registration.authority } : {}), ...(e.registration.number ? { number: e.registration.number } : {}) } } : {}),
     address: {
       line1: e.address.line1 ?? "",

@@ -111,12 +111,14 @@ export const RESERVED_SUBDOMAINS = [
   "drsiddharthrane",
   "drprachibhave",
   "drkunalbhatia",
+  // Demo clinics (fixtures/demo-clinics).
+  "sanjeevaniclinic",
 ] as const;
 
 /**
  * Subdomains that show a built-in sample doctor (no database): the address
  * printed on the homepage's sample visiting cards, so their QR codes work.
- * Value = the sample key under /sample/{key}. Each one is also in
+ * Value = the sample key under /sample/{key} (demo clinics: "clinic/{key}"). Each one is also in
  * RESERVED_SUBDOMAINS.
  */
 export const SAMPLE_SUBDOMAINS: Record<string, string> = {
@@ -126,6 +128,7 @@ export const SAMPLE_SUBDOMAINS: Record<string, string> = {
   drsiddharthrane: "siddharth-rane",
   drprachibhave: "prachi-bhave",
   drkunalbhatia: "kunal-bhatia",
+  sanjeevaniclinic: "clinic/sanjeevani-clinic",
 };
 
 /** Prefix that marks a top-level doctor short slug (`/dr-amit-shah`). */

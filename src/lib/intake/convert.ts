@@ -395,7 +395,17 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
   if (!name) throw new ConvertError(`Add the ${kind} name to the form first.`);
   const timings = parseTimingsText(str(d.timings));
   const skipped = str(d.timings) && !timings ? ["timings (check the form answers below)"] : [];
-  if (splitLines(d.awards).length) skipped.push("accreditations and awards");
+  // Accreditations and awards: "Title – Given by – Year" lines (given-by and year optional for sites).
+  const nowYear = new Date().getFullYear();
+  const siteAwards = splitLines(d.awards)
+    .slice(0, 15)
+    .map((line) => ROWS.awards.parse(line))
+    .filter((a) => a.title)
+    .map((a) => {
+      const y = Number(a.year);
+      return { title: (a.title ?? "").slice(0, 120), ...(a.awardingBody ? { awardingBody: a.awardingBody.slice(0, 120) } : {}), ...(y >= 1900 && y <= nowYear ? { year: y } : {}) };
+    });
+  const started = Number(str(d.yearStarted));
 
   const city = await matchByName((f) => City.findOne(f).select({ _id: 1, state: 1 }).lean(), str(d.city) || "Pune");
   const area = city ? ((await matchByName((f) => Area.findOne(f).select({ _id: 1 }).lean(), str(d.area), { cityId: city._id })) ?? (await areaIn(city._id, str(d.area)))) : null;
@@ -463,6 +473,8 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     tagline: str(d.tagline).slice(0, 200) || undefined,
     shortDescription: str(d.shortDescription).slice(0, LIMITS.shortBio) || undefined,
     about: paragraphs(d.about),
+    ...(started >= 1900 && started <= nowYear ? { yearStarted: started } : {}),
+    awards: siteAwards,
     ...(str(d.regNumber) || str(d.regAuthority) ? { registration: { authority: str(d.regAuthority) || undefined, number: str(d.regNumber) || undefined } } : {}),
     address: {
       line1: str(d.address).replace(/\s*\n\s*/g, ", ") || undefined,

@@ -2,24 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, ExternalLink, IdCard, LayoutDashboard, Newspaper, UserRound } from "lucide-react";
+import { Building2, CalendarCheck, ExternalLink, IdCard, LayoutDashboard, Newspaper, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const ITEMS = [
-  { href: "", label: "Overview", icon: LayoutDashboard },
-  { href: "/inquiries", label: "Appointment requests", short: "Requests", icon: CalendarCheck, badge: true },
-  { href: "/profile", label: "Edit website", icon: UserRound },
-  { href: "/health-tips", label: "Health tips", short: "Tips", icon: Newspaper },
-  { href: "/card", label: "Visiting card", short: "Card", icon: IdCard },
-] as const;
+type Item = { href: string; label: string; short?: string; icon: typeof LayoutDashboard; badge?: boolean };
+
+const ITEMS: Record<"doctor" | "site", readonly Item[]> = {
+  doctor: [
+    { href: "", label: "Overview", icon: LayoutDashboard },
+    { href: "/inquiries", label: "Appointment requests", short: "Requests", icon: CalendarCheck, badge: true },
+    { href: "/profile", label: "Edit website", icon: UserRound },
+    { href: "/health-tips", label: "Health tips", short: "Tips", icon: Newspaper },
+    { href: "/card", label: "Visiting card", short: "Card", icon: IdCard },
+  ],
+  // A clinic's or hospital's dashboard (the demo clinic dashboard).
+  site: [
+    { href: "", label: "Overview", icon: LayoutDashboard },
+    { href: "/inquiries", label: "Appointment requests", short: "Requests", icon: CalendarCheck, badge: true },
+    { href: "/website", label: "Edit website", icon: Building2 },
+    { href: "/card", label: "Visiting card", short: "Card", icon: IdCard },
+  ],
+};
 
 /**
  * Doctor account navigation: a sidebar on large screens, a scrollable tab row
  * on phones. `newCount` badges the appointment requests.
  */
-export function AccountNav({ newCount, pageUrl, base = "/account", cardHref }: { newCount: number; pageUrl?: string; base?: string; cardHref?: string }) {
+export function AccountNav({
+  newCount,
+  pageUrl,
+  base = "/account",
+  cardHref,
+  variant = "doctor",
+}: {
+  newCount: number;
+  pageUrl?: string;
+  base?: string;
+  cardHref?: string;
+  variant?: "doctor" | "site";
+}) {
   const path = usePathname();
-  const items = ITEMS.map((it) => ({ ...it, href: it.href === "/card" && cardHref ? cardHref : `${base}${it.href}` }));
+  const items = ITEMS[variant].map((it) => ({ ...it, href: it.href === "/card" && cardHref ? cardHref : `${base}${it.href}` }));
   const active = (href: string) => (href === base ? path === base : path.startsWith(href));
 
   return (
@@ -38,8 +61,8 @@ export function AccountNav({ newCount, pageUrl, base = "/account", cardHref }: {
                 )}
               >
                 <it.icon aria-hidden className="size-4" strokeWidth={1.9} />
-                {"short" in it ? it.short : it.label}
-                {"badge" in it && newCount > 0 && <span className="rounded-full bg-marigold px-1.5 text-xs font-bold text-white">{newCount}</span>}
+                {it.short ?? it.label}
+                {it.badge && newCount > 0 && <span className="rounded-full bg-marigold px-1.5 text-xs font-bold text-white">{newCount}</span>}
               </Link>
             </li>
           ))}
@@ -63,7 +86,7 @@ export function AccountNav({ newCount, pageUrl, base = "/account", cardHref }: {
                   <it.icon aria-hidden className="size-4" strokeWidth={2} />
                 </span>
                 <span className="flex-1">{it.label}</span>
-                {"badge" in it && newCount > 0 && <span className="rounded-full bg-marigold px-2 py-0.5 text-xs font-bold text-white">{newCount}</span>}
+                {it.badge && newCount > 0 && <span className="rounded-full bg-marigold px-2 py-0.5 text-xs font-bold text-white">{newCount}</span>}
               </Link>
             </li>
           ))}
@@ -75,7 +98,7 @@ export function AccountNav({ newCount, pageUrl, base = "/account", cardHref }: {
             rel="noopener"
             className="mt-6 flex items-center gap-2 rounded-xl border border-dashed border-line px-3 py-3 text-sm font-semibold text-lagoon hover:border-lagoon/50"
           >
-            <ExternalLink aria-hidden className="size-4" /> View my website
+            <ExternalLink aria-hidden className="size-4" /> {variant === "site" ? "View our website" : "View my website"}
           </a>
         )}
       </nav>

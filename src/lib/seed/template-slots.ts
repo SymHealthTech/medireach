@@ -19,6 +19,7 @@ const BUILT: { type: SiteTemplateType; key: TemplateKey; name: string; oldNames:
   { type: "portfolio", key: "t3", name: "Modern Edge", oldNames: ["Minimal Mono"] },
   { type: "portfolio", key: "t4", name: "Warm Heritage", oldNames: [] },
   { type: "portfolio", key: "t5", name: "Specialist Pro", oldNames: [] },
+  { type: "clinic", key: "t2", name: "Bright Care", oldNames: ["Bold Photo"] },
 ];
 
 export interface SlotChange {

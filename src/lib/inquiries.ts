@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Appointment requests from the contact form on doctor pages: the form schema
+ * Appointment requests from the contact form on doctor pages and clinic/hospital sites: the form schema
  * (shared by the public form's server action) and labels used by the account
  * page and the email. No server-only imports, so client components can use
  * the labels.
@@ -54,8 +54,7 @@ const preferredDate = z
     return d;
   });
 
-export const inquirySchema = z.object({
-  doctorId: z.string().trim().min(1).max(80),
+const inquiryBase = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(100),
   phone: z
     .string()
@@ -82,9 +81,17 @@ export const inquirySchema = z.object({
   website: z.string().max(0).optional(),
 });
 
+/** The form on a doctor's page. */
+export const inquirySchema = inquiryBase.extend({ doctorId: z.string().trim().min(1).max(80) });
+
+/** The form on a clinic/hospital site: which site, and (optionally) the doctor the patient would like to see. */
+export const siteInquirySchema = inquiryBase.extend({ siteId: z.string().trim().min(1).max(80), doctorName: optional(120) });
+
 export type InquiryInput = z.output<typeof inquirySchema>;
+export type SiteInquiryInput = z.output<typeof siteInquirySchema>;
 
 export const INQUIRY_FIELDS = ["doctorId", "name", "phone", "email", "clinicId", "preferredDate", "preferredTime", "message", "consent", "website"] as const;
+export const SITE_INQUIRY_FIELDS = ["siteId", "doctorName", "name", "phone", "email", "preferredDate", "preferredTime", "message", "consent", "website"] as const;
 
 export interface InquiryFormState {
   ok?: boolean;

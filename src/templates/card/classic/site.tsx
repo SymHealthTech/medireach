@@ -4,6 +4,7 @@ import { openDaysSummary } from "@/lib/timings";
 import { DevBanner } from "@/templates/DevBanner";
 import { CARD_SIZE, type SiteCardTemplateProps } from "@/templates/types";
 import { getTheme } from "@/themes/specialty";
+import { siteDesignPalette } from "@/templates/site-designs";
 import { ActionDock, BELOW_DOCK, dockOnHeader, printDock, siteCardActions, type CardDock, type DockStyle } from "@/templates/card/actions";
 import { clip, Icon, QrBlock, shortUrl, type ICONS } from "@/templates/card/parts";
 
@@ -41,8 +42,8 @@ const dockStyle = (primary: string, soft: string, fonts: SiteCardTemplateProps["
   shadow: "0 18px 36px -24px rgba(0,0,0,0.35)",
 });
 
-/** The site's colours: those of its website design. */
-const sitePalette = (s: SiteCardTemplateProps["site"]) => getTheme(s.themeKey, s.kind).palette;
+/** The site's colours: those of its website design (a clinic design's own colours, else the specialty theme). */
+const sitePalette = (s: SiteCardTemplateProps["site"]) => siteDesignPalette(s.kind, s.siteTemplateId) ?? getTheme(s.themeKey, s.kind).palette;
 
 function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w));

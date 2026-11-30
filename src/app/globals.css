@@ -627,7 +627,79 @@
 @keyframes sp-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .sp-scan { animation: sp-scan 3.2s linear infinite; }
 
+/* ---------------------------------------------------------------------------
+   Clinic design 1 — Bright Care (templates/clinic/t2): medical blue, deep
+   navy, warm coral actions, ice-blue washes. Reuses the Clinic Modern
+   motion helpers (cm-reveal, cm-rise, CountUp) re-coloured by .bc-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-bc-navy: #0e2a5a;
+  --color-bc-navy-2: #163a75;
+  --color-bc-blue: #1f5fbf;
+  --color-bc-blue-2: #184c9a;
+  --color-bc-sky: #eaf2ff;
+  --color-bc-ice: #f5f9ff;
+  --color-bc-coral: #f45d48;
+  --color-bc-coral-2: #dc4a36;
+  --color-bc-coral-soft: #ffece8;
+  --color-bc-mint: #0fa58f;
+  --color-bc-mint-soft: #e3f6f2;
+  --color-bc-sun: #ffc24b;
+  --color-bc-text: #16233b;
+  --color-bc-muted: #5b6b84;
+  --color-bc-line: #dce6f3;
+  --shadow-bc: 0 1px 2px rgb(14 42 90 / 0.05), 0 12px 32px -12px rgb(14 42 90 / 0.18);
+  --shadow-bc-lg: 0 2px 6px rgb(14 42 90 / 0.06), 0 34px 70px -28px rgb(14 42 90 / 0.45);
+}
+.bc-theme {
+  --color-cm-navy: #0e2a5a;
+  --color-cm-navy-2: #163a75;
+  --color-cm-blue: #1f5fbf;
+  --color-cm-blue-soft: #eaf2ff;
+  --color-cm-teal: #1f5fbf;
+  --color-cm-teal-2: #184c9a;
+  --color-cm-mint: #eaf2ff;
+  --color-cm-sky: #f5f9ff;
+  --color-cm-text: #16233b;
+  --color-cm-muted: #5b6b84;
+  --color-cm-line: #dce6f3;
+  --color-cm-gold: #ffc24b;
+}
+/* Hero carousel: each photo sweeps in on a slant, settling from a gentle zoom. */
+.bc-slide { clip-path: polygon(0 0, 0 0, -35% 100%, -35% 100%); transition: clip-path 1300ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.bc-slide[data-active="true"] { clip-path: polygon(0 0, 135% 0, 100% 100%, 0 100%); z-index: 2; }
+.bc-slide[data-prev="true"] { clip-path: polygon(0 0, 135% 0, 100% 100%, 0 100%); z-index: 1; transition: none; }
+.bc-slide img { transform: scale(1.12); transition: transform 7s cubic-bezier(.2,.7,.2,1); }
+.bc-slide[data-active="true"] img { transform: scale(1); }
+@keyframes bc-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bc-progress { transform-origin: left; animation: bc-progress var(--bc-interval, 6.5s) linear both; }
+/* Soft pulse rings behind the "Open now" dot and the floating cards. */
+@keyframes bc-ping { 0% { transform: scale(1); opacity: .65; } 100% { transform: scale(2.6); opacity: 0; } }
+.bc-ping { animation: bc-ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes bc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.bc-float { animation: bc-float 6s ease-in-out infinite; }
+.bc-float-late { animation-delay: -3s; }
+/* Heartbeat line drawn across the appointment band. */
+@keyframes bc-ecg { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+.bc-ecg { stroke-dasharray: 1400; animation: bc-ecg 5s ease-in-out infinite alternate; }
+/* Insurance / accreditation ticker. */
+@keyframes bc-marquee { to { transform: translateX(-50%); } }
+.bc-marquee { animation: bc-marquee 40s linear infinite; }
+.bc-marquee-wrap:hover .bc-marquee { animation-play-state: paused; }
+/* Service cards: an underline that grows on hover, and an icon that tilts. */
+.bc-card:hover .bc-card-line { transform: scaleX(1); }
+.bc-card-line { transform: scaleX(0); transform-origin: left; transition: transform 500ms cubic-bezier(.2,.7,.2,1); }
+.bc-card:hover .bc-card-icon { transform: rotate(-8deg) scale(1.08); }
+.bc-card-icon { transition: transform 400ms cubic-bezier(.2,.7,.2,1); }
+/* Steps: the connector line fills as the row scrolls in. */
+.cm-armed .bc-steps-line { transform: scaleX(0); transform-origin: left; transition: transform 1600ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed [data-shown] .bc-steps-line { transform: scaleX(1); }
+/* Doctors: photo zoom + info panel rising on hover. */
+.bc-doc img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.bc-doc:hover img { transform: scale(1.06); }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide { transition: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

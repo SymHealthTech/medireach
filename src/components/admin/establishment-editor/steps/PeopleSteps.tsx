@@ -280,6 +280,50 @@ export function ExtrasStep({ form: f, set, err, options, readOnly, hints }: ESte
         )}
       </Group>
 
+      <Group title="Accreditations and awards" description="Optional. Facts only: NABH, ISO or other certificates and awards, who gave them and the year. Shown on the website.">
+        {hints && hints.awards.length > 0 && f.awards.length === 0 && (
+          <SuggestionChips
+            label="Use from the form"
+            items={hints.awards}
+            have={[]}
+            disabled={readOnly}
+            onAdd={(lines) =>
+              set((p) => ({
+                awards: [
+                  ...p.awards,
+                  ...lines.map((line) => {
+                    const r = ROWS.awards.parse(line);
+                    const y = Number(r.year);
+                    return { title: (r.title ?? "").slice(0, 120), awardingBody: (r.awardingBody ?? "").slice(0, 120), year: y >= 1900 ? y : undefined };
+                  }),
+                ].slice(0, 15),
+              }))
+            }
+          />
+        )}
+        {f.awards.map((a, i) => (
+          <div key={i} className="grid gap-2 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_96px_auto] sm:items-end">
+            <Field label={i === 0 ? "Accreditation or award" : ""} htmlFor={`awards.${i}.title`} error={err(`awards.${i}.title`)}>
+              <Input id={`awards.${i}.title`} value={a.title} maxLength={120} placeholder="e.g. NABH entry-level certification" disabled={readOnly} onChange={(e) => set((p) => ({ awards: updateAt(p.awards, i, { title: e.target.value }) }))} />
+            </Field>
+            <Field label={i === 0 ? "Given by (optional)" : ""} htmlFor={`awards.${i}.awardingBody`} error={err(`awards.${i}.awardingBody`)}>
+              <Input id={`awards.${i}.awardingBody`} value={a.awardingBody} maxLength={120} placeholder="e.g. NABH" disabled={readOnly} onChange={(e) => set((p) => ({ awards: updateAt(p.awards, i, { awardingBody: e.target.value }) }))} />
+            </Field>
+            <Field label={i === 0 ? "Year" : ""} htmlFor={`awards.${i}.year`} error={err(`awards.${i}.year`)}>
+              <NumberInput id={`awards.${i}.year`} value={a.year} placeholder="2022" disabled={readOnly} onChange={(year) => set((p) => ({ awards: updateAt(p.awards, i, { year }) }))} />
+            </Field>
+            <Button type="button" variant="ghost" disabled={readOnly} className="text-clay-text" onClick={() => set((p) => ({ awards: removeAt(p.awards, i) }))}>
+              Remove
+            </Button>
+          </div>
+        ))}
+        {f.awards.length < 15 && (
+          <AddButton disabled={readOnly} onClick={() => set((p) => ({ awards: [...p.awards, { title: "", awardingBody: "", year: undefined }] }))}>
+            Add accreditation or award
+          </AddButton>
+        )}
+      </Group>
+
       <Group title="Insurance and cashless" description="Factual list of insurers/TPAs you work with.">
         <SwitchField label="Cashless treatment available" checked={f.insurance.cashless} disabled={readOnly} onCheckedChange={(cashless) => set((p) => ({ insurance: { ...p.insurance, cashless } }))} />
         <Field label="Insurers and TPAs" htmlFor="insurance.providers">

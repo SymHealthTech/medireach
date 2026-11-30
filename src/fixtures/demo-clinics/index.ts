@@ -1,0 +1,196 @@
+import type { InquiryRow } from "@/components/account/InquiryList";
+import { DEFAULT_BANNED_PHRASES } from "@/config/banned-phrases";
+import { PUNE_AREAS, SEED_CLINIC_CATEGORIES, SEED_TEMPLATE_SLOTS } from "@/data/masters";
+import { TEMPLATE_KEYS } from "@/lib/constants";
+import { ALL_DAYS, emptyEstablishmentForm, type EstablishmentForm } from "@/lib/establishments/form";
+import type { EstablishmentEditorOptions } from "@/lib/establishments/options";
+import { mapEmbedUrl } from "@/lib/maps";
+import { absUrl, subdomainUrl } from "@/lib/site";
+import { slugify } from "@/lib/slug";
+import { CLINIC_DESIGNS } from "@/templates/site-designs";
+import type { PublicEstablishment } from "@/templates/types";
+import { SANJEEVANI_CLINIC } from "./sanjeevani-clinic";
+import type { DemoClinic } from "./types";
+
+export type { DemoClinic } from "./types";
+
+/**
+ * FICTIONAL demo clinics, one per clinic design (CLINIC_DESIGNS[].sample).
+ * Shown at /sample/clinic/{key} with no database, with a demo login
+ * (/sample/clinic/{key}/login) and dashboard (/sample/clinic/{key}/admin).
+ * To add one: copy sanjeevani-clinic.ts, change every detail, add photos
+ * under public/demo/{key}/, list it here, and reserve its subdomain in
+ * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
+ */
+export const DEMO_CLINICS: readonly DemoClinic[] = [SANJEEVANI_CLINIC];
+
+export const demoClinic = (key: string) => DEMO_CLINICS.find((c) => c.key === key);
+
+/** Dummy login shown on the demo login page. */
+export const DEMO_CLINIC_LOGIN = { email: "clinic@demo.medireach.co.in", password: "Demo@1234" } as const;
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const digits = (p: string) => `91${p}`;
+
+function toPublic(c: DemoClinic): PublicEstablishment {
+  const a = c.address;
+  const fullAddress = [a.line1, a.line2, a.area.name, `${a.city.name} ${a.pincode}`, a.city.state].filter(Boolean).join(", ");
+  const site = subdomainUrl(c.subdomain);
+  return {
+    id: `demo-site-${c.key}`,
+    kind: "clinic",
+    citySlug: a.city.slug,
+    slug: c.key,
+    url: absUrl(`/sample/clinic/${c.key}`),
+    websiteUrl: site,
+    shareUrl: site,
+    cardUrl: `/sample/clinic/${c.key}/card`,
+    loginUrl: `/sample/clinic/${c.key}/login`,
+    name: c.name,
+    category: c.category,
+    themeKey: c.themeKey,
+    logo: c.logo,
+    coverPhoto: c.cover,
+    tagline: c.tagline,
+    shortDescription: c.shortDescription,
+    aboutHtml: c.about.map((p) => `<p>${esc(p)}</p>`).join(""),
+    yearStarted: c.yearStarted,
+    awards: c.awards,
+    registration: c.registration,
+    address: {
+      line1: a.line1,
+      ...(a.line2 ? { line2: a.line2 } : {}),
+      area: a.area,
+      city: { slug: a.city.slug, name: a.city.name },
+      state: a.city.state,
+      pincode: a.pincode,
+      ...(a.landmark ? { landmark: a.landmark } : {}),
+      ...(a.parkingNote ? { parkingNote: a.parkingNote } : {}),
+      fullAddress,
+    },
+    directionsUrl: `https://www.google.com/maps/search/?api=1&query=${c.geo.lat},${c.geo.lng}`,
+    mapEmbedUrl: mapEmbedUrl(c.geo, `${c.name}, ${fullAddress}`),
+    geo: c.geo,
+    phones: c.phones.map(digits),
+    whatsapp: digits(c.whatsapp),
+    email: c.email,
+    is24x7: c.is24x7,
+    timings: c.timings,
+    appointmentNote: c.appointmentNote,
+    services: c.services,
+    facilities: c.facilities,
+    equipment: c.equipment,
+    doctors: c.doctors.map((d) => ({ ...d })),
+    departments: [],
+    insurance: c.insurance,
+    languages: c.languages,
+    gallery: c.gallery,
+    links: c.links,
+    siteTemplateId: c.siteTemplateId,
+    seo: { noindex: true },
+    updatedAt: "2026-11-30T00:00:00.000Z",
+  };
+}
+
+/** Demo clinics as ready-to-render sites, by key. */
+export const DEMO_PUBLIC_CLINICS: Record<string, PublicEstablishment> = Object.fromEntries(DEMO_CLINICS.map((c) => [c.key, toPublic(c)]));
+
+/** The demo clinic's appointment requests, dated relative to `now`. */
+export function demoClinicInquiries(c: DemoClinic, now = Date.now()): InquiryRow[] {
+  const day = 86_400_000;
+  return c.inquiries.map((q, i) => ({
+    id: `demo-${i}`,
+    name: q.name,
+    phone: q.phone,
+    ...(q.email ? { email: q.email } : {}),
+    ...(q.doctor ? { doctorName: q.doctor } : {}),
+    ...(q.preferredInDays !== undefined ? { preferredDate: new Date(now + q.preferredInDays * day).toISOString() } : {}),
+    ...(q.preferredTime ? { preferredTime: q.preferredTime } : {}),
+    message: q.message,
+    status: q.status,
+    createdAt: new Date(now - q.daysAgo * day - (i + 1) * 53 * 60_000).toISOString(),
+  }));
+}
+
+/** The demo clinic as the owner's editor sees it (slugs stand in for database ids; nothing is saved). */
+export function demoClinicForm(c: DemoClinic): EstablishmentForm {
+  const base = emptyEstablishmentForm("clinic");
+  return {
+    ...base,
+    id: `demo-site-${c.key}`,
+    uid: "MRC-100001",
+    status: "published",
+    name: c.name,
+    categoryId: c.category.slug,
+    themeKey: c.themeKey,
+    siteTemplateId: c.siteTemplateId,
+    logo: { publicId: `demo/${c.key}/logo`, url: c.logo.url, alt: c.logo.alt },
+    coverPhoto: { publicId: `demo/${c.key}/cover`, url: c.cover.url, alt: c.cover.alt },
+    tagline: c.tagline,
+    shortDescription: c.shortDescription,
+    about: c.about.map((p) => `<p>${esc(p)}</p>`).join(""),
+    yearStarted: c.yearStarted,
+    address: {
+      line1: c.address.line1,
+      line2: c.address.line2 ?? "",
+      cityId: c.address.city.slug,
+      areaId: c.address.area.slug,
+      state: c.address.city.state,
+      pincode: c.address.pincode,
+      landmark: c.address.landmark ?? "",
+      parkingNote: c.address.parkingNote ?? "",
+    },
+    lat: String(c.geo.lat),
+    lng: String(c.geo.lng),
+    phones: [...c.phones],
+    whatsapp: c.whatsapp,
+    email: c.email,
+    languages: [...c.languages],
+    links: { googleBusiness: "", practo: "", instagram: "", facebook: "", youtube: "", website: "", ...c.links },
+    is24x7: c.is24x7,
+    timings: ALL_DAYS.map((day) => ({ day, slots: c.timings.find((t) => t.day === day)?.slots ?? [] })),
+    appointmentNote: c.appointmentNote,
+    services: c.services.map((s) => ({ name: s.name, description: s.description ?? "", group: s.group ?? "" })),
+    facilities: c.facilities.map((s) => ({ name: s.name, description: s.description ?? "" })),
+    equipment: c.equipment.map((s) => ({ name: s.name, description: s.description ?? "" })),
+    doctors: c.doctors.map((d, i) => ({
+      key: `d${i + 1}`,
+      doctorProfileId: "",
+      name: d.name,
+      qualifications: d.qualifications,
+      specialty: d.specialty,
+      role: d.role ?? "",
+      photo: { publicId: `demo/${c.key}/doctor-${i + 1}`, url: d.photo.url, alt: d.photo.alt },
+      profileUrl: "",
+    })),
+    registration: { ...c.registration },
+    awards: c.awards.map((a) => ({ title: a.title, awardingBody: a.awardingBody ?? "", year: a.year })),
+    insurance: { cashless: c.insurance.cashless, providers: [...c.insurance.providers] },
+    gallery: c.gallery.map((g, i) => ({ publicId: `demo/${c.key}/gallery-${i + 1}`, url: g.url, alt: g.alt, caption: g.caption ?? "" })),
+    citySlug: c.address.city.slug,
+    slug: c.key,
+    subdomain: c.subdomain,
+  };
+}
+
+/** Editor lists for the demo dashboard, from the seed master lists (slugs as ids). */
+export function demoSiteEditorOptions(): EstablishmentEditorOptions {
+  return {
+    cities: [{ id: "pune", name: "Pune", slug: "pune", state: "Maharashtra" }],
+    areas: PUNE_AREAS.map((name) => ({ id: slugify(name), name, slug: slugify(name), cityId: "pune" })),
+    categories: SEED_CLINIC_CATEGORIES.map((c) => ({ id: c.slug, name: c.name, slug: c.slug, kind: c.kind, defaultThemeKey: c.defaultThemeKey })),
+    doctors: [],
+    templates: (["clinic", "hospital"] as const).flatMap((type) =>
+      TEMPLATE_KEYS.map((key, i) => ({
+        type,
+        key,
+        name: SEED_TEMPLATE_SLOTS[type][i]!,
+        status: key === "classic" || (type === "clinic" && CLINIC_DESIGNS.some((d) => d.key === key && d.ready)) ? "ready" : "coming_soon",
+      })),
+    ),
+    prices: { doctorAddon: 0, renewalClinic: 0, renewalHospital: 0, foundingRenewal: 0, foundingRenewalHospital: 0, clinicSetup: 0, hospitalSetup: 0 },
+    gstIncluded: true,
+    team: [],
+    bannedPhrases: [...DEFAULT_BANNED_PHRASES],
+  };
+}

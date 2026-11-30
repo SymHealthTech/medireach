@@ -250,6 +250,12 @@ Five design slots (`classic`, `t2`–`t5`); a slot only renders for real doctors
 - Each design has its own demo doctor with a different specialty; the sample switcher opens each design with its own doctor.
 - Photos by specialty in all five designs (`templates/shared/specialty-photos.ts`): hero carousels and photo bands use the set for the doctor's specialty (women's health, orthopaedics, children, heart, skin, dental, eye, ENT, Ayurveda/homoeopathy, mental health), checking the primary specialty first, then the others, then the system of medicine. With no match, design 1 uses its own neutral photos (`public/templates/serene-care`) and the others general clinic photos. Add a specialty by adding 7 photos and one line in that file.
 
+## 7b. Clinic designs (general clinics)
+
+Three general clinic designs with their own colours (not the specialty theme's), in clinic layout slots t2–t4 (`templates/site-designs.ts` CLINIC_DESIGNS; each has its own demo clinic at `/sample/clinic/{key}` with a demo login and dashboard). The site card uses the design's palette.
+
+- **Clinic design 1 — Bright Care** (`templates/clinic/t2`): bright and photo-led. Medical blue and deep navy, warm coral actions, ice-blue washes, sun-yellow eyebrows on dark bands, Plus Jakarta Sans. Hero over photos that sweep in on a slant (the clinic's cover first, then the design's clinic photos), live open/closed badge, glass card with clinic hours, info cards overlapping the hero, about collage with a "years of care" badge, counting numbers, services as cards with group tabs, "your visit" steps, doctor cards with "Book appointment" (picks that doctor in the form), photo band, weekly timings with today highlighted, facilities and equipment, accreditations and insurance ticker, gallery mosaic, appointment form (requests go to the owner's account and email), map with address card, quick facts, full footer with "Clinic login". Demo: Sanjeevani Multispeciality Clinic, Baner (`/sample/clinic/sanjeevani-clinic`).
+
 ## 8. Classic clinic and hospital sites (default layouts + themes)
 
 **Clinic site (one long page with anchor nav):**
@@ -285,6 +291,6 @@ Internally (code, dashboard), "template" and "theme" are fine.
 ## 11. Slots reserved for Phase 2 designs
 
 - Doctor portfolio: 1 Classic (built) · 2 Clinic Modern · 3 Minimal Mono · 4 Warm Heritage · 5 Specialist Pro.
-- Clinic site: 1 Classic (built) · 2 Bold Photo · 3 Calm Minimal · 4 Heritage (Ayurveda/Homeopathy friendly) · 5 Multi-doctor Grid.
+- Clinic site: 1 Classic (built, specialty themes) · 2 **Bright Care** (clinic design 1, built) · 3 and 4 clinic designs 2 and 3 (to come) · 5 Multi-doctor Grid.
 - Hospital site: 1 Classic (built) · 2–5 reserved.
 - Visiting card: 1 Classic (built) · 2 Ink Bold · 3 Minimal · 4 Heritage · 5 Photo Card.
