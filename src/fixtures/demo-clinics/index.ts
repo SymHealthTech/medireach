@@ -14,6 +14,7 @@ import { SWASTHYA_CLINIC } from "./swasthya-clinic";
 import { GOYAL_CLINIC } from "./goyal-clinic";
 import { JEEVANDEEP_HOSPITAL } from "./jeevandeep-hospital";
 import { VATSALYA_HOSPITAL } from "./vatsalya-hospital";
+import { ASHWATH_HOSPITAL } from "./ashwath-hospital";
 import type { DemoClinic } from "./types";
 
 export type { DemoClinic } from "./types";
@@ -26,7 +27,7 @@ export type { DemoClinic } from "./types";
  * under public/demo/{key}/, list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
 
 export const demoClinic = (key: string) => DEMO_CLINICS.find((c) => c.key === key);
 

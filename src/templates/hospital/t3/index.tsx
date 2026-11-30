@@ -308,7 +308,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
             <span className="absolute left-[42%] top-16 hidden size-40 bg-[radial-gradient(circle,rgb(194_56_107/0.25)_1.6px,transparent_2px)] [background-size:16px_16px] lg:block" />
           </div>
 
-          <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 pb-10 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 lg:pb-8 lg:pt-8 short:pt-6">
+          <div className="mx-auto grid max-w-[1280px] items-center gap-14 px-4 pb-12 pt-12 sm:gap-10 sm:px-6 sm:pb-10 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14 lg:pb-8 lg:pt-8 short:pt-6">
             <div className="min-w-0">
               <p className="cm-rise inline-flex flex-wrap items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-bold text-gc-plum shadow-gc ring-1 ring-gc-line">
                 {accredited ? (
@@ -324,18 +324,18 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
                 )}
               </p>
               <div
-                className="cm-rise mt-5 [&_h1]:!font-display [&_h1]:!text-[38px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-gc-plum sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[62px] short:[&_h1]:!text-[48px] [&_p]:!text-gc-muted [&_svg]:!text-gc-rose"
+                className="cm-rise mt-7 sm:mt-5 [&_h1]:!font-display [&_h1]:!text-[38px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-gc-plum sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[62px] short:[&_h1]:!text-[48px] [&_p]:!mt-3 [&_p]:!text-gc-muted sm:[&_p]:!mt-2 [&_svg]:!text-gc-rose"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
               </div>
-              <Curve className="cm-rise mt-2 w-44 text-gc-rose" />
+              <Curve className="cm-rise mt-5 w-44 sm:mt-2 text-gc-rose" />
               {s.tagline && (
-                <p className="cm-rise mt-4 max-w-xl text-lg leading-relaxed text-gc-text/80 sm:text-xl short:text-lg" style={{ ["--cm-delay" as string]: "220ms" }}>
+                <p className="cm-rise mt-6 max-w-xl sm:mt-4 text-lg leading-relaxed text-gc-text/80 sm:text-xl short:text-lg" style={{ ["--cm-delay" as string]: "220ms" }}>
                   {s.tagline}
                 </p>
               )}
-              <div id="hero-actions" className="cm-rise mt-7 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap short:mt-5" style={{ ["--cm-delay" as string]: "320ms" }}>
+              <div id="hero-actions" className="cm-rise mt-9 grid grid-cols-2 gap-4 sm:mt-7 sm:gap-3 sm:flex sm:flex-wrap short:mt-5" style={{ ["--cm-delay" as string]: "320ms" }}>
                 <a
                   href="#appointment"
                   className="col-span-2 inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gc-rose px-7 font-bold text-white shadow-[0_16px_30px_-14px_rgb(194_56_107/0.95)] transition hover:-translate-y-0.5 hover:bg-gc-rose-2 sm:flex-none"

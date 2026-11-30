@@ -85,7 +85,17 @@ export const HOSPITAL_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#4B1D3F", "#C2386B", "#FBE4EC"],
     palette: { primary: "#4B1D3F", accent: "#E86A92", soft: "#FDF4F7" },
   },
-  { key: "t4", name: "Hospital design 3", ready: false, value: "hospital-design-3", types: [] },
+  {
+    key: "t4",
+    name: "Serene Care",
+    ready: true,
+    value: "serene-care",
+    types: ["multispecialty", "general", "maternity", "children", "orthopaedic", "surgical", "eye", "ent", "other"],
+    sample: "ashwath-hospital",
+    colours: "Teal with warm amber and mint; red only for emergency",
+    swatches: ["#0D7377", "#F4A261", "#E0F4F2"],
+    palette: { primary: "#0D7377", accent: "#F4A261", soft: "#F2FAF9" },
+  },
 ];
 
 export const SITE_DESIGNS: Record<"clinic" | "hospital", readonly SiteDesign[]> = { clinic: CLINIC_DESIGNS, hospital: HOSPITAL_DESIGNS };
