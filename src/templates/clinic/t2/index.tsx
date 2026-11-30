@@ -249,7 +249,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
 
       <main>
         {/* ------------------------------------------------------------ Hero */}
-        <section id="hero" aria-label={s.name} className="relative isolate -mt-[76px] flex min-h-[680px] flex-col justify-center overflow-hidden pb-28 pt-[124px] text-white sm:min-h-[720px] lg:h-[calc(100svh-120px)] lg:max-h-[800px] lg:min-h-[540px] lg:pb-32 lg:pt-[100px]">
+        <section id="hero" aria-label={s.name} className="relative isolate -mt-[76px] flex min-h-[640px] flex-col justify-start overflow-hidden pb-28 pt-[100px] text-white sm:min-h-[720px] sm:justify-center sm:pt-[124px] lg:h-[calc(100svh-120px)] lg:max-h-[800px] lg:min-h-[540px] lg:pb-32 lg:pt-[100px]">
           <HeroSlides slides={slides} />
           <div aria-hidden className="absolute inset-0 z-[3] bg-gradient-to-r from-bc-navy/95 via-bc-navy/80 to-bc-navy/25" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 z-[3] h-40 bg-gradient-to-t from-bc-navy/70 to-transparent" />
@@ -273,13 +273,13 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                 <OpenNow timings={s.timings} is24x7={s.is24x7} />
               </div>
               <div
-                className="cm-rise mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[36px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.06] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[58px] short:[&_h1]:!text-[48px] [&_p]:!text-white/85 [&_svg]:!text-bc-sun"
+                className="cm-rise mt-7 sm:mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[36px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.06] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[58px] short:[&_h1]:!text-[48px] [&_p]:!text-white/85 [&_svg]:!text-bc-sun"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
               </div>
               {s.tagline && (
-                <p className="cm-rise mt-4 max-w-2xl text-lg font-semibold leading-relaxed text-white sm:text-xl short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
+                <p className="cm-rise mt-5 max-w-2xl text-lg font-semibold leading-relaxed text-white sm:text-xl short:mt-3" style={{ ["--cm-delay" as string]: "220ms" }}>
                   {s.tagline}
                 </p>
               )}
@@ -288,7 +288,7 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
                   {s.shortDescription}
                 </p>
               )}
-              <div id="hero-actions" className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={{ ["--cm-delay" as string]: "380ms" }}>
+              <div id="hero-actions" className="cm-rise mt-9 flex flex-wrap gap-3 sm:mt-8 short:mt-5" style={{ ["--cm-delay" as string]: "380ms" }}>
                 <a href="#appointment" className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-bc-coral px-7 font-bold text-white shadow-[0_16px_30px_-14px_rgb(244_93_72/0.95)] transition hover:-translate-y-0.5 hover:bg-bc-coral-2">
                   <CalendarCheck aria-hidden className="size-5" strokeWidth={2.2} /> Book appointment
                 </a>
@@ -997,7 +997,10 @@ export default function ClinicBrightCare({ site: s, seo }: SiteTemplateProps) {
       <BackToTop raised={s.id.startsWith("demo-")} />
 
       <ShowAfter targetId="hero-actions">
-        <nav aria-label="Contact" className="fixed inset-x-0 bottom-0 z-40 border-t border-bc-line bg-white/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur sm:hidden">
+        <nav
+          aria-label="Contact"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-bc-line bg-white/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur transition-transform duration-300 group-data-[hidden]/show:pointer-events-none group-data-[hidden]/show:translate-y-full sm:hidden"
+        >
           <ul className="grid grid-cols-3 gap-2">
             {phone && (
               <li>
