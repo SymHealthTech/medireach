@@ -352,7 +352,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
                 )}
               </div>
               {figures.length > 0 && (
-                <ul className="cm-rise mt-8 flex flex-wrap gap-x-8 gap-y-3 short:hidden" style={{ ["--cm-delay" as string]: "400ms" }}>
+                <ul className="cm-rise mt-8 hidden flex-wrap gap-x-8 gap-y-3 sm:flex short:hidden" style={{ ["--cm-delay" as string]: "400ms" }}>
                   {figures.map((f) => (
                     <li key={f.label}>
                       <span className="block font-display text-3xl font-semibold text-gc-plum sm:text-4xl">

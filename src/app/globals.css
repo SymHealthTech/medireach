@@ -958,6 +958,8 @@
 .gc-in { animation: gc-in 450ms cubic-bezier(.2,.7,.2,1) both; }
 /* Speciality dialog. */
 .gc-dialog::backdrop { background: rgb(46 16 39 / 0.55); backdrop-filter: blur(3px); }
+@keyframes gc-backdrop { from { opacity: 0; } to { opacity: 1; } }
+.gc-dialog[open]::backdrop { animation: gc-backdrop 300ms ease both; }
 .gc-noscroll::-webkit-scrollbar { display: none; }
 .gc-noscroll { scrollbar-width: none; }
 

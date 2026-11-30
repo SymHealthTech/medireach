@@ -135,10 +135,10 @@ export function SpecialityGrid({ departments, phone }: { departments: Department
         onClose={() => setOpen(null)}
         onClick={(e) => e.target === dialog.current && close()}
         aria-label={open?.name}
-        className="gc-dialog m-auto w-[min(640px,calc(100vw-2rem))] max-w-none rounded-[2rem] bg-white p-0 text-gc-text shadow-gc-lg"
+        className="gc-dialog m-auto w-[min(640px,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 text-gc-text"
       >
         {open && (
-          <div className="gc-in relative max-h-[85dvh] overflow-y-auto">
+          <div className="gc-in relative max-h-[85dvh] overflow-y-auto rounded-[2rem] bg-white shadow-gc-lg">
             <div className="relative overflow-hidden bg-gc-plum px-7 pb-8 pt-7 text-white sm:px-9">
               <span aria-hidden className="absolute -right-10 -top-10 size-48 rounded-full bg-gc-rose/30 blur-2xl" />
               <button

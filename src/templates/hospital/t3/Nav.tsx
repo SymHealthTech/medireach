@@ -67,7 +67,7 @@ export function Nav({
           ) : (
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gc-plum font-display text-lg font-semibold text-white">{initials}</span>
           )}
-          <span className="min-w-0 leading-tight">
+          <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !raised && !open && "invisible opacity-0")} aria-hidden={!raised && !open ? true : undefined}>
             <span className="line-clamp-2 block font-display text-[17px] font-semibold leading-tight text-gc-plum sm:truncate sm:text-xl xl:text-lg">{name}</span>
             {tagline && <span className="block truncate text-xs font-semibold text-gc-muted">{tagline}</span>}
           </span>
