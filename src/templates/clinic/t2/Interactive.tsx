@@ -1,52 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Activity,
-  Apple,
-  ArrowUp,
-  Baby,
-  Bone,
-  Brain,
-  CalendarCheck,
-  ClipboardCheck,
-  Droplet,
-  Eye,
-  HeartPulse,
-  House,
-  Pill,
-  Smile,
-  Sparkles,
-  Stethoscope,
-  Syringe,
-  Thermometer,
-  Users,
-  Wind,
-} from "lucide-react";
+import { ArrowUp, CalendarCheck } from "lucide-react";
 import type { ServiceIcon } from "@/content/service-descriptions";
 import { cn } from "@/lib/cn";
+import { SERVICE_ICONS } from "@/templates/clinic/service-icons";
 import { DAY_NAMES, formatSlots, formatTime, nowInIndia, slotsForDay, WEEK_ORDER, type DayTimings } from "@/lib/timings";
 
-export const SERVICE_ICONS: Record<ServiceIcon, typeof Stethoscope> = {
-  stethoscope: Stethoscope,
-  droplet: Droplet,
-  heart: HeartPulse,
-  syringe: Syringe,
-  clipboard: ClipboardCheck,
-  thermometer: Thermometer,
-  apple: Apple,
-  users: Users,
-  activity: Activity,
-  baby: Baby,
-  bone: Bone,
-  eye: Eye,
-  smile: Smile,
-  brain: Brain,
-  wind: Wind,
-  sparkles: Sparkles,
-  home: House,
-  pill: Pill,
-};
+export { SERVICE_ICONS };
 
 const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 

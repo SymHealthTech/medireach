@@ -24,7 +24,8 @@ import { absUrl } from "@/lib/site";
 import { openDaysSummary } from "@/lib/timings";
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
 import { HeroSlides, type HeroSlide } from "@/templates/clinic/t2/HeroSlides";
-import { BackToTop, BookDoctor, OpenNow, SERVICE_ICONS, WeekBoard } from "@/templates/clinic/t2/Interactive";
+import { SERVICE_ICONS } from "@/templates/clinic/service-icons";
+import { BackToTop, BookDoctor, OpenNow, WeekBoard } from "@/templates/clinic/t2/Interactive";
 import { SiteAppointmentForm } from "@/templates/clinic/t2/SiteAppointmentForm";
 import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
@@ -59,12 +60,13 @@ const STOCK: HeroSlide[] = [
   { src: `${P}/hero-3.jpg`, alt: "Doctor with a patient in a bright clinic room" },
 ];
 
-function Ornament({ light, center }: { light?: boolean; center?: boolean }) {
+/** Gold line–diamond–line. The lines draw in when inside a `cm-reveal` block; `still` ones (hero, footer) are simply shown. */
+function Ornament({ light, center, still }: { light?: boolean; center?: boolean; still?: boolean }) {
   return (
     <span aria-hidden className={cn("flex items-center gap-2", center && "justify-center")}>
-      <span className={cn("ec-ornament block h-px w-10 origin-right", light ? "bg-ec-gold/70" : "bg-ec-gold")} />
+      <span className={cn("block h-px w-10 origin-right", !still && "ec-ornament", light ? "bg-ec-gold/70" : "bg-ec-gold")} />
       <span className="block size-1.5 rotate-45 bg-ec-gold" />
-      <span className={cn("ec-ornament block h-px w-10 origin-left", light ? "bg-ec-gold/70" : "bg-ec-gold")} />
+      <span className={cn("block h-px w-10 origin-left", !still && "ec-ornament", light ? "bg-ec-gold/70" : "bg-ec-gold")} />
     </span>
   );
 }
@@ -163,12 +165,12 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
           className="relative isolate -mt-[78px] flex min-h-[700px] flex-col overflow-hidden pt-[78px] text-white sm:min-h-[760px] lg:h-[calc(100svh-40px)] lg:max-h-[880px] lg:min-h-[600px]"
         >
           <HeroSlides slides={slides} slideClass="ec-slide" controlsClass="bottom-36 right-6 lg:bottom-40 lg:right-10" />
-          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/65" />
+          <div aria-hidden className="absolute inset-0 z-[3] bg-ec-forest/50" />
           <div aria-hidden className="absolute inset-0 z-[3] bg-[radial-gradient(ellipse_at_center,rgb(15_61_51/0.15),rgb(15_61_51/0.75))]" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-14 text-center sm:px-6 sm:pt-10">
             <div className="cm-rise">
-              <Ornament light center />
+              <Ornament light center still />
               <p className="mt-4 text-xs font-bold uppercase tracking-[0.26em] text-ec-gold sm:text-sm">
                 {typeName} · {area}
                 {s.yearStarted ? ` · Since ${s.yearStarted}` : ""}
@@ -185,17 +187,17 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
                 {s.tagline}
               </p>
             )}
-            <div id="hero-actions" className="cm-rise mt-9 flex flex-wrap justify-center gap-3" style={{ ["--cm-delay" as string]: "320ms" }}>
-              <a href="#appointment" className="inline-flex min-h-[54px] items-center gap-2 rounded-md bg-ec-gold px-7 text-sm font-bold uppercase tracking-[0.1em] text-ec-forest shadow-[0_16px_30px_-14px_rgb(201_162_77/0.9)] transition hover:-translate-y-0.5 hover:bg-ec-gold-2 hover:text-white">
+            <div id="hero-actions" className="cm-rise mt-9 grid w-full max-w-sm grid-cols-2 gap-3 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center" style={{ ["--cm-delay" as string]: "320ms" }}>
+              <a href="#appointment" className="col-span-2 inline-flex min-h-[54px] items-center justify-center gap-2 rounded-md bg-ec-gold px-7 text-sm font-bold uppercase tracking-[0.1em] text-ec-forest shadow-[0_16px_30px_-14px_rgb(201_162_77/0.9)] transition hover:-translate-y-0.5 hover:bg-ec-gold-2 hover:text-white">
                 <CalendarCheck aria-hidden className="size-5" strokeWidth={2} /> Book appointment
               </a>
               {phone && (
-                <a href={`tel:+${phone}`} className="inline-flex min-h-[54px] items-center gap-2 rounded-md px-6 text-sm font-bold uppercase tracking-[0.1em] text-white ring-1 ring-white/50 transition hover:bg-white/10 hover:ring-white">
-                  <Phone aria-hidden className="size-5" strokeWidth={2} /> Call the clinic
+                <a href={`tel:+${phone}`} className={cn("inline-flex min-h-[54px] items-center justify-center gap-2 rounded-md px-6 text-sm font-bold uppercase tracking-[0.1em] text-white ring-1 ring-white/50 transition hover:bg-white/10 hover:ring-white", !wa && "col-span-2")}>
+                  <Phone aria-hidden className="size-5" strokeWidth={2} /> Call<span className="hidden sm:inline">&nbsp;the clinic</span>
                 </a>
               )}
               {wa && (
-                <a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-[54px] items-center gap-2 rounded-md px-6 text-sm font-bold uppercase tracking-[0.1em] text-white ring-1 ring-white/50 transition hover:bg-white/10 hover:ring-white">
+                <a href={wa} target="_blank" rel="noopener" className={cn("inline-flex min-h-[54px] items-center justify-center gap-2 rounded-md px-6 text-sm font-bold uppercase tracking-[0.1em] text-white ring-1 ring-white/50 transition hover:bg-white/10 hover:ring-white", !phone && "col-span-2")}>
                   <MessageCircle aria-hidden className="size-5" strokeWidth={2} /> WhatsApp
                 </a>
               )}
@@ -265,10 +267,13 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
                   {s.aboutHtml && <div className="prose-bio ec-dropcap" dangerouslySetInnerHTML={{ __html: s.aboutHtml }} />}
                 </div>
                 {figures.length > 0 && (
-                  <ul className="cm-reveal mt-9 flex flex-wrap divide-x divide-ec-gold/50 border-y border-ec-line py-5" style={{ ["--cm-delay" as string]: "200ms" }}>
+                  <ul
+                    className={cn("cm-reveal mt-9 grid divide-x divide-ec-gold/50 border-y border-ec-line py-5 sm:flex", figures.length === 3 ? "grid-cols-3" : figures.length === 2 ? "grid-cols-2" : "grid-cols-1")}
+                    style={{ ["--cm-delay" as string]: "200ms" }}
+                  >
                     {figures.map((f) => (
-                      <li key={f.label} className="px-6 first:pl-0">
-                        <span className="block font-display text-4xl font-semibold text-ec-emerald">
+                      <li key={f.label} className="px-3 first:pl-0 sm:px-6">
+                        <span className="block font-display text-3xl font-semibold text-ec-emerald sm:text-4xl">
                           <CountUp value={f.value} suffix={f.suffix} />
                         </span>
                         <span className="mt-1 block text-xs font-bold uppercase tracking-[0.16em] text-ec-muted">{f.label}</span>
@@ -601,7 +606,7 @@ export default function ClinicEmeraldCare({ site: s, seo }: SiteTemplateProps) {
       <footer className="bg-ec-forest px-4 text-white sm:px-6">
         <div className="mx-auto max-w-[1240px]">
           <div className="flex flex-col items-center gap-5 border-b border-white/10 py-14 text-center">
-            <Ornament light center />
+            <Ornament light center still />
             <p className="max-w-2xl font-display text-3xl font-semibold leading-tight sm:text-4xl">Your family&apos;s health, close to home in {area}</p>
             <a href="#appointment" className="mt-2 inline-flex min-h-[52px] items-center gap-2 rounded-md bg-ec-gold px-7 text-sm font-bold uppercase tracking-[0.1em] text-ec-forest transition hover:-translate-y-0.5 hover:bg-white">
               <CalendarCheck aria-hidden className="size-5" /> Book appointment
