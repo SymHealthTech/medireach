@@ -15,7 +15,7 @@ Downloaded 2026-11-30 from `images.pexels.com/photos/<id>/`.
 | hero-2.jpg | 39192382 | Doctor and patient in a consultation |
 | hero-3.jpg | 7108325 | Clinic reception desk |
 | hero-4.jpg | 39192396 | Doctor with a mother and child |
-| hero-5.jpg | 5738735 | Doctor in a clinic lab (Delhi) |
+| hero-5.jpg | 7108344 | Blood pressure being measured (replaced 2026-11-30) |
 | family.jpg | 9346147 | Indian family on a sofa |
 | consult.jpg | 39192384 | Doctor consulting a patient |
 | child.jpg | 5998441 | Paediatrician with a young girl |

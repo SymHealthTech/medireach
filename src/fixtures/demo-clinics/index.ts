@@ -10,6 +10,7 @@ import { slugify } from "@/lib/slug";
 import { CLINIC_DESIGNS } from "@/templates/site-designs";
 import type { PublicEstablishment } from "@/templates/types";
 import { SANJEEVANI_CLINIC } from "./sanjeevani-clinic";
+import { SWASTHYA_CLINIC } from "./swasthya-clinic";
 import type { DemoClinic } from "./types";
 
 export type { DemoClinic } from "./types";
@@ -22,9 +23,12 @@ export type { DemoClinic } from "./types";
  * under public/demo/{key}/, list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SANJEEVANI_CLINIC];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC];
 
 export const demoClinic = (key: string) => DEMO_CLINICS.find((c) => c.key === key);
+
+/** The demo clinic's website UID (shown in its demo dashboard). */
+export const demoClinicUid = (c: DemoClinic) => `MRC-${String(100001 + DEMO_CLINICS.indexOf(c)).padStart(6, "0")}`;
 
 /** Dummy login shown on the demo login page. */
 export const DEMO_CLINIC_LOGIN = { email: "clinic@demo.medireach.co.in", password: "Demo@1234" } as const;
@@ -118,7 +122,7 @@ export function demoClinicForm(c: DemoClinic): EstablishmentForm {
   return {
     ...base,
     id: `demo-site-${c.key}`,
-    uid: "MRC-100001",
+    uid: demoClinicUid(c),
     status: "published",
     name: c.name,
     categoryId: c.category.slug,
@@ -160,7 +164,7 @@ export function demoClinicForm(c: DemoClinic): EstablishmentForm {
       qualifications: d.qualifications,
       specialty: d.specialty,
       role: d.role ?? "",
-      photo: { publicId: `demo/${c.key}/doctor-${i + 1}`, url: d.photo.url, alt: d.photo.alt },
+      ...(d.photo ? { photo: { publicId: `demo/${c.key}/doctor-${i + 1}`, url: d.photo.url, alt: d.photo.alt } } : {}),
       profileUrl: "",
     })),
     registration: { ...c.registration },

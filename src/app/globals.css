@@ -698,8 +698,70 @@
 .bc-doc img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
 .bc-doc:hover img { transform: scale(1.06); }
 
+/* ---------------------------------------------------------------------------
+   Clinic design — Fresh Wellness (templates/clinic/t3): deep indigo, violet
+   actions, fresh mint, lavender washes. Reuses Bright Care's interactive
+   parts (open badge, form, back to top) re-coloured by .fw-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-fw-ink: #1c1a47;
+  --color-fw-indigo: #2b2a7a;
+  --color-fw-violet: #5b4fe0;
+  --color-fw-violet-2: #4a3fcb;
+  --color-fw-mint: #19b394;
+  --color-fw-mint-2: #0e8f76;
+  --color-fw-mint-soft: #e2f6f1;
+  --color-fw-lav: #f6f4ff;
+  --color-fw-lav-2: #ebe7ff;
+  --color-fw-peach: #ffb48a;
+  --color-fw-text: #1f1d3d;
+  --color-fw-muted: #5e5c7e;
+  --color-fw-line: #e4e1f5;
+  --shadow-fw: 0 1px 2px rgb(28 26 71 / 0.05), 0 14px 34px -14px rgb(43 42 122 / 0.22);
+  --shadow-fw-lg: 0 2px 6px rgb(28 26 71 / 0.06), 0 36px 70px -28px rgb(43 42 122 / 0.45);
+}
+.fw-theme {
+  --color-bc-navy: #1c1a47;
+  --color-bc-navy-2: #2b2a7a;
+  --color-bc-blue: #5b4fe0;
+  --color-bc-blue-2: #4a3fcb;
+  --color-bc-sky: #ebe7ff;
+  --color-bc-ice: #f6f4ff;
+  --color-bc-coral: #19b394;
+  --color-bc-coral-2: #0e8f76;
+  --color-bc-coral-soft: #e2f6f1;
+  --color-bc-mint: #19b394;
+  --color-bc-mint-soft: #e2f6f1;
+  --color-bc-sun: #ffb48a;
+  --color-bc-text: #1f1d3d;
+  --color-bc-muted: #5e5c7e;
+  --color-bc-line: #e4e1f5;
+  --shadow-bc: 0 1px 2px rgb(28 26 71 / 0.05), 0 14px 34px -14px rgb(43 42 122 / 0.22);
+  --shadow-bc-lg: 0 2px 6px rgb(28 26 71 / 0.06), 0 36px 70px -28px rgb(43 42 122 / 0.45);
+}
+/* Hero carousel: each photo opens from the centre like curtains, settling from a soft zoom. */
+.fw-slide { clip-path: inset(0 50% 0 50%); transition: clip-path 1400ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.fw-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.fw-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.fw-slide img { transform: scale(1.1); transition: transform 7.5s cubic-bezier(.2,.7,.2,1); }
+.fw-slide[data-active="true"] img { transform: scale(1); }
+/* Soft colour blobs drifting behind the hero text. */
+@keyframes fw-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(24px, -18px, 0) scale(1.08); } }
+.fw-drift { animation: fw-drift 12s ease-in-out infinite; }
+.fw-drift-late { animation-delay: -6s; }
+/* Services ticker under the hero. */
+@keyframes fw-marquee { to { transform: translateX(-50%); } }
+.fw-marquee { animation: fw-marquee 46s linear infinite; }
+.fw-marquee-wrap:hover .fw-marquee { animation-play-state: paused; }
+/* A thin mint line that draws under section titles as they appear. */
+.cm-armed .fw-underline { transform: scaleX(0); transform-origin: left; transition: transform 900ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed [data-shown] .fw-underline, .cm-armed .fw-underline[data-shown] { transform: scaleX(1); }
+/* Doctor cards: photo zoom on hover. */
+.fw-doc img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.fw-doc:hover img { transform: scale(1.05); }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

@@ -548,11 +548,11 @@ export interface DesignGroup {
   designs: DesignChoice[];
 }
 
-const designGroup = (value: string, label: string, icon: ThemeIconKey, built: string[]): DesignGroup => ({
+const designGroup = (value: string, label: string, icon: ThemeIconKey, built: string[], previewTheme = built[0]!): DesignGroup => ({
   value,
   label,
   icon,
-  themeKey: built[0]!,
+  themeKey: previewTheme,
   designs: Array.from({ length: DESIGNS_PER_TYPE }, (_, i): DesignChoice => {
     const key = built[i];
     const theme = SPECIALTY_THEMES.find((t) => t.key === key);
@@ -565,8 +565,15 @@ const designGroup = (value: string, label: string, icon: ThemeIconKey, built: st
   }),
 });
 
-/** A clinic type's built designs: its specialty design, then the general clinic designs offered for it (templates/site-designs.ts). */
-const clinicBuilt = (slug: string, themeKey: string) => [themeKey, ...CLINIC_DESIGNS.filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value)];
+/**
+ * A clinic type's built designs: the general clinic designs offered for it
+ * (templates/site-designs.ts, in that order), which replace its specialty
+ * design; types without them keep their specialty design.
+ */
+const clinicBuilt = (slug: string, themeKey: string) => {
+  const own = CLINIC_DESIGNS.filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value);
+  return own.length ? own : [themeKey];
+};
 
 /**
  * Website design picker for clinics and hospitals: the type first, then its
@@ -575,7 +582,7 @@ const clinicBuilt = (slug: string, themeKey: string) => [themeKey, ...CLINIC_DES
  * key to the type's list here.
  */
 export const DESIGN_GROUPS: Record<"clinic" | "hospital", DesignGroup[]> = {
-  clinic: SEED_CLINIC_CATEGORIES.filter((c) => c.kind === "clinic").map((c) => designGroup(c.slug, c.name, c.icon, clinicBuilt(c.slug, c.defaultThemeKey))),
+  clinic: SEED_CLINIC_CATEGORIES.filter((c) => c.kind === "clinic").map((c) => designGroup(c.slug, c.name, c.icon, clinicBuilt(c.slug, c.defaultThemeKey), c.defaultThemeKey)),
   hospital: HOSPITAL_TYPES.filter((t) => t.value !== "other").map((t) => designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", [DEFAULT_HOSPITAL_THEME])),
 };
 

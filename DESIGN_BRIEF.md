@@ -252,9 +252,11 @@ Five design slots (`classic`, `t2`–`t5`); a slot only renders for real doctors
 
 ## 7b. Clinic designs (general clinics)
 
-Three general clinic designs with their own colours (not the specialty theme's), in clinic layout slots t2–t4 (`templates/site-designs.ts` CLINIC_DESIGNS; each has its own demo clinic at `/sample/clinic/{key}` with a demo login and dashboard). The site card uses the design's palette.
+Three general clinic designs with their own colours (not the specialty theme's), in clinic layout slots t2–t4 (`templates/site-designs.ts` CLINIC_DESIGNS, whose order is the picker order; each has its own demo clinic at `/sample/clinic/{key}` with a demo login and dashboard). For General and Multispecialty clinics they replace the General OPD specialty design in the pickers. The site card uses the design's palette.
 
-- **Clinic design 1 — Bright Care** (`templates/clinic/t2`): bright and photo-led. Medical blue and deep navy, warm coral actions, ice-blue washes, sun-yellow eyebrows on dark bands, Plus Jakarta Sans. Hero over photos that sweep in on a slant (the clinic's cover first, then the design's clinic photos), live open/closed badge, glass card with clinic hours, info cards overlapping the hero, about collage with a "years of care" badge, counting numbers, services as cards with group tabs, "your visit" steps, doctor cards with "Book appointment" (picks that doctor in the form), photo band, weekly timings with today highlighted, facilities and equipment, accreditations and insurance ticker, gallery mosaic, appointment form (requests go to the owner's account and email), map with address card, quick facts, full footer with "Clinic login". Demo: Sanjeevani Multispeciality Clinic, Baner (`/sample/clinic/sanjeevani-clinic`).
+- **Design 1 — Fresh Wellness** (`templates/clinic/t3`): light and calm. Deep indigo, violet actions, fresh mint and lavender washes, rounded everything. Floating pill navbar, bright hero over photos that open from the centre with drifting colour blobs and an "our doctors" card, a quick bar (hours, call, location, book) overlapping the hero within the first screen, services ticker, about with a bento of facts (years, doctors, logo, languages, registration), services with a category sidebar, doctors in a slider (initials tile when there is no photo), "every generation" band, the week as day tiles with today highlighted, facilities and equipment, accreditations and insurers, gallery, appointment form with a call-back panel, map, quick facts, light footer with a gradient call-to-action. Demo: Swasthya Family Clinic, Wakad (`/sample/clinic/swasthya-clinic`).
+
+- **Design 2 — Bright Care** (`templates/clinic/t2`): bright and photo-led. Medical blue and deep navy, warm coral actions, ice-blue washes, sun-yellow eyebrows on dark bands, Plus Jakarta Sans. Hero over photos that sweep in on a slant (the clinic's cover first, then the design's clinic photos), live open/closed badge, glass card with clinic hours, info cards overlapping the hero, about collage with a "years of care" badge, counting numbers, services as cards with group tabs, "your visit" steps, doctor cards with "Book appointment" (picks that doctor in the form), photo band, weekly timings with today highlighted, facilities and equipment, accreditations and insurance ticker, gallery mosaic, appointment form (requests go to the owner's account and email), map with address card, quick facts, full footer with "Clinic login". Demo: Sanjeevani Multispeciality Clinic, Baner (`/sample/clinic/sanjeevani-clinic`).
 
 ## 8. Classic clinic and hospital sites (default layouts + themes)
 
@@ -291,6 +293,6 @@ Internally (code, dashboard), "template" and "theme" are fine.
 ## 11. Slots reserved for Phase 2 designs
 
 - Doctor portfolio: 1 Classic (built) · 2 Clinic Modern · 3 Minimal Mono · 4 Warm Heritage · 5 Specialist Pro.
-- Clinic site: 1 Classic (built, specialty themes) · 2 **Bright Care** (clinic design 1, built) · 3 and 4 clinic designs 2 and 3 (to come) · 5 Multi-doctor Grid.
+- Clinic site: 1 Classic (built, specialty themes) · 2 **Bright Care** (picker Design 2) · 3 **Fresh Wellness** (picker Design 1) · 4 clinic design 3 (to come) · 5 Multi-doctor Grid.
 - Hospital site: 1 Classic (built) · 2–5 reserved.
 - Visiting card: 1 Classic (built) · 2 Ink Bold · 3 Minimal · 4 Heritage · 5 Photo Card.

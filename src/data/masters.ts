@@ -240,8 +240,8 @@ export const SEED_COUNCILS: readonly { name: string; state?: string; slug?: stri
  */
 export const SEED_TEMPLATE_SLOTS = {
   portfolio: ["Serene Care", "Clinic Modern", "Modern Edge", "Warm Heritage", "Specialist Pro"],
-  // Clinic slot 2 is clinic design 1 (Bright Care); slots 3 and 4 are clinic designs 2 and 3, still to come.
-  clinic: ["Classic", "Bright Care", "Calm Minimal", "Heritage", "Multi-doctor Grid"],
+  // Clinic designs with their own colours: slot 3 Fresh Wellness, slot 2 Bright Care (pickers: Design 1 and 2); slot 4 still to come.
+  clinic: ["Classic", "Bright Care", "Fresh Wellness", "Heritage", "Multi-doctor Grid"],
   // DESIGN_BRIEF.md §11: hospital slots 2–5 are reserved without names yet.
   hospital: ["Classic", "Hospital Design 2", "Hospital Design 3", "Hospital Design 4", "Hospital Design 5"],
 } as const;

@@ -44,7 +44,8 @@ export interface DemoClinic {
   services: { group?: string; name: string; description?: string }[];
   facilities: { name: string; description?: string }[];
   equipment: { name: string; description?: string }[];
-  doctors: { name: string; specialty: string; qualifications: string; role?: string; photo: { url: string; alt: string } }[];
+  /** A doctor without a photo shows the design's initials tile. */
+  doctors: { name: string; specialty: string; qualifications: string; role?: string; photo?: { url: string; alt: string } }[];
   awards: { title: string; awardingBody?: string; year?: number }[];
   registration: { authority: string; number: string };
   insurance: { cashless: boolean; providers: string[] };

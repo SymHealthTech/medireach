@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarCheck, ExternalLink, IdCard, Inbox, PencilLine } from "lucide-react";
 import { InquiryList } from "@/components/account/InquiryList";
 import { UidBadge } from "@/components/account/UidBadge";
-import { demoClinic, demoClinicInquiries } from "@/fixtures/demo-clinics";
+import { demoClinic, demoClinicInquiries, demoClinicUid } from "@/fixtures/demo-clinics";
 import { subdomainUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +54,7 @@ export default async function DemoClinicOverviewPage({ params }: { params: Promi
       <section className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-soft sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="font-display text-xl font-semibold text-ink">Your website</h2>
-          <UidBadge uid="MRC-100001" />
+          <UidBadge uid={demoClinicUid(c)} />
         </div>
         <p className="break-all text-body">
           <a href={`/sample/clinic/${key}`} target="_blank" rel="noopener" className="font-semibold text-ink underline">
