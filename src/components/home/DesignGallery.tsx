@@ -124,6 +124,7 @@ function DesignCard({ d }: { d: GalleryDesign }) {
           <ScrollShot src={s.full} height={s.fullHeight} sizes="(min-width: 1024px) 380px, (min-width: 768px) 46vw, 85vw" />
         </BrowserFrame>
         <span className="absolute left-3 top-11 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur">
+          {d.audience ? `${d.audience} · ` : ""}
           {G.design.replace("{n}", String(d.n))}
         </span>
       </div>
@@ -179,6 +180,7 @@ function ComingSoonCard({ d }: { d: GalleryDesign }) {
       </div>
       <div className="px-2 pb-2 pt-4">
         <h3 className="font-display text-xl font-semibold text-ink/70">
+          {d.audience ? `${d.audience} · ` : ""}
           {G.design.replace("{n}", String(d.n))}: {d.name}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">{G.comingSoonText}</p>

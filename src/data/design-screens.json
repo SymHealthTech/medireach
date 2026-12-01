@@ -8,6 +8,9 @@
   "clinic/fresh-wellness": {
     "fullHeight": 5400
   },
+  "clinic/radiance": {
+    "fullHeight": 5400
+  },
   "dashboard/doctor": {
     "fullHeight": 1058
   },

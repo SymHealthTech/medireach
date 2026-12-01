@@ -41,9 +41,10 @@ describe("design screenshots", () => {
         expect(d.startHref).toBeUndefined();
       }
     }
-    // Specialty clinic types have no design yet: they are "coming soon", and General / Multispecialty are not.
+    // Specialty clinic types without a design are "coming soon" (skin has Radiance); General / Multispecialty are not.
     const soon = comingSoonClinicTypes().map((t) => t.value);
-    expect(soon).toContain("skin");
+    expect(soon).toContain("dental");
+    expect(soon).not.toContain("skin");
     expect(soon).not.toContain("general-opd");
     expect(soon).not.toContain("multispecialty");
   });

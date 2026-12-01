@@ -310,6 +310,7 @@ Internally (code, dashboard), "template" and "theme" are fine.
 ## 11. Slots reserved for Phase 2 designs
 
 - Doctor portfolio: 1 Classic (built) · 2 Clinic Modern · 3 Minimal Mono · 4 Warm Heritage · 5 Specialist Pro.
-- Clinic site: 1 Classic (built, specialty themes) · 2 **Bright Care** (picker Design 2) · 3 **Fresh Wellness** (picker Design 1) · 4 **Emerald Care** (picker Design 3) · 5 Multi-doctor Grid.
+- Clinic site: 1 Classic (built, specialty themes) · 2 **Bright Care** (picker Design 2) · 3 **Fresh Wellness** (picker Design 1) · 4 **Emerald Care** (picker Design 3) · 5 **Radiance** (Skin clinic Design 1).
+- **Radiance** (`templates/clinic/t5`, `rd-*` tokens, `.rd-theme`): a calm, premium skin studio. Ivory and blush, deep cocoa, rose gold, Fraunces with italic accents. Light hero with a framed photo carousel, turning text badge, floating hours and doctors chips, info bar in the first screen; ribbon of concerns; treatments by concern (tabs); **treatment journal**: the clinic's own photos with a name and a few paragraphs (added in its dashboard) as a featured article plus article cards, read in a full reader with previous / next and its own #address (`#t-chemical-peels`); tall doctor portraits; split photo band; first visit in four steps; cocoa facilities band. No before/after photos. Demo: Tvacha Skin and Hair Clinic, Koregaon Park (`/sample/clinic/tvacha-clinic`). Specialty designs list only their own types in `SITE_DESIGNS` (`types: ["skin"]`) and are numbered among them (`designNumber`).
 - Hospital site: 1 Classic (built) · 2 **Prime Care** (picker Design 1) · 3 **Grace Care** (picker Design 2) · 4 **Serene Care** (picker Design 3) · 5 reserved.
 - Visiting card: 1 Classic (built) · 2 Ink Bold · 3 Minimal · 4 Heritage · 5 Photo Card.

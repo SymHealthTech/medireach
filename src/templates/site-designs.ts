@@ -8,7 +8,7 @@ import { getTheme, type SpecialtyTheme, type ThemePalette } from "@/themes/speci
  * the order in the pickers and on the demo switcher (Design 1, 2, 3).
  */
 export interface SiteDesign {
-  key: "t2" | "t3" | "t4";
+  key: "t2" | "t3" | "t4" | "t5";
   name: string;
   ready: boolean;
   /** Value stored as `websiteDesign` by the design pickers (Get started, Designs page, editors). */
@@ -16,10 +16,15 @@ export interface SiteDesign {
   /** Types whose picker offers it (clinic category slugs, hospital type values); there they replace the type's specialty design. */
   types: string[];
   sample?: string;
+  /** Specialty designs: who it is for, shown beside the design number ("Skin clinic · Design 1"). */
+  audience?: string;
   colours?: string;
   swatches?: [string, string, string];
   palette?: ThemePalette;
 }
+
+/** Design slots each clinic or hospital type offers in the pickers (unbuilt ones show "coming soon"). */
+export const DESIGNS_PER_TYPE = 3;
 
 export const CLINIC_DESIGNS: readonly SiteDesign[] = [
   {
@@ -55,6 +60,18 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     colours: "Deep emerald and soft gold on cream",
     swatches: ["#0F3D33", "#0F6E56", "#C9A24D"],
     palette: { primary: "#0F3D33", accent: "#C9A24D", soft: "#FBF7EF" },
+  },
+  {
+    key: "t5",
+    name: "Radiance",
+    ready: true,
+    value: "radiance",
+    types: ["skin"],
+    sample: "tvacha-clinic",
+    audience: "Skin clinic",
+    colours: "Rose gold and deep cocoa on soft ivory",
+    swatches: ["#33212A", "#B76E79", "#F3DCD3"],
+    palette: { primary: "#33212A", accent: "#E2A99B", soft: "#FCF6F3" },
   },
 ];
 
@@ -99,6 +116,12 @@ export const HOSPITAL_DESIGNS: readonly SiteDesign[] = [
 ];
 
 export const SITE_DESIGNS: Record<"clinic" | "hospital", readonly SiteDesign[]> = { clinic: CLINIC_DESIGNS, hospital: HOSPITAL_DESIGNS };
+
+/** Designs offered to the same clinic or hospital types as `d` (itself included), in picker order. */
+export const designPeers = (kind: "clinic" | "hospital", d: SiteDesign): SiteDesign[] => SITE_DESIGNS[kind].filter((x) => x.types.some((t) => d.types.includes(t)));
+
+/** The design's number in its type's picker ("Design 2"): specialty designs count from 1 among their own types. */
+export const designNumber = (kind: "clinic" | "hospital", d: SiteDesign): number => designPeers(kind, d).indexOf(d) + 1;
 
 /** A built design of this kind by its picker value ("bright-care", "prime-care"). */
 export const siteDesignByValue = (kind: "clinic" | "hospital", value: unknown): SiteDesign | undefined => SITE_DESIGNS[kind].find((d) => d.ready && d.value === value);

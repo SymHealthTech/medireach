@@ -10,7 +10,7 @@ import { DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { absUrl } from "@/lib/site";
-import { SITE_DESIGNS } from "@/templates/site-designs";
+import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
 import { comingSoonClinicTypes } from "@/lib/home-gallery";
 import { THEME_ICONS } from "@/themes/icons";
 import type { CardVariant } from "@/templates/types";
@@ -57,13 +57,13 @@ const doctorItems = (): Item[] =>
 
 /** Clinics / hospitals: one card per website design, with its demo clinic or hospital, in that design's colours. */
 const designItems = (kind: "clinic" | "hospital"): Item[] =>
-  SITE_DESIGNS[kind].flatMap((d, i) => {
+  SITE_DESIGNS[kind].flatMap((d) => {
     const site = d.sample ? DEMO_PUBLIC_CLINICS[d.sample] : undefined;
     if (!d.ready || !site || site.kind !== kind) return [];
     return [
       {
         id: `${kind}-${d.value}`,
-        name: `Design ${i + 1}: ${d.name}`,
+        name: `${d.audience ? `${d.audience} · ` : ""}Design ${designNumber(kind, d)}: ${d.name}`,
         subtitle: d.colours ?? "",
         swatches: d.swatches ?? [d.palette!.primary, d.palette!.accent, d.palette!.soft],
         designHref: `/sample/${kind}/${d.sample}`,

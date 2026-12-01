@@ -4,7 +4,7 @@ import { designScreens, type DesignScreens } from "@/lib/design-screens";
 import { DESIGN_GROUPS } from "@/lib/intake/form";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { PRODUCTION_HOSTNAME } from "@/lib/site";
-import { SITE_DESIGNS } from "@/templates/site-designs";
+import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
 import type { ThemeIconKey } from "@/themes/specialty";
 
 /**
@@ -20,6 +20,8 @@ export interface GalleryDesign {
   value: string;
   /** Design number in the pickers. */
   n: number;
+  /** Specialty designs: who it is for ("Skin clinic"). */
+  audience?: string;
   name: string;
   colours?: string;
   swatches?: [string, string, string];
@@ -55,13 +57,14 @@ function doctorDesigns(): GalleryDesign[] {
 }
 
 function siteDesigns(kind: "clinic" | "hospital"): GalleryDesign[] {
-  return SITE_DESIGNS[kind].map((d, i) => {
+  return SITE_DESIGNS[kind].map((d) => {
     const site = d.sample ? DEMO_PUBLIC_CLINICS[d.sample] : undefined;
     const built = d.ready && !!site;
     return {
       kind,
       value: d.value,
-      n: i + 1,
+      n: designNumber(kind, d),
+      ...(d.audience ? { audience: d.audience } : {}),
       name: d.name,
       colours: d.colours,
       swatches: d.swatches,
@@ -114,7 +117,7 @@ export function heroSlides(order: [GalleryKind, string][], label: "kind" | "desi
     return [
       {
         name: d.name,
-        label: label === "kind" ? KIND_LABEL[k] : `Design ${d.n}`,
+        label: label === "kind" ? KIND_LABEL[k] : `${d.audience ? `${d.audience} · ` : ""}Design ${d.n}`,
         desktop: d.screens.desktop,
         phone: d.screens.phone,
         url: d.host ?? PRODUCTION_HOSTNAME,

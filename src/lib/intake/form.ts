@@ -6,7 +6,7 @@ import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import type { SuggestKey } from "@/lib/suggestions";
 import type { RowsKind } from "./rows";
 import { DEFAULT_HOSPITAL_THEME, SPECIALTY_THEMES, type ThemeIconKey } from "@/themes/specialty";
-import { CLINIC_DESIGNS, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
+import { CLINIC_DESIGNS, DESIGNS_PER_TYPE, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
 
 /**
  * Self-filled website forms ("Get started" → Doctor / Clinic / Hospital).
@@ -536,7 +536,7 @@ const HOSPITAL_TYPE_ICON: Record<string, ThemeIconKey> = {
 };
 
 /** Website designs offered per clinic or hospital type. */
-export const DESIGNS_PER_TYPE = 3;
+export { DESIGNS_PER_TYPE };
 
 export interface DesignChoice {
   /** Stored as `websiteDesign` (a theme key). Unbuilt slots get a placeholder value and can't be picked. */

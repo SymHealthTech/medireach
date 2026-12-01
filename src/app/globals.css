@@ -567,6 +567,7 @@
   .cm-armed .sc-line { transform: none !important; }
   .cm-armed .gc-curve path { stroke-dashoffset: 0 !important; }
   .cm-armed .tc-dash { transform: none !important; }
+  .cm-armed .rd-line { transform: none !important; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -1066,8 +1067,84 @@
 .tc-noscroll::-webkit-scrollbar { display: none; }
 .tc-noscroll { scrollbar-width: none; }
 
+/* ---------------------------------------------------------------------------
+   Skin clinic design — Radiance (templates/clinic/t5): rose gold and deep
+   cocoa on soft ivory, serif headings with italic accents. Reuses Bright
+   Care's open badge, week table, form and back-to-top, re-coloured by
+   .rd-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-rd-cocoa: #33212a;
+  --color-rd-cocoa-2: #4a313b;
+  --color-rd-rose: #b76e79;
+  --color-rd-rose-2: #95505c;
+  --color-rd-rose-soft: #f6e2dc;
+  --color-rd-blush: #f3dcd3;
+  --color-rd-gold: #d6ab86;
+  --color-rd-ivory: #fcf8f5;
+  --color-rd-sand: #f6ede7;
+  --color-rd-text: #2e2329;
+  --color-rd-muted: #6f5f67;
+  --color-rd-line: #ecdcd4;
+  --shadow-rd: 0 1px 2px rgb(51 33 42 / 0.05), 0 16px 36px -18px rgb(51 33 42 / 0.28);
+  --shadow-rd-lg: 0 2px 6px rgb(51 33 42 / 0.06), 0 38px 76px -32px rgb(51 33 42 / 0.5);
+}
+.rd-theme {
+  --color-bc-navy: #33212a;
+  --color-bc-navy-2: #4a313b;
+  --color-bc-blue: #95505c;
+  --color-bc-blue-2: #7d4250;
+  --color-bc-sky: #f6e2dc;
+  --color-bc-ice: #fcf8f5;
+  --color-bc-coral: #b76e79;
+  --color-bc-coral-2: #95505c;
+  --color-bc-coral-soft: #f6e2dc;
+  --color-bc-mint: #3f9f7f;
+  --color-bc-mint-soft: #e4f3ec;
+  --color-bc-sun: #d6ab86;
+  --color-bc-text: #2e2329;
+  --color-bc-muted: #6f5f67;
+  --color-bc-line: #ecdcd4;
+  --shadow-bc: 0 1px 2px rgb(51 33 42 / 0.05), 0 16px 36px -18px rgb(51 33 42 / 0.28);
+  --shadow-bc-lg: 0 2px 6px rgb(51 33 42 / 0.06), 0 38px 76px -32px rgb(51 33 42 / 0.5);
+}
+/* Hero frame: photos cross-fade and settle from a gentle zoom. */
+.rd-slide { opacity: 0; transition: opacity 1400ms ease; }
+.rd-slide[data-active="true"] { opacity: 1; z-index: 2; }
+.rd-slide[data-prev="true"] { opacity: 1; z-index: 1; transition: none; }
+.rd-slide img { transform: scale(1.1); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.rd-slide[data-active="true"] img { transform: scale(1); }
+/* Circular text badge that turns slowly; chips that float. */
+@keyframes rd-spin { to { transform: rotate(360deg); } }
+.rd-spin { animation: rd-spin 26s linear infinite; }
+@keyframes rd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.rd-float { animation: rd-float 6.5s ease-in-out infinite; }
+.rd-float-2 { animation: rd-float 7.5s ease-in-out 1.2s infinite; }
+/* Concern ribbon. */
+@keyframes rd-marquee { to { transform: translateX(-50%); } }
+.rd-marquee { animation: rd-marquee 48s linear infinite; }
+.rd-marquee-wrap:hover .rd-marquee { animation-play-state: paused; }
+/* Sparkle glint beside section eyebrows. */
+@keyframes rd-twinkle { 0%, 100% { opacity: .45; transform: scale(.85) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+.rd-twinkle { animation: rd-twinkle 3.2s ease-in-out infinite; }
+/* Fine rose line under section titles that draws itself. */
+.cm-armed .rd-line { transform: scaleX(0); transform-origin: left; transition: transform 1000ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed [data-shown] .rd-line, .cm-armed .rd-line[data-shown] { transform: scaleX(1); }
+.rd-line.rd-center { transform-origin: center; }
+/* Journal: cards lift, photos zoom; the reader slides up. */
+.rd-card img { transition: transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.rd-card:hover img { transform: scale(1.06); }
+@keyframes rd-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rd-in { animation: rd-in 450ms cubic-bezier(.2,.7,.2,1) both; }
+.rd-reader::backdrop { background: rgb(51 33 42 / 0.62); backdrop-filter: blur(4px); }
+.rd-reader[open] { animation: rd-in 380ms cubic-bezier(.2,.7,.2,1) both; }
+.rd-noscroll::-webkit-scrollbar { display: none; }
+.rd-noscroll { scrollbar-width: none; }
+/* Drop cap for the first paragraph of an article and of the About text. */
+.rd-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-size: 3.4em; line-height: .85; padding: .08em .12em 0 0; color: var(--color-rd-rose); font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open] { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }
