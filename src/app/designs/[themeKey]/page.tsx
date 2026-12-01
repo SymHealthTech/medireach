@@ -44,7 +44,7 @@ export default async function DesignSamplePage({ params }: { params: Promise<Par
 
   return (
     <>
-      <div className="relative z-[60] bg-marigold px-4 py-2 text-sm text-white">
+      <div data-demo-chrome className="relative z-[60] bg-marigold px-4 py-2 text-sm text-white">
         <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <Link href="/designs" className="inline-flex items-center gap-1.5 font-semibold hover:underline">
             <ArrowLeft aria-hidden className="size-4" /> {DESIGNS.backToAll}

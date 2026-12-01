@@ -66,7 +66,7 @@ const fontVariables = [fraunces, frauncesExt, jakarta, jakartaExt, devanagari].m
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${SITE_NAME} – Websites and digital visiting cards for doctors`,
-  description: "A professional one-page website and digital visiting card for doctors in India.",
+  description: "A complete digital presence solution for doctors, clinics and hospitals: professional websites and digital visiting cards.",
   applicationName: SITE_NAME,
   // Static icons in public/ (favicon.ico is picked up from /favicon.ico by browsers too).
   icons: {

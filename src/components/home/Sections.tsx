@@ -1,18 +1,12 @@
 import { MapPin } from "lucide-react";
 import { LogoWordmark } from "@/components/brand/Logo";
-import { MiniProfile } from "@/components/marketing/Mockups";
-import { CARD_SPOTLIGHT, HERO, MARQUEE, MULTI_DOCTOR, type Audience } from "@/content/marketing";
+import { CARD_SPOTLIGHT, MULTI_DOCTOR } from "@/content/marketing";
 import { cardProps } from "@/lib/cards/render";
 import { cn } from "@/lib/cn";
 import { QrBlock } from "@/templates/card/parts";
 import { resolveCardTemplate } from "@/templates/registry";
 import { CARD_SIZE, type PublicDoctor } from "@/templates/types";
-import { THEME_ICONS } from "@/themes/icons";
-import type { SpecialtyTheme } from "@/themes/specialty";
 import { FitBox } from "./FitBox";
-import { LaptopFrame, PhoneFrame } from "./Frames";
-import { LoopGuard } from "./LoopGuard";
-import { MiniSiteLaptop, type MiniSiteData } from "./MiniSite";
 
 /** Server-rendered homepage pieces (no client JavaScript of their own). */
 
@@ -70,78 +64,6 @@ export function CardBack({ doctor }: { doctor: PublicDoctor }) {
         </div>
       </FitBox>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Hero device stages (§4.2)
-// ---------------------------------------------------------------------------
-
-/** Pale teal disc with a thin outer ring and two small accents. Decorative. */
-function StageBackdrop() {
-  return (
-    <div aria-hidden className="absolute inset-0 -z-10">
-      <div className="absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-lagoon/25" />
-      <div className="absolute left-1/2 top-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle_at_30%_25%,#ffffff_0%,var(--sage)_55%,#c6e8e3_100%)] shadow-[inset_0_-12px_40px_rgba(14,124,123,.10)]" />
-      <span className="absolute right-[9%] top-[14%] size-3.5 rounded-full bg-marigold shadow-[0_0_0_6px_rgba(242,153,74,.18)]" />
-      <span className="absolute bottom-[16%] left-[8%] size-2.5 rounded-full bg-lagoon/70" />
-    </div>
-  );
-}
-
-/** One device per hero slide: the doctor's phone, or the clinic / hospital site in a laptop. */
-export function HeroStage({ audience, doctor, site, hostname }: { audience: Audience; doctor: PublicDoctor; site?: MiniSiteData; hostname: string }) {
-  const url = `${HERO.audiences[audience].subdomain}.${hostname}`;
-  return (
-    <div className="relative isolate mx-auto flex h-[400px] w-full max-w-[480px] items-center justify-center">
-      <StageBackdrop />
-      {audience === "doctor" ? (
-        <PhoneFrame scale={0.72}>
-          <MiniProfile doctor={doctor} />
-        </PhoneFrame>
-      ) : (
-        site && (
-          <div className="w-full">
-            <LaptopFrame url={url}>
-              <MiniSiteLaptop site={site} />
-            </LaptopFrame>
-          </div>
-        )
-      )}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Specialty marquee (§4.3)
-// ---------------------------------------------------------------------------
-
-export function SpecialtyMarquee({ themes }: { themes: readonly SpecialtyTheme[] }) {
-  const row = (hidden: boolean) =>
-    themes.map((t) => {
-      const Icon = THEME_ICONS[t.icon];
-      return (
-        <li key={`${t.key}-${hidden}`} aria-hidden={hidden || undefined}>
-          <a
-            href={`#design-${t.key}`}
-            tabIndex={hidden ? -1 : undefined}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink/40"
-          >
-            <Icon className="size-4" strokeWidth={1.75} style={{ color: t.palette.primary }} />
-            {t.name}
-          </a>
-        </li>
-      );
-    });
-  return (
-    <nav aria-label={MARQUEE.label} className="mr-marquee-wrap overflow-hidden border-y border-line bg-paper py-4 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-      <LoopGuard>
-        <ul className="mr-marquee flex w-max gap-3 pr-3 motion-reduce:w-auto motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-4">
-          {row(false)}
-          <span className="contents motion-reduce:hidden">{row(true)}</span>
-        </ul>
-      </LoopGuard>
-    </nav>
   );
 }
 

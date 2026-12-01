@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { Check, ExternalLink, Expand, HelpCircle, Monitor, Smartphone, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { ThemeMiniPreview } from "@/components/public/ThemeMiniPreview";
 import { cn } from "@/lib/cn";
 import type { IntakeKind } from "@/lib/constants";
+import { pickerScreens, type DesignScreens } from "@/lib/design-screens";
 import { DESIGN_GROUPS, DESIGN_OPTIONS, DESIGN_TYPE_FIELD, NOT_SURE, type DesignGroup, type FieldDef } from "@/lib/intake/form";
 import { designPreviewTheme } from "@/templates/site-designs";
 import { BrandLoader } from "@/components/loading/BrandLoader";
 import { THEME_ICONS } from "@/themes/icons";
-import { getTheme } from "@/themes/specialty";
 
 const tile = (selected: boolean, disabled?: boolean) =>
   cn(
@@ -57,6 +58,29 @@ function DoctorDesignMock({ label }: { label: string }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** A real screenshot of the design's demo website (computer, with the phone view in front). */
+function ScreenThumb({ screens }: { screens: DesignScreens }) {
+  return (
+    <span aria-hidden className="relative block pb-2 pr-3">
+      <span className="block overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+        <span className="flex items-center gap-1 border-b border-line bg-[#f3f6f7] px-1.5 py-1">
+          <span className="size-1 rounded-full bg-[#ff5f57]" />
+          <span className="size-1 rounded-full bg-[#febc2e]" />
+          <span className="size-1 rounded-full bg-[#28c840]" />
+        </span>
+        <span className="relative block aspect-[16/10]">
+          <Image src={screens.desktop} alt="" fill sizes="(min-width: 640px) 240px, 45vw" className="object-cover object-top" />
+        </span>
+      </span>
+      <span className="absolute bottom-0 right-0 block w-[22%] overflow-hidden rounded-[6px] border-2 border-ink bg-white shadow-md">
+        <span className="relative block aspect-[390/844]">
+          <Image src={screens.phone} alt="" fill sizes="80px" className="object-cover object-top" />
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -193,8 +217,13 @@ const switchTab = (active: boolean) =>
 function SampleFrame({ src, title, className }: { src: string; title: string; className: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <div className={cn("relative h-full w-full overflow-hidden rounded-xl bg-white shadow-2xl", className)}>
-      {!loaded && <BrandLoader label="Opening the sample website" className="absolute inset-0 justify-center bg-white" />}
+    <div className={cn("relative h-full w-full overflow-hidden rounded-xl shadow-2xl transition-colors duration-300", loaded ? "bg-white" : "bg-ink-900/90 ring-1 ring-white/10", className)}>
+      {!loaded && (
+        // On the viewer's dark overlay: a soft teal glow and a light loader, not a white box.
+        <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(45%_45%_at_50%_45%,rgb(14_124_123/0.45),transparent_75%)]">
+          <BrandLoader tone="light" label="Opening the sample website" />
+        </div>
+      )}
       <iframe src={src} title={title} onLoad={() => setLoaded(true)} className={cn("size-full transition-opacity duration-300", loaded ? "opacity-100" : "opacity-0")} />
     </div>
   );
@@ -284,7 +313,10 @@ function DoctorDesignPicker({ id, field, value, onChange, undecided }: { id: str
             key={o.value}
             name={o.label}
             sub={o.ready ? undefined : "Coming soon"}
-            preview={<DoctorDesignMock label={o.label} />}
+            preview={(() => {
+              const shots = o.ready ? pickerScreens("doctor", o.value) : null;
+              return shots ? <ScreenThumb screens={shots} /> : o.ready ? <DoctorDesignMock label={o.label} /> : <ComingSoonPreview />;
+            })()}
             selected={value === o.value}
             disabled={!o.ready}
             onView={o.ready ? () => setViewing(o.value) : undefined}
@@ -298,15 +330,19 @@ function DoctorDesignPicker({ id, field, value, onChange, undecided }: { id: str
   );
 }
 
-/** Greyed preview for a design slot that isn't built yet. */
-function ComingSoonPreview({ themeKey, kind }: { themeKey: string; kind: "clinic" | "hospital" }) {
+/** A design slot that isn't built yet: the same frame as a screenshot, with "Coming soon". */
+function ComingSoonPreview() {
   return (
-    <span className="relative block">
-      <span className="block opacity-35 grayscale">
-        <ThemeMiniPreview theme={getTheme(themeKey, kind)} name=" " />
-      </span>
-      <span className="absolute inset-0 flex items-center justify-center">
-        <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Coming soon</span>
+    <span aria-hidden className="relative block pb-2 pr-3">
+      <span className="block overflow-hidden rounded-lg border border-dashed border-ink/20 bg-white">
+        <span className="flex items-center gap-1 border-b border-line bg-[#f3f6f7] px-1.5 py-1">
+          <span className="size-1 rounded-full bg-ink/15" />
+          <span className="size-1 rounded-full bg-ink/15" />
+          <span className="size-1 rounded-full bg-ink/15" />
+        </span>
+        <span className="mr-shimmer relative flex aspect-[16/10] items-center justify-center bg-[linear-gradient(110deg,var(--mist)_30%,#ffffff_50%,var(--mist)_70%)] bg-[length:250%_100%]">
+          <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Coming soon</span>
+        </span>
       </span>
     </span>
   );
@@ -407,7 +443,11 @@ function TypedDesignPicker({
                 key={d.value}
                 name={d.label}
                 sub={d.ready ? d.sub : "Coming soon"}
-                preview={d.ready ? <ThemeMiniPreview theme={designPreviewTheme(d.value, kind)} /> : <ComingSoonPreview themeKey={group.themeKey} kind={kind} />}
+                preview={(() => {
+                  if (!d.ready) return <ComingSoonPreview />;
+                  const shots = pickerScreens(kind, d.value);
+                  return shots ? <ScreenThumb screens={shots} /> : <ThemeMiniPreview theme={designPreviewTheme(d.value, kind)} />;
+                })()}
                 selected={d.ready && value === d.value}
                 disabled={!d.ready}
                 onView={d.ready ? () => setViewing(d.value) : undefined}

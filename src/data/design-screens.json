@@ -1,0 +1,38 @@
+{
+  "clinic/bright-care": {
+    "fullHeight": 5400
+  },
+  "clinic/emerald-care": {
+    "fullHeight": 5400
+  },
+  "clinic/fresh-wellness": {
+    "fullHeight": 5400
+  },
+  "dashboard/doctor": {
+    "fullHeight": 1058
+  },
+  "doctor/classic": {
+    "fullHeight": 5400
+  },
+  "doctor/t2": {
+    "fullHeight": 5400
+  },
+  "doctor/t3": {
+    "fullHeight": 5400
+  },
+  "doctor/t4": {
+    "fullHeight": 5400
+  },
+  "doctor/t5": {
+    "fullHeight": 5400
+  },
+  "hospital/grace-care": {
+    "fullHeight": 5400
+  },
+  "hospital/prime-care": {
+    "fullHeight": 5400
+  },
+  "hospital/serene-care": {
+    "fullHeight": 5400
+  }
+}

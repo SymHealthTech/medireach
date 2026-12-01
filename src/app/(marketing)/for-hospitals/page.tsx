@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Siren } from "lucide-react";
-import { LaptopFrame, PhoneFrame } from "@/components/home/Frames";
-import { MiniSiteLaptop, MiniSitePhone, toMiniSite } from "@/components/home/MiniSite";
+import { HeroShowcase } from "@/components/home/HeroShowcase";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { MultiDoctorDiagram } from "@/components/home/Sections";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
@@ -9,9 +8,9 @@ import { HowItWorksSection, IncludedGrid, LeadPanel, PickDesignsSection, Product
 import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList, SectionTitle } from "@/components/marketing/Sections";
 import { FAQ, FOR_HOSPITALS } from "@/content/marketing";
-import { SAMPLE_SITES } from "@/fixtures/sample-sites";
+import { heroSlides, kindOrder } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
-import { absUrl, ROOT_HOSTNAME } from "@/lib/site";
+import { absUrl } from "@/lib/site";
 
 export const revalidate = 600;
 
@@ -28,7 +27,6 @@ export default async function ForHospitalsPage() {
   const site = await getPublicSiteData();
   const p = site.prices;
   const wa = whatsappHref(site.whatsappNumber, FOR_HOSPITALS.whatsapp);
-  const hospital = toMiniSite(SAMPLE_SITES["small-hospital"]);
 
   return (
     <MotionRoot>
@@ -43,22 +41,14 @@ export default async function ForHospitalsPage() {
           primaryCta={FOR_HOSPITALS.primaryCta}
           secondary={{ href: "#designs", label: FOR_HOSPITALS.secondaryCta }}
           visual={
-            <div className="relative pb-10 pr-12 sm:pr-20">
-              <LaptopFrame url={`yourhospital.${ROOT_HOSTNAME}`}>
-                <MiniSiteLaptop site={hospital} />
-              </LaptopFrame>
-              <div className="float-gentle absolute bottom-0 right-0">
-                <PhoneFrame scale={0.5}>
-                  <MiniSitePhone site={hospital} />
-                </PhoneFrame>
-              </div>
-              <span
-                aria-hidden
-                className="float-gentle absolute -top-4 left-2 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink shadow-soft ring-1 ring-line"
-              >
-                <Siren className="size-3.5 text-clay" strokeWidth={2} /> 24×7 Emergency
-              </span>
-            </div>
+            <HeroShowcase
+              slides={heroSlides(kindOrder("hospital"), "design")}
+              chip={
+                <span className="inline-flex items-center gap-1.5 text-ink">
+                  <Siren className="size-3.5 text-clay" strokeWidth={2} /> {FOR_HOSPITALS.emergencyChip}
+                </span>
+              }
+            />
           }
         />
 

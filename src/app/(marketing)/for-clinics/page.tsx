@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { LaptopFrame, PhoneFrame } from "@/components/home/Frames";
-import { MiniSiteLaptop, MiniSitePhone, toMiniSite } from "@/components/home/MiniSite";
+import { HeroShowcase } from "@/components/home/HeroShowcase";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { MultiDoctorDiagram } from "@/components/home/Sections";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
@@ -8,9 +7,9 @@ import { HowItWorksSection, IncludedGrid, LeadPanel, PickDesignsSection, Product
 import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList, SectionTitle } from "@/components/marketing/Sections";
 import { FAQ, FOR_CLINICS, MULTI_DOCTOR, PRICING_PAGE } from "@/content/marketing";
-import { SAMPLE_SITES } from "@/fixtures/sample-sites";
+import { heroSlides, kindOrder } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
-import { absUrl, ROOT_HOSTNAME } from "@/lib/site";
+import { absUrl } from "@/lib/site";
 
 export const revalidate = 600;
 
@@ -27,7 +26,6 @@ export default async function ForClinicsPage() {
   const site = await getPublicSiteData();
   const p = site.prices;
   const wa = whatsappHref(site.whatsappNumber, FOR_CLINICS.whatsapp);
-  const hero = toMiniSite(SAMPLE_SITES.dental);
 
   return (
     <MotionRoot>
@@ -41,18 +39,7 @@ export default async function ForClinicsPage() {
           waPlacement="for_clinics_hero"
           primaryCta={FOR_CLINICS.primaryCta}
           secondary={{ href: "#designs", label: FOR_CLINICS.secondaryCta }}
-          visual={
-            <div className="relative pb-10 pr-12 sm:pr-20">
-              <LaptopFrame url={`yourclinic.${ROOT_HOSTNAME}`}>
-                <MiniSiteLaptop site={hero} />
-              </LaptopFrame>
-              <div className="float-gentle absolute bottom-0 right-0">
-                <PhoneFrame scale={0.5}>
-                  <MiniSitePhone site={hero} />
-                </PhoneFrame>
-              </div>
-            </div>
-          }
+          visual={<HeroShowcase slides={heroSlides(kindOrder("clinic"), "design")} />}
         />
 
         <IncludedGrid title={FOR_CLINICS.includedTitle} items={FOR_CLINICS.included} />

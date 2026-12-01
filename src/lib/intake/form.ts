@@ -572,25 +572,22 @@ const designGroup = (value: string, label: string, icon: ThemeIconKey, built: st
 });
 
 /**
- * A clinic type's built designs: the general clinic designs offered for it
- * (templates/site-designs.ts, in that order), which replace its specialty
- * design; types without them keep their specialty design.
+ * A type's built designs: the clinic or hospital designs offered for it
+ * (templates/site-designs.ts, in that order). Types without any show all
+ * their slots as "coming soon" (the old specialty sample designs are no
+ * longer offered; sites already on one keep it).
  */
-const clinicBuilt = (slug: string, themeKey: string, kind: "clinic" | "hospital" = "clinic") => {
-  const own = SITE_DESIGNS[kind].filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value);
-  return own.length ? own : [themeKey];
-};
+const clinicBuilt = (slug: string, kind: "clinic" | "hospital" = "clinic") => SITE_DESIGNS[kind].filter((d) => d.ready && d.types.includes(slug)).map((d) => d.value);
 
 /**
  * Website design picker for clinics and hospitals: the type first, then its
- * designs. Today each type has one built design (its specialty design); the
- * other slots show "coming soon". To add a design, build the theme and add its
- * key to the type's list here.
+ * designs; slots without a built design show "coming soon". To add a design,
+ * build it and list the types it is for in `types` (templates/site-designs.ts).
  */
 export const DESIGN_GROUPS: Record<"clinic" | "hospital", DesignGroup[]> = {
-  clinic: SEED_CLINIC_CATEGORIES.filter((c) => c.kind === "clinic").map((c) => designGroup(c.slug, c.name, c.icon, clinicBuilt(c.slug, c.defaultThemeKey), c.defaultThemeKey)),
+  clinic: SEED_CLINIC_CATEGORIES.filter((c) => c.kind === "clinic").map((c) => designGroup(c.slug, c.name, c.icon, clinicBuilt(c.slug), c.defaultThemeKey)),
   hospital: HOSPITAL_TYPES.filter((t) => t.value !== "other").map((t) =>
-    designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", clinicBuilt(t.value, DEFAULT_HOSPITAL_THEME, "hospital"), DEFAULT_HOSPITAL_THEME, "hospital"),
+    designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", clinicBuilt(t.value, "hospital"), DEFAULT_HOSPITAL_THEME, "hospital"),
   ),
 };
 

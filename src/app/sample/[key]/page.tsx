@@ -51,7 +51,7 @@ export default async function SamplePage({
 
   return (
     <>
-      <div className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
+      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
         {demo ? `Demo website — ${doctor.fullName} and the clinic are fictional.` : "Sample page — this doctor and clinic are made up."}{" "}
         <Link href="/" className="underline">
           {demo ? "Get a website like this" : "Get your own page"}

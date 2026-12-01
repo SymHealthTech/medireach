@@ -10,44 +10,124 @@
 export type Audience = "doctor" | "clinic" | "hospital";
 
 /**
- * Hero (§4.2): a static H1, then a three-slide carousel (Doctor · Clinic ·
- * Hospital), each with its own tagline, one line and its price.
+ * Brand line, as on the printed brochure: the homepage H1, the footer, the
+ * link preview image and page descriptions.
  */
-export const HERO = {
-  h1: "Websites for doctors, clinics and small hospitals in Pune",
-  carouselLabel: "Websites for",
-  audiences: {
-    doctor: {
-      label: "Doctor",
-      tagline: "Your own website, ready in 24 hours.",
-      sub: "A portfolio website and digital visiting card for individual doctors.",
-      subdomain: "drname",
-    },
-    clinic: {
-      label: "Clinic",
-      tagline: "Your clinic, easy to find on any phone.",
-      sub: "A website in a design made for your specialty, with your doctors, timings and map.",
-      subdomain: "yourclinic",
-    },
-    hospital: {
-      label: "Hospital",
-      tagline: "Every department, one clear website.",
-      sub: "Departments, doctors, facilities and 24×7 contact, for hospitals up to 10 beds.",
-      subdomain: "yourhospital",
-    },
-  } satisfies Record<Audience, { label: string; tagline: string; sub: string; subdomain: string }>,
-  /** `{setup}` / `{renewal}` from Settings. */
-  price: "{setup} one-time · {renewal}/year from year 2",
-  primaryCta: "Get my website on WhatsApp",
-  secondaryCta: "See sample designs",
-  /** Short reassurance row under the buttons. */
-  trust: ["Built for NMC guidelines", "Digital visiting card included", "Easy to use on any phone"],
-  pause: "Pause slides",
-  play: "Play slides",
+export const BRAND = {
+  tagline: ["Your practice.", "Your identity.", "Your digital presence."],
+  line: "A complete digital presence solution for doctors, clinics and hospitals.",
 };
 
-/** Specialty marquee (§4.3): theme names come from the theme config. */
-export const MARQUEE = { label: "Specialty designs" };
+/**
+ * Homepage (2026-12 redesign): real screenshots of the demo websites. Design
+ * names, colours and counts come from the design registries; prices from Settings.
+ */
+export const HOME = {
+  hero: {
+    badge: "Websites for doctors, clinics and small hospitals in Pune",
+    /** The H1 is BRAND.tagline, then BRAND.line, then this. */
+    sub: "A professional website with your timings, directions, one-tap call and appointment requests, plus a digital visiting card. Live in 24 to 48 hours.",
+    /** `{price}` = lowest setup price. */
+    price: "From {price} setup · no monthly fees",
+    primary: "Get my website",
+    secondary: "See live demos",
+    whatsapp: "Ask us on WhatsApp",
+    trust: ["Built for NMC guidelines", "Visiting card included", "Update from your phone"],
+    /** Floating cards around the screenshots (demo details). */
+    request: { title: "New appointment request", who: "Meera K. · Wed, morning" },
+    open: "Open now",
+    designLabel: "Live demo",
+  },
+  facts: [
+    { suffix: "", label: "website designs to choose from", key: "designs" },
+    { suffix: "", label: "digital visiting card in every plan", key: "card" },
+    { suffix: " hrs", label: "to get your website live", key: "hours" },
+    { prefix: "₹", suffix: "", label: "monthly fees", key: "monthly" },
+  ],
+  audiences: {
+    eyebrow: "Who it's for",
+    title: "One website partner for every kind of practice",
+    more: "Learn more",
+    items: {
+      doctor: {
+        title: "Doctors",
+        text: "A personal website that shows your qualifications, clinics, timings and services.",
+        points: ["Your own web address", "Appointment requests by email", "Visiting card in your design"],
+        href: "/for-doctors",
+      },
+      clinic: {
+        title: "Clinics",
+        text: "A clinic website with all your doctors, services, facilities and opening hours.",
+        points: ["Single or multi-doctor", "Designs for your specialty", "Open now and directions"],
+        href: "/for-clinics",
+      },
+      hospital: {
+        title: "Small hospitals",
+        text: "Departments, doctors, facilities and 24×7 contact, for hospitals up to 10 beds.",
+        points: ["Emergency bar on every page", "Find a doctor by department", "Insurance and TPA list"],
+        href: "/for-hospitals",
+      },
+    },
+  },
+  gallery: {
+    eyebrow: "Live demo websites",
+    title: "Pick a design you like. We make it yours.",
+    text: "These are real, working demo websites. Yours gets your own name, photos, doctors, timings and colours of the design you choose.",
+    tabsLabel: "Show designs for",
+    tabs: { doctor: "Doctors", clinic: "Clinics", hospital: "Hospitals" },
+    design: "Design {n}",
+    demo: "Live demo",
+    choose: "Choose this design",
+    hover: "Point at a design to scroll through it",
+    swipe: "Swipe to see more designs",
+    comingSoon: "Coming soon",
+    comingSoonText: "A new design is on its way.",
+    specialty: {
+      title: "Specialty clinic designs",
+      text: "Designs made for each specialty clinic are on their way. Until then, any clinic can choose one of the clinic designs here.",
+    },
+    all: "See all designs",
+    help: {
+      title: "Not sure which one?",
+      text: "Tell us about your practice on WhatsApp and we will suggest a design that suits it. You can change it later.",
+      cta: "Help me choose",
+      whatsappText: "Hi, I'd like help choosing a MediReach website design.",
+    },
+  },
+  features: {
+    eyebrow: "On every website",
+    title: "Everything patients look for, on any phone",
+    text: "Most patients open your website on their phone, often while on the way. Every design puts the important things one tap away.",
+    left: [
+      { icon: "phone", title: "One-tap call and WhatsApp", text: "Patients reach your clinic without saving a number." },
+      { icon: "clock", title: "Timings and “Open now”", text: "Clear hours for every clinic, with today's status." },
+      { icon: "map", title: "Directions", text: "A map and a directions button for each place you practise." },
+      { icon: "calendar", title: "Appointment requests", text: "Requests come to your dashboard and your email." },
+    ],
+    right: [
+      { icon: "users", title: "Doctors and services", text: "Qualifications, specialties and what you treat, in plain words." },
+      { icon: "search", title: "Made for Google", text: "Your name, area and specialty set up the way search engines read them." },
+      { icon: "book", title: "Health tips", text: "Short, general articles for patients, if you want them." },
+      { icon: "card", title: "Visiting card and QR", text: "A digital card in the same design, ready to share and print." },
+    ],
+  },
+  dashboard: {
+    eyebrow: "Your own dashboard",
+    title: "Update everything yourself, from your phone",
+    text: "Log in with your email. No passwords to remember and no waiting for anyone.",
+    points: [
+      "See appointment requests and call or WhatsApp back in one tap",
+      "Change timings, services, fees and photos, and it shows straight away",
+      "Turn health tips on or off",
+      "Download your visiting card as an image or PDF",
+    ],
+    toast: { title: "Timings updated", text: "Live on your website now" },
+    cta: "Open the demo dashboard",
+    href: "/sample/arnav-deshpande/admin",
+    url: "medireach.co.in/account",
+  },
+  finalSub: "Share your details on WhatsApp or fill a short form. We design your website and send it to you to check before it goes live.",
+};
 
 /** "Get found on Google" (§4.4). The illustration carries no search-engine branding. */
 export const FOUND = {
@@ -66,19 +146,6 @@ export const FOUND = {
     { q: "skin clinic in baner", kind: "Clinic", title: "Sample Skin & Hair Clinic – Skin Clinic in Baner, Pune", url: "sampleskin.medireach.co.in", text: "Dermatology consultations, timings, doctors and directions." },
     { q: "hospital in wakad", kind: "Hospital", title: "Sample Care Hospital – 10-bed Hospital in Wakad, Pune", url: "samplecare.medireach.co.in", text: "Departments, doctors, facilities and 24×7 emergency contact." },
   ],
-};
-
-/** Specialty designs on the homepage (§4.6); the theme points come from the theme config. */
-export const HOME_DESIGNS = {
-  title: "Designs made for your specialty",
-  text: "Each one is personalised with your name, logo, colours, photos and details.",
-  filterLabel: "Choose a specialty",
-  builtFor: "Built for this specialty",
-  /** Added to every specialty's list. */
-  doctors: "Doctor profiles with qualifications and timings",
-  view: "View sample",
-  all: "See all designs",
-  badge: "Sample",
 };
 
 /** Visiting card spotlight (§4.7). */
@@ -114,8 +181,13 @@ export const VISITING_CARDS = {
   jumpLabel: "Show cards for",
   groups: {
     doctor: { tab: "Doctors", title: "Visiting cards for doctors", text: "Each doctor website design has its own card, with your photo, specialty, qualifications, clinic and timings." },
-    clinic: { tab: "Clinics", title: "Visiting cards for clinics", text: "The card takes the colours of your clinic's website design, with your logo, timings and address." },
-    hospital: { tab: "Hospitals", title: "Visiting cards for hospitals", text: "The card takes the colours of your hospital's website design, with your logo, emergency number, timings and address." },
+    clinic: { tab: "Clinics", title: "Visiting cards for clinics", text: "Each clinic website design comes with its card, in the same colours, with your logo, timings and address. Shown here with each design's demo clinic." },
+    hospital: { tab: "Hospitals", title: "Visiting cards for hospitals", text: "Each hospital website design comes with its card, in the same colours, with your logo, emergency number, timings and address. Shown here with each design's demo hospital." },
+  },
+  specialty: {
+    title: "Specialty clinic designs",
+    text: "Each specialty clinic design will come with its own card. They are added here one by one as the designs are ready.",
+    comingSoon: "Coming soon",
   },
   view: "View full card",
   close: "Close",
@@ -339,6 +411,8 @@ export const PICK_DESIGNS = {
 
 /** /for-hospitals (was /hospitals). */
 export const FOR_HOSPITALS = {
+  /** Floating chip on the hero screenshots. */
+  emergencyChip: "24×7 Emergency",
   eyebrow: "For small hospitals",
   title: "A complete website for hospitals up to 10 beds",
   text: "Departments, doctors, facilities, beds and a 24×7 contact bar on one site patients and their families can find quickly.",
@@ -473,7 +547,6 @@ export const NAV = [
   { href: "/for-hospitals", label: "Hospitals" },
   { href: "/visiting-cards", label: "Visiting cards" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/login", label: "Login" },
 ];
 
 /** Header button: opens the "Get started" options dialog. */
@@ -534,6 +607,6 @@ export function allMarketingCopy(): string[] {
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
-  walk([HERO, MARQUEE, FOUND, HOME_DESIGNS, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
+  walk([BRAND, HOME, FOUND, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
   return out;
 }

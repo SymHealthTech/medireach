@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Phone } from "lucide-react";
 import { LogoWordmark } from "@/components/brand/Logo";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
-import { FOOTER, WHATSAPP_TEXT } from "@/content/marketing";
+import { BRAND, FOOTER, WHATSAPP_TEXT } from "@/content/marketing";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 
 /** Ink footer (DESIGN_BRIEF.md §4.15): logo + line + WhatsApp / call, Products · Company · Legal columns, ©. */
@@ -13,7 +13,15 @@ export async function MarketingFooter() {
       <div className="mx-auto grid max-w-content gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="space-y-2">
           <LogoWordmark tone="light" />
-          <p className="text-sm text-paper/70">{FOOTER.line}</p>
+          <p className="pt-2 font-display text-lg font-semibold leading-snug text-paper">
+            {BRAND.tagline.map((t, i) => (
+              <span key={t} className={i === BRAND.tagline.length - 1 ? "block text-marigold" : "block"}>
+                {t}
+              </span>
+            ))}
+          </p>
+          <p className="max-w-xs text-sm text-paper/75">{BRAND.line}</p>
+          <p className="text-sm text-paper/60">{FOOTER.line}</p>
           <ul className="space-y-2 pt-3 text-sm">
             <li>
               <WhatsAppLink

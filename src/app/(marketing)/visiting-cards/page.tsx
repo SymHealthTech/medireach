@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Hourglass } from "lucide-react";
 import { DoctorDesignCard, SiteDesignCard } from "@/components/cards/SampleCardFace";
 import { CardViewer } from "@/components/marketing/CardViewer";
 import { PageIntro } from "@/components/marketing/PageIntro";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { VISITING_CARDS } from "@/content/marketing";
-import { SAMPLE_SITES } from "@/fixtures/sample-sites";
+import { DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { absUrl } from "@/lib/site";
-import { SPECIALTY_THEMES } from "@/themes/specialty";
-import type { CardVariant, PublicEstablishment } from "@/templates/types";
+import { SITE_DESIGNS } from "@/templates/site-designs";
+import { comingSoonClinicTypes } from "@/lib/home-gallery";
+import { THEME_ICONS } from "@/themes/icons";
+import type { CardVariant } from "@/templates/types";
 
 /**
  * Visiting card gallery: the card that comes with each website design. There
@@ -53,22 +55,23 @@ const doctorItems = (): Item[] =>
     face: (variant, full) => <DoctorDesignCard designKey={d.key} sample={d.sample} variant={variant} full={full} />,
   }));
 
-/** Clinics / hospitals: one card per specialty design, with its sample site. */
-const siteItems = (kind: "clinic" | "hospital"): Item[] =>
-  SPECIALTY_THEMES.filter((t) => t.kind === kind).flatMap((t) => {
-    const site: PublicEstablishment | undefined = Object.values(SAMPLE_SITES).find((s) => s.themeKey === t.key && s.kind === kind);
-    if (!site) return [];
+/** Clinics / hospitals: one card per website design, with its demo clinic or hospital, in that design's colours. */
+const designItems = (kind: "clinic" | "hospital"): Item[] =>
+  SITE_DESIGNS[kind].flatMap((d, i) => {
+    const site = d.sample ? DEMO_PUBLIC_CLINICS[d.sample] : undefined;
+    if (!d.ready || !site || site.kind !== kind) return [];
     return [
       {
-        id: `${kind}-${t.key}`,
-        name: t.name,
-        subtitle: `${t.name} website design colours`,
-        swatches: [t.palette.primary, t.palette.accent, t.palette.soft],
-        designHref: `/designs/${t.key}`,
+        id: `${kind}-${d.value}`,
+        name: `Design ${i + 1}: ${d.name}`,
+        subtitle: d.colours ?? "",
+        swatches: d.swatches ?? [d.palette!.primary, d.palette!.accent, d.palette!.soft],
+        designHref: `/sample/${kind}/${d.sample}`,
         face: (variant: CardVariant, full?: boolean) => <SiteDesignCard site={site} variant={variant} full={full} />,
       },
     ];
   });
+
 
 function CardItem({ item }: { item: Item }) {
   return (
@@ -143,11 +146,37 @@ export default async function VisitingCardsPage() {
               <p className="mt-2 text-lg text-body/85">{C.groups[g].text}</p>
             </div>
             <ul className="flex flex-wrap justify-center gap-5">
-              {(g === "doctor" ? doctorItems() : siteItems(g)).map((item) => (
+              {(g === "doctor" ? doctorItems() : designItems(g)).map((item) => (
                 <CardItem key={item.id} item={item} />
               ))}
             </ul>
             <p className="mt-6 text-center text-sm text-muted-foreground">{C.sampleNote}</p>
+            {g === "clinic" && comingSoonClinicTypes().length > 0 && (
+              <div id="specialty-clinics" className="mt-14 scroll-mt-36">
+                <div className="mb-8 max-w-2xl">
+                  <h3 className="font-display text-2xl font-semibold text-ink lg:text-[28px]">{C.specialty.title}</h3>
+                  <p className="mt-2 text-body/85">{C.specialty.text}</p>
+                </div>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {comingSoonClinicTypes().map((t) => {
+                    const Icon = THEME_ICONS[t.icon];
+                    return (
+                      <li key={t.value} className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-ink/15 bg-surface/70 p-4">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-mint text-lagoon">
+                          <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold text-ink">{t.label}</span>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <Hourglass aria-hidden className="size-3" /> {C.specialty.comingSoon}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
       ))}

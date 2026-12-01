@@ -22,7 +22,7 @@ export default async function DemoAdminLayout({ children, params }: { children: 
   return (
     <div className="min-h-dvh bg-paper">
       <Toaster position="top-center" />
-      <div className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">Demo dashboard — the doctor, patients and requests are fictional. Changes are not saved.</div>
+      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">Demo dashboard — the doctor, patients and requests are fictional. Changes are not saved.</div>
       <DoctorDashboardHeader
         name={demoName(d)}
         subtitle={`${d.primarySpecialty.name} · Website dashboard`}

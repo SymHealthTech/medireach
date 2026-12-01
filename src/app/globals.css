@@ -275,12 +275,6 @@
 @keyframes mr-blink { 50% { opacity: 0; } }
 .mr-caret { animation: mr-blink 1s steps(1) infinite; }
 
-/* Specialty marquee: 40 s per loop, pauses on hover / touch / focus. */
-@keyframes mr-marquee { to { transform: translateX(-50%); } }
-.mr-marquee { animation: mr-marquee 40s linear infinite; }
-.mr-marquee-wrap:hover .mr-marquee,
-.mr-marquee-wrap:active .mr-marquee,
-.mr-marquee-wrap:focus-within .mr-marquee { animation-play-state: paused; }
 
 /* QR scan line: a thin accent line sweeping over a QR code. */
 @keyframes mr-scan {
@@ -290,21 +284,63 @@
 }
 .mr-scan { animation: mr-scan 2.4s ease-in-out infinite; }
 
-/* Hero carousel: the active tab's progress bar; its animationend advances the slide. */
-@keyframes mr-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.mr-progress { animation: mr-progress 6s linear both; }
 
-/* Loops inside an off-screen LoopGuard are paused. */
-[data-offscreen] *, [data-offscreen] { animation-play-state: paused !important; }
 
 /* Hover lift for homepage cards: 4 px, shadow deepens, 180 ms. */
 .mr-lift { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
 .mr-lift:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgb(10 63 63 / 0.06), 0 20px 44px rgb(10 63 63 / 0.14); }
 
 @media (prefers-reduced-motion: reduce) {
-  .mr-enter, .mr-caret, .mr-marquee, .mr-scan, .float-gentle { animation: none !important; }
+  .mr-enter, .mr-caret, .mr-scan, .float-gentle { animation: none !important; }
   .mr-scan { opacity: 0; }
   .mr-lift:hover { transform: none; }
+}
+
+/* ── Homepage (2026-12): real screenshots of the demo websites ── */
+/* Hero: white into a pale clinical aqua, teal glow behind the devices, faint grid fading out. */
+.mr-home-hero {
+  background:
+    radial-gradient(50% 60% at 78% 35%, rgb(14 124 123 / 0.14), transparent 70%),
+    radial-gradient(40% 50% at 0% 0%, rgb(91 192 190 / 0.16), transparent 70%),
+    radial-gradient(35% 45% at 100% 100%, rgb(242 153 74 / 0.10), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f4fbfa 60%, var(--mint) 100%);
+}
+.mr-home-grid {
+  background-image:
+    linear-gradient(rgb(10 63 63 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(10 63 63 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, black, transparent);
+}
+/* H1 accent: brand teal into a lighter aqua. */
+.mr-text-gradient {
+  background: linear-gradient(100deg, var(--lagoon) 10%, #1aa3a0 55%, #0a5f5e 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Whole-page screenshot that scrolls while its card is hovered or focused (components/home/ScreenFrames.tsx). */
+.mr-scrollshot-img { transform: translateY(0); transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+.group:hover .mr-scrollshot-img,
+.group:focus-within .mr-scrollshot-img { transform: translateY(var(--shift)); transition-duration: var(--dur); transition-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+@keyframes mr-spin { to { transform: rotate(360deg); } }
+.mr-spin-slow { animation: mr-spin 60s linear infinite; }
+@keyframes mr-float-alt {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(4px, -8px); }
+}
+.mr-float-alt { animation: mr-float-alt 7s ease-in-out infinite; }
+@keyframes mr-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+.mr-ping { animation: mr-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes mr-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.mr-shimmer { animation: mr-shimmer 2.4s linear infinite; }
+/* Gallery cards rise in one after another when a tab is chosen (delay set inline). */
+@keyframes mr-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.mr-fade-up > * { animation: mr-fade-up 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-spin-slow, .mr-float-alt, .mr-ping, .mr-shimmer, .mr-fade-up > * { animation: none !important; }
+  .group:hover .mr-scrollshot-img, .group:focus-within .mr-scrollshot-img { transform: none; }
 }
 
 /* ── Loaders (components/loading) ── */

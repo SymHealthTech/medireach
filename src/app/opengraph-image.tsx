@@ -1,13 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { BRAND } from "@/content/marketing";
 import { cardFonts } from "@/lib/cards/render";
 
 /** Site-wide Open Graph image for the marketing pages (doctor pages have their own). */
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "MediReach: websites and visiting cards for doctors";
+export const alt = `MediReach: ${BRAND.tagline.join(" ")}`;
 
 const INK = "#0A3F3F";
 const PAPER = "#F7F9FA";
@@ -25,12 +26,14 @@ export default async function OgImage() {
           MediReach
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 76, fontWeight: 600, color: PAPER, lineHeight: 1.1, fontFamily: "Fraunces", maxWidth: 960 }}>
-            Your patients search your name. Make sure they find you.
-          </div>
-          <div style={{ fontSize: 34, color: SAGE, marginTop: 28 }}>A one-page website and digital visiting card for doctors.</div>
+          {BRAND.tagline.map((t, i) => (
+            <div key={t} style={{ fontSize: 70, fontWeight: 600, color: i === BRAND.tagline.length - 1 ? MARIGOLD : PAPER, lineHeight: 1.08, fontFamily: "Fraunces" }}>
+              {t}
+            </div>
+          ))}
+          <div style={{ fontSize: 32, color: SAGE, marginTop: 26, maxWidth: 980 }}>{BRAND.line}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: MARIGOLD, fontWeight: 600 }}>Ready in 24 hours · Pune</div>
+        <div style={{ display: "flex", fontSize: 28, color: MARIGOLD, fontWeight: 600 }}>Websites · Digital visiting cards · Pune</div>
       </div>
     ),
     { ...size, fonts: await cardFonts() },

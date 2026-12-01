@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { PhoneFrame } from "@/components/home/Frames";
+import { HeroShowcase } from "@/components/home/HeroShowcase";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { MultiDoctorDiagram } from "@/components/home/Sections";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
-import { MiniProfile } from "@/components/marketing/Mockups";
 import { HowItWorksSection, IncludedGrid, LeadPanel, PickDesignsSection, ProductHero } from "@/components/marketing/ProductPage";
 import { Reveal } from "@/components/marketing/Reveal";
 import { FaqList, SectionTitle } from "@/components/marketing/Sections";
 import { FAQ, FOR_DOCTORS } from "@/content/marketing";
-import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
+import { heroSlides, kindOrder } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
-import { absUrl, PRODUCTION_HOSTNAME } from "@/lib/site";
+import { absUrl } from "@/lib/site";
 
 export const revalidate = 600;
 
@@ -27,8 +26,6 @@ export default async function ForDoctorsPage() {
   const site = await getPublicSiteData();
   const p = site.prices;
   const wa = whatsappHref(site.whatsappNumber, FOR_DOCTORS.whatsapp);
-  // The sample doctor's own subdomain on the live domain; middleware serves it from /sample/gp.
-  const doctor = { ...SAMPLE_PUBLIC_DOCTORS.gp, shareUrl: `https://draditisample.${PRODUCTION_HOSTNAME}` };
 
   return (
     <MotionRoot>
@@ -42,14 +39,7 @@ export default async function ForDoctorsPage() {
           waPlacement="for_doctors_hero"
           primaryCta={FOR_DOCTORS.primaryCta}
           secondary={{ href: "#designs", label: FOR_DOCTORS.secondaryCta }}
-          visual={
-            <div className="relative mx-auto flex w-full max-w-[480px] justify-center">
-              <div aria-hidden className="absolute inset-x-0 inset-y-8 -z-10 rounded-[48px] bg-[radial-gradient(circle_at_50%_45%,var(--sage),var(--mint)_60%,transparent_75%)]" />
-              <PhoneFrame scale={0.72}>
-                <MiniProfile doctor={doctor} />
-              </PhoneFrame>
-            </div>
-          }
+          visual={<HeroShowcase slides={heroSlides(kindOrder("doctor"), "design")} />}
         />
 
         <IncludedGrid title={FOR_DOCTORS.includedTitle} items={FOR_DOCTORS.included} />

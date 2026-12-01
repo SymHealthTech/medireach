@@ -73,7 +73,7 @@ export async function DemoSitePage({ kind, params }: { kind: DemoKind; params: P
   const site = DEMO_PUBLIC_CLINICS[c.key]!;
   return (
     <>
-      <div className="relative z-[60] bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
+      <div data-demo-chrome className="relative z-[60] bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
         Demo website — {site.name}, its doctors and patients are fictional.{" "}
         <Link href="/" className="underline">
           Get a website like this
@@ -110,7 +110,7 @@ export async function DemoAdminLayout({ kind, params, children }: { kind: DemoKi
   return (
     <div className="min-h-dvh bg-paper">
       <Toaster position="top-center" />
-      <div className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">Demo dashboard — the {kind}, patients and requests are fictional. Changes are not saved.</div>
+      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">Demo dashboard — the {kind}, patients and requests are fictional. Changes are not saved.</div>
       <DoctorDashboardHeader
         name={c.name}
         subtitle={`${c.category.name} · Website dashboard`}
@@ -214,7 +214,7 @@ export async function DemoCardPage({ kind, params }: { kind: DemoKind; params: P
   const { width, height } = CARD_SIZE.phone;
   return (
     <div className="flex min-h-dvh flex-col bg-mist">
-      <div className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
+      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
         Demo card — this {kind} is fictional.{" "}
         <Link href="/" className="underline">
           Get your own
@@ -238,7 +238,7 @@ export async function DemoOwnerCardPage({ kind, params }: { kind: DemoKind; para
   const base = demoBase(c);
   return (
     <div className="min-h-dvh bg-mist">
-      <div className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
+      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">
         Demo — this is what the {kind} sees after logging in. Patients only see the card.{" "}
         <Link href="/" className="underline">
           Get your own
