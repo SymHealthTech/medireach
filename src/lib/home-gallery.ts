@@ -88,8 +88,6 @@ export function comingSoonClinicTypes(): { value: string; label: string; icon: T
   return DESIGN_GROUPS.clinic.filter((g) => !g.designs.some((d) => d.ready)).map(({ value, label, icon }) => ({ value, label, icon }));
 }
 
-export const isLive = ready;
-
 /** One slide of the hero showcase (components/home/HeroShowcase.tsx). */
 export interface HeroSlide {
   name: string;

@@ -26,3 +26,10 @@ export default function imageLoader({ src, width, quality }: { src: string; widt
   }
   return src.includes("?") ? `${src}&w=${width}` : `${src}?w=${width}`;
 }
+
+/**
+ * A photo as a CSS background (`url(...)`), sized like next/image would at
+ * `width`: our own photos as their WebP copy, Cloudinary photos resized.
+ * CSS backgrounds skip next/image, so without this they load full-size.
+ */
+export const backgroundPhoto = (src: string, width = 1280): string => `url(${imageLoader({ src, width })})`;

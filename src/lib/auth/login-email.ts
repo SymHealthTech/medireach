@@ -82,7 +82,7 @@ ${uidNote ? `<p style="margin:0 0 24px 0;padding:12px 16px;background:#ECF6F5;bo
 <p style="margin:0 0 20px 0;word-break:break-all;"><a href="${u}" style="color:${INK};">${u}</a></p>
 </td></tr>
 <tr><td style="padding:16px 32px 28px 32px;border-top:1px solid ${LINE};font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:20px;color:${MUTED};">
-Didn't request this? Ignore this email. Nobody can log in without this link.<br>MediReach · Sym HealthTech, Pune
+Didn't request this? Ignore this email. Nobody can log in without this link.<br>MediReach · Sym HealthTech
 </td></tr>
 </table>
 </td></tr>
@@ -103,7 +103,7 @@ Didn't request this? Ignore this email. Nobody can log in without this link.<br>
     "The link works once and expires in 24 hours.",
     "",
     "Didn't request this? Ignore this email. Nobody can log in without this link.",
-    "MediReach · Sym HealthTech, Pune",
+    "MediReach · Sym HealthTech",
   ].join("\n");
 
   return { subject, html, text };
@@ -176,7 +176,7 @@ function codeEmail({ subject, name, code, intro, note, footer, text: lines }: { 
 <p style="margin:0 0 20px 0;">${esc(note)}</p>
 </td></tr>
 <tr><td style="padding:16px 32px 28px 32px;border-top:1px solid ${LINE};font-family:${font};font-size:13px;line-height:20px;color:${MUTED};">
-${esc(footer)}<br>MediReach · Sym HealthTech, Pune
+${esc(footer)}<br>MediReach · Sym HealthTech
 </td></tr>
 </table>
 </td></tr>
@@ -184,7 +184,7 @@ ${esc(footer)}<br>MediReach · Sym HealthTech, Pune
 </body>
 </html>`;
 
-  const text = [`Hello ${name},`, "", ...lines, "", footer, "MediReach · Sym HealthTech, Pune"].join("\n");
+  const text = [`Hello ${name},`, "", ...lines, "", footer, "MediReach · Sym HealthTech"].join("\n");
 
   return { subject, html, text };
 }

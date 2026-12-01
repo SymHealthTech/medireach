@@ -194,7 +194,7 @@ describe("form ↔ visit matching", () => {
       council: "Maharashtra Medical Council",
       languages: "English, Marathi",
       services: "Diabetes care",
-      clinics: [{ name: "Amit Clinic", address: "Shop 4, Karve Road", area: "kothrud", city: "Pune", pincode: "411038", timings: "Mon–Sat 10–1", phone: "020 2546 1234", fee: "₹500", mapsUrl: "", location: "18.507400,73.807700", appointmentNote: "" }],
+      clinics: [{ name: "Amit Clinic", address: "Shop 4, Karve Road", area: "kothrud", city: "Pune", state: "Maharashtra", pincode: "411038", timings: "Mon–Sat 10–1", phone: "020 2546 1234", fee: "₹500", mapsUrl: "", location: "18.507400,73.807700", appointmentNote: "" }],
       visitingAt: "",
       websiteDesign: "classic",
       cardStyle: "doc-amber",

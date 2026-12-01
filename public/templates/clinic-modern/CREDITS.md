@@ -17,15 +17,7 @@ Downloaded 2026-11-25 from `images.pexels.com/photos/<id>/`.
 | hero-4.jpg | 7578798 | Doctor writing notes, stethoscope |
 | band-clinic.jpg | 7789603 | Examination room |
 | band-appointment.jpg | 7789601 | Examination room, wide |
-| svc-bp.jpg | 7659564 | Blood pressure check |
-| svc-diabetes.jpg | 11337257 | Glucometer, apple and almonds |
-| svc-vaccine.jpg | 8830469 | Vaccination |
-| svc-checkup.jpg | 8460125 | Health check-up |
 | svc-consult.jpg | 12599544 | Consultation at a desk |
-| svc-diet.jpg | 35008222 | Indian thali |
-| svc-heart.jpg | 8376307 | Stethoscope examination |
-| svc-family.jpg | 9345665 | Family meal |
-| svc-thyroid.jpg | 48603 | Stethoscope and phone |
 
 ## Demo doctor (public/demo/arnav-deshpande)
 

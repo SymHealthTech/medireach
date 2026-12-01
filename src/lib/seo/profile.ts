@@ -389,6 +389,7 @@ export function siteJsonLd() {
         url: `${SITE_URL}/`,
         logo: absUrl("/icon-512.png"),
         parentOrganization: { "@type": "Organization", name: "Sym HealthTech" },
+        areaServed: { "@type": "Country", name: "India" },
         contactPoint: {
           "@type": "ContactPoint",
           telephone: `+${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || MEDIREACH_PHONE}`,

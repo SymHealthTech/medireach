@@ -1,4 +1,4 @@
-import { PUNE_AREAS, SEED_CITIES, SEED_CLINIC_CATEGORIES, SEED_COUNCILS, SEED_DEGREES, SEED_SPECIALTIES } from "@/data/masters";
+import { INDIAN_CITIES, PUNE_AREAS, SEED_CITIES, SEED_CLINIC_CATEGORIES, SEED_COUNCILS, SEED_DEGREES, SEED_SPECIALTIES } from "@/data/masters";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 
 /**
@@ -34,12 +34,14 @@ export const APPOINTMENT_NOTE_SUGGESTIONS = [
 
 export const VISITING_HOURS_SUGGESTIONS = ["11 am – 1 pm and 5 pm – 7 pm", "4 pm – 7 pm", "10 am – 12 pm and 5 pm – 8 pm"];
 
+/** Registering bodies anywhere in India (the website form puts "<city> Municipal Corporation" first). */
 export const REG_AUTHORITY_SUGGESTIONS = [
-  "Pune Municipal Corporation",
-  "Pimpri Chinchwad Municipal Corporation",
-  "Maharashtra Nursing Homes Act (Bombay Nursing Homes Registration Act)",
+  "Municipal Corporation",
+  "Municipal Council",
   "Clinical Establishments Act",
-  "Pune Cantonment Board",
+  "Nursing Homes Registration Act",
+  "Maharashtra Nursing Homes Act (Bombay Nursing Homes Registration Act)",
+  "Cantonment Board",
 ];
 
 export const INSURANCE_SUGGESTIONS = [
@@ -310,6 +312,13 @@ export type SuggestKey =
   /** A doctor's other specialties (comma list). */
   | "otherSpecialties";
 
+/** The city dropdown: the master list's cities plus larger Indian cities, A–Z (any other city is typed under "Other"). */
+export function cityChoices(live: readonly string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const c of [...live, ...Object.keys(INDIAN_CITIES)]) if (!seen.has(c.toLowerCase())) seen.set(c.toLowerCase(), c);
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
 /**
  * The suggestions for a website-form field. `data` is the whole form (the
  * clinic type or the doctor's specialty picks the lists).
@@ -327,8 +336,10 @@ export function fieldSuggestions(kind: "doctor" | "clinic" | "hospital", key: Su
       return APPOINTMENT_NOTE_SUGGESTIONS;
     case "visitingHours":
       return VISITING_HOURS_SUGGESTIONS;
-    case "regAuthority":
-      return REG_AUTHORITY_SUGGESTIONS;
+    case "regAuthority": {
+      const city = typeof data.city === "string" ? data.city.trim() : "";
+      return city ? [`${city} Municipal Corporation`, ...REG_AUTHORITY_SUGGESTIONS] : REG_AUTHORITY_SUGGESTIONS;
+    }
     case "insurance":
       return INSURANCE_SUGGESTIONS;
     case "services":
@@ -358,10 +369,10 @@ export function fieldSuggestions(kind: "doctor" | "clinic" | "hospital", key: Su
     case "otherSpecialties":
       return SPECIALTY_SUGGESTIONS.filter((s) => s.toLowerCase() !== specialty.toLowerCase());
     case "city":
-      return SEED_CITIES.map((c) => c.name);
+      return cityChoices(SEED_CITIES.map((c) => c.name));
     case "area": {
       const city = typeof data.city === "string" ? data.city.trim().toLowerCase() : "";
-      return !city || city === "pune" ? [...PUNE_AREAS].sort((a, b) => a.localeCompare(b)) : [];
+      return city === "pune" ? [...PUNE_AREAS].sort((a, b) => a.localeCompare(b)) : [];
     }
   }
 }

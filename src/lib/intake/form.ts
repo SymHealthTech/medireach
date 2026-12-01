@@ -1,7 +1,7 @@
 import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { z } from "zod";
 import { LIMITS, type IntakeKind } from "@/lib/constants";
-import { SEED_CLINIC_CATEGORIES } from "@/data/masters";
+import { INDIAN_STATES, SEED_CLINIC_CATEGORIES } from "@/data/masters";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import type { SuggestKey } from "@/lib/suggestions";
 import type { RowsKind } from "./rows";
@@ -187,15 +187,20 @@ const locationFields = (what: string): FieldDef[] => [
   { key: "mapsUrl", label: "Or paste a Google Maps link", type: "url", wide: true, help: "Not needed if you pinned it on the map.", steps: MAPS_LINK_STEPS },
 ];
 
+const STATE_OPTIONS = INDIAN_STATES.map((s) => ({ value: s, label: s }));
+
 /**
- * City and area dropdowns (the master lists, with Other → type it) and two
- * address lines, laid out like the admin editors' address.
+ * City and area dropdowns (the master lists, with Other → type it), two
+ * address lines and the state (a city new to the lists is added with it),
+ * laid out like the admin editors' address. Callers add the pincode next to
+ * the state.
  */
 const placeFields = (required: boolean, line1Placeholder = "Shop 4, Shanti Complex, Karve Road"): FieldDef[] => [
   text("city", "City", { required, suggest: "city", help: "Not in the list? Choose “Other” and type it." }),
   text("area", "Area", { required, suggest: "area", help: "Not in the list? Choose “Other” and type it." }),
   text("address", "Address line 1", { required, placeholder: line1Placeholder, autoComplete: "address-line1" }),
   text("address2", "Address line 2", { placeholder: "Floor, wing or road (optional)", autoComplete: "address-line2" }),
+  { key: "state", label: "State", type: "select", required, options: STATE_OPTIONS, autoComplete: "address-level1" },
 ];
 
 /** GP or consultant, like the admin editor's "Practitioner type". */
@@ -619,7 +624,7 @@ const insuranceRegistration = (what: "clinic" | "hospital"): SectionDef => ({
   title: "Registration and insurance",
   description: what === "hospital" ? "Hospitals must show their registration or licence number." : "Registration is optional for clinics. Shown in the footer if given.",
   fields: [
-    text("regAuthority", "Registered with", { required: what === "hospital", placeholder: "Pune Municipal Corporation", suggest: "regAuthority" }),
+    text("regAuthority", "Registered with", { required: what === "hospital", placeholder: "Municipal Corporation", suggest: "regAuthority" }),
     text("regNumber", what === "hospital" ? "Registration / licence number" : "Registration number", { required: what === "hospital" }),
     ...insuranceFields(),
   ],
@@ -643,7 +648,7 @@ const CLINIC: SectionDef[] = [
       { key: "clinicType", label: "Type of clinic", type: "select", required: true, options: CLINIC_TYPES, optionsFrom: "siteTypes" },
       text("clinicTypeOther", "Please specify", { required: true, placeholder: "e.g. Sleep clinic, IVF centre", showIf: { key: "clinicType", equals: "other" } }),
       text("tagline", "Tagline (one line)", { wide: true, max: 120, placeholder: "Skin, hair and nail care in Kothrud", help: "Optional. Shown under the clinic name on your website. Facts only, no claims like “best”." }),
-      shortDescriptionField("clinic", "A skin and hair clinic in Kothrud, Pune. See timings, services, doctors and directions."),
+      shortDescriptionField("clinic", "A skin and hair clinic in Indiranagar, Bengaluru. See timings, services, doctors and directions."),
       aboutStory("clinic"),
       { key: "yearStarted", label: "Year started", type: "year" },
       text("languages", "Languages spoken", { placeholder: "English, Hindi, Marathi", suggest: "languages" }),
@@ -690,7 +695,7 @@ const HOSPITAL: SectionDef[] = [
       { key: "hospitalType", label: "Type of hospital", type: "select", required: true, options: HOSPITAL_TYPES, optionsFrom: "siteTypes" },
       text("hospitalTypeOther", "Please specify", { required: true, placeholder: "e.g. Cancer care, De-addiction", showIf: { key: "hospitalType", equals: "other" } }),
       text("tagline", "Tagline (one line)", { wide: true, max: 120, placeholder: "A 10-bed multi-speciality hospital in Wakad", help: "Optional. Shown under the hospital name on your website. Facts only, no claims like “best”." }),
-      shortDescriptionField("hospital", "A 10-bed multi-speciality hospital in Wakad, Pune. See OPD timings, departments, doctors and directions."),
+      shortDescriptionField("hospital", "A 10-bed multi-speciality hospital in Gomti Nagar, Lucknow. See OPD timings, departments, doctors and directions."),
       aboutStory("hospital"),
       { key: "yearStarted", label: "Year started", type: "year" },
       text("languages", "Languages spoken", { wide: true, placeholder: "English, Hindi, Marathi", suggest: "languages" }),
@@ -794,7 +799,7 @@ export const isRepeatValue = (v: unknown): v is RepeatItem[] => Array.isArray(v)
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function emptyValue(f: FieldDef): FieldValue {
-  return f.type === "checkbox" ? false : f.type === "doctors" ? [blankDoctor()] : f.key === "city" ? "Pune" : "";
+  return f.type === "checkbox" ? false : f.type === "doctors" ? [blankDoctor()] : "";
 }
 
 /** A blank repeat item (a new clinic or department). */
@@ -926,7 +931,7 @@ export function withDefaults(kind: IntakeKind, data: IntakeData | undefined): In
 const filled = (v: unknown): boolean =>
   typeof v === "boolean" ? v : typeof v === "string" ? v.trim() !== "" : Array.isArray(v) ? v.some((e) => isObj(e) && doctorHasContent(e)) : false;
 
-/** Anything typed in a repeat item (the default city doesn't count). */
+/** Anything typed in a repeat item (older forms' default city, Pune, doesn't count). */
 const itemHasContent = (it: RepeatItem) => Object.entries(it).some(([k, v]) => filled(v) && !(k === "city" && v === "Pune"));
 
 /**

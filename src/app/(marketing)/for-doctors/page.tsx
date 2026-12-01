@@ -14,9 +14,9 @@ import { absUrl } from "@/lib/site";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: { absolute: "Portfolio websites for doctors – MediReach" },
+  title: { absolute: "Doctor websites in India: your own portfolio site – MediReach" },
   description:
-    "A one-page website for individual doctors: qualifications, registration, clinics, timings and directions, with a digital visiting card. Built for the NMC advertising guidelines.",
+    "A personal website for doctors anywhere in India: qualifications, registration, clinics, timings and directions, with a digital visiting card. NMC-guideline friendly.",
   alternates: { canonical: absUrl("/for-doctors") },
 };
 

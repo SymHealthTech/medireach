@@ -15,9 +15,9 @@ import { absUrl } from "@/lib/site";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: { absolute: "Websites for small hospitals up to 10 beds – MediReach" },
+  title: { absolute: "Hospital websites in India for hospitals up to 10 beds – MediReach" },
   description:
-    "A complete website for hospitals up to 10 beds: departments, doctors by department, facilities, beds, insurance/TPA list and a 24×7 contact bar. Digital visiting card included.",
+    "Websites for small hospitals (up to 10 beds) anywhere in India: departments, doctors, facilities, beds, insurance/TPA list and 24×7 contact. Visiting card included.",
   alternates: { canonical: absUrl("/for-hospitals") },
 };
 

@@ -103,9 +103,6 @@ export const SITE_DESIGNS: Record<"clinic" | "hospital", readonly SiteDesign[]> 
 /** A built design of this kind by its picker value ("bright-care", "prime-care"). */
 export const siteDesignByValue = (kind: "clinic" | "hospital", value: unknown): SiteDesign | undefined => SITE_DESIGNS[kind].find((d) => d.ready && d.value === value);
 
-/** A built clinic design by its picker value ("bright-care"). */
-export const clinicDesignByValue = (value: unknown): SiteDesign | undefined => siteDesignByValue("clinic", value);
-
 /** The picker value of a site's design: its own design when it has one, else its specialty theme. */
 export const siteDesignValue = (kind: "clinic" | "hospital", siteTemplateId: string, themeKey: string): string =>
   SITE_DESIGNS[kind].find((d) => d.ready && d.key === siteTemplateId)?.value || themeKey;

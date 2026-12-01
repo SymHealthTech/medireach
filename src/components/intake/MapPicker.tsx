@@ -10,8 +10,8 @@ import { currentPosition } from "./LocationField";
 
 type LatLng = { lat: number; lng: number };
 
-/** Pune; the form is for Pune first. */
-const START: LatLng = { lat: 18.5204, lng: 73.8567 };
+/** All of India, until the pin is placed (search, current location or a tap). */
+const START: LatLng = { lat: 22.5, lng: 79 };
 
 const PIN = L.divIcon({
   className: "",
@@ -56,7 +56,7 @@ export default function MapPicker({ initial, hint, onPick, onCancel }: { initial
 
   useEffect(() => {
     if (!box.current) return;
-    const m = L.map(box.current, { zoomControl: true }).setView(initial ? [initial.lat, initial.lng] : [START.lat, START.lng], initial ? 17 : 12);
+    const m = L.map(box.current, { zoomControl: true }).setView(initial ? [initial.lat, initial.lng] : [START.lat, START.lng], initial ? 17 : 5);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
@@ -87,7 +87,7 @@ export default function MapPicker({ initial, hint, onPick, onCancel }: { initial
       const list = (await res.json()) as Place[];
       setResults(list);
       if (list.length === 1) choose(list[0]!);
-      if (!list.length) setError("No match. Try just the area and city (e.g. “Kothrud, Pune”), then move the pin.");
+      if (!list.length) setError("No match. Try just the area and city, then move the pin.");
     } catch {
       setError("Search isn't working right now. Zoom and drag the map to find the place instead.");
     } finally {

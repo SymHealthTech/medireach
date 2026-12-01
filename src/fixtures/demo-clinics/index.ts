@@ -29,8 +29,6 @@ export type { DemoClinic } from "./types";
  */
 export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
 
-export const demoClinic = (key: string) => DEMO_CLINICS.find((c) => c.key === key);
-
 /** "clinic" or "hospital". */
 export const demoKind = (c: DemoClinic): "clinic" | "hospital" => c.kind ?? "clinic";
 

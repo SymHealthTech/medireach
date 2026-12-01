@@ -33,7 +33,7 @@ export default async function OgImage() {
           ))}
           <div style={{ fontSize: 32, color: SAGE, marginTop: 26, maxWidth: 980 }}>{BRAND.line}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: MARIGOLD, fontWeight: 600 }}>Websites · Digital visiting cards · Pune</div>
+        <div style={{ display: "flex", fontSize: 28, color: MARIGOLD, fontWeight: 600 }}>Websites · Digital visiting cards · Across India</div>
       </div>
     ),
     { ...size, fonts: await cardFonts() },

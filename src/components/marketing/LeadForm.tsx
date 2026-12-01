@@ -68,7 +68,7 @@ export function LeadForm({
           <>
             <label className="space-y-1">
               <span className="text-sm font-medium text-body">City</span>
-              <input name="city" defaultValue={v.city ?? "Pune"} autoComplete="address-level2" className={input} />
+              <input name="city" defaultValue={v.city} placeholder="e.g. Jaipur" autoComplete="address-level2" className={input} />
             </label>
             <label className="space-y-1">
               <span className="text-sm font-medium text-body">Specialty</span>

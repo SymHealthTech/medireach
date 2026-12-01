@@ -123,10 +123,6 @@ export type IntakeStatus = (typeof INTAKE_STATUSES)[number];
 export const INTAKE_EDITABLE_STATUSES: readonly IntakeStatus[] = ["draft", "submitted", "in_review"];
 
 // --- Templates ---
-/** @deprecated v1 slot types; replaced by SITE_TEMPLATE_TYPES in step 2. */
-export const TEMPLATE_TYPES = ["portfolio", "card"] as const;
-/** @deprecated see TEMPLATE_TYPES. */
-export type TemplateType = (typeof TEMPLATE_TYPES)[number];
 /**
  * v2 slot types, 5 slots each (DESIGN_BRIEF.md §11). No "card" type: the
  * visiting card follows the website design (templates/registry.ts), so card

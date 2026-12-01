@@ -200,7 +200,7 @@ export function IntakePhotosSection({
                 <div className="space-y-2 p-2">
                   <input
                     aria-label={details ? `Name for photo ${i + 1}` : `Caption for photo ${i + 1}`}
-                    placeholder={details ? "Name, e.g. Root canal treatment" : "What is this? e.g. Pune Marathon 2024"}
+                    placeholder={details ? "Name, e.g. Root canal treatment" : "What is this? e.g. City marathon 2024"}
                     value={g.caption ?? ""}
                     maxLength={120}
                     disabled={disabled}

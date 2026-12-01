@@ -51,8 +51,13 @@ describe("suggestions", () => {
   it("every suggest key used by the website forms has a list", () => {
     for (const kind of ["doctor", "clinic", "hospital"] as const) {
       const fields = INTAKE_SECTIONS[kind].flatMap((s) => s.fields);
-      for (const f of fields.filter((x) => x.suggest)) expect(fieldSuggestions(kind, f.suggest!, {}).length, `${kind}.${f.key}`).toBeGreaterThan(0);
+      // Areas follow the city picked (no city chosen yet: no list).
+      for (const f of fields.filter((x) => x.suggest)) expect(fieldSuggestions(kind, f.suggest!, f.suggest === "area" ? { city: "Pune" } : {}).length, `${kind}.${f.key}`).toBeGreaterThan(0);
     }
+    expect(fieldSuggestions("doctor", "area", {})).toEqual([]);
+    // Cities from all over India; "<city> Municipal Corporation" first once a city is picked.
+    expect(fieldSuggestions("doctor", "city", {})).toEqual(expect.arrayContaining(["Pune", "Mumbai", "Lucknow", "Bengaluru"]));
+    expect(fieldSuggestions("hospital", "regAuthority", { city: "Indore" })[0]).toBe("Indore Municipal Corporation");
   });
 });
 

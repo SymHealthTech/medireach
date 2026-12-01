@@ -38,6 +38,7 @@ import { paths } from "@/lib/site";
 import { findOrCreateMaster } from "@/lib/masters/server";
 import { createIntakeToken, verifyIntakeToken } from "@/lib/intake/session";
 import { Area } from "@/models/Area";
+import { City } from "@/models/City";
 import { Council } from "@/models/Council";
 import { Degree } from "@/models/Degree";
 import { DoctorProfile } from "@/models/DoctorProfile";
@@ -75,7 +76,7 @@ function fullDoctor(): IntakeData {
     languages: "English, Marathi",
     services: "Diabetes care\n- Health check-ups",
     instagram: "instagram.com/drasha",
-    clinics: [{ name: "Asha Clinic", address: "Shop 4, Karve Road", area: "kothrud", city: "Pune", pincode: "411038", timings: "Mon–Sat 10–1", phone: "020 2546 1234", fee: "₹500", mapsUrl: "", location: "18.507400,73.807700", appointmentNote: "" }],
+    clinics: [{ name: "Asha Clinic", address: "Shop 4, Karve Road", area: "kothrud", city: "Pune", state: "Maharashtra", pincode: "411038", timings: "Mon–Sat 10–1", phone: "020 2546 1234", fee: "₹500", mapsUrl: "", location: "18.507400,73.807700", appointmentNote: "" }],
     visitingAt: "Ruby Hall Clinic, Pune",
     interests: "Running, trekking",
     beyondTitle: "My first marathon",
@@ -124,7 +125,7 @@ describe("form definitions", () => {
   });
 
   it("clinic and hospital types: a list with 'Other, please specify'", () => {
-    const base = { ...emptyIntakeData("clinic"), name: "X", contactName: "Y", mobile: "9876500000", address: "A", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
+    const base = { ...emptyIntakeData("clinic"), name: "X", contactName: "Y", mobile: "9876500000", address: "A", city: "Pune", state: "Maharashtra", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
     expect(missingForSubmit("clinic", { ...base, clinicType: "skin" })).toEqual([]);
     expect(missingForSubmit("clinic", { ...base, clinicType: "other" }).map((m) => m.key)).toEqual(["clinicTypeOther"]);
     expect(missingForSubmit("clinic", { ...base, clinicType: "" }).map((m) => m.key)).toEqual(["clinicType"]);
@@ -160,7 +161,7 @@ describe("form definitions", () => {
     const blank = emptyIntakeData("doctor");
     const missing = missingForSubmit("doctor", blank).map((m) => m.key);
     expect(missing).toEqual(expect.arrayContaining(["fullName", "mobile", "registrationNumber", "clinics.0.name", "clinics.0.timings"]));
-    expect(missing).not.toContain("clinics.0.city"); // defaults to Pune
+    expect(missing).toEqual(expect.arrayContaining(["clinics.0.city", "clinics.0.state"])); // no default city: forms come from all over India
     expect(missingForSubmit("doctor", fullDoctor())).toEqual([]);
     expect(missingForSubmit("doctor", { ...fullDoctor(), clinics: [] }).map((m) => m.key)).toContain("clinics");
     const p = requiredProgress("doctor", blank);
@@ -169,7 +170,7 @@ describe("form definitions", () => {
   });
 
   it("clinic doctors: separate entries, up to 5, blank ones ignored, a name needed once anything is typed", () => {
-    const base: IntakeData = { ...emptyIntakeData("clinic"), name: "X", clinicType: "skin", contactName: "Y", mobile: "9876500000", address: "A", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
+    const base: IntakeData = { ...emptyIntakeData("clinic"), name: "X", clinicType: "skin", contactName: "Y", mobile: "9876500000", address: "A", city: "Pune", state: "Maharashtra", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
     expect(base.doctors).toHaveLength(1); // one empty doctor to start with
     expect(missingForSubmit("clinic", base)).toEqual([]); // an untouched entry doesn't block sending
     const noName = { ...base, doctors: [{ name: "", designation: "Dermatologist", education: "", role: "", portfolioUrl: "" }] };
@@ -185,7 +186,7 @@ describe("form definitions", () => {
   });
 
   it("doctor role 'Other': asks to specify it, and shows their words", () => {
-    const base: IntakeData = { ...emptyIntakeData("clinic"), name: "X", clinicType: "skin", contactName: "Y", mobile: "9876500000", address: "A", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
+    const base: IntakeData = { ...emptyIntakeData("clinic"), name: "X", clinicType: "skin", contactName: "Y", mobile: "9876500000", address: "A", city: "Pune", state: "Maharashtra", area: "Kothrud", pincode: "411038", phones: "020 1234 5678", timings: "10–7", designDecision: "final" };
     const doc = (role: string, roleOther = ""): DoctorEntry => ({ name: "Dr. A", designation: "", education: "", role, roleOther, portfolioUrl: "" });
     expect(missingForSubmit("clinic", { ...base, doctors: [doc("other")] }).map((m) => m.key)).toEqual(["doctors.0.roleOther"]);
     expect(missingForSubmit("clinic", { ...base, doctors: [doc("other", "Dietitian")] })).toEqual([]);
@@ -322,7 +323,7 @@ describe("form definitions", () => {
     expect(h).toMatchObject({ ref: "MR-1", council: "MCIM", qualificationLines: ["BAMS,", "MD"] });
     expect(h.qualifications.map((q) => q.degree)).toEqual(["BAMS", "MD"]);
     expect(h.clinics[0]).toMatchObject({ name: "Asha Clinic", pincode: "411038" });
-    expect(siteHints("MR-2", "clinic", { ...emptyIntakeData("clinic"), clinicType: "skin", area: "Kothrud" })).toMatchObject({ ref: "MR-2", category: "Skin Clinic", area: "Kothrud", city: "Pune", doctors: [], services: [] });
+    expect(siteHints("MR-2", "clinic", { ...emptyIntakeData("clinic"), clinicType: "skin", area: "Kothrud", city: "Pune" })).toMatchObject({ ref: "MR-2", category: "Skin Clinic", area: "Kothrud", city: "Pune", doctors: [], services: [] });
     expect(siteHints("MR-3", "clinic", { ...emptyIntakeData("clinic"), clinicType: "other", clinicTypeOther: "Sleep clinic" }).category).toBe("Sleep clinic");
   });
 
@@ -553,6 +554,27 @@ describe("creating the website draft", () => {
       ["own_clinic", 500, true],
       ["hospital_visiting", 800, false],
     ]);
+  });
+
+  it("takes forms from anywhere in India: a new city is added with its state, and the website name asked for becomes the subdomain", async () => {
+    const lucknow = { ...(fullDoctor().clinics as RepeatItem[])[0]!, city: "Lucknow", state: "Uttar Pradesh", area: "Gomti Nagar", pincode: "226010" };
+    const data = { ...fullDoctor(), clinics: [lucknow], websiteName: "Dr Asha Lucknow" };
+    const r = await saveIntake({ kind: "doctor", email: "lko@example.com", data, photos: {} }, "lko@example.com");
+    expect(r.ok).toBe(true);
+    const made = await createSiteFromIntake((await Intake.findById(r.ok ? r.intake.id : "").lean())!);
+    const doc = await DoctorProfile.findById(made.id).lean();
+    const city = await City.findOne({ slug: "lucknow" }).lean();
+    expect(city).toMatchObject({ name: "Lucknow", state: "Uttar Pradesh" });
+    expect(doc!.clinics[0]).toMatchObject({ cityId: city!._id, state: "Uttar Pradesh", pincode: "226010" });
+    expect(doc!.citySlug).toBe("lucknow");
+    expect(doc!.subdomain).toBe("drashalucknow");
+    // Without a state, an unknown city isn't guessed: the clinic is left for the editor.
+    const r2 = await saveIntake({ kind: "doctor", email: "lko2@example.com", data: { ...fullDoctor(), clinics: [{ ...lucknow, city: "Zz Town", state: "" }] }, photos: {} }, "lko2@example.com");
+    const made2 = await createSiteFromIntake((await Intake.findById(r2.ok ? r2.intake.id : "").lean())!);
+    const doc2 = await DoctorProfile.findById(made2.id).lean();
+    expect(doc2!.clinics).toHaveLength(0);
+    expect(doc2!.internalNotes).toContain("city, state, area or pincode missing");
+    expect(doc2!.subdomain).not.toBe("drashalucknow"); // taken by the first draft
   });
 
   it("adds a council, degree and area the lists don't have yet (what the applicant typed)", async () => {

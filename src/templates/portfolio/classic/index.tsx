@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { backgroundPhoto } from "@/lib/image-loader";
 import {
   Activity,
   Apple,
@@ -707,7 +708,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
           <section aria-label="At a glance" className="px-4 sm:px-6">
             <div
               className="cm-parallax relative isolate mx-auto max-w-[1200px] overflow-hidden rounded-[40px] px-6 py-16 shadow-sc-lg sm:px-12"
-              style={{ backgroundImage: `url(${photos.band.src})` }}
+              style={{ backgroundImage: backgroundPhoto(photos.band.src) }}
             >
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-sc-plum/95 via-sc-plum/85 to-sc-rose-2/75" />
               <dl className={cn("grid gap-10 text-center text-white sm:grid-cols-2", stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "")}>

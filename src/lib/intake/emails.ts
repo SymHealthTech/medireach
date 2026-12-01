@@ -36,7 +36,7 @@ function shell(subject: string, bodyHtml: string, button?: { label: string; url:
 <tr><td style="padding:28px 32px 0 32px;font-family:${FONT};font-size:24px;font-weight:bold;color:#0E7C7B;">Medi<span style="color:#F2994A">Reach</span></td></tr>
 <tr><td style="padding:20px 32px 8px 32px;font-family:${FONT};font-size:16px;line-height:24px;color:#1F2933;">${bodyHtml}</td></tr>
 ${btn}
-<tr><td style="padding:24px 32px 28px 32px;font-family:${FONT};font-size:13px;line-height:20px;color:${MUTED};">MediReach · Sym HealthTech, Pune</td></tr>
+<tr><td style="padding:24px 32px 28px 32px;font-family:${FONT};font-size:13px;line-height:20px;color:${MUTED};">MediReach · Sym HealthTech</td></tr>
 </table>
 </td></tr>
 </table>
@@ -58,7 +58,7 @@ export function intakeSavedEmail({ name, email, ref, kindLabel }: { name: string
       p(`Your form reference is <strong>${esc(ref)}</strong>. Mention it if you send photos on WhatsApp.`),
     { label: "Continue my form", url },
   );
-  const text = [hello, "", `We saved your ${kindLabel.toLowerCase()} form. To finish it, open this link and log in with ${email}:`, url, "", `Form reference: ${ref}`, "", "MediReach · Sym HealthTech, Pune"].join("\n");
+  const text = [hello, "", `We saved your ${kindLabel.toLowerCase()} form. To finish it, open this link and log in with ${email}:`, url, "", `Form reference: ${ref}`, "", "MediReach · Sym HealthTech"].join("\n");
   return { subject, html, text };
 }
 
@@ -72,7 +72,7 @@ export function intakeCodeEmail({ code, purpose = "open" }: { code: string; purp
       `<div style="display:inline-block;margin:0 0 16px 0;padding:14px 26px;background:#ECF6F5;border:1px solid #CDEAE8;border-radius:12px;font-size:32px;font-weight:bold;letter-spacing:10px;color:${INK};">${esc(code)}</div>` +
       `<p style="margin:0 0 8px 0;font-size:14px;color:${MUTED};">The code works once and expires in 10 minutes. Never share it with anyone. Didn't ask for it? Ignore this email.</p>`,
   );
-  const text = [`Your MediReach form code is ${code}`, "", lead, "", "It works once and expires in 10 minutes. Never share it with anyone.", "", "MediReach · Sym HealthTech, Pune"].join("\n");
+  const text = [`Your MediReach form code is ${code}`, "", lead, "", "It works once and expires in 10 minutes. Never share it with anyone.", "", "MediReach · Sym HealthTech"].join("\n");
   return { subject, html, text };
 }
 
@@ -88,7 +88,7 @@ export function intakeSubmittedEmail({ name, email, ref, kindLabel }: { name: st
       p(`Need to change something? Log in again with <strong>${esc(email)}</strong> and update the form.`),
     { label: "View or change my form", url },
   );
-  const text = [hello, "", `We've received your ${kindLabel.toLowerCase()} form (ref ${ref}). Our team will check it and design your website. We'll contact you before it goes live.`, "", `To change something, log in with ${email}:`, url, "", "MediReach · Sym HealthTech, Pune"].join("\n");
+  const text = [hello, "", `We've received your ${kindLabel.toLowerCase()} form (ref ${ref}). Our team will check it and design your website. We'll contact you before it goes live.`, "", `To change something, log in with ${email}:`, url, "", "MediReach · Sym HealthTech"].join("\n");
   return { subject, html, text };
 }
 

@@ -1,4 +1,4 @@
-import { DemoOverviewPage } from "@/components/demo-sites/DemoSitePages";
+import { DemoOverviewPage } from "@/components/demo-sites/DemoDashboard";
 
 export const dynamic = "force-dynamic";
 

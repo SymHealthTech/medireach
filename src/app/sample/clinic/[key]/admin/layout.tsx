@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DemoAdminLayout } from "@/components/demo-sites/DemoSitePages";
+import { DemoAdminLayout } from "@/components/demo-sites/DemoDashboard";
 
 export const metadata: Metadata = { title: { absolute: "Clinic website dashboard (demo)" }, robots: { index: false, follow: false } };
 

@@ -92,7 +92,7 @@ export const ROWS: Record<RowsKind, RowsDef> = {
     columns: [
       { key: "degree", label: "Degree", type: "choice", choices: DEGREE_SUGGESTIONS, required: true },
       { key: "specialization", label: "Specialization", placeholder: "e.g. Medicine, Paediatrics" },
-      { key: "institute", label: "Institute", placeholder: "BJ Medical College, Pune" },
+      { key: "institute", label: "Institute", placeholder: "Government Medical College, Nagpur" },
       { key: "year", label: "Year", type: "year", placeholder: "2008" },
     ],
     format: (r) => {

@@ -4,8 +4,8 @@ import { GET_STARTED_DIALOG as T } from "@/content/marketing";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 
 export const metadata: Metadata = {
-  title: "Get started",
-  description: "Send us your details for a doctor, clinic or hospital website in your own time, or ask us on WhatsApp.",
+  title: { absolute: "Get your doctor, clinic or hospital website – MediReach" },
+  description: "Fill one online form from anywhere in India for a doctor, clinic or hospital website, in your own time, or ask us on WhatsApp. No visit needed.",
   alternates: { canonical: "/get-started" },
 };
 

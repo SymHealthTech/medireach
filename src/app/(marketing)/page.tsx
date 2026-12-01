@@ -21,6 +21,8 @@ import { designScreens } from "@/lib/design-screens";
 import { comingSoonClinicTypes, heroSlides, homeGallery, type GalleryDesign } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
 import { absUrl, PRODUCTION_HOSTNAME } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { homeJsonLd } from "@/lib/seo/home";
 import { CARD_SIZE } from "@/templates/types";
 
 /**
@@ -37,17 +39,22 @@ import { CARD_SIZE } from "@/templates/types";
 
 export const revalidate = 600;
 
+/** What Google shows for the homepage: the words doctors search for ("website for doctors", "clinic website"), India-wide. */
+const HOME_TITLE = "Websites for Doctors, Clinics & Hospitals in India – MediReach";
+const HOME_DESCRIPTION =
+  "Websites for doctors, clinics and small hospitals across India, with a digital visiting card in every plan. Fill one online form; live in 24–48 hours.";
+
 export const metadata: Metadata = {
-  title: { absolute: "MediReach – Websites for doctors, clinics and small hospitals in Pune" },
-  description:
-    "A complete digital presence solution for doctors, clinics and hospitals in Pune: professional websites with a digital visiting card in every plan. See the live demo websites. Built for the NMC advertising guidelines.",
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: absUrl("/") },
   openGraph: {
     type: "website",
     url: absUrl("/"),
-    title: "MediReach – Websites for doctors, clinics and small hospitals",
+    title: HOME_TITLE,
     description: `${BRAND.tagline.join(" ")} ${BRAND.line}`,
   },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: HOME_DESCRIPTION },
 };
 
 const section = "px-4 py-20 sm:px-6 lg:py-28";
@@ -87,6 +94,7 @@ export default async function HomePage() {
 
   return (
     <MotionRoot>
+      <JsonLd data={homeJsonLd(p)} />
       <main className="overflow-x-clip">
         {/* Hero — pulled up under the transparent sticky header. */}
         <section aria-labelledby="hero-title" className="mr-home-hero relative -mt-16 px-4 pb-20 pt-24 sm:px-6 lg:flex lg:min-h-[min(100svh,860px)] lg:items-center lg:pb-14 lg:pt-20 short:pb-10 short:pt-[72px]">
@@ -109,10 +117,11 @@ export default async function HomePage() {
                     {line}
                   </span>
                 ))}
+                {/* Part of the H1 for search engines ("doctors, clinics and hospitals"); looks like the paragraph under it. */}
+                <span className="mr-enter mt-4 block max-w-xl font-sans text-lg font-semibold leading-snug tracking-normal text-ink lg:text-[19px] short:mt-3 short:text-lg" style={{ ["--d" as string]: "60ms" }}>
+                  {BRAND.line}
+                </span>
               </h1>
-              <p className="mr-enter mt-4 max-w-xl text-lg font-semibold leading-snug text-ink lg:text-[19px] short:mt-3" style={{ ["--d" as string]: "60ms" }}>
-                {BRAND.line}
-              </p>
               <p className="mr-enter mt-3 max-w-xl leading-relaxed text-body/85 lg:text-[17px]" style={{ ["--d" as string]: "100ms" }}>
                 {H.sub}
               </p>

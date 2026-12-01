@@ -34,7 +34,7 @@ export function PublicFooter({ children }: { children?: React.ReactNode }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <LogoWordmark tone="light" />
-            <p className="text-paper/70">A Sym HealthTech product, Pune</p>
+            <p className="text-paper/70">A Sym HealthTech product</p>
           </div>
           <p className="text-paper/70">© {new Date().getFullYear()} MediReach</p>
         </div>

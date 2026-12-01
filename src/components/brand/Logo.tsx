@@ -1,8 +1,5 @@
 import { cn } from "@/lib/cn";
 
-/** The site icon as a PNG (same badge as LogoBadge), served from public/. For <img> in mockups and emails. */
-export const BRAND_ICON_SRC = "/icon-192.png";
-
 /** Brand colours, shared with the MediReach clinic app. */
 const TEAL = "#0E7C7B";
 const AMBER = "#F2994A";

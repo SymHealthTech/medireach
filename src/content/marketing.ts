@@ -24,7 +24,7 @@ export const BRAND = {
  */
 export const HOME = {
   hero: {
-    badge: "Websites for doctors, clinics and small hospitals in Pune",
+    badge: "Websites for doctors, clinics and small hospitals across India",
     /** The H1 is BRAND.tagline, then BRAND.line, then this. */
     sub: "A professional website with your timings, directions, one-tap call and appointment requests, plus a digital visiting card. Live in 24 to 48 hours.",
     /** `{price}` = lowest setup price. */
@@ -142,9 +142,9 @@ export const FOUND = {
   searchLabel: "Search",
   /** All fictional. */
   queries: [
-    { q: "dr amit kulkarni kothrud", kind: "Doctor", title: "Dr. Amit Kulkarni – General Physician in Kothrud, Pune", url: "dr-amit-kulkarni.medireach.co.in", text: "MBBS, MD (Medicine). Clinic timings, directions and one-tap call." },
-    { q: "skin clinic in baner", kind: "Clinic", title: "Sample Skin & Hair Clinic – Skin Clinic in Baner, Pune", url: "sampleskin.medireach.co.in", text: "Dermatology consultations, timings, doctors and directions." },
-    { q: "hospital in wakad", kind: "Hospital", title: "Sample Care Hospital – 10-bed Hospital in Wakad, Pune", url: "samplecare.medireach.co.in", text: "Departments, doctors, facilities and 24×7 emergency contact." },
+    { q: "dr amit kulkarni andheri", kind: "Doctor", title: "Dr. Amit Kulkarni – General Physician in Andheri West, Mumbai", url: "dr-amit-kulkarni.medireach.co.in", text: "MBBS, MD (Medicine). Clinic timings, directions and one-tap call." },
+    { q: "skin clinic in indiranagar", kind: "Clinic", title: "Sample Skin & Hair Clinic – Skin Clinic in Indiranagar, Bengaluru", url: "sampleskin.medireach.co.in", text: "Dermatology consultations, timings, doctors and directions." },
+    { q: "hospital in gomti nagar", kind: "Hospital", title: "Sample Care Hospital – 10-bed Hospital in Gomti Nagar, Lucknow", url: "samplecare.medireach.co.in", text: "Departments, doctors, facilities and 24×7 emergency contact." },
   ],
 };
 
@@ -216,7 +216,7 @@ export const VISITING_CARDS = {
 export const HOW_IT_WORKS = {
   title: "How it works",
   steps: [
-    { title: "Share your details", text: "Send them on WhatsApp, or fill a 10-minute form." },
+    { title: "Share your details", text: "Fill a 10-minute form online, or send them on WhatsApp. No visit needed." },
     { title: "We design it in 24–48 hours", text: "We write and design your website and visiting card. You check everything first." },
     { title: "Approve, share, update", text: "Share your link and QR code. Update everything on your website yourself, anytime." },
   ],
@@ -470,6 +470,10 @@ export const FAQ = {
       a: "Yes. Sites show factual information only: qualifications, registration, services, timings and location. There are no reviews, ratings, testimonials, before/after photos or claims, and every line is checked before it goes live.",
     },
     {
+      q: "Do you work with doctors outside your city?",
+      a: "Yes. We make websites for doctors, clinics and hospitals anywhere in India, fully online. Fill the form and add your photos from your phone; no visit is needed. You check your website before it goes live.",
+    },
+    {
       q: "Do I have to pay every year?",
       a: "You pay the setup price once. From the second year there is a yearly renewal, which covers hosting, security and the updates you make yourself.",
     },
@@ -511,7 +515,7 @@ export const FINAL_CTA = {
 };
 
 export const FOOTER = {
-  line: "A Sym HealthTech product, Pune",
+  line: "A Sym HealthTech product, for doctors across India",
   columns: [
     {
       title: "Products",

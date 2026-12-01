@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { DemoLoginPage, demoParams } from "@/components/demo-sites/DemoSitePages";
+import { DemoLoginPage } from "@/components/demo-sites/DemoLogin";
+import { demoParams } from "@/components/demo-sites/shared";
 
 export const metadata: Metadata = { title: { absolute: "Hospital login (demo) – Website dashboard" }, robots: { index: false, follow: false } };
 

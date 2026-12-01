@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { DemoOwnerCardPage, demoParams } from "@/components/demo-sites/DemoSitePages";
+import { DemoOwnerCardPage } from "@/components/demo-sites/DemoCards";
+import { demoParams } from "@/components/demo-sites/shared";
 
 export const metadata: Metadata = { title: { absolute: "Demo clinic visiting card, clinic view – MediReach" }, robots: { index: false, follow: true } };
 

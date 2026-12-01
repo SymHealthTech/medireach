@@ -10,7 +10,7 @@ import { absUrl } from "@/lib/site";
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: { absolute: "Pricing – MediReach" },
+  title: { absolute: "Pricing: doctor, clinic and hospital websites – MediReach" },
   description:
     "Pricing for doctor portfolios, clinic websites and small hospital websites. Setup once, yearly renewal from year 2, digital visiting card included.",
   alternates: { canonical: absUrl("/pricing") },

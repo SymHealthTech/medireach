@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { backgroundPhoto } from "@/lib/image-loader";
 import {
   Activity,
   Apple,
@@ -492,7 +493,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
 
         {/* ── Numbers band (photo background) ── */}
         {stats.length > 0 && (
-          <section aria-label="At a glance" className="cm-parallax relative isolate px-4 py-20 sm:px-6" style={{ backgroundImage: `url(${photos.band.src})` }}>
+          <section aria-label="At a glance" className="cm-parallax relative isolate px-4 py-20 sm:px-6" style={{ backgroundImage: backgroundPhoto(photos.band.src) }}>
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-cm-navy/90 via-cm-navy/75 to-cm-teal-2/70" />
             <dl className={cn("mx-auto grid max-w-[1240px] gap-8 text-center text-white sm:grid-cols-2", stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "")}>
               {stats.map((s, i) => (
@@ -657,7 +658,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
           id="appointment"
           aria-labelledby="appointment-title"
           className="cm-parallax relative isolate scroll-mt-16 px-4 py-20 sm:px-6 lg:py-28"
-          style={{ backgroundImage: `url(${photos.side.src})` }}
+          style={{ backgroundImage: backgroundPhoto(photos.side.src) }}
         >
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-cm-navy/95 via-cm-navy/85 to-cm-navy-2/60" />
           <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">

@@ -5,7 +5,7 @@ import { inputClass } from "./input-class";
 import { Plus, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { splitLines, splitList, type FieldDef } from "@/lib/intake/form";
-import { fieldSuggestions, type SuggestKey } from "@/lib/suggestions";
+import { cityChoices, fieldSuggestions, type SuggestKey } from "@/lib/suggestions";
 import { useOptionalIntakeContext } from "./IntakeContext";
 
 /** Long single-value lists are a type-ahead list (datalist) instead of chips. */
@@ -33,10 +33,10 @@ export function useFieldSuggestions(f: FieldDef, context: Record<string, unknown
   const data = { ...(ctx?.data ?? {}), ...context };
   // Cities and areas: the live master lists when the page passed them (areas follow the city picked).
   const places = ctx?.places;
-  if (places && f.suggest === "city") return Object.keys(places);
+  if (places && f.suggest === "city") return cityChoices(Object.keys(places));
   if (places && f.suggest === "area") {
     const city = typeof data.city === "string" ? data.city.trim().toLowerCase() : "";
-    return Object.entries(places).find(([name]) => name.toLowerCase() === (city || "pune"))?.[1] ?? [];
+    return city ? (Object.entries(places).find(([name]) => name.toLowerCase() === city)?.[1] ?? []) : [];
   }
   return fieldSuggestions(ctx?.kind ?? "clinic", f.suggest, data);
 }

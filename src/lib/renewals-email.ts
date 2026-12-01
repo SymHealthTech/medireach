@@ -46,7 +46,7 @@ function layout(paragraphs: string[], c: MediReachContact): string {
 <p style="margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#0E7C7B">Medi<span style="color:#F2994A">Reach</span></p>
 <div style="background:#ffffff;border:1px solid #E5E7EB;border-radius:12px;padding:22px;font-size:15px;line-height:1.55">${body}
 <p style="margin:18px 0 0;font-size:14px;color:#5B6573">${contact}</p></div>
-<p style="margin:16px 0 0;font-size:12px;color:#5B6573">MediReach, a Sym HealthTech product, Pune.</p>
+<p style="margin:16px 0 0;font-size:12px;color:#5B6573">MediReach, a Sym HealthTech product.</p>
 </div></body></html>`;
 }
 

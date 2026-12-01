@@ -57,7 +57,7 @@ function LeadForm({ value, onChange, errors }: { value: Omit<LeadRow, "id" | "st
 }
 
 export function NewLeadButton() {
-  const blank = { name: "", phone: "", city: "Pune", specialty: "", message: "", source: "homepage_form" as const };
+  const blank = { name: "", phone: "", city: "", specialty: "", message: "", source: "homepage_form" as const };
   const [v, setV] = useState<Omit<LeadRow, "id" | "status">>(blank);
   return (
     <FormDialog

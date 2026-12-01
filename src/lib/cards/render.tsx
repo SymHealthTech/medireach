@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { PDFDocument, PDFName, PDFString, type PDFPage } from "pdf-lib";
 import { cloudinaryJpg } from "@/lib/cards/photo";
+import imageLoader from "@/lib/image-loader";
 import { absUrl } from "@/lib/site";
 import { qrForUrl } from "@/lib/cards/qr";
 import { resolveCardDock, resolveCardTemplate, type ReadyTemplates } from "@/templates/registry";
@@ -50,6 +51,9 @@ export const HTML_FONTS = {
 } as const;
 
 /** Props for a card in either renderer. `links`: real links on the buttons (the live card page). */
+/** A photo shipped in public/ (demo sites): absolute for the image renderer, the resized WebP copy on a page. */
+const bundledPhoto = (path: string, renderer: "html" | "image") => (renderer === "html" ? imageLoader({ src: path, width: 640 }) : absUrl(path));
+
 export function cardProps(doctor: PublicDoctor, variant: CardVariant, renderer: "html" | "image", opts: { links?: boolean } = {}): CardTemplateProps {
   return {
     doctor,
@@ -57,8 +61,8 @@ export function cardProps(doctor: PublicDoctor, variant: CardVariant, renderer: 
     qr: qrForUrl(doctor.shareUrl),
     fonts: renderer === "image" ? IMAGE_FONTS : HTML_FONTS,
     ...(opts.links && renderer === "html" ? { links: true } : {}),
-    // Bundled photos (demo doctors) are site paths; the image renderer needs absolute URLs.
-    ...(doctor.photo ? { photoUrl: doctor.photo.url.startsWith("/") ? absUrl(doctor.photo.url) : cloudinaryJpg(doctor.photo.url, 600) } : {}),
+    // Bundled photos (demo doctors) are site paths: the image renderer needs absolute URLs, the page gets the small WebP copy.
+    ...(doctor.photo ? { photoUrl: doctor.photo.url.startsWith("/") ? bundledPhoto(doctor.photo.url, renderer) : cloudinaryJpg(doctor.photo.url, 600) } : {}),
   };
 }
 
@@ -146,7 +150,7 @@ export function siteCardProps(site: PublicEstablishment, variant: CardVariant, r
     qr: qrForUrl(site.shareUrl),
     fonts: renderer === "image" ? IMAGE_FONTS : HTML_FONTS,
     ...(opts.links && renderer === "html" ? { links: true } : {}),
-    ...(site.logo ? { logoUrl: cloudinaryJpg(site.logo.url, 600) } : {}),
+    ...(site.logo ? { logoUrl: site.logo.url.startsWith("/") ? bundledPhoto(site.logo.url, renderer) : cloudinaryJpg(site.logo.url, 600) } : {}),
   };
 }
 

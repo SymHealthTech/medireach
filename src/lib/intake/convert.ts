@@ -3,7 +3,7 @@ import mongoose, { type Types } from "mongoose";
 import { LIMITS, PRACTITIONER_TYPES, SYSTEMS_OF_MEDICINE, GENDERS, TEMPLATE_KEYS, type IntakeKind, type TemplateKey } from "@/lib/constants";
 import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { getTheme, isThemeKey } from "@/themes/specialty";
-import { DEFAULT_HOSPITAL_CATEGORY } from "@/data/masters";
+import { DEFAULT_HOSPITAL_CATEGORY, INDIAN_CITIES, INDIAN_STATES } from "@/data/masters";
 import { escapeRegExp } from "@/lib/admin/list";
 import { ensureUrlKeys as ensureDoctorUrlKeys } from "@/lib/doctors/server";
 import { ensureUrlKeys as ensureSiteUrlKeys } from "@/lib/establishments/server";
@@ -35,7 +35,9 @@ import { siteDesignByValue } from "@/templates/site-designs";
 import { ensureMasterLists, findOrCreateMaster } from "@/lib/masters/server";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { parseTimingsText } from "@/lib/timings";
-import { slugify } from "@/lib/slug";
+import { masterSlugError, slugify, subdomainError } from "@/lib/slug";
+import { sharedUrlKeyTaken, type UrlKeyOwner } from "@/lib/url-keys";
+import { revalidateMasters } from "@/lib/public/revalidate";
 import { Area } from "@/models/Area";
 import { City } from "@/models/City";
 import { ClinicCategory } from "@/models/ClinicCategory";
@@ -156,7 +158,48 @@ export class ConvertError extends Error {}
 /** Create the draft and return where to edit it. */
 export async function createSiteFromIntake(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "email" | "data" | "photos" | "adminNotes">): Promise<{ kind: IntakeKind; id: Types.ObjectId; href: string }> {
   await ensureMasterLists();
-  return intake.kind === "doctor" ? createDoctor(intake) : createEstablishment(intake);
+  const made = await (intake.kind === "doctor" ? createDoctor(intake) : createEstablishment(intake));
+  // Cities, areas, degrees and councils the form added: public pages read the master lists from a cache.
+  try {
+    revalidateMasters();
+  } catch {
+    // Outside a request (scripts, tests): nothing is cached.
+  }
+  return made;
+}
+
+/**
+ * The website name asked for on the form ("drasha", "Dr Asha" or
+ * "drasha.medireach.co.in") as the site's subdomain, when it is valid and
+ * free; otherwise the usual name-based address is given on save.
+ */
+async function askedSubdomain(v: unknown, owner: UrlKeyOwner): Promise<string | undefined> {
+  const sub = slugify(str(v).replace(/^https?:\/\//i, "").replace(/\..*$/, "")).replace(/-/g, "");
+  if (!sub || subdomainError(sub) || (await sharedUrlKeyTaken("subdomain", sub, owner))) return undefined;
+  return sub;
+}
+
+/**
+ * The city the applicant picked or typed. A city that isn't in the master
+ * list yet is added with the state from the form, so a form from anywhere in
+ * India becomes a draft with its address. Null without a name or a known state.
+ */
+async function cityFor(rawName: string, rawState: string) {
+  const name = rawName.replace(/\s+/g, " ").trim().slice(0, 80);
+  const find = () => matchByName((f) => City.findOne(f).select({ _id: 1, state: 1 }).lean(), name);
+  const hit = await find();
+  if (hit || !name) return hit;
+  // The state from the form; older forms (no state asked) fall back to the larger cities' list.
+  const typed = rawState.trim().toLowerCase() || (Object.entries(INDIAN_CITIES).find(([c]) => c.toLowerCase() === name.toLowerCase())?.[1] ?? "").toLowerCase();
+  const state = INDIAN_STATES.find((s) => s.toLowerCase() === typed);
+  const slug = slugify(name);
+  if (!state || !slug || masterSlugError("city", slug)) return null;
+  try {
+    const c = await City.create({ name, slug, state });
+    return { _id: c._id, state: c.state };
+  } catch {
+    return find(); // added by another form at the same moment
+  }
 }
 
 /** The area the applicant typed, in a known city (added to the list if new). */
@@ -210,11 +253,11 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
     ...(isRepeatValue(d.visiting) ? (d.visiting as RepeatItem[]) : []).filter((c) => str(c.name)).map((c) => ({ c, type: "hospital_visiting" as const })),
   ];
   for (const { c, type } of places) {
-    const city = await matchByName((f) => City.findOne(f).select({ _id: 1, state: 1 }).lean(), str(c.city) || "Pune");
+    const city = await cityFor(str(c.city), str(c.state));
     const area = city ? ((await matchByName((f) => Area.findOne(f).select({ _id: 1 }).lean(), str(c.area), { cityId: city._id })) ?? (await areaIn(city._id, str(c.area)))) : null;
     const pincode = str(c.pincode);
     if (!city || !area || !str(c.name) || !str(c.address) || !/^\d{6}$/.test(pincode)) {
-      if (str(c.name)) skipped.push(`${type === "own_clinic" ? "clinic" : "visiting hospital"} "${str(c.name)}" (area, city or pincode not matched)`);
+      if (str(c.name)) skipped.push(`${type === "own_clinic" ? "clinic" : "visiting hospital"} "${str(c.name)}" (city, state, area or pincode missing)`);
       continue;
     }
     const fee = /^\d+$/.test(str(c.fee)) ? Number(str(c.fee)) : undefined;
@@ -318,6 +361,8 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
     ...(ownerFree ? { ownerEmail: intake.email } : {}),
   });
   doc.internalNotes = notesFor(intake, skipped, [...extraPhotos, ...allGallery.slice(photoRoom)]);
+  const askedDoctor = await askedSubdomain(d.websiteName, { kind: "doctor", id: doc._id });
+  if (askedDoctor) doc.subdomain = askedDoctor;
   await ensureDoctorUrlKeys(doc);
   await doc.save();
   return { kind: "doctor" as const, id: doc._id, href: `/admin/doctors/${doc._id}` };
@@ -410,7 +455,7 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     });
   const started = Number(str(d.yearStarted));
 
-  const city = await matchByName((f) => City.findOne(f).select({ _id: 1, state: 1 }).lean(), str(d.city) || "Pune");
+  const city = await cityFor(str(d.city), str(d.state));
   const area = city ? ((await matchByName((f) => Area.findOne(f).select({ _id: 1 }).lean(), str(d.area), { cityId: city._id })) ?? (await areaIn(city._id, str(d.area)))) : null;
   if (!city || !area) skipped.push("area / city");
 
@@ -517,6 +562,8 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     ownerEmail: intake.email,
   });
   doc.internalNotes = notesFor(intake, skipped);
+  const askedSite = await askedSubdomain(d.websiteName, { kind: "establishment", id: doc._id });
+  if (askedSite) doc.subdomain = askedSite;
   await ensureSiteUrlKeys(doc);
   await doc.save();
   // Linked portfolios list this site under "Practises at", as when linked in the editor.
