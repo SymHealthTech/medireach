@@ -68,6 +68,18 @@ async function open(url: string, width: number, height: number, mobile: boolean)
   const page = await browser.newPage();
   await page.setViewport({ width, height, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
   await page.goto(BASE + url, { waitUntil: "load", timeout: 300_000 });
+  // A dev server mid-recompile can serve the page without its CSS, which captures as
+  // giant unstyled images and icons. Reload once, then refuse to save it.
+  const styled = () =>
+    page.evaluate(() => {
+      const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+      return links.length > 0 && links.every((l) => l.sheet && l.sheet.cssRules.length > 0);
+    });
+  if (!(await styled())) {
+    await wait(3000);
+    await page.reload({ waitUntil: "load", timeout: 300_000 });
+    if (!(await styled())) throw new Error(`${url} loaded without its stylesheets; try again once the app has finished compiling.`);
+  }
   await page.addStyleTag({ content: CLEAN });
   await wait(1500);
   // Scroll through once so scroll-in animations and lazy images settle, then back to the top.
