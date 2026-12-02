@@ -14,7 +14,7 @@ import { UpdateRequest } from "@/models/UpdateRequest";
 import { ClinicCategory } from "@/models/ClinicCategory";
 import { Counter } from "@/models/Counter";
 import { Establishment } from "@/models/Establishment";
-import { SITE_TEMPLATE_TYPES, TEMPLATE_KEYS } from "@/lib/constants";
+import { SITE_TEMPLATE_TYPES, SLOT_KEYS } from "@/lib/constants";
 import { masterSlugError, slugify, type MasterSlugKind } from "@/lib/slug";
 import {
   PUNE_AREAS,
@@ -153,7 +153,7 @@ export async function seedMasterLists(): Promise<SeedCounts> {
   );
 
   const slots = SITE_TEMPLATE_TYPES.flatMap((type) =>
-    TEMPLATE_KEYS.map((key, i) => ({
+    SLOT_KEYS[type].map((key, i) => ({
       type,
       key,
       name: SEED_TEMPLATE_SLOTS[type][i]!,

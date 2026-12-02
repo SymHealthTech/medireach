@@ -16,7 +16,7 @@ async function main() {
   const changes = await syncTemplateSlots();
   if (!changes.length) console.log(`Design slots in "${env.mongoDbName()}" are already up to date.`);
   for (const c of changes) {
-    const parts = [c.renamed ? `renamed "${c.renamed.from}" → "${c.renamed.to}"` : "", c.madeReady ? "marked ready" : "", c.removed ? "removed (retired card slot)" : ""].filter(Boolean);
+    const parts = [c.added ? "added" : "", c.renamed ? `renamed "${c.renamed.from}" → "${c.renamed.to}"` : "", c.madeReady ? "marked ready" : "", c.removed ? "removed (retired card slot)" : ""].filter(Boolean);
     console.log(`${c.slot}: ${parts.join(", ")}`);
   }
 }

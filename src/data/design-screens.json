@@ -11,6 +11,9 @@
   "clinic/radiance": {
     "fullHeight": 5400
   },
+  "clinic/velvet": {
+    "fullHeight": 5400
+  },
   "dashboard/doctor": {
     "fullHeight": 1058
   },

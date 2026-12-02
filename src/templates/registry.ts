@@ -15,13 +15,14 @@ import ClinicT2 from "@/templates/clinic/t2";
 import ClinicT3 from "@/templates/clinic/t3";
 import ClinicT4 from "@/templates/clinic/t4";
 import ClinicT5 from "@/templates/clinic/t5";
+import ClinicT6 from "@/templates/clinic/t6";
 import HospitalClassic from "@/templates/hospital/classic";
 import HospitalT2 from "@/templates/hospital/t2";
 import HospitalT3 from "@/templates/hospital/t3";
 import HospitalT4 from "@/templates/hospital/t4";
 import HospitalT5 from "@/templates/hospital/t5";
 import type { CardTemplateProps, PortfolioTemplateProps, SiteTemplateProps } from "@/templates/types";
-import { DEFAULT_TEMPLATE_KEY, type TemplateKey } from "@/lib/constants";
+import { DEFAULT_TEMPLATE_KEY, type BaseTemplateKey, type TemplateKey } from "@/lib/constants";
 
 /**
  * Template registry: one component per design slot. To ship a new design,
@@ -32,15 +33,18 @@ import { DEFAULT_TEMPLATE_KEY, type TemplateKey } from "@/lib/constants";
  * Each doctor design comes with its own visiting card (`card[key]`, same
  * colours and style): there is no separate card choice. The card follows the
  * website design, so a design that isn't ready shows the Classic card too.
+ *
+ * Clinics have extra slots (t6…) for specialty clinic designs; doctors and
+ * hospitals have the 5 base slots.
  */
 export const registry: {
-  portfolio: Record<TemplateKey, ComponentType<PortfolioTemplateProps>>;
-  card: Record<TemplateKey, ComponentType<CardTemplateProps>>;
+  portfolio: Record<BaseTemplateKey, ComponentType<PortfolioTemplateProps>>;
+  card: Record<BaseTemplateKey, ComponentType<CardTemplateProps>>;
   clinic: Record<TemplateKey, ComponentType<SiteTemplateProps>>;
-  hospital: Record<TemplateKey, ComponentType<SiteTemplateProps>>;
+  hospital: Record<BaseTemplateKey, ComponentType<SiteTemplateProps>>;
 } = {
   portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5 },
-  clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5 },
+  clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6 },
   hospital: { classic: HospitalClassic, t2: HospitalT2, t3: HospitalT3, t4: HospitalT4, t5: HospitalT5 },
   card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5 },
 };
@@ -48,7 +52,7 @@ export const registry: {
 const docks = (m: { PHONE_DOCK: CardDocks["phone"]; PRINT_DOCK: CardDocks["print"] }): CardDocks => ({ phone: m.PHONE_DOCK, print: m.PRINT_DOCK });
 
 /** Where each card design draws its buttons on the phone and print cards (for the clickable PDFs). */
-export const cardDocks: Record<TemplateKey, CardDocks> = {
+export const cardDocks: Record<BaseTemplateKey, CardDocks> = {
   classic: docks(classicCard),
   t2: docks(t2Card),
   t3: docks(t3Card),
@@ -64,12 +68,12 @@ export interface ReadyTemplates {
 }
 
 /** The slot key that renders: `key` when it exists and is ready, else Classic. */
-function resolveKey(map: Record<TemplateKey, unknown>, key: string, ready: readonly string[] | undefined): TemplateKey {
-  const k = key as TemplateKey;
-  return map[k] && (k === DEFAULT_TEMPLATE_KEY || !ready || ready.includes(k)) ? k : DEFAULT_TEMPLATE_KEY;
+function resolveKey<K extends TemplateKey>(map: Record<K, unknown>, key: string, ready: readonly string[] | undefined): K {
+  const k = key as K;
+  return Object.hasOwn(map, k) && map[k] && (k === DEFAULT_TEMPLATE_KEY || !ready || ready.includes(k)) ? k : (DEFAULT_TEMPLATE_KEY as K);
 }
 
-function resolve<T>(map: Record<TemplateKey, T>, key: string, ready: readonly string[] | undefined): T {
+function resolve<K extends TemplateKey, T>(map: Record<K, T>, key: string, ready: readonly string[] | undefined): T {
   return map[resolveKey(map, key, ready)];
 }
 

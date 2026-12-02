@@ -131,8 +131,23 @@ export const INTAKE_EDITABLE_STATUSES: readonly IntakeStatus[] = ["draft", "subm
 export const SITE_TEMPLATE_TYPES = ["portfolio", "clinic", "hospital"] as const;
 export type SiteTemplateType = (typeof SITE_TEMPLATE_TYPES)[number];
 
-export const TEMPLATE_KEYS = ["classic", "t2", "t3", "t4", "t5"] as const;
+/** The 5 layout slots every type has (doctor portfolio, clinic site, hospital site). */
+export const BASE_TEMPLATE_KEYS = ["classic", "t2", "t3", "t4", "t5"] as const;
+export type BaseTemplateKey = (typeof BASE_TEMPLATE_KEYS)[number];
+/**
+ * Extra clinic slots for specialty clinic designs (skin, dental, eye…), one
+ * per design: add the next key here when a new specialty design is built.
+ */
+export const CLINIC_EXTRA_TEMPLATE_KEYS = ["t6"] as const;
+/** Every slot key of any type (stored as portfolioTemplateId / siteTemplateId). */
+export const TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, ...CLINIC_EXTRA_TEMPLATE_KEYS] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
+/** The slots each type has: clinics have the extra specialty slots too. */
+export const SLOT_KEYS: Record<SiteTemplateType, readonly TemplateKey[]> = {
+  portfolio: BASE_TEMPLATE_KEYS,
+  clinic: TEMPLATE_KEYS,
+  hospital: BASE_TEMPLATE_KEYS,
+};
 export const DEFAULT_TEMPLATE_KEY: TemplateKey = "classic";
 
 export const TEMPLATE_STATUSES = ["coming_soon", "in_design", "ready"] as const;

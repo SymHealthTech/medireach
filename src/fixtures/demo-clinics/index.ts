@@ -1,7 +1,7 @@
 import type { InquiryRow } from "@/components/account/InquiryList";
 import { DEFAULT_BANNED_PHRASES } from "@/config/banned-phrases";
 import { PUNE_AREAS, SEED_CLINIC_CATEGORIES, SEED_TEMPLATE_SLOTS } from "@/data/masters";
-import { TEMPLATE_KEYS } from "@/lib/constants";
+import { SLOT_KEYS } from "@/lib/constants";
 import { ALL_DAYS, emptyEstablishmentForm, type EstablishmentForm } from "@/lib/establishments/form";
 import type { EstablishmentEditorOptions } from "@/lib/establishments/options";
 import { mapEmbedUrl } from "@/lib/maps";
@@ -13,6 +13,7 @@ import { SANJEEVANI_CLINIC } from "./sanjeevani-clinic";
 import { SWASTHYA_CLINIC } from "./swasthya-clinic";
 import { GOYAL_CLINIC } from "./goyal-clinic";
 import { TVACHA_CLINIC } from "./tvacha-clinic";
+import { AABHA_CLINIC } from "./aabha-clinic";
 import { JEEVANDEEP_HOSPITAL } from "./jeevandeep-hospital";
 import { VATSALYA_HOSPITAL } from "./vatsalya-hospital";
 import { ASHWATH_HOSPITAL } from "./ashwath-hospital";
@@ -28,7 +29,7 @@ export type { DemoClinic } from "./types";
  * under public/demo/{key}/, list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
 
 /** "clinic" or "hospital". */
 export const demoKind = (c: DemoClinic): "clinic" | "hospital" => c.kind ?? "clinic";
@@ -223,7 +224,7 @@ export function demoSiteEditorOptions(): EstablishmentEditorOptions {
     categories: SEED_CLINIC_CATEGORIES.map((c) => ({ id: c.slug, name: c.name, slug: c.slug, kind: c.kind, defaultThemeKey: c.defaultThemeKey })),
     doctors: [],
     templates: (["clinic", "hospital"] as const).flatMap((type) =>
-      TEMPLATE_KEYS.map((key, i) => ({
+      SLOT_KEYS[type].map((key, i) => ({
         type,
         key,
         name: SEED_TEMPLATE_SLOTS[type][i]!,

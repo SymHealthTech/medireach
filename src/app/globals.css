@@ -440,6 +440,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cm-armed .cm-reveal { opacity: 1 !important; transform: none !important; }
+  .cm-armed .vv-mask > span, .cm-armed .vv-rule { transform: none !important; }
   .cm-slide[data-active="true"] img, .cm-float, .cm-ecg, .cm-ping, .cm-marquee, .cm-progress { animation: none !important; }
   .cm-parallax { background-attachment: scroll; }
 }
@@ -1143,8 +1144,78 @@
 /* Drop cap for the first paragraph of an article and of the About text. */
 .rd-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-size: 3.4em; line-height: .85; padding: .08em .12em 0 0; color: var(--color-rd-rose); font-weight: 600; }
 
+/* ---------------------------------------------------------------------------
+   Skin clinic design 2 — Velvet (templates/clinic/t6): ink black, champagne
+   and nude, a modern editorial look with sharp corners, light sans-serif
+   headings and fine lines. Reuses Bright Care's open badge, week table, form
+   and back-to-top, re-coloured by .vv-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-vv-ink: #17131a;
+  --color-vv-ink-2: #241e27;
+  --color-vv-gold: #c6a27a;
+  --color-vv-gold-2: #8a6a45;
+  --color-vv-nude: #e9d7c3;
+  --color-vv-porcelain: #f7f2ec;
+  --color-vv-linen: #efe6dc;
+  --color-vv-text: #241d24;
+  --color-vv-muted: #6c6168;
+  --color-vv-line: #e2d6ca;
+  --shadow-vv: 0 1px 2px rgb(23 19 26 / 0.05), 0 18px 40px -22px rgb(23 19 26 / 0.35);
+  --shadow-vv-lg: 0 2px 6px rgb(23 19 26 / 0.08), 0 40px 80px -34px rgb(23 19 26 / 0.6);
+}
+.vv-theme {
+  --color-bc-navy: #17131a;
+  --color-bc-navy-2: #241e27;
+  --color-bc-blue: #8a6a45;
+  --color-bc-blue-2: #6f5436;
+  --color-bc-sky: #efe6dc;
+  --color-bc-ice: #f7f2ec;
+  --color-bc-coral: #c6a27a;
+  --color-bc-coral-2: #8a6a45;
+  --color-bc-coral-soft: #efe6dc;
+  --color-bc-mint: #3f9f7f;
+  --color-bc-mint-soft: #e4f3ec;
+  --color-bc-sun: #c6a27a;
+  --color-bc-text: #241d24;
+  --color-bc-muted: #6c6168;
+  --color-bc-line: #e2d6ca;
+  --shadow-bc: 0 1px 2px rgb(23 19 26 / 0.05), 0 18px 40px -22px rgb(23 19 26 / 0.35);
+  --shadow-bc-lg: 0 2px 6px rgb(23 19 26 / 0.08), 0 40px 80px -34px rgb(23 19 26 / 0.6);
+}
+/* Hero panel: photos wipe in from the right and settle from a slow zoom. */
+.vv-slide { clip-path: inset(0 0 0 100%); transition: clip-path 1300ms cubic-bezier(.7,0,.2,1); }
+.vv-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.vv-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.vv-slide img { transform: scale(1.12); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.vv-slide[data-active="true"] img { transform: scale(1); }
+/* Rotating concern word in the hero. */
+.vv-word { display: inline-grid; vertical-align: bottom; overflow: hidden; }
+.vv-word > span { grid-area: 1 / 1; transform: translateY(105%); opacity: 0; transition: transform 700ms cubic-bezier(.7,0,.2,1), opacity 700ms; }
+.vv-word > span[data-on="true"] { transform: none; opacity: 1; }
+.vv-word > span[data-was="true"] { transform: translateY(-105%); opacity: 0; }
+/* Headings: each line rises out of a mask. */
+.cm-armed .vv-mask > span { display: inline-block; transform: translateY(105%); transition: transform 1000ms cubic-bezier(.2,.7,.2,1) var(--cm-delay, 0ms); }
+.cm-armed .vv-mask[data-shown] > span, .cm-armed [data-shown] .vv-mask > span { transform: none; }
+.vv-mask { display: block; overflow: hidden; padding-bottom: .08em; }
+/* A fine gold rule that draws itself. */
+.cm-armed .vv-rule { transform: scaleX(0); transform-origin: left; transition: transform 1100ms cubic-bezier(.2,.7,.2,1) 200ms; }
+.cm-armed [data-shown] .vv-rule, .cm-armed .vv-rule[data-shown] { transform: scaleX(1); }
+.vv-card img { transition: transform 1100ms cubic-bezier(.2,.7,.2,1); }
+.vv-card:hover img { transform: scale(1.06); }
+@keyframes vv-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.vv-in { animation: vv-in 450ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes vv-drawer { from { transform: translateX(100%); } to { transform: none; } }
+.vv-reader::backdrop { background: rgb(23 19 26 / 0.7); backdrop-filter: blur(4px); }
+.vv-reader[open] { animation: vv-drawer 480ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes vv-marquee { to { transform: translateX(-50%); } }
+.vv-marquee { animation: vv-marquee 60s linear infinite; }
+.vv-noscroll::-webkit-scrollbar { display: none; }
+.vv-noscroll { scrollbar-width: none; }
+.vv-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-style: italic; font-size: 3.6em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-vv-gold-2); }
+
 @media (prefers-reduced-motion: reduce) {
-  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open] { animation: none !important; }
+  .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

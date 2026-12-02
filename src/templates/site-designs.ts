@@ -1,4 +1,5 @@
 import { getTheme, type SpecialtyTheme, type ThemePalette } from "@/themes/specialty";
+import type { TemplateKey } from "@/lib/constants";
 
 /**
  * Clinic and hospital website designs with their own colours (not the
@@ -8,7 +9,7 @@ import { getTheme, type SpecialtyTheme, type ThemePalette } from "@/themes/speci
  * the order in the pickers and on the demo switcher (Design 1, 2, 3).
  */
 export interface SiteDesign {
-  key: "t2" | "t3" | "t4" | "t5";
+  key: Exclude<TemplateKey, "classic">;
   name: string;
   ready: boolean;
   /** Value stored as `websiteDesign` by the design pickers (Get started, Designs page, editors). */
@@ -72,6 +73,18 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     colours: "Rose gold and deep cocoa on soft ivory",
     swatches: ["#33212A", "#B76E79", "#F3DCD3"],
     palette: { primary: "#33212A", accent: "#E2A99B", soft: "#FCF6F3" },
+  },
+  {
+    key: "t6",
+    name: "Velvet",
+    ready: true,
+    value: "velvet",
+    types: ["skin"],
+    sample: "aabha-clinic",
+    audience: "Skin clinic",
+    colours: "Ink black and champagne with soft nude",
+    swatches: ["#17131A", "#C6A27A", "#E9D7C3"],
+    palette: { primary: "#17131A", accent: "#C6A27A", soft: "#F7F2EC" },
   },
 ];
 

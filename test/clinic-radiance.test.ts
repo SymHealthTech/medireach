@@ -28,10 +28,10 @@ describe("skin clinic design 1: Radiance (clinic slot t5)", () => {
     expect(SEED_TEMPLATE_SLOTS.clinic[4]).toBe("Radiance");
     const skin = DESIGN_GROUPS.clinic.find((g) => g.value === "skin")!;
     expect(skin.designs[0]).toMatchObject({ value: "radiance", ready: true, sampleHref: "/sample/clinic/tvacha-clinic" });
-    expect(skin.designs.slice(1).every((d) => !d.ready)).toBe(true);
+    expect(skin.designs.map((d) => [d.value, d.ready])).toEqual([["radiance", true], ["velvet", true], ["skin:3", false]]);
     // General clinics keep their three designs.
     expect(DESIGN_GROUPS.clinic.find((g) => g.value === "general-opd")!.designs.map((d) => d.value)).toEqual(["fresh-wellness", "bright-care", "emerald-care"]);
-    expect(designPeers("clinic", radiance)).toEqual([radiance]);
+    expect(designPeers("clinic", radiance).map((d) => d.value)).toEqual(["radiance", "velvet"]);
     expect(designNumber("clinic", radiance)).toBe(1);
     expect(designNumber("clinic", CLINIC_DESIGNS.find((d) => d.value === "emerald-care")!)).toBe(3);
     expect(intakeDataSchema("clinic").parse({ websiteDesign: "radiance" }).websiteDesign).toBe("radiance");

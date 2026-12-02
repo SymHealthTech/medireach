@@ -8,6 +8,8 @@ import type { SiteTemplateType, TemplateKey } from "@/lib/constants";
  *  - Renames a slot only while it still has its OLD default name, so a name
  *    typed in Dashboard → Design templates is never overwritten.
  *  - Marks built designs "ready"; never moves a slot back to coming soon.
+ *  - Adds a built design's slot when the database doesn't have it yet (the
+ *    extra clinic slots t6… came after the first seed).
  *  - Removes the retired visiting card slots (the card follows the website
  *    design, so there is nothing to choose for it).
  *
@@ -23,6 +25,7 @@ const BUILT: { type: SiteTemplateType; key: TemplateKey; name: string; oldNames:
   { type: "clinic", key: "t3", name: "Fresh Wellness", oldNames: ["Calm Minimal"] },
   { type: "clinic", key: "t4", name: "Emerald Care", oldNames: ["Heritage"] },
   { type: "clinic", key: "t5", name: "Radiance", oldNames: ["Multi-doctor Grid"] },
+  { type: "clinic", key: "t6", name: "Velvet", oldNames: [] },
   { type: "hospital", key: "t2", name: "Prime Care", oldNames: ["Hospital Design 2"] },
   { type: "hospital", key: "t3", name: "Grace Care", oldNames: ["Hospital Design 3"] },
   { type: "hospital", key: "t4", name: "Serene Care", oldNames: ["Hospital Design 4"] },
@@ -32,6 +35,7 @@ export interface SlotChange {
   slot: string;
   renamed?: { from: string; to: string };
   madeReady?: boolean;
+  added?: boolean;
   removed?: boolean;
 }
 
@@ -45,7 +49,14 @@ export async function syncTemplateSlots(): Promise<SlotChange[]> {
   }
   for (const b of BUILT) {
     const slot = await TemplateSlot.findOne({ type: b.type, key: b.key });
-    if (!slot) continue; // masters not seeded: seedMasters will insert it with the new name
+    if (!slot) {
+      // Masters not seeded at all: seedMasters inserts every slot. Seeded before this slot existed: add it.
+      if (await TemplateSlot.exists({ type: b.type, key: "classic" })) {
+        await TemplateSlot.create({ type: b.type, key: b.key, name: b.name, status: "ready", isDefault: false });
+        changes.push({ slot: `${b.type}/${b.key}`, added: true, madeReady: true });
+      }
+      continue;
+    }
     const change: SlotChange = { slot: `${b.type}/${b.key}` };
     if (b.oldNames.includes(slot.name)) {
       change.renamed = { from: slot.name, to: b.name };

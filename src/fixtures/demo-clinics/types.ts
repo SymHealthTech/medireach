@@ -1,4 +1,5 @@
 import type { InquiryStatus, InquiryTime } from "@/lib/inquiries";
+import type { TemplateKey } from "@/lib/constants";
 import type { ThemeKey } from "@/themes/specialty";
 
 /**
@@ -13,7 +14,7 @@ export interface DemoClinic {
   key: string;
   subdomain: string;
   /** Layout slot (the design). */
-  siteTemplateId: "t2" | "t3" | "t4" | "t5";
+  siteTemplateId: Exclude<TemplateKey, "classic">;
   themeKey: ThemeKey;
   name: string;
   category: { slug: string; name: string; plural: string };

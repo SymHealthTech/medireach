@@ -4,10 +4,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarCheck, ChevronDown, Clock, Pause, Play, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { slugify } from "@/lib/slug";
 import { SERVICE_ICONS } from "@/templates/clinic/service-icons";
 import type { ServiceItem } from "@/templates/clinic/t2/Interactive";
-import type { PublicImage } from "@/templates/types";
+import { articleId, minutes, paragraphs, type Article } from "@/templates/clinic/journal";
 
 /**
  * Radiance's interactive parts: the hero photo frame, treatments by concern
@@ -135,19 +134,10 @@ export function ConcernTabs({ groups }: { groups: { group: string; items: Servic
 
 // --------------------------------------------------------- Treatment journal
 
-export interface Article {
-  name: string;
-  description: string;
-  photo: PublicImage;
-}
+export type { Article };
 
 /** Cards past this many wait behind "Show all". */
 const SHOW_FIRST = 7;
-
-const paragraphs = (t: string) => t.split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean);
-const minutes = (t: string) => Math.max(1, Math.ceil(t.split(/\s+/).length / 160));
-/** In-page address of an article (#t-chemical-peels), so a treatment can be shared. */
-export const articleId = (a: Article, i: number) => `t-${slugify(a.name) || i + 1}`;
 
 /**
  * Treatments and procedures as a journal: the first one as a large feature,
