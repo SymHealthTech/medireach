@@ -1,4 +1,7 @@
 {
+  "clinic/aura": {
+    "fullHeight": 5400
+  },
   "clinic/bright-care": {
     "fullHeight": 5400
   },

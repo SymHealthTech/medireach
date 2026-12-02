@@ -1214,8 +1214,72 @@
 .vv-noscroll { scrollbar-width: none; }
 .vv-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-style: italic; font-size: 3.6em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-vv-gold-2); }
 
+/* ---------------------------------------------------------------------------
+   Skin clinic design 3 — Aura (templates/clinic/t7): warm terracotta, sand and
+   deep olive, bold friendly sans headings with a hand-drawn underline, pill
+   shapes and soft rounded cards. Reuses Bright Care's open badge, week
+   table, form and back-to-top, re-coloured by .au-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-au-olive: #2f3527;
+  --color-au-olive-2: #3e4634;
+  --color-au-clay: #b5573b;
+  --color-au-clay-2: #8f3f27;
+  --color-au-peach: #f6d9c7;
+  --color-au-sand: #f4eadf;
+  --color-au-cream: #fbf7f1;
+  --color-au-sage: #dce2d2;
+  --color-au-text: #2b2a24;
+  --color-au-muted: #6b675c;
+  --color-au-line: #e7dcce;
+  --shadow-au: 0 1px 2px rgb(47 53 39 / 0.05), 0 18px 40px -22px rgb(47 53 39 / 0.3);
+  --shadow-au-lg: 0 2px 6px rgb(47 53 39 / 0.06), 0 40px 80px -34px rgb(47 53 39 / 0.45);
+}
+.au-theme {
+  --color-bc-navy: #2f3527;
+  --color-bc-navy-2: #3e4634;
+  --color-bc-blue: #8f3f27;
+  --color-bc-blue-2: #7a3520;
+  --color-bc-sky: #f4eadf;
+  --color-bc-ice: #fbf7f1;
+  --color-bc-coral: #b5573b;
+  --color-bc-coral-2: #8f3f27;
+  --color-bc-coral-soft: #f6d9c7;
+  --color-bc-mint: #4f8a5b;
+  --color-bc-mint-soft: #e3eedf;
+  --color-bc-sun: #e9a27f;
+  --color-bc-text: #2b2a24;
+  --color-bc-muted: #6b675c;
+  --color-bc-line: #e7dcce;
+  --shadow-bc: 0 1px 2px rgb(47 53 39 / 0.05), 0 18px 40px -22px rgb(47 53 39 / 0.3);
+  --shadow-bc-lg: 0 2px 6px rgb(47 53 39 / 0.06), 0 40px 80px -34px rgb(47 53 39 / 0.45);
+}
+/* Hero photo reel: drifts slowly to the left, pauses on hover. */
+@keyframes au-reel { to { transform: translateX(-50%); } }
+.au-reel { animation: au-reel 70s linear infinite; }
+.au-reel-wrap:hover .au-reel, .au-reel-wrap:focus-within .au-reel { animation-play-state: paused; }
+/* Hand-drawn underline that draws itself. */
+.au-squiggle path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: au-draw 1600ms cubic-bezier(.2,.7,.2,1) 500ms forwards; }
+.cm-armed .cm-reveal .au-squiggle path { animation: none; transition: stroke-dashoffset 1600ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .au-squiggle path { stroke-dashoffset: 0; }
+@keyframes au-draw { to { stroke-dashoffset: 0; } }
+@keyframes au-turn { to { transform: rotate(360deg); } }
+.au-turn { animation: au-turn 40s linear infinite; }
+@keyframes au-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.au-bob { animation: au-bob 6s ease-in-out infinite; }
+.au-card img { transition: transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.au-card:hover img { transform: scale(1.05); }
+@keyframes au-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+.au-in { animation: au-in 450ms cubic-bezier(.2,.7,.2,1) both; }
+.au-reader::backdrop { background: rgb(47 53 39 / 0.6); backdrop-filter: blur(4px); }
+.au-reader[open] { animation: au-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+.au-noscroll::-webkit-scrollbar { display: none; }
+.au-noscroll { scrollbar-width: none; }
+.au-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-au-clay); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
-  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee { animation: none !important; }
+  .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
+  .au-squiggle path { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

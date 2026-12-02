@@ -206,12 +206,12 @@ describe("form definitions", () => {
     expect(DESIGN_GROUPS.hospital.map((g) => g.value)).toEqual(["multispecialty", "general", "maternity", "children", "orthopaedic", "surgical", "eye", "ent"]);
     for (const g of [...DESIGN_GROUPS.clinic, ...DESIGN_GROUPS.hospital]) expect(g.designs).toHaveLength(DESIGNS_PER_TYPE);
     // General and multispecialty clinics and every hospital type have their own designs; specialty clinics get
-    // theirs one by one (skin: Radiance, Velvet), the rest are "coming soon" (the old specialty sample designs are not offered any more).
+    // theirs one by one (skin: Radiance, Velvet, Aura), the rest are "coming soon" (the old specialty sample designs are not offered any more).
     for (const g of [...DESIGN_GROUPS.clinic.filter((x) => ["general-opd", "multispecialty"].includes(x.value)), ...DESIGN_GROUPS.hospital]) {
       expect(g.designs.every((d) => d.ready)).toBe(true);
     }
     const skin = DESIGN_GROUPS.clinic.find((g) => g.value === "skin")!;
-    expect(skin.designs.map((d) => [d.value, d.ready])).toEqual([["radiance", true], ["velvet", true], ["skin:3", false]]);
+    expect(skin.designs.map((d) => [d.value, d.ready])).toEqual([["radiance", true], ["velvet", true], ["aura", true]]);
     const dental = DESIGN_GROUPS.clinic.find((g) => g.value === "dental")!;
     expect(dental.designs.map((d) => [d.value, d.ready])).toEqual([["dental:1", false], ["dental:2", false], ["dental:3", false]]);
     // Every built design can be saved; "coming soon" slots can't.

@@ -86,6 +86,18 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#17131A", "#C6A27A", "#E9D7C3"],
     palette: { primary: "#17131A", accent: "#C6A27A", soft: "#F7F2EC" },
   },
+  {
+    key: "t7",
+    name: "Aura",
+    ready: true,
+    value: "aura",
+    types: ["skin"],
+    sample: "kanti-clinic",
+    audience: "Skin clinic",
+    colours: "Warm terracotta and sand with deep olive",
+    swatches: ["#2F3527", "#B5573B", "#F4EADF"],
+    palette: { primary: "#2F3527", accent: "#E9A27F", soft: "#FBF7F1" },
+  },
 ];
 
 /**
