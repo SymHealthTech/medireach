@@ -11,6 +11,10 @@
  *   so large camera files don't eat Cloudinary storage.
  * - Each URL is fetched afterwards; then the file names are written to
  *   src/fixtures/demo-photos.json, which the tests check fixtures against.
+ * - Then every photo is requested once at each width the site uses (WebP and
+ *   AVIF, plus the card/share-image crops), so Cloudinary has made them
+ *   before a visitor asks: a size's first request takes ~1 s, later ones
+ *   ~0.25 s. `--warm` does only this, without uploading.
  * - Refuses to run if CLOUDINARY_CLOUD_NAME (.env.local) isn't the cloud in
  *   that manifest, so demo photos never land in a different account.
  */
@@ -23,6 +27,14 @@ const ROOT = path.resolve("demo-photos");
 const MANIFEST = path.resolve("src/fixtures/demo-photos.json");
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 const MAX_SIDE = 2400;
+// Must match IMG_WIDTHS in src/lib/image-loader.ts (test/demo-photos.test.ts checks).
+const WIDTHS = [128, 384, 640, 960, 1280, 1920];
+// cloudinaryJpg sizes (lib/cards/photo.ts): visiting cards 600, share images 400 / 440.
+const CARD_SIZES = [400, 440, 600];
+// Photos that cards and share images use: logos and doctor portraits.
+const CARD_PHOTO = /^(logo|portrait|doctor)/;
+// What browsers send; f_auto picks AVIF or WebP from it, and each is made separately.
+const ACCEPTS = ["image/avif,image/webp,image/apng,image/*,*/*;q=0.8", "image/webp,image/*,*/*;q=0.8"];
 
 const manifest = JSON.parse(await readFile(MANIFEST, "utf8"));
 const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
@@ -37,12 +49,61 @@ if (CLOUDINARY_CLOUD_NAME !== manifest.cloud) {
 cloudinary.config({ cloud_name: CLOUDINARY_CLOUD_NAME, api_key: CLOUDINARY_API_KEY, api_secret: CLOUDINARY_API_SECRET, secure: true });
 
 const args = process.argv.slice(2);
+const warmOnly = args.includes("--warm");
+const named = args.filter((a) => !a.startsWith("--"));
 const keys = args.includes("--all")
-  ? (await readdir(ROOT, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name)
-  : args;
+  ? warmOnly
+    ? Object.keys(manifest.photos)
+    : (await readdir(ROOT, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name)
+  : named;
 if (keys.length === 0) {
-  console.error("Usage: npm run demo:photos -- <key> [<key> …]   (or --all). Photos go in demo-photos/<key>/.");
+  console.error("Usage: npm run demo:photos -- <key> [<key> …]   (or --all; add --warm to only pre-make sizes). Photos go in demo-photos/<key>/.");
   process.exit(1);
+}
+
+const BASE = `https://res.cloudinary.com/${manifest.cloud}/image/upload/`;
+const sizedUrls = (key, name) => {
+  const id = `${manifest.folder}/${key}/${name}`;
+  const urls = WIDTHS.flatMap((w) => ACCEPTS.map((accept) => [`${BASE}f_auto,q_auto,c_limit,w_${w}/${id}`, accept]));
+  if (CARD_PHOTO.test(name)) for (const s of CARD_SIZES) urls.push([`${BASE}f_jpg,q_85,c_fill,g_face,w_${s},h_${s}/${id}`, ACCEPTS[0]]);
+  return urls;
+};
+
+/** Request every size once (8 at a time) so Cloudinary has made it. */
+async function warm(key, names) {
+  const queue = names.flatMap((n) => sizedUrls(key, n));
+  let bad = 0;
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      const [url, accept] = job;
+      try {
+        const res = await fetch(url, { headers: { Accept: accept, "User-Agent": "Mozilla/5.0 (demo photo warm-up)" } });
+        await res.arrayBuffer();
+        if (!res.ok) throw new Error(String(res.status));
+      } catch (e) {
+        bad++;
+        console.error(`  warm ${url}: ${e?.message ?? e}`);
+      }
+    }
+  };
+  const total = queue.length;
+  await Promise.all(Array.from({ length: 8 }, worker));
+  console.log(`${key}: ${total - bad} of ${total} sizes ready`);
+  return bad === 0;
+}
+
+if (warmOnly) {
+  let ok = true;
+  for (const key of keys) {
+    const names = manifest.photos[key];
+    if (!names) {
+      console.error(`${key}: not uploaded yet (not in src/fixtures/demo-photos.json)`);
+      ok = false;
+      continue;
+    }
+    ok = (await warm(key, names)) && ok;
+  }
+  process.exit(ok ? 0 : 1);
 }
 
 const fileBody = async (file) => {
@@ -104,6 +165,7 @@ for (const key of keys) {
   if (ok.length === names.length) {
     manifest.photos[key] = ok;
     console.log(`${key}: ${ok.length} photos uploaded`);
+    if (!(await warm(key, ok))) failed = true;
   } else {
     console.error(`${key}: ${names.length - ok.length} of ${names.length} failed; manifest not updated for ${key}.`);
   }
