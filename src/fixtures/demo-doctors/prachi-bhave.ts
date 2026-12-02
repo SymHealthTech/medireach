@@ -1,3 +1,4 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoDoctor } from "./types";
 
 /**
@@ -7,7 +8,7 @@ import type { DemoDoctor } from "./types";
  * the logo on the stock doctor's coat is blurred.
  */
 
-const IMG = "/demo/prachi-bhave";
+const IMG = demoPhotos("prachi-bhave");
 const monToSat = (slots: { open: string; close: string }[]) => [1, 2, 3, 4, 5, 6].map((day) => ({ day, slots }));
 
 export const PRACHI_BHAVE: DemoDoctor = {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync } from "node:fs";
+import { isUploadedDemoPhoto } from "@/lib/demo-photos";
 import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { SEED_TEMPLATE_SLOTS } from "@/data/masters";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoBase, demoClinicForm, demoClinicUid, demoSiteEditorOptions } from "@/fixtures/demo-clinics";
@@ -83,7 +84,7 @@ describe("skin clinic design 2: Velvet (clinic slot t6)", () => {
     // Journal: every article with its photo, an address of its own and its whole text in the page.
     for (const p of site.procedures) {
       expect(html).toContain(p.name);
-      expect(html).toContain(p.photo.url);
+      expect(html).toContain(p.photo.url.split("/image/upload/").pop()!); // the loader adds resize settings before the path
       expect(html).toContain(p.description.split("\n")[0]!.slice(0, 60));
     }
     expect(html).toContain('id="t-skin-analysis"');
@@ -137,7 +138,7 @@ describe("demo skin clinic (fixtures/demo-clinics/aabha-clinic)", () => {
       ...c.gallery.map((g) => g.url),
       ...["hero-1", "hero-2", "hero-3", "band", "about"].map((f) => `/templates/velvet/${f}.jpg`),
     ];
-    for (const f of files) expect(existsSync(`public${f}`), f).toBe(true);
+    for (const f of files) expect(isUploadedDemoPhoto(f) || existsSync(`public${f}`), f).toBe(true);
     const texts = [
       c.name,
       c.tagline,

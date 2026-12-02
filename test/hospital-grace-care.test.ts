@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync } from "node:fs";
+import { isUploadedDemoPhoto } from "@/lib/demo-photos";
 import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { SEED_TEMPLATE_SLOTS } from "@/data/masters";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoBase, demoClinicForm, demoClinicUid, demoSiteEditorOptions } from "@/fixtures/demo-clinics";
@@ -111,7 +112,7 @@ describe("demo hospital 2 (fixtures/demo-clinics/vatsalya-hospital)", () => {
       "/templates/grace-care/hero-3.jpg",
       "/templates/grace-care/about.jpg",
     ];
-    for (const f of files) expect(existsSync(`public${f}`), f).toBe(true);
+    for (const f of files) expect(isUploadedDemoPhoto(f) || existsSync(`public${f}`), f).toBe(true);
     const texts = [
       h.name,
       h.tagline,

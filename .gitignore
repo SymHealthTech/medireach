@@ -39,3 +39,9 @@ next-env.d.ts
 
 # resized copies of public/ photos, made by `npm run images` before every build
 /public/_img/
+
+# demo photos live on Cloudinary (npm run demo:photos); only their CREDITS.md is committed
+/demo-photos/**/*.jpg
+/demo-photos/**/*.jpeg
+/demo-photos/**/*.png
+/demo-photos/**/*.webp

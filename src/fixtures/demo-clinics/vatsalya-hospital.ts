@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/vatsalya-hospital";
+const P = demoPhotos("vatsalya-hospital");
 
 /**
  * FICTIONAL demo hospital for the Grace Care hospital design: a mother and
  * child hospital. Every name, number, registration and address is made up;
  * phone numbers are +91 20000 0xxxx, which no real number can be. Photos:
- * Pexels and Unsplash (public/demo/vatsalya-hospital/CREDITS.md).
+ * Pexels and Unsplash (demo-photos/vatsalya-hospital/CREDITS.md).
  */
 export const VATSALYA_HOSPITAL: DemoClinic = {
   kind: "hospital",

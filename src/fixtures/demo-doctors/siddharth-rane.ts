@@ -1,3 +1,4 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoDoctor } from "./types";
 
 /**
@@ -7,7 +8,7 @@ import type { DemoDoctor } from "./types";
  * Pexels stock (public/templates/specialty/CREDITS.md).
  */
 
-const IMG = "/demo/siddharth-rane";
+const IMG = demoPhotos("siddharth-rane");
 const monToSat = (slots: { open: string; close: string }[]) => [1, 2, 3, 4, 5, 6].map((day) => ({ day, slots }));
 
 export const SIDDHARTH_RANE: DemoDoctor = {

@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/kanti-clinic";
+const P = demoPhotos("kanti-clinic");
 
 /**
  * FICTIONAL demo skin clinic for the Aura design (skin clinics, Design 3).
  * Every name, number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx, which no real number can be. Photos: Pexels and Unsplash
- * (public/demo/kanti-clinic/CREDITS.md).
+ * (demo-photos/kanti-clinic/CREDITS.md).
  *
  * The treatment notes are written the way a dermatologist would write them
  * in the dashboard (photo, name and a few paragraphs). NMC: no promises of

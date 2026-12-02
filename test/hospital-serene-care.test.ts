@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync } from "node:fs";
+import { isUploadedDemoPhoto } from "@/lib/demo-photos";
 import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { SEED_TEMPLATE_SLOTS } from "@/data/masters";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoBase, demoClinicForm, demoClinicUid, demoSiteEditorOptions } from "@/fixtures/demo-clinics";
@@ -58,7 +59,7 @@ describe("hospital design 3: Serene Care (hospital slot t4)", () => {
     // Treatments reader: every title, with its photo.
     for (const p of site.procedures) {
       expect(html).toContain(p.name);
-      expect(html).toContain(p.photo.url);
+      expect(html).toContain(p.photo.url.split("/image/upload/").pop()!); // the loader adds resize settings before the path
     }
     expect(html).toContain("Visiting hours");
     expect(html).toContain("Cashless treatment available");
@@ -116,7 +117,7 @@ describe("demo hospital 3 (fixtures/demo-clinics/ashwath-hospital)", () => {
       "/templates/serene-care/hero-3.jpg",
       "/templates/serene-care/about.jpg",
     ];
-    for (const f of files) expect(existsSync(`public${f}`), f).toBe(true);
+    for (const f of files) expect(isUploadedDemoPhoto(f) || existsSync(`public${f}`), f).toBe(true);
     const texts = [
       h.name,
       h.tagline,

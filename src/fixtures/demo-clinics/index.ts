@@ -26,8 +26,9 @@ export type { DemoClinic } from "./types";
  * FICTIONAL demo clinics, one per clinic design (CLINIC_DESIGNS[].sample).
  * Shown at /sample/clinic/{key} with no database, with a demo login
  * (/sample/clinic/{key}/login) and dashboard (/sample/clinic/{key}/admin).
- * To add one: copy sanjeevani-clinic.ts, change every detail, add photos
- * under public/demo/{key}/, list it here, and reserve its subdomain in
+ * To add one: copy sanjeevani-clinic.ts, change every detail, put photos
+ * and a CREDITS.md in demo-photos/{key}/ and run `npm run demo:photos -- {key}`
+ * (uploads them to Cloudinary; see lib/demo-photos.ts), list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
 export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, KANTI_CLINIC, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];

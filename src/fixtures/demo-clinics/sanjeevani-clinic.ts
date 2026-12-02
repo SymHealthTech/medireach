@@ -1,13 +1,14 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/sanjeevani-clinic";
+const P = demoPhotos("sanjeevani-clinic");
 const week = (days: number[], slots: { open: string; close: string }[]) => days.map((day) => ({ day, slots }));
 
 /**
  * FICTIONAL demo clinic for clinic design 1 (Bright Care). Every name,
  * number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx: a Pune landline format whose local number starts with 0,
- * which no real number does, so Call and WhatsApp never reach anyone. Photos: Pexels (public/demo/sanjeevani-clinic/CREDITS.md).
+ * which no real number does, so Call and WhatsApp never reach anyone. Photos: Pexels (demo-photos/sanjeevani-clinic/CREDITS.md).
  */
 export const SANJEEVANI_CLINIC: DemoClinic = {
   key: "sanjeevani-clinic",

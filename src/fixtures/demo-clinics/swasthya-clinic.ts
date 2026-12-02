@@ -1,6 +1,7 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/swasthya-clinic";
+const P = demoPhotos("swasthya-clinic");
 const week = (days: number[], slots: { open: string; close: string }[]) => days.map((day) => ({ day, slots }));
 
 /**
@@ -8,7 +9,7 @@ const week = (days: number[], slots: { open: string; close: string }[]) => days.
  * number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx: a Pune landline format whose local number starts with 0,
  * which no real number does, so Call and WhatsApp never reach anyone. One doctor has no photo, to show how the design
- * draws doctors without one. Photos: Pexels (public/demo/swasthya-clinic/CREDITS.md).
+ * draws doctors without one. Photos: Pexels (demo-photos/swasthya-clinic/CREDITS.md).
  */
 export const SWASTHYA_CLINIC: DemoClinic = {
   key: "swasthya-clinic",

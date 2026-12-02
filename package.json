@@ -7,6 +7,7 @@
     "build": "next build",
     "prebuild": "node scripts/resize-images.mjs",
     "images": "node scripts/resize-images.mjs",
+    "demo:photos": "node --env-file-if-exists=.env.local scripts/upload-demo-photos.mjs",
     "screens": "node --import tsx scripts/capture-screens.mts",
     "start": "next start",
     "lint": "eslint src scripts test",

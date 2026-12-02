@@ -14,8 +14,9 @@ import { doctorShortSlugBase, doctorSlug } from "@/lib/slug";
  * appointment requests can be shown. Requires seeded
  * master lists. Matched on subdomain, so re-running updates in place.
  *
- * Their photos are bundled files under public/demo/ (not Cloudinary); the
- * `demo/…` publicId marks them so nothing tries to delete them.
+ * Their photos are the shared demo photos on Cloudinary (lib/demo-photos.ts);
+ * the `demo/…` publicId (not their real Cloudinary id) marks them so nothing
+ * tries to delete them.
  */
 
 export interface SeedDemoOptions {
@@ -25,7 +26,7 @@ export interface SeedDemoOptions {
   resetInquiries?: boolean;
 }
 
-const demoImage = (url: string, alt?: string) => ({ publicId: `demo${url.replace(/^\/demo/, "").replace(/\.[a-z]+$/, "")}`, url, ...(alt ? { alt } : {}) });
+const demoImage = (url: string, alt?: string) => ({ publicId: `demo/${url.split("/").slice(-2).join("/").replace(/\.[a-z]+$/, "")}`, url, ...(alt ? { alt } : {}) });
 
 async function idOf<T extends { _id: unknown }>(doc: Promise<T | null>, what: string): Promise<T["_id"]> {
   const found = await doc;

@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/jeevandeep-hospital";
+const P = demoPhotos("jeevandeep-hospital");
 
 /**
  * FICTIONAL demo hospital for the Prime Care hospital design. Every name,
  * number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx, which no real number can be. Photos: Pexels and Unsplash
- * (public/demo/jeevandeep-hospital/CREDITS.md).
+ * (demo-photos/jeevandeep-hospital/CREDITS.md).
  */
 export const JEEVANDEEP_HOSPITAL: DemoClinic = {
   kind: "hospital",

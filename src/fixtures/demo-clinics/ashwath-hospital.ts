@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/ashwath-hospital";
+const P = demoPhotos("ashwath-hospital");
 
 /**
  * FICTIONAL demo hospital for the Serene Care hospital design: a bone and
  * joint (orthopaedic) hospital. Every name, number, registration and address
  * is made up; phone numbers are +91 20000 0xxxx, which no real number can be.
- * Photos: Pexels and Unsplash (public/demo/ashwath-hospital/CREDITS.md).
+ * Photos: Pexels and Unsplash (demo-photos/ashwath-hospital/CREDITS.md).
  */
 export const ASHWATH_HOSPITAL: DemoClinic = {
   kind: "hospital",

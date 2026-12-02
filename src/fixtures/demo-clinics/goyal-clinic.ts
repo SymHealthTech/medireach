@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/goyal-clinic";
+const P = demoPhotos("goyal-clinic");
 
 /**
  * FICTIONAL demo clinic for the Emerald Care clinic design. Every name,
  * number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx, which no real number can be. Photos: Pexels and Unsplash
- * (public/demo/goyal-clinic/CREDITS.md).
+ * (demo-photos/goyal-clinic/CREDITS.md).
  */
 export const GOYAL_CLINIC: DemoClinic = {
   key: "goyal-clinic",

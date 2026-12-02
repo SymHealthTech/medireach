@@ -1,12 +1,13 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/tvacha-clinic";
+const P = demoPhotos("tvacha-clinic");
 
 /**
  * FICTIONAL demo skin clinic for the Radiance design (skin clinics, Design 1).
  * Every name, number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx, which no real number can be. Photos: Pexels
- * (public/demo/tvacha-clinic/CREDITS.md).
+ * (demo-photos/tvacha-clinic/CREDITS.md).
  *
  * The treatments are written the way a dermatologist would write them in
  * the dashboard (photo, name and a few paragraphs): what it is, who it is

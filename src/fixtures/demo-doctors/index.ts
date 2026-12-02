@@ -15,8 +15,9 @@ export type { DemoDoctor } from "./types";
 
 /**
  * FICTIONAL demo doctors (the "dummy" folder). To add one: copy
- * arnav-deshpande.ts, change every detail, add its photos under
- * public/demo/{key}/, list it below, and reserve its subdomain in
+ * arnav-deshpande.ts, change every detail, put its photos in
+ * demo-photos/{key}/ and run `npm run demo:photos -- {key}` (uploads them to
+ * Cloudinary; see lib/demo-photos.ts), list it below, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS). It then shows
  * at /sample/{key} (no database needed), and `npm run seed:demo` copies it
  * into a database for the doctor login demo.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync } from "node:fs";
+import { isUploadedDemoPhoto } from "@/lib/demo-photos";
 import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { SEED_TEMPLATE_SLOTS } from "@/data/masters";
 import { DEMO_CLINICS, DEMO_HOSPITAL_LOGIN, DEMO_PUBLIC_CLINICS, demoBase, demoClinicForm, demoClinicUid, demoLogin, demoSiteEditorOptions } from "@/fixtures/demo-clinics";
@@ -51,7 +52,7 @@ describe("hospital design 1: Prime Care (hospital slot t2)", () => {
     for (const d of site.departments) expect(html).toContain(d.name);
     for (const p of site.procedures) {
       expect(html).toContain(p.name);
-      expect(html).toContain(p.photo.url);
+      expect(html).toContain(p.photo.url.split("/image/upload/").pop()!); // the loader adds resize settings before the path
     }
     for (const d of site.doctors) expect(html).toContain(d.name);
     expect(html).toContain("Visiting hours");
@@ -141,7 +142,7 @@ describe("demo hospital (fixtures/demo-clinics/jeevandeep-hospital)", () => {
       "/templates/prime-care/hero-3.jpg",
       "/templates/prime-care/about.jpg",
     ];
-    for (const f of files) expect(existsSync(`public${f}`), f).toBe(true);
+    for (const f of files) expect(isUploadedDemoPhoto(f) || existsSync(`public${f}`), f).toBe(true);
     // Every department lists doctors who are on the site.
     for (const dep of site.departments) {
       expect(dep.doctors.length, dep.name).toBeGreaterThan(0);

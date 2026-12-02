@@ -1,13 +1,14 @@
+import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoClinic } from "./types";
 
-const P = "/demo/aabha-clinic";
+const P = demoPhotos("aabha-clinic");
 
 /**
  * FICTIONAL demo skin clinic for the Velvet design (skin clinics, Design 2):
  * a single-doctor clinic, so the design shows its one-doctor layout. Every
  * name, number, registration and address is made up; phone numbers are
  * +91 20000 0xxxx, which no real number can be. Photos: Pexels
- * (public/demo/aabha-clinic/CREDITS.md).
+ * (demo-photos/aabha-clinic/CREDITS.md).
  *
  * The treatments are written the way a dermatologist would write them in
  * the dashboard (photo, name and a few paragraphs). NMC: no promises of
