@@ -1,3 +1,4 @@
+import { ORDER } from "@/content/marketing";
 import { absUrl } from "@/lib/site";
 
 /**
@@ -76,19 +77,42 @@ export function intakeCodeEmail({ code, purpose = "open" }: { code: string; purp
   return { subject, html, text };
 }
 
-/** Sent for review: what happens next. */
+/**
+ * Sent for review: the form is submitted, we get back within 24 to 48 hours,
+ * and what happens next (preview with payment details, approve on WhatsApp
+ * and pay, then we publish). Steps from ORDER.submitted, as on the thank-you screen.
+ */
 export function intakeSubmittedEmail({ name, email, ref, kindLabel }: { name: string; email: string; ref: string; kindLabel: string }): IntakeEmail {
-  const subject = `We've received your details (${ref})`;
+  const S = ORDER.submitted;
+  const subject = `Your MediReach form is submitted (${ref})`;
   const hello = name ? `Hello ${name},` : "Hello,";
   const url = continueUrl(email);
+  const steps = `<ol style="margin:0 0 14px 0;padding-left:22px;">${S.next.map((s) => `<li style="margin:0 0 8px 0;">${esc(s)}</li>`).join("")}</ol>`;
   const html = shell(
     subject,
     p(esc(hello)) +
-      p(`Thank you. We've received your <strong>${esc(kindLabel.toLowerCase())}</strong> form (ref <strong>${esc(ref)}</strong>). Our team will check it, add anything that's missing and design your website. We'll contact you before it goes live.`) +
-      p(`Need to change something? Log in again with <strong>${esc(email)}</strong> and update the form.`),
+      p(`Thank you. Your <strong>${esc(kindLabel.toLowerCase())}</strong> form (ref <strong>${esc(ref)}</strong>) is submitted successfully. <strong>${esc(S.review)}</strong>`) +
+      `<p style="margin:0 0 8px 0;font-weight:bold;color:${INK};">What happens next</p>` +
+      steps +
+      p("There is nothing to pay until you have seen and approved your preview.") +
+      p(`Need to change something? Log in again with <strong>${esc(email)}</strong> and update the form. Please mention your form reference <strong>${esc(ref)}</strong> when you contact us.`),
     { label: "View or change my form", url },
   );
-  const text = [hello, "", `We've received your ${kindLabel.toLowerCase()} form (ref ${ref}). Our team will check it and design your website. We'll contact you before it goes live.`, "", `To change something, log in with ${email}:`, url, "", "MediReach · Sym HealthTech"].join("\n");
+  const text = [
+    hello,
+    "",
+    `Thank you. Your ${kindLabel.toLowerCase()} form (ref ${ref}) is submitted successfully. ${S.review}`,
+    "",
+    "What happens next",
+    ...S.next.map((s, i) => `${i + 1}. ${s}`),
+    "",
+    "There is nothing to pay until you have seen and approved your preview.",
+    "",
+    `To change something, log in with ${email}:`,
+    url,
+    "",
+    "MediReach · Sym HealthTech",
+  ].join("\n");
   return { subject, html, text };
 }
 

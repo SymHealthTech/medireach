@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, CheckCircle2, Home, Info, Loader2, Lock, Pencil, Send } from "lucide-react";
 import { WhatsAppIcon } from "@/components/marketing/WhatsAppLink";
+import { ORDER } from "@/content/marketing";
 import { saveIntakeAction, signIntakeUploadAction, type VerifyIntakeResult } from "@/app/(marketing)/get-started/actions";
 import { saveIntakeAdminAction } from "@/app/admin/(dash)/intakes/actions";
 import { signUploadAction } from "@/app/admin/(dash)/upload-actions";
@@ -297,16 +298,13 @@ export function IntakeForm({
             <CheckCircle2 className="size-9 text-leaf" strokeWidth={1.75} aria-hidden />
           </span>
           <h1 className="mt-5 font-display text-3xl font-semibold tracking-[-0.015em] text-ink">Thank you{name ? `, ${name}` : ""}</h1>
-          <p className="mt-2 text-body/85">Your details are with our team.</p>
+          <p className="mt-2 font-semibold text-ink">{ORDER.submitted.title}.</p>
+          <p className="mt-1 text-body/85">{ORDER.submitted.review}</p>
           <p className="mx-auto mt-4 inline-block rounded-xl bg-paper px-4 py-2 text-sm text-body">
             Form reference <strong className="whitespace-nowrap font-display text-base text-ink">{ref}</strong>
           </p>
           <ol className="mx-auto mt-6 max-w-sm space-y-3 text-left text-sm text-body">
-            {[
-              "We check your details and call you if anything is missing.",
-              "We write and design your website and visiting card.",
-              "You see it and approve it before it goes live.",
-            ].map((t, i) => (
+            {ORDER.submitted.next.map((t, i) => (
               <li key={t} className="flex gap-3">
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-lagoon/10 text-xs font-bold text-lagoon">{i + 1}</span>
                 <span>{t}</span>
@@ -339,7 +337,7 @@ export function IntakeForm({
             </Link>
           </div>
           <p className="mt-5 text-xs text-body/70">
-            We emailed these details to <span className="break-all">{email}</span>. To change anything later, use Get started → Continue with your email.
+            We emailed a confirmation to <span className="break-all">{email}</span>. To change anything later, use Get started → Continue with your email.
           </p>
         </div>
       </div>

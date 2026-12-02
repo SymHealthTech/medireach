@@ -120,6 +120,7 @@ describe("sessions and roles", () => {
       "Field visits",
       "Website forms",
       "Leads",
+      "Appointment requests",
       "Master lists",
       "SEO",
       "Settings",

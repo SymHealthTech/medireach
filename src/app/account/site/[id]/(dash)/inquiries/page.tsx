@@ -46,6 +46,10 @@ export default async function SiteInquiriesPage({ params, searchParams }: { para
       </div>
       <InquiryStatusTabs base={`/account/site/${id}/inquiries`} active={filter} count={count} />
       <InquiryList key={filter ?? "all"} initial={initial} />
+      <p className="text-xs text-muted-foreground">
+        Patients&apos; details are private to you. Please use them only to reply to their request. Requests are deleted automatically 12 months
+        after they are sent.
+      </p>
     </main>
   );
 }

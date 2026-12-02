@@ -30,6 +30,19 @@ const settingsSchema = z.object({
   renewalGraceDays: z.number().int().min(0).max(365),
   contactPhone: digits,
   whatsappNumber: digits,
+  upiId: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(60)
+    .refine((s) => s === "" || /^[a-z0-9._-]{2,}@[a-z][a-z0-9.-]{1,}$/.test(s), "Enter a UPI ID like name@okhdfcbank.")
+    .transform((s) => s || undefined),
+  upiName: z
+    .string()
+    .trim()
+    .max(60)
+    .transform((s) => s || undefined),
+  paymentPhone: digits,
   gstMode: z.enum(GST_MODES),
   whatsappShareTemplate: z
     .string()
@@ -46,12 +59,29 @@ export const saveSettingsAction = adminAction(
     // Dotted price paths: replacing the whole `prices` object would wipe keys this form doesn't send.
     const { prices, ...rest } = input;
     const priceSet = Object.fromEntries(Object.entries(prices).map(([k, v]) => [`prices.${k}`, v]));
-    await Setting.updateOne({ key: SETTINGS_KEY }, { $set: { ...rest, ...priceSet }, $setOnInsert: { key: SETTINGS_KEY } }, { upsert: true });
+    // Cleared optional fields are removed, not left at their old value.
+    const set = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined));
+    const unset = Object.fromEntries(Object.entries(rest).filter(([, v]) => v === undefined).map(([k]) => [k, 1]));
+    await Setting.updateOne(
+      { key: SETTINGS_KEY },
+      { $set: { ...set, ...priceSet }, ...(Object.keys(unset).length ? { $unset: unset } : {}), $setOnInsert: { key: SETTINGS_KEY } },
+      { upsert: true },
+    );
     revalidateTag(CACHE_TAGS.settings); // marketing pages show prices and contact numbers
     await audit(auditCtx(admin), "settings.update", {
       entity: "Setting",
       diff: shallowDiff(
-        { prices: before.prices, renewalGraceDays: before.renewalGraceDays, contactPhone: before.contactPhone, whatsappNumber: before.whatsappNumber, gstMode: before.gstMode, whatsappShareTemplate: before.whatsappShareTemplate },
+        {
+          prices: before.prices,
+          renewalGraceDays: before.renewalGraceDays,
+          contactPhone: before.contactPhone,
+          whatsappNumber: before.whatsappNumber,
+          upiId: before.upiId,
+          upiName: before.upiName,
+          paymentPhone: before.paymentPhone,
+          gstMode: before.gstMode,
+          whatsappShareTemplate: before.whatsappShareTemplate,
+        },
         input,
       ),
     });

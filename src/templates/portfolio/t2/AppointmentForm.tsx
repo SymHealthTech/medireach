@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { CalendarDays, CheckCircle2, Loader2, Send } from "lucide-react";
 import { sendInquiryAction } from "@/app/inquiry-actions";
 import { cn } from "@/lib/cn";
-import { INQUIRY_TIME_LABEL, INQUIRY_TIMES, type InquiryFormState } from "@/lib/inquiries";
+import { INQUIRY_NOTE_MAX, INQUIRY_TIME_LABEL, INQUIRY_TIMES, PRIVACY_URL, type InquiryFormState } from "@/lib/inquiries";
 
 const field =
   "block w-full rounded-xl border border-cm-line bg-white px-4 py-3 text-[15px] text-cm-text shadow-[inset_0_1px_2px_rgb(11_37_69/0.04)] outline-none transition placeholder:text-cm-muted/60 focus:border-cm-teal focus:ring-4 focus:ring-cm-teal/15 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/10";
@@ -147,15 +147,15 @@ export function AppointmentForm({
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="cm-message" className={label}>
-          How can we help?
+          Note for the clinic (optional)
         </label>
         <textarea
           id="cm-message"
           name="message"
-          rows={4}
-          maxLength={1000}
+          rows={3}
+          maxLength={INQUIRY_NOTE_MAX}
           defaultValue={v.message}
-          placeholder="A few words about the reason for your visit (optional)"
+          placeholder="e.g. first visit, or a question about timings. Please don't share medical reports or details here."
           className={cn(field, "resize-y")}
           {...invalid("message")}
         />
@@ -164,7 +164,14 @@ export function AppointmentForm({
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3 text-sm text-cm-muted">
           <input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0 accent-[var(--color-cm-teal)]" {...invalid("consent")} />
-          <span>I agree that the clinic may call or message me about this request. My details are shared only with {doctorName}&apos;s clinic.</span>
+          <span>
+            I agree that the clinic may call or message me about this request. My details are shared only with {doctorName}&apos;s clinic, and are
+            stored by MediReach, which hosts this website (
+            <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">
+              privacy policy
+            </a>
+            ).
+          </span>
         </label>
         <Err k="consent" />
       </div>

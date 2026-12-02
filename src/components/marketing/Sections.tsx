@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { ArrowRight, Building2, Check, Hospital, Plus, Stethoscope } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FAQ, PRICING, WHATSAPP_TEXT } from "@/content/marketing";
 import { rupees, whatsappHref, type PublicSiteData } from "@/lib/public/site-data";
 import { cn } from "@/lib/cn";
-import { WhatsAppLink } from "./WhatsAppLink";
+import { WhatsAppIcon, WhatsAppLink } from "./WhatsAppLink";
 
 /** Shared marketing building blocks (homepage + /pricing). */
 
@@ -103,9 +104,8 @@ export function PricingCards({ site }: { site: PublicSiteData }) {
                 ))}
               </ul>
 
-              <WhatsAppLink
-                href={href}
-                placement={`pricing_${plan.key}`}
+              <Link
+                href={`/get-started/${plan.key}`}
                 className={cn(
                   "group mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 font-semibold transition-colors active:scale-[.98]",
                   featured
@@ -115,7 +115,7 @@ export function PricingCards({ site }: { site: PublicSiteData }) {
               >
                 {PRICING.cta}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-              </WhatsAppLink>
+              </Link>
             </article>
           );
         })}
@@ -127,6 +127,16 @@ export function PricingCards({ site }: { site: PublicSiteData }) {
             {n}
           </li>
         ))}
+        <li>
+          <WhatsAppLink
+            href={href}
+            placement="pricing"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-1.5 font-semibold text-lagoon shadow-soft ring-1 ring-line hover:ring-lagoon/40"
+          >
+            <WhatsAppIcon className="size-3.5 text-[#1f8f4e]" />
+            {PRICING.whatsapp}
+          </WhatsAppLink>
+        </li>
       </ul>
     </div>
   );

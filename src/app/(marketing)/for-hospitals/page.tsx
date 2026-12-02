@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/for-hospitals") },
 };
 
-const SHARED_FAQ = /NMC|every year|own domain/i;
+const SHARED_FAQ = /order and pay|NMC|every year|own domain/i;
 
 export default async function ForHospitalsPage() {
   const site = await getPublicSiteData();
@@ -38,6 +38,7 @@ export default async function ForHospitalsPage() {
           price={FOR_HOSPITALS.price.replace("{setup}", rupees(p.hospitalSetup)).replace("{renewal}", rupees(p.renewalHospital))}
           waHref={wa}
           waPlacement="for_hospitals_hero"
+          formHref="/get-started/hospital"
           primaryCta={FOR_HOSPITALS.primaryCta}
           secondary={{ href: "#designs", label: FOR_HOSPITALS.secondaryCta }}
           visual={
@@ -68,7 +69,7 @@ export default async function ForHospitalsPage() {
           </div>
         </Reveal>
 
-        <HowItWorksSection />
+        <HowItWorksSection formHref="/get-started/hospital" waHref={wa} waPlacement="for_hospitals_how" />
 
         <Reveal as="section" aria-labelledby="faq-title" className="bg-surface px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto max-w-3xl">

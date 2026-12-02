@@ -19,6 +19,47 @@ export const BRAND = {
 };
 
 /**
+ * How ordering works, the same everywhere: homepage, product pages, pricing,
+ * the form's thank-you screen and the confirmation email. There is no online
+ * payment: the preview link carries our UPI details, and we publish once the
+ * payment is received. The delivery promise is always 24 to 48 hours after we
+ * have complete details.
+ */
+export const ORDER = {
+  /** The one delivery promise. */
+  promise: "24 to 48 hours after we receive your complete details",
+  steps: [
+    {
+      title: "Fill the online form",
+      text: "About 10 minutes, from anywhere in India. Save and finish later if you like. We email you as soon as it is submitted.",
+    },
+    {
+      title: "We review and design it",
+      text: "We check your details, call you if anything is missing, and design your website and visiting card in 24 to 48 hours after we receive your complete details.",
+    },
+    {
+      title: "Check your preview, then pay",
+      text: "We send you a private preview link with our UPI QR code and number. Approve it on WhatsApp and pay. Nothing is paid before you see your website.",
+    },
+    {
+      title: "Your website goes live",
+      text: "Once the payment is received, we publish it and send you its link and your login. Update it yourself, anytime.",
+    },
+  ],
+  /** After a form is submitted: the thank-you screen and the confirmation email. */
+  submitted: {
+    title: "Your form is submitted successfully",
+    review: "We will review it and get back to you within 24 to 48 hours.",
+    next: [
+      "We review your details and get back to you within 24 to 48 hours. If anything is missing, we call or message you.",
+      "We send you a private preview link of your website and visiting card, with our UPI QR code and number for the setup payment.",
+      "Check the preview. Ask for changes, or approve it on WhatsApp and make the payment.",
+      "We publish your website once the payment is received, and send you its live link and your login.",
+    ],
+  },
+};
+
+/**
  * Homepage (2026-12 redesign): real screenshots of the demo websites. Design
  * names, colours and counts come from the design registries; prices from Settings.
  */
@@ -26,13 +67,13 @@ export const HOME = {
   hero: {
     badge: "Websites for doctors, clinics and small hospitals across India",
     /** The H1 is BRAND.tagline, then BRAND.line, then this. */
-    sub: "A professional website with your timings, directions, one-tap call and appointment requests, plus a digital visiting card. Live in 24 to 48 hours.",
+    sub: "A professional website with your timings, directions, one-tap call and appointment requests, plus a digital visiting card. Ready in 24 to 48 hours after we receive your complete details.",
     /** `{price}` = lowest setup price. */
     price: "From {price} setup · no monthly fees",
     primary: "Get my website",
     secondary: "See live demos",
     whatsapp: "Ask us on WhatsApp",
-    trust: ["Built for NMC guidelines", "Visiting card included", "Update from your phone"],
+    trust: ["Built for NMC guidelines", "Visiting card included", "Pay after you see your preview"],
     /** Floating cards around the screenshots (demo details). */
     request: { title: "New appointment request", who: "Meera K. · Wed, morning" },
     open: "Open now",
@@ -41,7 +82,7 @@ export const HOME = {
   facts: [
     { suffix: "", label: "website designs to choose from", key: "designs" },
     { suffix: "", label: "digital visiting card in every plan", key: "card" },
-    { suffix: " hrs", label: "to get your website live", key: "hours" },
+    { text: "24–48", suffix: " hrs", label: "after your details are complete", key: "hours" },
     { prefix: "₹", suffix: "", label: "monthly fees", key: "monthly" },
   ],
   audiences: {
@@ -126,7 +167,7 @@ export const HOME = {
     href: "/sample/arnav-deshpande/admin",
     url: "medireach.co.in/account",
   },
-  finalSub: "Share your details on WhatsApp or fill a short form. We design your website and send it to you to check before it goes live.",
+  finalSub: "Fill the online form, or share your details on WhatsApp. We design your website and send you a preview to check. You pay only after you have seen it.",
 };
 
 /** "Get found on Google" (§4.4). The illustration carries no search-engine branding. */
@@ -215,11 +256,10 @@ export const VISITING_CARDS = {
 
 export const HOW_IT_WORKS = {
   title: "How it works",
-  steps: [
-    { title: "Share your details", text: "Fill a 10-minute form online, or send them on WhatsApp. No visit needed." },
-    { title: "We design it in 24–48 hours", text: "We write and design your website and visiting card. You check everything first." },
-    { title: "Approve, share, update", text: "Share your link and QR code. Update everything on your website yourself, anytime." },
-  ],
+  sub: "Fully online, from anywhere in India. No visit needed.",
+  steps: ORDER.steps,
+  cta: "Start the online form",
+  whatsapp: "Prefer WhatsApp? Ask us there",
 };
 
 export const NMC = {
@@ -286,12 +326,13 @@ export const PRICING = {
       ],
     },
   ],
-  cta: "Get started",
+  cta: "Start the online form",
   setupLabel: "setup",
   /** `{renewal}` = yearly renewal price. */
   renewalLine: "then {renewal}/year from year 2",
   /** `{update}` = price. */
-  notes: "Own domain at actual cost · Done-for-you updates {update}",
+  notes: "Pay after you see your preview · Own domain at actual cost · Done-for-you updates {update}",
+  whatsapp: "Questions first? Ask us on WhatsApp",
 };
 
 /** /pricing. Prices come from Settings; `{…}` placeholders are filled on the page. */
@@ -299,7 +340,7 @@ export const PRICING_PAGE = {
   eyebrow: "Pricing",
   title: "Setup once. Renewal from year 2.",
   /** `{from}` = lowest setup price. */
-  intro: "From {from} setup, with a digital visiting card in every plan. Your content always stays yours.",
+  intro: "From {from} setup, with a digital visiting card in every plan. Fill one online form; you pay by UPI only after you have seen and approved your preview.",
   renewalTitle: "What the yearly renewal covers",
   renewalCovers: [
     "Hosting on medireach.co.in, with your own short link and subdomain",
@@ -329,11 +370,11 @@ export const PRICING_PAGE = {
 /** /for-doctors. */
 export const FOR_DOCTORS = {
   eyebrow: "For doctors",
-  title: "Your own website and visiting card, ready in 24 hours",
+  title: "Your own website and visiting card, ready in 24 to 48 hours",
   text: "A portfolio page with your qualifications, registration, clinics and timings, that patients can find on Google and open on any phone.",
   /** `{setup}` / `{renewal}` from Settings. */
   price: "{setup} setup · {renewal}/year from year 2",
-  primaryCta: "Talk to us on WhatsApp",
+  primaryCta: "Start my website form",
   secondaryCta: "See portfolio website designs",
   includedTitle: "What your portfolio website includes",
   included: [
@@ -357,10 +398,10 @@ export const FOR_DOCTORS = {
 export const FOR_CLINICS = {
   eyebrow: "For clinics",
   title: "A website for your clinic, designed for your specialty",
-  text: "Your clinic's doctors, services, timings and location on one site patients can find on Google. Ready in 48 hours, with a digital visiting card for the clinic.",
+  text: "Your clinic's doctors, services, timings and location on one site patients can find on Google. Ready in 24 to 48 hours after we receive your complete details, with a digital visiting card for the clinic.",
   /** `{setup}` / `{renewal}` from Settings. */
   price: "{setup} setup · {renewal}/year from year 2",
-  primaryCta: "Talk to us on WhatsApp",
+  primaryCta: "Start my clinic's form",
   secondaryCta: "See clinic website designs",
   includedTitle: "What your clinic website includes",
   included: [
@@ -417,7 +458,7 @@ export const FOR_HOSPITALS = {
   title: "A complete website for hospitals up to 10 beds",
   text: "Departments, doctors, facilities, beds and a 24×7 contact bar on one site patients and their families can find quickly.",
   price: "{setup} setup · {renewal}/year from year 2",
-  primaryCta: "Talk to us on WhatsApp",
+  primaryCta: "Start my hospital's form",
   secondaryCta: "See hospital website designs",
   includedTitle: "What your hospital website includes",
   included: [
@@ -468,6 +509,10 @@ export const FAQ = {
     {
       q: "Is this allowed under NMC rules?",
       a: "Yes. Sites show factual information only: qualifications, registration, services, timings and location. There are no reviews, ratings, testimonials, before/after photos or claims, and every line is checked before it goes live.",
+    },
+    {
+      q: "How do I order and pay?",
+      a: "Fill the online form for a doctor, clinic or hospital website. We email you to confirm it is submitted, and design your website in 24 to 48 hours after we receive your complete details. Then we send you a private preview link with our UPI QR code and number. Check it, approve it on WhatsApp and pay. We publish your website once the payment is received. There is no payment before you see your website.",
     },
     {
       q: "Do you work with doctors outside your city?",
@@ -568,7 +613,7 @@ export const GET_STARTED_DIALOG = {
     hospital: { title: "Hospital website", text: "For small hospitals up to 10 beds." },
     whatsapp: { title: "WhatsApp enquiry", text: "Ask us anything. We reply on WhatsApp." },
   },
-  formNote: "About 10 minutes. Save anytime and finish later with the same email.",
+  formNote: "About 10 minutes. Save anytime and finish later with the same email. We reply in 24 to 48 hours, and you pay only after you see your preview.",
   continue: "Already started a form?",
   continueLink: "Continue with your email",
   whatsappText: "Hi, I have a question about a MediReach website.",
@@ -611,6 +656,6 @@ export function allMarketingCopy(): string[] {
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
-  walk([BRAND, HOME, FOUND, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
+  walk([BRAND, ORDER, HOME, FOUND, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
   return out;
 }

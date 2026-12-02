@@ -7,6 +7,18 @@ import { z } from "zod";
  * the labels.
  */
 
+/**
+ * Data minimisation (DPDP): the form asks only for what the clinic needs to
+ * call back (name, mobile, optional email, preferred day and time, a short
+ * note), never medical reports or symptom histories. Requests are deleted
+ * automatically this many days after they are sent (TTL index on Inquiry);
+ * the privacy policy says so.
+ */
+export const INQUIRY_RETENTION_DAYS = 365;
+export const INQUIRY_NOTE_MAX = 300;
+/** Linked from the consent line on every appointment form (on any subdomain or own domain). */
+export const PRIVACY_URL = "https://medireach.co.in/privacy";
+
 export const INQUIRY_STATUSES = ["new", "contacted", "booked", "closed"] as const;
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
 
@@ -75,7 +87,7 @@ const inquiryBase = z.object({
     .enum(["", ...INQUIRY_TIMES])
     .optional()
     .transform((s) => (s || undefined) as InquiryTime | undefined),
-  message: optional(1000),
+  message: optional(INQUIRY_NOTE_MAX),
   consent: z.literal("on", { errorMap: () => ({ message: "Please agree so the clinic can contact you." }) }),
   // Honeypot: real people never see or fill this.
   website: z.string().max(0).optional(),

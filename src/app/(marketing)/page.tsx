@@ -3,12 +3,13 @@ import Link from "next/link";
 import { ArrowRight, Check, IdCard, ShieldCheck, Smartphone } from "lucide-react";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { LeadForm } from "@/components/marketing/LeadForm";
+import { HowItWorksCta, HowItWorksSteps } from "@/components/marketing/ProductPage";
 import { Reveal } from "@/components/marketing/Reveal";
 import { Eyebrow, FaqList, PricingCards, SectionTitle } from "@/components/marketing/Sections";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { CardSpotlight } from "@/components/home/CardSpotlight";
 import { DesignGallery } from "@/components/home/DesignGallery";
-import { DrawLine, DrawUnderline } from "@/components/home/Draw";
+import { DrawUnderline } from "@/components/home/Draw";
 import { HeroShowcase } from "@/components/home/HeroShowcase";
 import { AudienceCards, DashboardBlock, FactsStrip, FeatureShowcase } from "@/components/home/HomeBlocks";
 import { MotionRoot } from "@/components/home/MotionRoot";
@@ -42,7 +43,7 @@ export const revalidate = 600;
 /** What Google shows for the homepage: the words doctors search for ("website for doctors", "clinic website"), India-wide. */
 const HOME_TITLE = "Websites for Doctors, Clinics & Hospitals in India – MediReach";
 const HOME_DESCRIPTION =
-  "Websites for doctors, clinics and small hospitals across India, with a digital visiting card in every plan. Fill one online form; live in 24–48 hours.";
+  "Websites for doctors, clinics and small hospitals across India, with a digital visiting card in every plan. Fill one online form; ready in 24–48 hours once your details are complete.";
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -85,7 +86,7 @@ export default async function HomePage() {
   const phones = [find("doctor", "t2")?.screens?.phone, find("clinic", "bright-care")?.screens?.phone].filter((x): x is string => !!x);
 
   const lowest = rupees(Math.min(p.doctorSetup, p.clinicSetup, p.hospitalSetup));
-  const facts = { designs: live("doctor").length + live("clinic").length + live("hospital").length, card: 1, hours: 24, monthly: 0 };
+  const facts = { designs: live("doctor").length + live("clinic").length + live("hospital").length, card: 1, monthly: 0 };
 
   const finalLead = FINAL_CTA.title.split(FINAL_CTA.titleAccent);
   const gp = SAMPLE_PUBLIC_DOCTORS.gp;
@@ -294,21 +295,9 @@ export default async function HomePage() {
             <SectionTitle id="how-title" className="text-center">
               {HOW_IT_WORKS.title}
             </SectionTitle>
-            <ol className="relative mt-14 grid gap-6 md:grid-cols-3">
-              <DrawLine vertical className="absolute bottom-8 left-[27px] top-8 w-[2px] md:hidden" />
-              <DrawLine className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-[2px] md:block" />
-              {HOW_IT_WORKS.steps.map((s, i) => (
-                <li key={s.title} data-reveal-item className="relative flex gap-5 md:flex-col md:items-center md:text-center">
-                  <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full bg-ink font-display text-2xl font-semibold text-marigold shadow-lift ring-8 ring-mint">
-                    {i + 1}
-                  </span>
-                  <div className="pt-2 md:rounded-2xl md:bg-white md:p-6 md:shadow-soft md:ring-1 md:ring-ink/5">
-                    <h3 className="font-display text-[22px] font-semibold text-ink">{s.title}</h3>
-                    <p className="mt-2 text-body/85">{s.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <p className="mx-auto mt-3 max-w-xl text-center text-lg text-body/85">{HOW_IT_WORKS.sub}</p>
+            <HowItWorksSteps cards />
+            <HowItWorksCta waHref={wa} waPlacement="how_it_works" />
           </div>
         </Reveal>
 

@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { sendSiteInquiryAction } from "@/app/site-inquiry-actions";
 import { cn } from "@/lib/cn";
-import { INQUIRY_TIME_LABEL, INQUIRY_TIMES, type InquiryFormState } from "@/lib/inquiries";
+import { INQUIRY_NOTE_MAX, INQUIRY_TIME_LABEL, INQUIRY_TIMES, PRIVACY_URL, type InquiryFormState } from "@/lib/inquiries";
 
 const field =
   "block w-full rounded-xl border border-bc-line bg-white px-4 py-3 text-[15px] text-bc-text shadow-[inset_0_1px_2px_rgb(14_42_90/0.04)] outline-none transition placeholder:text-bc-muted/60 focus:border-bc-blue focus:ring-4 focus:ring-bc-blue/15 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-red-500/10";
@@ -145,15 +145,15 @@ export function SiteAppointmentForm({
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="bc-message" className={label}>
-          Reason for visit
+          Note for the {noun} (optional)
         </label>
         <textarea
           id="bc-message"
           name="message"
           rows={3}
-          maxLength={1000}
+          maxLength={INQUIRY_NOTE_MAX}
           defaultValue={v.message}
-          placeholder="A few words about the reason for your visit (optional)"
+          placeholder="e.g. first visit, or a question about timings. Please don't share medical reports or details here."
           className={cn(field, "resize-y")}
           {...invalid("message")}
         />
@@ -162,7 +162,14 @@ export function SiteAppointmentForm({
       <div className="sm:col-span-2">
         <label className="flex items-start gap-3 text-sm text-bc-muted">
           <input type="checkbox" name="consent" required className="mt-0.5 size-4 shrink-0 accent-[var(--color-bc-blue)]" {...invalid("consent")} />
-          <span>I agree that the {noun} may call or message me about this request. My details are shared only with {siteName}.</span>
+          <span>
+            I agree that the {noun} may call or message me about this request. My details are shared only with {siteName}, and are stored by
+            MediReach, which hosts this website (
+            <a href={PRIVACY_URL} target="_blank" rel="noopener" className="underline underline-offset-2">
+              privacy policy
+            </a>
+            ).
+          </span>
         </label>
         <Err k="consent" />
       </div>

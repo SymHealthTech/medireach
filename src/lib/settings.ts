@@ -10,6 +10,10 @@ export interface SiteSettings {
   renewalGraceDays: number;
   contactPhone?: string;
   whatsappNumber?: string;
+  /** Payment details sent with the preview link (see models/Setting.ts). */
+  upiId?: string;
+  upiName?: string;
+  paymentPhone?: string;
   gstMode: "inclusive" | "exclusive" | "none";
   whatsappShareTemplate: string;
   /** Active banned-phrase list (override if saved, else defaults). */
@@ -30,6 +34,9 @@ export async function getSettings(): Promise<SiteSettings> {
     renewalGraceDays: s?.renewalGraceDays ?? DEFAULT_RENEWAL_GRACE_DAYS,
     ...(s?.contactPhone ? { contactPhone: s.contactPhone } : {}),
     ...(s?.whatsappNumber ? { whatsappNumber: s.whatsappNumber } : {}),
+    ...(s?.upiId ? { upiId: s.upiId } : {}),
+    ...(s?.upiName ? { upiName: s.upiName } : {}),
+    ...(s?.paymentPhone ? { paymentPhone: s.paymentPhone } : {}),
     gstMode: s?.gstMode ?? "inclusive",
     whatsappShareTemplate: s?.whatsappShareTemplate || DEFAULT_WHATSAPP_SHARE_TEMPLATE,
     bannedPhrases: s?.bannedPhrases?.length ? s.bannedPhrases : [...DEFAULT_BANNED_PHRASES],

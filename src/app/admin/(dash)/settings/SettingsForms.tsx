@@ -59,6 +59,9 @@ export interface GeneralSettings {
   renewalGraceDays: number;
   contactPhone: string;
   whatsappNumber: string;
+  upiId: string;
+  upiName: string;
+  paymentPhone: string;
   gstMode: (typeof GST_MODES)[number];
   whatsappShareTemplate: string;
 }
@@ -125,6 +128,24 @@ export function GeneralSettingsForm({ initial }: { initial: GeneralSettings }) {
           <Input id="s-wa" inputMode="tel" value={v.whatsappNumber} onChange={(e) => setV((x) => ({ ...x, whatsappNumber: e.target.value }))} />
         </Field>
       </div>
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-semibold text-ink">Payment details (sent with the preview link)</legend>
+        <p className="text-xs text-muted-foreground">
+          There is no online payment. When you send a preview link, the preview page shows a UPI QR code with the amount, this UPI ID and the phone
+          number, and asks the doctor to approve on WhatsApp and pay. Leave all three empty to send previews without payment details.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="UPI ID" htmlFor="s-upi" help="e.g. symhealthtech@okhdfcbank" error={errors.upiId}>
+            <Input id="s-upi" value={v.upiId} autoCapitalize="none" onChange={(e) => setV((x) => ({ ...x, upiId: e.target.value }))} />
+          </Field>
+          <Field label="Name on the UPI account" htmlFor="s-upi-name" help="Shown to the doctor so they know who they pay." error={errors.upiName}>
+            <Input id="s-upi-name" value={v.upiName} onChange={(e) => setV((x) => ({ ...x, upiName: e.target.value }))} />
+          </Field>
+          <Field label="PhonePe / Google Pay number" htmlFor="s-pay-phone" help="With country code, e.g. 9198XXXXXXXX." error={errors.paymentPhone}>
+            <Input id="s-pay-phone" inputMode="tel" value={v.paymentPhone} onChange={(e) => setV((x) => ({ ...x, paymentPhone: e.target.value }))} />
+          </Field>
+        </div>
+      </fieldset>
       <Field label="WhatsApp share message (visiting cards)" htmlFor="s-share" help="Use {name} and {link}." error={errors.whatsappShareTemplate}>
         <Textarea id="s-share" rows={3} value={v.whatsappShareTemplate} onChange={(e) => setV((x) => ({ ...x, whatsappShareTemplate: e.target.value }))} />
       </Field>

@@ -31,13 +31,16 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <Section title="Prices, renewals, contact and GST">
+      <Section title="Prices, renewals, contact, payment details and GST">
         <GeneralSettingsForm
           initial={{
             prices: settings.prices,
             renewalGraceDays: settings.renewalGraceDays,
             contactPhone: settings.contactPhone ?? "",
             whatsappNumber: settings.whatsappNumber ?? "",
+            upiId: settings.upiId ?? "",
+            upiName: settings.upiName ?? "",
+            paymentPhone: settings.paymentPhone ?? "",
             gstMode: settings.gstMode,
             whatsappShareTemplate: settings.whatsappShareTemplate,
           }}

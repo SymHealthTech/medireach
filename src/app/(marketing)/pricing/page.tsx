@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Check, Clock, Plus, Users } from "lucide-react";
-import { LeadPanel } from "@/components/marketing/ProductPage";
+import { HowItWorksSection, LeadPanel } from "@/components/marketing/ProductPage";
 import { PageIntro } from "@/components/marketing/PageIntro";
 import { FaqList, PricingCards, SectionTitle } from "@/components/marketing/Sections";
-import { FAQ, PRICING_PAGE } from "@/content/marketing";
-import { getPublicSiteData, rupees } from "@/lib/public/site-data";
+import { FAQ, PRICING_PAGE, WHATSAPP_TEXT } from "@/content/marketing";
+import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
 import { absUrl } from "@/lib/site";
 
 export const revalidate = 600;
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/pricing") },
 };
 
-const PRICING_FAQ = /every year|own domain|change timings|4 doctors/i;
+const PRICING_FAQ = /order and pay|every year|own domain|change timings|4 doctors/i;
 
 /** /pricing: every price from Settings; nothing hard-coded. */
 export default async function PricingPage() {
@@ -34,6 +34,8 @@ export default async function PricingPage() {
         <h2 className="sr-only">Plans</h2>
         <PricingCards site={site} />
       </section>
+
+      <HowItWorksSection waHref={whatsappHref(site.whatsappNumber, WHATSAPP_TEXT.pricing)} waPlacement="pricing_how" />
 
       <section aria-labelledby="renewal-title" className="bg-surface px-4 py-16 sm:px-6 lg:py-24">
         <div className="mx-auto grid max-w-content gap-10 lg:grid-cols-[1.3fr_1fr]">

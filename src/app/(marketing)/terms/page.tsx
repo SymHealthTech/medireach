@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/terms") },
 };
 
-const UPDATED = "19 November 2026";
+const UPDATED = "2 December 2026";
 
 export default async function TermsPage() {
   const site = await getPublicSiteData();
@@ -45,6 +45,24 @@ export default async function TermsPage() {
             Specialty designs are shared: other clinics of your specialty may use the same design style, with their own name, logo, colours,
             photos and details. We send you a preview, and your site goes live only after you approve it.
           </p>
+        </section>
+
+        <section>
+          <h2>2a. Ordering, preview and payment</h2>
+          <ol>
+            <li>You fill the online form (or send your details on WhatsApp). We email you to confirm that your form is submitted.</li>
+            <li>
+              We review your details and get back to you within 24 to 48 hours. Your website is ready for preview 24 to 48 hours after we receive
+              your complete details; missing details or photos can delay it.
+            </li>
+            <li>
+              We send you a private preview link of your website and visiting card, with the setup amount and our UPI payment details. You can ask
+              for changes before you approve it.
+            </li>
+            <li>When you are happy with it, you approve it on WhatsApp and pay the setup price by UPI. Nothing is payable before you see the preview.</li>
+            <li>We publish your website once the payment is received, and send you its live link, your website UID and your login.</li>
+          </ol>
+          <p>Pay only to the UPI ID or number shown on your preview. We never ask for card details, OTPs or passwords.</p>
         </section>
 
         <section>

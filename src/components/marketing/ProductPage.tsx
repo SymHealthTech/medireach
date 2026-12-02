@@ -19,6 +19,7 @@ export function ProductHero({
   price,
   waHref,
   waPlacement,
+  formHref,
   primaryCta,
   secondary,
   visual,
@@ -29,6 +30,8 @@ export function ProductHero({
   price: string;
   waHref: string;
   waPlacement: string;
+  /** The online form for this product (/get-started/...). */
+  formHref: string;
   primaryCta: string;
   secondary: { href: string; label: string };
   visual: ReactNode;
@@ -51,13 +54,13 @@ export function ProductHero({
             {price}
           </p>
           <div id="hero-cta" className="mr-enter flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ "--d": "180ms" } as React.CSSProperties}>
-            <WhatsAppLink
-              href={waHref}
-              placement={waPlacement}
-              className="inline-flex min-h-12 whitespace-nowrap items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white shadow-[0_10px_24px_-10px_rgba(218,138,67,.8)] transition-colors hover:bg-marigold-700 active:scale-[.98]"
+            <Link
+              href={formHref}
+              className="group inline-flex min-h-12 whitespace-nowrap items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white shadow-[0_10px_24px_-10px_rgba(218,138,67,.8)] transition-colors hover:bg-marigold-700 active:scale-[.98]"
             >
-              <WhatsAppIcon className="size-5" /> {primaryCta}
-            </WhatsAppLink>
+              {primaryCta}
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+            </Link>
             <Link
               href={secondary.href}
               className="group inline-flex min-h-12 whitespace-nowrap items-center justify-center gap-2 rounded-[10px] border border-ink/20 bg-surface px-6 font-semibold text-ink transition-colors hover:border-ink active:scale-[.98]"
@@ -66,6 +69,11 @@ export function ProductHero({
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </Link>
           </div>
+          <p className="mr-enter" style={{ "--d": "220ms" } as React.CSSProperties}>
+            <WhatsAppLink href={waHref} placement={waPlacement} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-lagoon underline-offset-4 hover:underline">
+              <WhatsAppIcon className="size-4 text-[#1f8f4e]" /> {HOW_IT_WORKS.whatsapp}
+            </WhatsAppLink>
+          </p>
         </div>
         <div className="mr-enter relative" style={{ "--d": "120ms" } as React.CSSProperties}>
           {visual}
@@ -113,30 +121,59 @@ export function IncludedGrid({ title, items }: { title: string; items: { title: 
   );
 }
 
-export function HowItWorksSection() {
+/** How ordering works (form, review, preview and pay, live), with the form button. `formHref` defaults to the "which website?" page. */
+export function HowItWorksSection({ formHref = "/get-started", waHref, waPlacement = "how_it_works" }: { formHref?: string; waHref?: string; waPlacement?: string }) {
   return (
     <Reveal as="section" aria-labelledby="how-title" className="bg-mint px-4 py-20 sm:px-6 lg:py-28">
-      <div className="mx-auto max-w-content">
+      <div id="how-it-works" className="mx-auto max-w-content scroll-mt-20">
         <SectionTitle id="how-title" className="text-center">
           {HOW_IT_WORKS.title}
         </SectionTitle>
-        <ol className="relative mt-14 grid gap-8 md:grid-cols-3 md:gap-6">
-          <DrawLine vertical className="absolute bottom-8 left-[27px] top-8 w-[2px] md:hidden" />
-          <DrawLine className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-[2px] md:block" />
-          {HOW_IT_WORKS.steps.map((s, i) => (
-            <li key={s.title} data-reveal-item className="relative flex gap-5 md:flex-col md:items-center md:text-center">
-              <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full bg-ink font-display text-2xl font-semibold text-marigold shadow-lift ring-8 ring-mint">
-                {i + 1}
-              </span>
-              <div className="pt-2 md:pt-0">
-                <h3 className="font-display text-[22px] font-semibold text-ink">{s.title}</h3>
-                <p className="mt-2 text-body/85">{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <p className="mx-auto mt-3 max-w-xl text-center text-lg text-body/85">{HOW_IT_WORKS.sub}</p>
+        <HowItWorksSteps />
+        <HowItWorksCta formHref={formHref} waHref={waHref} waPlacement={waPlacement} />
       </div>
     </Reveal>
+  );
+}
+
+/** The four order steps: a column on phones, two by two on tablets, a row with a line on large screens. */
+export function HowItWorksSteps({ cards = false }: { cards?: boolean }) {
+  return (
+    <ol className="relative mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <DrawLine vertical className="absolute bottom-8 left-[27px] top-8 w-[2px] md:hidden" />
+      <DrawLine className="absolute left-[12.5%] right-[12.5%] top-7 hidden h-[2px] lg:block" />
+      {HOW_IT_WORKS.steps.map((s, i) => (
+        <li key={s.title} data-reveal-item className="relative flex gap-5 md:flex-col md:items-center md:text-center">
+          <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full bg-ink font-display text-2xl font-semibold text-marigold shadow-lift ring-8 ring-mint">
+            {i + 1}
+          </span>
+          <div className={cards ? "pt-2 md:h-full md:rounded-2xl md:bg-white md:p-6 md:shadow-soft md:ring-1 md:ring-ink/5" : "pt-2 md:pt-0"}>
+            <h3 className="font-display text-[22px] font-semibold text-ink">{s.title}</h3>
+            <p className="mt-2 text-body/85">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function HowItWorksCta({ formHref = "/get-started", waHref, waPlacement = "how_it_works" }: { formHref?: string; waHref?: string; waPlacement?: string }) {
+  return (
+    <div className="mt-12 flex flex-col items-center gap-3">
+      <Link
+        href={formHref}
+        className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white transition-colors hover:bg-marigold-700 active:scale-[.98]"
+      >
+        {HOW_IT_WORKS.cta}
+        <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+      </Link>
+      {waHref && (
+        <WhatsAppLink href={waHref} placement={waPlacement} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-lagoon underline-offset-4 hover:underline">
+          <WhatsAppIcon className="size-4 text-[#1f8f4e]" /> {HOW_IT_WORKS.whatsapp}
+        </WhatsAppLink>
+      )}
+    </div>
   );
 }
 

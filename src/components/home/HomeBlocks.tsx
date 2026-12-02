@@ -29,7 +29,7 @@ export function FactsStrip({ values }: { values: Record<string, number> }) {
             <dt className="order-2 text-sm text-body/75">{f.label}</dt>
             <dd className="order-1 font-display text-4xl font-semibold text-ink lg:text-[44px]">
               {"prefix" in f && f.prefix}
-              <CountUp value={values[f.key] ?? 0} />
+              {"text" in f ? f.text : <CountUp value={values[f.key] ?? 0} />}
               <span className="text-lagoon">{f.suffix}</span>
             </dd>
           </div>

@@ -179,21 +179,41 @@ export function SaveAndPreview({
 }
 
 // ---------------------------------------------------------------- Send preview link
+type PreviewLinkData = {
+  url: string;
+  phone: string;
+  email: string;
+  message: string;
+  days: number;
+  amount: number | null;
+  standard: number;
+  canSetAmount: boolean;
+  noPayment: "settled" | "no_details" | null;
+};
+
+/**
+ * The preview link sent for approval. Unless the site is already paid or
+ * live, its message and page carry the setup payment (UPI QR, UPI ID and
+ * phone number from Settings): the doctor approves on WhatsApp and pays, and
+ * the site is published once the payment is recorded.
+ */
 export function SendPreviewLink({ target, disabled }: { target: ReviewTarget; disabled?: boolean }) {
-  const [link, setLink] = useState<{ url: string; phone: string; email: string; message: string; days: number } | null>(null);
+  const [link, setLink] = useState<PreviewLinkData | null>(null);
   const [busy, setBusy] = useState<"make" | "email" | null>(null);
   const [email, setEmail] = useState("");
+  const [amount, setAmount] = useState<number | undefined>();
   const [copied, setCopied] = useState(false);
   if (!target.id) return <p className="text-sm text-muted-foreground">Save the draft first.</p>;
   const id = target.id;
 
-  async function make() {
+  async function make(withAmount?: number) {
     setBusy("make");
-    const res = await createPreviewLinkAction({ kind: target.kind, id });
+    const res = await createPreviewLinkAction({ kind: target.kind, id, ...(withAmount ? { amount: withAmount } : {}) });
     setBusy(null);
     if (!res.ok) return toast.error(res.error);
     setLink(res.data);
-    setEmail(res.data.email);
+    setAmount(res.data.amount ?? undefined);
+    if (!link) setEmail(res.data.email);
   }
 
   if (!link) {
@@ -204,8 +224,33 @@ export function SendPreviewLink({ target, disabled }: { target: ReviewTarget; di
     );
   }
   const wa = `https://wa.me/${link.phone ? `91${link.phone}` : ""}?text=${encodeURIComponent(link.message)}`;
+  const amountChanged = link.canSetAmount && amount !== undefined && amount !== link.amount;
   return (
     <div className="space-y-3">
+      {link.amount ? (
+        <div className="space-y-2 rounded-lg border border-line bg-paper p-3 text-sm">
+          <p>
+            Asks for a setup payment of <strong className="text-ink">{rupees(link.amount)}</strong> by UPI, then approval on WhatsApp. Publish
+            after you record the payment.
+          </p>
+          {link.canSetAmount && (
+            <div className="flex flex-wrap items-end gap-2">
+              <Field label="Amount to ask for (₹)" htmlFor="preview-amount" help={`Standard price ${rupees(link.standard)}. Change it for an agreed price.`}>
+                <NumberInput id="preview-amount" value={amount} onChange={(n) => setAmount(n)} className="w-36" />
+              </Field>
+              <Button type="button" variant="outline" disabled={!amountChanged || !amount || busy !== null} onClick={() => void make(amount)}>
+                {busy === "make" ? <Loader2 className="animate-spin" /> : <Save />} Update link
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          {link.noPayment === "settled"
+            ? "Already paid or live: this preview asks for no payment."
+            : "No payment details in Settings, so this preview asks for no payment. Add your UPI ID or payment number under Settings to include them."}
+        </p>
+      )}
       <div className="flex gap-2">
         <Input readOnly value={link.url} aria-label="Preview link" onFocus={(e) => e.currentTarget.select()} />
         <Button
@@ -237,7 +282,7 @@ export function SendPreviewLink({ target, disabled }: { target: ReviewTarget; di
             disabled={busy !== null || !email.trim()}
             onClick={async () => {
               setBusy("email");
-              const res = await emailPreviewLinkAction({ kind: target.kind, id, to: email });
+              const res = await emailPreviewLinkAction({ kind: target.kind, id, to: email, ...(link.amount ? { amount: link.amount } : {}) });
               setBusy(null);
               if (res.ok) toast.success(`Preview link emailed to ${res.data.to}`);
               else toast.error(res.error);

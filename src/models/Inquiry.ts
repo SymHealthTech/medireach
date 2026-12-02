@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Model, type Types } from "mongoose";
-import { INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime } from "@/lib/inquiries";
+import { INQUIRY_RETENTION_DAYS, INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime } from "@/lib/inquiries";
 
 export { INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime };
 
@@ -10,6 +10,10 @@ export { INQUIRY_STATUSES, INQUIRY_TIMES, type InquiryStatus, type InquiryTime }
  * and only the owning doctor (and the team's dashboard) can read them.
  *
  * NMC: this is a contact channel only. No reviews or ratings are collected.
+ *
+ * Privacy: deleted automatically INQUIRY_RETENTION_DAYS after it is sent
+ * (TTL index below). Super admins can open one only from /admin/requests,
+ * and every opening is audit-logged.
  */
 
 export interface InquiryDoc {
@@ -63,6 +67,8 @@ const inquirySchema = new Schema<InquiryDoc>(
 inquirySchema.index({ doctorId: 1, createdAt: -1 });
 inquirySchema.index({ doctorId: 1, status: 1 });
 inquirySchema.index({ siteId: 1, createdAt: -1 }, { partialFilterExpression: { siteId: { $exists: true } } });
+// Retention: MongoDB deletes each request this long after it was sent.
+inquirySchema.index({ createdAt: 1 }, { expireAfterSeconds: INQUIRY_RETENTION_DAYS * 86_400, name: "inquiry_retention_ttl" });
 
 export const Inquiry: Model<InquiryDoc> =
   (mongoose.models.Inquiry as Model<InquiryDoc>) || mongoose.model<InquiryDoc>("Inquiry", inquirySchema);

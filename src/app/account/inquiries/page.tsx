@@ -63,7 +63,8 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
       </nav>
       <InquiryList key={filter ?? "all"} initial={initial} />
       <p className="text-xs text-muted-foreground">
-        Patients&apos; details are private to you. Please use them only to reply to their request, and delete notes you no longer need.
+        Patients&apos; details are private to you. Please use them only to reply to their request, and delete notes you no longer need. Requests
+        are deleted automatically 12 months after they are sent.
       </p>
     </main>
   );

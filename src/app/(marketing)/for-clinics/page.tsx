@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/for-clinics") },
 };
 
-const CLINIC_FAQ = /NMC|same design|4 doctors|change timings|own domain/i;
+const CLINIC_FAQ = /order and pay|NMC|same design|4 doctors|change timings|own domain/i;
 
 export default async function ForClinicsPage() {
   const site = await getPublicSiteData();
@@ -37,6 +37,7 @@ export default async function ForClinicsPage() {
           price={FOR_CLINICS.price.replace("{setup}", rupees(p.clinicSetup)).replace("{renewal}", rupees(p.renewalClinic))}
           waHref={wa}
           waPlacement="for_clinics_hero"
+          formHref="/get-started/clinic"
           primaryCta={FOR_CLINICS.primaryCta}
           secondary={{ href: "#designs", label: FOR_CLINICS.secondaryCta }}
           visual={<HeroShowcase slides={heroSlides(kindOrder("clinic"), "design")} />}
@@ -60,7 +61,7 @@ export default async function ForClinicsPage() {
           </div>
         </Reveal>
 
-        <HowItWorksSection />
+        <HowItWorksSection formHref="/get-started/clinic" waHref={wa} waPlacement="for_clinics_how" />
 
         <Reveal as="section" aria-labelledby="faq-title" className="bg-surface px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto max-w-3xl">

@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarCheck,
   ClipboardList,
   CreditCard,
   Globe,
@@ -52,6 +53,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/admin/visits", label: "Field visits", short: "Visits", icon: Route, roles: ALL },
   { href: "/admin/intakes", label: "Website forms", short: "Forms", icon: ClipboardList, roles: ALL },
   { href: "/admin/leads", label: "Leads", icon: Users, roles: ALL },
+  { href: "/admin/requests", label: "Appointment requests", short: "Requests", icon: CalendarCheck, roles: ADMINS },
   { href: "/admin/masters", label: "Master lists", icon: ListTree, roles: ADMINS },
   { href: "/admin/seo", label: "SEO", icon: Search, roles: ADMINS },
   { href: "/admin/settings", label: "Settings", icon: Settings, roles: ADMINS },
