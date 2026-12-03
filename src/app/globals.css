@@ -1352,6 +1352,77 @@
 .pl-noscroll { scrollbar-width: none; }
 .pl-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-pl-aqua-2); }
 
+/* ---------------------------------------------------------------------------
+   Dental clinic design 2 — Frost (templates/clinic/t9): a cool, modern dental
+   studio. Graphite, fresh mint and icy white; crisp small corners, hairlines,
+   uppercase labels and numbered tiles; a mint scan line sweeps the hero
+   photos. Reuses Bright Care's open badge, week table, form and back-to-top,
+   re-coloured by .fr-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-fr-ink: #14181d;
+  --color-fr-ink-2: #232a31;
+  --color-fr-mint: #34d5a3;
+  --color-fr-mint-2: #0b7a5a;
+  --color-fr-mint-soft: #ddf7ee;
+  --color-fr-ice: #eef3f2;
+  --color-fr-frost: #f8faf9;
+  --color-fr-text: #1b2026;
+  --color-fr-muted: #5b6670;
+  --color-fr-line: #dde5e2;
+  --shadow-fr: 0 1px 2px rgb(20 24 29 / 0.05), 0 16px 36px -22px rgb(20 24 29 / 0.3);
+  --shadow-fr-lg: 0 2px 6px rgb(20 24 29 / 0.06), 0 36px 70px -30px rgb(20 24 29 / 0.45);
+}
+.fr-theme {
+  --color-bc-navy: #14181d;
+  --color-bc-navy-2: #232a31;
+  --color-bc-blue: #0b7a5a;
+  --color-bc-blue-2: #086247;
+  --color-bc-sky: #eef3f2;
+  --color-bc-ice: #f8faf9;
+  --color-bc-coral: #0b7a5a;
+  --color-bc-coral-2: #086247;
+  --color-bc-coral-soft: #ddf7ee;
+  --color-bc-mint: #1f8f5f;
+  --color-bc-mint-soft: #ddf3e8;
+  --color-bc-sun: #34d5a3;
+  --color-bc-text: #1b2026;
+  --color-bc-muted: #5b6670;
+  --color-bc-line: #dde5e2;
+  --shadow-bc: 0 1px 2px rgb(20 24 29 / 0.05), 0 16px 36px -22px rgb(20 24 29 / 0.3);
+  --shadow-bc-lg: 0 2px 6px rgb(20 24 29 / 0.06), 0 36px 70px -30px rgb(20 24 29 / 0.45);
+}
+/* Hero photos: each wipes in from the left and settles from a gentle zoom. */
+.fr-slide { clip-path: inset(0 100% 0 0); transition: clip-path 1200ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.fr-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.fr-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.fr-slide img { transform: scale(1.08); transition: transform 7.5s cubic-bezier(.2,.7,.2,1); }
+.fr-slide[data-active="true"] img { transform: scale(1); }
+/* A mint scan line sweeps down the hero photo now and then. */
+@keyframes fr-scan { 0% { transform: translateY(-10%); opacity: 0; } 8% { opacity: 1; } 42% { opacity: 1; } 50%, 100% { transform: translateY(110vh); opacity: 0; } }
+.fr-scan { animation: fr-scan 9s cubic-bezier(.45,0,.25,1) 1.2s infinite; }
+/* A mint bar that grows under a heading's key word. */
+.fr-bar { position: relative; white-space: nowrap; }
+.fr-bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: .14em; border-radius: 2px; background: var(--color-fr-mint); transform-origin: left; }
+.cm-armed .cm-reveal .fr-bar::after { transform: scaleX(0); transition: transform 900ms cubic-bezier(.2,.7,.2,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .fr-bar::after { transform: scaleX(1); }
+/* Outlined step numbers. */
+.fr-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-fr-mint-2); }
+.fr-outline-light { color: transparent; -webkit-text-stroke: 1.5px var(--color-fr-mint); }
+/* First visit: the line fills when the steps come into view. */
+.cm-armed .fr-fill { transform: scaleX(0); transform-origin: left; transition: transform 1800ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed [data-shown] .fr-fill, .cm-armed .fr-fill[data-shown] { transform: scaleX(1); }
+.fr-card img { transition: transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.fr-card:hover img { transform: scale(1.05); }
+@keyframes fr-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.fr-in { animation: fr-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes fr-sheet { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fr-reader::backdrop { background: rgb(20 24 29 / 0.7); backdrop-filter: blur(3px); }
+.fr-reader[open] { animation: fr-sheet 420ms cubic-bezier(.2,.7,.2,1) both; }
+.fr-noscroll::-webkit-scrollbar { display: none; }
+.fr-noscroll { scrollbar-width: none; }
+.fr-dropcap > p:first-child::first-letter { float: left; font-weight: 700; font-size: 3.3em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-fr-mint-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -1360,5 +1431,9 @@
   .pl-twinkle, .pl-float, .pl-float-2, .pl-in, .pl-reader[open], .pl-rise .pl-mark { animation: none !important; }
   .pl-mark { transition: none !important; background-size: 100% 0.32em !important; }
   .cm-armed .pl-draw path { transition: none !important; stroke-dashoffset: 0 !important; }
+  .fr-slide, .fr-slide img { transition: none !important; }
+  .fr-scan { display: none !important; }
+  .fr-in, .fr-reader[open] { animation: none !important; }
+  .cm-armed .cm-reveal .fr-bar::after, .cm-armed .fr-fill { transition: none !important; transform: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

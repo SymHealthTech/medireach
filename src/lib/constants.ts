@@ -138,7 +138,7 @@ export type BaseTemplateKey = (typeof BASE_TEMPLATE_KEYS)[number];
  * Extra clinic slots for specialty clinic designs (skin, dental, eye…), one
  * per design: add the next key here when a new specialty design is built.
  */
-export const CLINIC_EXTRA_TEMPLATE_KEYS = ["t6", "t7", "t8"] as const;
+export const CLINIC_EXTRA_TEMPLATE_KEYS = ["t6", "t7", "t8", "t9"] as const;
 /** Every slot key of any type (stored as portfolioTemplateId / siteTemplateId). */
 export const TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, ...CLINIC_EXTRA_TEMPLATE_KEYS] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];

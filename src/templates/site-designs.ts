@@ -111,6 +111,18 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the butter yellow (as on the design's deep blue bands).
     palette: { primary: "#0B2B40", accent: "#FFD36E", soft: "#EDF7F7" },
   },
+  {
+    key: "t9",
+    name: "Frost",
+    ready: true,
+    value: "frost",
+    types: ["dental"],
+    sample: "hasya-dental",
+    audience: "Dental clinic",
+    colours: "Graphite and fresh mint on icy white",
+    swatches: ["#14181D", "#0B7A5A", "#34D5A3"],
+    palette: { primary: "#14181D", accent: "#34D5A3", soft: "#EEF3F2" },
+  },
 ];
 
 /**
