@@ -98,6 +98,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#2F3527", "#B5573B", "#F4EADF"],
     palette: { primary: "#2F3527", accent: "#E9A27F", soft: "#FBF7F1" },
   },
+  {
+    key: "t8",
+    name: "Pearl",
+    ready: true,
+    value: "pearl",
+    types: ["dental"],
+    sample: "muskaan-dental",
+    audience: "Dental clinic",
+    colours: "Pearl white and deep sea blue with aqua and a butter-yellow highlight",
+    swatches: ["#0B2B40", "#12A4B4", "#FFD36E"],
+    // Card accent is the butter yellow (as on the design's deep blue bands).
+    palette: { primary: "#0B2B40", accent: "#FFD36E", soft: "#EDF7F7" },
+  },
 ];
 
 /**

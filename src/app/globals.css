@@ -1277,9 +1277,88 @@
 .au-noscroll { scrollbar-width: none; }
 .au-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-au-clay); }
 
+/* ---------------------------------------------------------------------------
+   Dental clinic design 1 — Pearl (templates/clinic/t8): fresh and bright.
+   Pearl white, deep sea blue and aqua with a butter-yellow highlighter;
+   bold sans headings, a tooth-shaped photo frame and twinkling sparkles.
+   Reuses Bright Care's open badge, week table, form and back-to-top,
+   re-coloured by .pl-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-pl-ink: #0b2b40;
+  --color-pl-ink-2: #12405c;
+  --color-pl-aqua: #12a4b4;
+  --color-pl-aqua-2: #0b7683;
+  --color-pl-mint: #d3f1ee;
+  --color-pl-foam: #edf7f7;
+  --color-pl-pearl: #f7fafb;
+  --color-pl-butter: #ffd36e;
+  --color-pl-butter-soft: #fff3d1;
+  --color-pl-text: #1b2b36;
+  --color-pl-muted: #586a76;
+  --color-pl-line: #dce8ec;
+  --shadow-pl: 0 1px 2px rgb(11 43 64 / 0.05), 0 18px 40px -22px rgb(11 43 64 / 0.28);
+  --shadow-pl-lg: 0 2px 6px rgb(11 43 64 / 0.06), 0 40px 80px -34px rgb(11 43 64 / 0.42);
+}
+.pl-theme {
+  --color-bc-navy: #0b2b40;
+  --color-bc-navy-2: #12405c;
+  --color-bc-blue: #0b7683;
+  --color-bc-blue-2: #095f69;
+  --color-bc-sky: #edf7f7;
+  --color-bc-ice: #f7fafb;
+  --color-bc-coral: #0b7683;
+  --color-bc-coral-2: #095f69;
+  --color-bc-coral-soft: #d3f1ee;
+  --color-bc-mint: #1f8f5f;
+  --color-bc-mint-soft: #ddf3e8;
+  --color-bc-sun: #ffd36e;
+  --color-bc-text: #1b2b36;
+  --color-bc-muted: #586a76;
+  --color-bc-line: #dce8ec;
+  --shadow-bc: 0 1px 2px rgb(11 43 64 / 0.05), 0 18px 40px -22px rgb(11 43 64 / 0.28);
+  --shadow-bc-lg: 0 2px 6px rgb(11 43 64 / 0.06), 0 40px 80px -34px rgb(11 43 64 / 0.42);
+}
+/* The tooth-shaped hero frame: each photo rises in from the bottom and settles from a gentle zoom. */
+.pl-tooth { clip-path: url(#pl-tooth-clip); }
+.pl-slide { clip-path: inset(100% 0 0 0); transition: clip-path 1300ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.pl-slide[data-active="true"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.pl-slide[data-prev="true"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.pl-slide img { transform: scale(1.1); transition: transform 7.5s cubic-bezier(.2,.7,.2,1); }
+.pl-slide[data-active="true"] img { transform: scale(1); }
+/* A butter highlighter that sweeps under a word. */
+.pl-mark { background-image: linear-gradient(var(--color-pl-butter), var(--color-pl-butter)); background-repeat: no-repeat; background-position: 0 88%; background-size: 100% 0.32em; border-radius: 4px; padding: 0 .08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cm-armed .cm-reveal .pl-mark { background-size: 0 0.32em; transition: background-size 900ms cubic-bezier(.2,.7,.2,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .pl-mark { background-size: 100% 0.32em; }
+.pl-rise .pl-mark { animation: pl-mark 900ms cubic-bezier(.2,.7,.2,1) 600ms both; }
+@keyframes pl-mark { from { background-size: 0 0.32em; } to { background-size: 100% 0.32em; } }
+/* Sparkles twinkle. */
+@keyframes pl-twinkle { 0%, 100% { transform: scale(.55) rotate(0deg); opacity: .35; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.pl-twinkle { animation: pl-twinkle 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes pl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.pl-float { animation: pl-float 6s ease-in-out infinite; }
+.pl-float-2 { animation: pl-float 7s ease-in-out 1.2s infinite; }
+/* The first-visit "smile" line draws itself. */
+.cm-armed .pl-draw path { stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke-dashoffset 2200ms cubic-bezier(.2,.7,.2,1) 200ms; }
+.cm-armed [data-shown] .pl-draw path, .cm-armed .pl-draw[data-shown] path { stroke-dashoffset: 0; }
+.pl-card img { transition: transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.pl-card:hover img { transform: scale(1.05); }
+@keyframes pl-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pl-in { animation: pl-in 450ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes pl-pop { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.pl-reader::backdrop { background: rgb(11 43 64 / 0.62); backdrop-filter: blur(4px); }
+.pl-reader[open] { animation: pl-pop 420ms cubic-bezier(.2,.7,.2,1) both; }
+.pl-noscroll::-webkit-scrollbar { display: none; }
+.pl-noscroll { scrollbar-width: none; }
+.pl-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-pl-aqua-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
   .au-squiggle path { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
+  .pl-slide, .pl-slide img { transition: none !important; }
+  .pl-twinkle, .pl-float, .pl-float-2, .pl-in, .pl-reader[open], .pl-rise .pl-mark { animation: none !important; }
+  .pl-mark { transition: none !important; background-size: 100% 0.32em !important; }
+  .cm-armed .pl-draw path { transition: none !important; stroke-dashoffset: 0 !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }
