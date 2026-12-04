@@ -20,6 +20,9 @@
   "clinic/radiance": {
     "fullHeight": 5400
   },
+  "clinic/sorbet": {
+    "fullHeight": 5400
+  },
   "clinic/velvet": {
     "fullHeight": 5400
   },

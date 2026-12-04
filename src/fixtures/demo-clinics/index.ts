@@ -17,6 +17,7 @@ import { AABHA_CLINIC } from "./aabha-clinic";
 import { KANTI_CLINIC } from "./kanti-clinic";
 import { MUSKAAN_DENTAL } from "./muskaan-dental";
 import { HASYA_DENTAL } from "./hasya-dental";
+import { KHUSHI_DENTAL } from "./khushi-dental";
 import { JEEVANDEEP_HOSPITAL } from "./jeevandeep-hospital";
 import { VATSALYA_HOSPITAL } from "./vatsalya-hospital";
 import { ASHWATH_HOSPITAL } from "./ashwath-hospital";
@@ -33,7 +34,7 @@ export type { DemoClinic } from "./types";
  * (uploads them to Cloudinary; see lib/demo-photos.ts), list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, KANTI_CLINIC, MUSKAAN_DENTAL, HASYA_DENTAL, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, KANTI_CLINIC, MUSKAAN_DENTAL, HASYA_DENTAL, KHUSHI_DENTAL, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
 
 /** "clinic" or "hospital". */
 export const demoKind = (c: DemoClinic): "clinic" | "hospital" => c.kind ?? "clinic";

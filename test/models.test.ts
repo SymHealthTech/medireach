@@ -13,7 +13,7 @@ import { TemplateSlot } from "@/models/TemplateSlot";
 import { ClinicCategory } from "@/models/ClinicCategory";
 import { isThemeKey } from "@/themes/specialty";
 import { PUNE_AREAS } from "@/data/masters";
-import { BASE_TEMPLATE_KEYS, CLINIC_EXTRA_TEMPLATE_KEYS } from "@/lib/constants";
+import { BASE_TEMPLATE_KEYS, bySlot, CLINIC_EXTRA_TEMPLATE_KEYS } from "@/lib/constants";
 
 let mongod: MongoMemoryServer;
 
@@ -59,7 +59,7 @@ describe("seedMasters", () => {
 
   it("creates classic as the only ready + default slot per type", async () => {
     for (const type of ["portfolio", "clinic", "hospital"] as const) {
-      const slots = await TemplateSlot.find({ type }).sort({ key: 1 }).lean();
+      const slots = (await TemplateSlot.find({ type }).lean()).sort(bySlot);
       expect(slots.map((s) => s.key)).toEqual(["classic", "t2", "t3", "t4", "t5", ...(type === "clinic" ? CLINIC_EXTRA_TEMPLATE_KEYS : [])]);
       expect(slots.filter((s) => s.isDefault).map((s) => s.key)).toEqual(["classic"]);
       expect(slots.filter((s) => s.status === "ready").map((s) => s.key)).toEqual(["classic"]);

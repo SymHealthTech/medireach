@@ -1423,6 +1423,93 @@
 .fr-noscroll { scrollbar-width: none; }
 .fr-dropcap > p:first-child::first-letter { float: left; font-weight: 700; font-size: 3.3em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-fr-mint-2); }
 
+/* ---------------------------------------------------------------------------
+   Dental clinic design 3 — Sorbet (templates/clinic/t10): playful and made
+   for families with children. Pastel lilac, peach, lemon, mint and sky on
+   cream with deep plum text; morphing blob photos, sticker labels, wavy
+   edges and chunky rounded shapes. Reuses Bright Care's open badge, week
+   table, form and back-to-top, re-coloured by .sb-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-sb-plum: #2b2251;
+  --color-sb-plum-2: #3d3270;
+  --color-sb-lilac: #8c7cf0;
+  --color-sb-lilac-soft: #eae6ff;
+  --color-sb-violet: #5d4bd1;
+  --color-sb-peach: #ffb48f;
+  --color-sb-peach-soft: #ffe9dd;
+  --color-sb-lemon: #ffe27a;
+  --color-sb-lemon-soft: #fff6cc;
+  --color-sb-mint: #9ee6c9;
+  --color-sb-mint-soft: #e3f8ef;
+  --color-sb-sky: #a9d8ff;
+  --color-sb-sky-soft: #e5f3ff;
+  --color-sb-cream: #fff9f2;
+  --color-sb-text: #2b2533;
+  --color-sb-muted: #6a6378;
+  --color-sb-line: #efe6dc;
+  --shadow-sb: 0 2px 0 rgb(43 34 81 / 0.08), 0 18px 36px -22px rgb(43 34 81 / 0.35);
+  --shadow-sb-lg: 0 3px 0 rgb(43 34 81 / 0.08), 0 36px 70px -30px rgb(43 34 81 / 0.45);
+}
+.sb-theme {
+  --color-bc-navy: #2b2251;
+  --color-bc-navy-2: #3d3270;
+  --color-bc-blue: #5d4bd1;
+  --color-bc-blue-2: #4a3ab8;
+  --color-bc-sky: #eae6ff;
+  --color-bc-ice: #fff9f2;
+  --color-bc-coral: #5d4bd1;
+  --color-bc-coral-2: #4a3ab8;
+  --color-bc-coral-soft: #eae6ff;
+  --color-bc-mint: #1f8f5f;
+  --color-bc-mint-soft: #e3f8ef;
+  --color-bc-sun: #ffe27a;
+  --color-bc-text: #2b2533;
+  --color-bc-muted: #6a6378;
+  --color-bc-line: #efe6dc;
+  --shadow-bc: 0 2px 0 rgb(43 34 81 / 0.08), 0 18px 36px -22px rgb(43 34 81 / 0.35);
+  --shadow-bc-lg: 0 3px 0 rgb(43 34 81 / 0.08), 0 36px 70px -30px rgb(43 34 81 / 0.45);
+}
+/* Blob-shaped photos that slowly change shape. */
+@keyframes sb-morph {
+  0%, 100% { border-radius: 58% 42% 38% 62% / 52% 44% 56% 48%; }
+  33% { border-radius: 42% 58% 62% 38% / 44% 60% 40% 56%; }
+  66% { border-radius: 50% 50% 44% 56% / 60% 38% 62% 40%; }
+}
+.sb-blob { border-radius: 58% 42% 38% 62% / 52% 44% 56% 48%; animation: sb-morph 16s ease-in-out infinite; }
+.sb-blob-2 { border-radius: 42% 58% 62% 38% / 44% 60% 40% 56%; animation: sb-morph 19s ease-in-out -6s infinite; }
+@keyframes sb-spin { to { transform: rotate(360deg); } }
+.sb-spin { animation: sb-spin 50s linear infinite; }
+/* Hero photos cross-fade inside the blob. */
+.sb-slide { opacity: 0; transition: opacity 1200ms ease; z-index: 0; }
+.sb-slide[data-active="true"] { opacity: 1; z-index: 2; }
+.sb-slide[data-prev="true"] { opacity: 1; z-index: 1; transition: none; }
+.sb-slide img { transform: scale(1.08); transition: transform 7.5s cubic-bezier(.2,.7,.2,1); }
+.sb-slide[data-active="true"] img { transform: scale(1); }
+/* Stickers bob gently and wiggle on hover. */
+@keyframes sb-bob { 0%, 100% { transform: translateY(0) rotate(var(--sb-tilt, -6deg)); } 50% { transform: translateY(-7px) rotate(var(--sb-tilt, -6deg)); } }
+.sb-sticker { transform: rotate(var(--sb-tilt, -6deg)); animation: sb-bob 5s ease-in-out infinite; }
+@keyframes sb-wiggle { 0%, 100% { transform: rotate(var(--sb-tilt, -2deg)); } 30% { transform: rotate(calc(var(--sb-tilt, -2deg) + 3deg)); } 60% { transform: rotate(calc(var(--sb-tilt, -2deg) - 3deg)); } }
+.sb-wiggle { transform: rotate(var(--sb-tilt, -2deg)); }
+.sb-wiggle:hover { animation: sb-wiggle 500ms ease-in-out; }
+/* The key word of a heading sits on a lemon sticker that pops in. */
+.sb-word { display: inline-block; transform: rotate(-2deg); border-radius: .35em; padding: 0 .22em; background: var(--color-sb-lemon); }
+.cm-armed .cm-reveal .sb-word { transform: rotate(-2deg) scale(.6); opacity: 0; transition: transform 600ms cubic-bezier(.34,1.56,.64,1) 300ms, opacity 300ms ease 300ms; }
+.cm-armed .cm-reveal[data-shown] .sb-word { transform: rotate(-2deg) scale(1); opacity: 1; }
+/* Treatment groups open with a plus that turns into a cross. */
+.sb-acc summary { list-style: none; }
+.sb-acc summary::-webkit-details-marker { display: none; }
+.sb-acc .sb-plus { transition: transform 300ms cubic-bezier(.34,1.56,.64,1); }
+.sb-acc[open] .sb-plus { transform: rotate(45deg); }
+.sb-card img { transition: transform 1000ms cubic-bezier(.2,.7,.2,1); }
+.sb-card:hover img { transform: scale(1.05); }
+@keyframes sb-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.sb-in { animation: sb-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes sb-pop { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
+.sb-reader::backdrop { background: rgb(43 34 81 / 0.55); backdrop-filter: blur(4px); }
+.sb-reader[open] { animation: sb-pop 450ms cubic-bezier(.34,1.3,.64,1) both; }
+.sb-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-sb-violet); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -1435,5 +1522,8 @@
   .fr-scan { display: none !important; }
   .fr-in, .fr-reader[open] { animation: none !important; }
   .cm-armed .cm-reveal .fr-bar::after, .cm-armed .fr-fill { transition: none !important; transform: none !important; }
+  .sb-slide, .sb-slide img, .sb-acc .sb-plus { transition: none !important; }
+  .sb-blob, .sb-blob-2, .sb-spin, .sb-sticker, .sb-wiggle:hover, .sb-in, .sb-reader[open] { animation: none !important; }
+  .cm-armed .cm-reveal .sb-word { transition: none !important; opacity: 1 !important; transform: rotate(-2deg) !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { Types } from "mongoose";
 import type { CurrentAdmin } from "@/lib/auth/admin";
-import type { EstablishmentKind } from "@/lib/constants";
+import { bySlot, type EstablishmentKind } from "@/lib/constants";
 import { connectToDatabase } from "@/lib/db";
 import { ensureMasterLists } from "@/lib/masters/server";
 import { getSettings } from "@/lib/settings";
@@ -53,7 +53,7 @@ export async function getEstablishmentEditorOptions(admin?: CurrentAdmin): Promi
       .limit(5000)
       .lean(),
     Specialty.find().select({ name: 1 }).lean(),
-    TemplateSlot.find({ type: { $in: ["clinic", "hospital"] } }).sort({ type: 1, key: 1 }).lean(),
+    TemplateSlot.find({ type: { $in: ["clinic", "hospital"] } }).lean().then((l) => l.sort(bySlot)),
     getSettings(),
   ]);
   const team = sales ? [admin!.name] : await salesTeam();

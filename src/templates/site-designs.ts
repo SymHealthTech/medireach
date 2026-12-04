@@ -123,6 +123,18 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#14181D", "#0B7A5A", "#34D5A3"],
     palette: { primary: "#14181D", accent: "#34D5A3", soft: "#EEF3F2" },
   },
+  {
+    key: "t10",
+    name: "Sorbet",
+    ready: true,
+    value: "sorbet",
+    types: ["dental"],
+    sample: "khushi-dental",
+    audience: "Dental clinic",
+    colours: "Pastel lilac, peach and lemon with deep plum",
+    swatches: ["#2B2251", "#8C7CF0", "#FFE27A"],
+    palette: { primary: "#2B2251", accent: "#FFE27A", soft: "#EAE6FF" },
+  },
 ];
 
 /**

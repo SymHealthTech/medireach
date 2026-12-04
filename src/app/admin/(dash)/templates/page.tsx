@@ -5,7 +5,7 @@ import { rolesFor } from "@/components/admin/nav";
 import { ThemeMiniPreview } from "@/components/public/ThemeMiniPreview";
 import { designPreviewTheme } from "@/templates/site-designs";
 import { requireAdminPage } from "@/lib/auth/admin";
-import type { SiteTemplateType } from "@/lib/constants";
+import { bySlot, type SiteTemplateType } from "@/lib/constants";
 import { connectToDatabase } from "@/lib/db";
 import { DESIGN_GROUPS, DESIGN_OPTIONS } from "@/lib/intake/form";
 import { ensureMasterLists } from "@/lib/masters/server";
@@ -51,7 +51,7 @@ export default async function DesignsAdminPage({ searchParams }: { searchParams:
   const noun = NOUN[kind];
   const group = (field: string, match: Record<string, unknown> = {}) => [{ $match: match }, { $group: { _id: `$${field}`, n: { $sum: 1 } } }];
   const [slots, portfolioUse, siteUse, themeUse] = await Promise.all([
-    TemplateSlot.find({ type: SITE_TYPE[kind] }).sort({ key: 1 }).lean(),
+    TemplateSlot.find({ type: SITE_TYPE[kind] }).lean().then((l) => l.sort(bySlot)),
     kind === "doctor" ? DoctorProfile.aggregate<Counts[number]>(group("portfolioTemplateId")) : Promise.resolve([]),
     kind === "doctor" ? Promise.resolve([]) : Establishment.aggregate<Counts[number]>(group("siteTemplateId", { kind })),
     kind === "doctor" ? Promise.resolve([]) : Establishment.aggregate<Counts[number]>(group("themeKey", { kind })),

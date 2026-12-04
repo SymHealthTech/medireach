@@ -8,7 +8,7 @@ import { Area } from "@/models/Area";
 import { City } from "@/models/City";
 import { Council } from "@/models/Council";
 import { Degree } from "@/models/Degree";
-import type { EstablishmentKind } from "@/lib/constants";
+import { bySlot, type EstablishmentKind } from "@/lib/constants";
 import { Establishment } from "@/models/Establishment";
 import { Specialty } from "@/models/Specialty";
 import { TemplateSlot } from "@/models/TemplateSlot";
@@ -59,7 +59,7 @@ export async function getEditorOptions(admin?: CurrentAdmin): Promise<EditorOpti
     Degree.find().sort({ name: 1 }).lean(),
     Council.find().sort({ name: 1 }).lean(),
     Establishment.find(sales ? { $or: [{ salesAdminId: sales }, { status: "published" }] } : {}).sort({ name: 1 }).select({ name: 1, kind: 1, address: 1, "contact.phones": 1 }).lean(),
-    TemplateSlot.find().sort({ type: 1, key: 1 }).lean(),
+    TemplateSlot.find().lean().then((l) => l.sort(bySlot)),
     getSettings(),
   ]);
   const team = sales ? [admin!.name] : await salesTeam();
