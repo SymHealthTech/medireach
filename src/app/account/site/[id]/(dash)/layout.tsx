@@ -4,7 +4,7 @@ import { LayoutGrid } from "lucide-react";
 import { AccountNav } from "@/components/account/AccountNav";
 import { DoctorDashboardHeader } from "@/components/account/DoctorDashboardHeader";
 import { LogoutButton } from "@/components/account/LogoutButton";
-import { requireAccountPage } from "@/lib/auth/doctor";
+import { logoutUrl, requireAccountPage } from "@/lib/auth/doctor";
 import { websiteUrl } from "@/lib/site";
 import { Inquiry } from "@/models/Inquiry";
 
@@ -36,7 +36,7 @@ export default async function SiteDashboardLayout({ children, params }: { childr
                 <LayoutGrid className="size-4" /> All my sites
               </Link>
             )}
-            <LogoutButton />
+            <LogoutButton to={logoutUrl(me, site)} />
           </div>
         }
       />

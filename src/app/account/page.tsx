@@ -5,7 +5,7 @@ import { LogoutButton } from "@/components/account/LogoutButton";
 import { LogoWordmark } from "@/components/brand/Logo";
 import { DoctorOverview } from "@/components/account/DoctorOverview";
 import { UidBadge } from "@/components/account/UidBadge";
-import { requireAccountPage, type CurrentAccount } from "@/lib/auth/doctor";
+import { logoutUrl, requireAccountPage, type CurrentAccount } from "@/lib/auth/doctor";
 import { displayRenewalStatus, listRenewalPrice, type RenewalProduct } from "@/lib/renewals";
 import { getSettings } from "@/lib/settings";
 import { absUrl, paths, sitePath, websiteUrl } from "@/lib/site";
@@ -81,7 +81,7 @@ export default async function AccountPage() {
           <Link href="/" aria-label="MediReach home">
             <LogoWordmark className="text-xl" />
           </Link>
-          <LogoutButton />
+          <LogoutButton to={logoutUrl(me)} />
         </div>
       </header>
       {page}

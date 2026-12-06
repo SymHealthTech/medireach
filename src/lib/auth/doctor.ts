@@ -8,6 +8,7 @@ import type { AuditActor } from "@/lib/api/audit";
 import { connectToDatabase } from "@/lib/db";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
+import { websiteUrl, type OwnDomainLike, type SiteRoute } from "@/lib/site";
 
 /**
  * The signed-in doctor. The session only carries the email; the doctor is
@@ -84,4 +85,33 @@ export async function requireAccount(): Promise<CurrentAccount> {
 /** Audit actor for a site owner editing one of their sites. */
 export function ownerActor(me: CurrentAccount, siteId: string): AuditActor {
   return { userId: me.doctor ? String(me.doctor._id) : siteId, role: me.doctor ? "doctor" : "owner", name: me.name };
+}
+
+type WebsiteOwner = {
+  _id: unknown;
+  status?: string | null;
+  citySlug?: string | null;
+  slug?: string | null;
+  subdomain?: string | null;
+  ownDomain?: OwnDomainLike | null;
+};
+
+/**
+ * Where "Log out" lands: the doctor's (or clinic's/hospital's) own website
+ * when it is live, else its standalone login page. Never the MediReach /login,
+ * which has the MediReach navigation. `site` picks one of the owner's sites
+ * (its dashboard); without it the doctor's website, or the only site's.
+ */
+export function logoutUrl(me: CurrentAccount, site?: CurrentAccount["sites"][number]): string {
+  if (site) return websiteOrLogin(site, site.kind);
+  if (me.doctor) return websiteOrLogin(me.doctor, "doctor");
+  if (me.sites.length === 1) return websiteOrLogin(me.sites[0]!, me.sites[0]!.kind);
+  return "/doctor-login";
+}
+
+function websiteOrLogin(o: WebsiteOwner, kind: SiteRoute["kind"]): string {
+  if (o.status === "published" && o.citySlug && o.slug) {
+    return websiteUrl({ kind, citySlug: o.citySlug, slug: o.slug, subdomain: o.subdomain, ownDomain: o.ownDomain });
+  }
+  return `/doctor-login?${kind === "doctor" ? "d" : "s"}=${String(o._id)}`;
 }

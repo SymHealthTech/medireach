@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 import { AccountNav } from "@/components/account/AccountNav";
 import { LogoutButton } from "@/components/account/LogoutButton";
-import { getCurrentAccount } from "@/lib/auth/doctor";
+import { getCurrentAccount, logoutUrl } from "@/lib/auth/doctor";
 import { paths } from "@/lib/site";
 import { Inquiry } from "@/models/Inquiry";
 import { Specialty } from "@/models/Specialty";
@@ -27,7 +27,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
     return (
       <div className="min-h-dvh bg-paper">
         <Toaster position="top-center" />
-        <DoctorDashboardHeader name={me!.name} subtitle={[specialty?.name, "Website dashboard"].filter(Boolean).join(" · ")} actions={<LogoutButton />} />
+        <DoctorDashboardHeader name={me!.name} subtitle={[specialty?.name, "Website dashboard"].filter(Boolean).join(" · ")} actions={<LogoutButton to={logoutUrl(me!)} />} />
         <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
           <AccountNav newCount={newCount} pageUrl={live ? paths.doctor(doctor.citySlug!, doctor.slug!) : undefined} />
           <div className="min-w-0">{children}</div>
