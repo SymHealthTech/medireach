@@ -60,6 +60,24 @@ export const galleryItemSchema = new Schema<GalleryItem>(
   { _id: false },
 );
 
+/** A stock photo of a website design replaced by the customer's own (templates/design-photos.ts). */
+export interface DesignPhotoRef {
+  design: string;
+  slot: string;
+  publicId: string;
+  url: string;
+}
+
+export const designPhotoSchema = new Schema<DesignPhotoRef>(
+  {
+    design: { type: String, required: true, trim: true },
+    slot: { type: String, required: true, trim: true },
+    publicId: { type: String, required: true },
+    url: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 export const geoSchema = new Schema(
   { lat: { type: Number, min: -90, max: 90 }, lng: { type: Number, min: -180, max: 180 } },
   { _id: false },

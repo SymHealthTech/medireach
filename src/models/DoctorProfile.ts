@@ -27,12 +27,14 @@ import {
   complianceIssueSchema,
   currentYear,
   dayTimingsSchema,
+  designPhotoSchema,
   galleryItemSchema,
   geoSchema,
   hasString,
   imageSchema,
   ownDomainSchema,
   type DayTimings,
+  type DesignPhotoRef,
   type GalleryItem,
   type ImageRef,
   type OwnDomainDoc,
@@ -164,6 +166,8 @@ export interface DoctorProfileDoc {
 
   // Templates. The visiting card always comes in the website design (no separate card choice).
   portfolioTemplateId: TemplateKey;
+  /** Own photos in place of design stock photos, per design (kept when switching designs). */
+  designPhotos: DesignPhotoRef[];
 
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
 
@@ -369,6 +373,7 @@ const doctorProfileSchema = new Schema<DoctorProfileDoc>(
     healthTipSlugs: { type: [String], default: [] },
 
     portfolioTemplateId: { type: String, enum: TEMPLATE_KEYS, default: DEFAULT_TEMPLATE_KEY },
+    designPhotos: { type: [designPhotoSchema], default: [] },
 
     seo: {
       titleOverride: { type: String, trim: true },

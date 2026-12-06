@@ -64,7 +64,7 @@ export function DoctorEditor({
   initial,
   options,
   role,
-  initialStep = "basics",
+  initialStep = STEPS[0].key,
   leadId,
   hints,
   liveUnlockedUntil,
@@ -112,7 +112,10 @@ export function DoctorEditor({
   const flush = useCallback((): Promise<void> => {
     if (timer.current) clearTimeout(timer.current);
     queue.current = queue.current.then(async () => {
-      for (const s of [...dirty.current]) {
+      // A new draft is created by Basics (the name): save it first, then the steps waiting for it (the design, chosen first).
+      const pending = () => [...dirty.current].sort((a, b) => Number(b === "basics") - Number(a === "basics"));
+      for (const s of [...pending(), ...(formRef.current.id ? [] : pending())]) {
+        if (!dirty.current.has(s)) continue;
         const current = formRef.current;
         if (!current.id && (s !== "basics" || !current.firstName.trim() || !current.lastName.trim())) continue;
         dirty.current.delete(s);
@@ -126,6 +129,8 @@ export function DoctorEditor({
         }
         const server = res.data.form;
         setFieldErrors((e) => ({ ...e, [s]: {} }));
+        // The next step in this loop needs the new id before React re-renders.
+        if (!current.id) formRef.current = { ...formRef.current, id: server.id };
         setForm((prev) => ({
           ...prev,
           id: server.id,

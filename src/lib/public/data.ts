@@ -12,7 +12,8 @@ import { Establishment } from "@/models/Establishment";
 import { absUrl, liveDomain, paths, websiteUrl, type SiteRoute } from "@/lib/site";
 import { mapEmbedUrl } from "@/lib/maps";
 import { storyBlocks, storyTitle } from "@/lib/story";
-import { pickHealthTips } from "@/lib/health-tips";
+import { pickHealthTips, withTipPhotos } from "@/lib/health-tips";
+import { TIPS_DESIGN, designPhotoMap } from "@/templates/design-photos";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { CACHE_TAGS } from "@/lib/public/tags";
 import { wwwPartner } from "@/lib/domains/shared";
@@ -302,15 +303,19 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
     gallery,
     ...(d.showHealthTips !== false
       ? {
-          healthTips: pickHealthTips(
-            idStr(d._id),
-            [primarySpecialty?.slug, ...d.secondarySpecialtyIds.map((id) => specialtyOf(id, mi)?.slug)].filter((x): x is string => Boolean(x)),
-            d.healthTipSlugs ?? [],
+          healthTips: withTipPhotos(
+            pickHealthTips(
+              idStr(d._id),
+              [primarySpecialty?.slug, ...d.secondarySpecialtyIds.map((id) => specialtyOf(id, mi)?.slug)].filter((x): x is string => Boolean(x)),
+              d.healthTipSlugs ?? [],
+            ),
+            designPhotoMap(d.designPhotos, TIPS_DESIGN),
           ),
         }
       : {}),
 
     portfolioTemplateId: d.portfolioTemplateId,
+    ...(Object.keys(designPhotoMap(d.designPhotos, d.portfolioTemplateId)).length ? { designPhotos: designPhotoMap(d.designPhotos, d.portfolioTemplateId) } : {}),
     seo: {
       ...(d.seo?.titleOverride ? { titleOverride: d.seo.titleOverride } : {}),
       ...(d.seo?.descriptionOverride ? { descriptionOverride: d.seo.descriptionOverride } : {}),

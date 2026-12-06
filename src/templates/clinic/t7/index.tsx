@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -57,14 +58,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.au-theme`.
  */
 
-const P = "/templates/aura";
-const STOCK = [
-  { src: `${P}/reel-1.jpg`, alt: "A young woman touching the skin under her eye" },
-  { src: `${P}/reel-2.jpg`, alt: "A young woman in a blue sari" },
-  { src: `${P}/reel-4.jpg`, alt: "A woman in a robe in warm window light" },
-  { src: `${P}/reel-5.jpg`, alt: "A woman with long curly hair in golden light" },
-  { src: `${P}/reel-6.jpg`, alt: "A smiling woman in traditional jewellery" },
-];
+const STOCK = SITE_STOCK["aura"]!;
 
 /** A hand-drawn terracotta underline. */
 function Squiggle({ className }: { className?: string }) {
@@ -218,8 +212,8 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
           .map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const groups = serviceGroups(s);
   const chips = s.services.map((x) => x.name).slice(0, 5);
-  const reel = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 6);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A peel being applied with a fan brush" };
+  const reel = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 6);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
   // Bento: with 4+ groups the first is tall, and an odd one out at the end spans two columns.
@@ -590,7 +584,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         <section aria-labelledby="visit-title" className="px-4 sm:px-6">
           <div className="relative isolate mx-auto grid max-w-[1200px] overflow-hidden rounded-[44px] bg-au-olive text-white shadow-au-lg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div className="relative min-h-[320px] lg:min-h-full">
-              <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:1024px) 520px, 100vw" className="object-cover" />
+              <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:1024px) 520px, 100vw" className="object-cover" />
             </div>
             <div className="px-7 py-14 sm:px-12 sm:py-16">
               <div className="cm-reveal">

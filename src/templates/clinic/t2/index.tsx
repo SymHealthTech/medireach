@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -33,7 +34,7 @@ import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { THEME_ICONS } from "@/themes/icons";
 import { getTheme } from "@/themes/specialty";
-import { HeroSlides, type HeroSlide } from "./HeroSlides";
+import { HeroSlides } from "./HeroSlides";
 import { BackToTop, BookDoctor, OpenNow, ServiceTabs, WeekBoard } from "./Interactive";
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
 import { Nav, type NavLink } from "./Nav";
@@ -57,14 +58,7 @@ import { SiteAppointmentForm } from "./SiteAppointmentForm";
  * ratings, reviews, testimonials, before/after or superiority claims.
  */
 
-const P = "/templates/bright-care";
-const STOCK: HeroSlide[] = [
-  { src: `${P}/hero-1.jpg`, alt: "Bright, clean clinic waiting area" },
-  { src: `${P}/hero-2.jpg`, alt: "Doctor talking with a patient during a consultation" },
-  { src: `${P}/hero-3.jpg`, alt: "Clinic reception desk" },
-  { src: `${P}/hero-4.jpg`, alt: "Doctor with a mother and child at the clinic" },
-  { src: `${P}/hero-5.jpg`, alt: "Blood pressure being measured at the clinic" },
-];
+const STOCK = SITE_STOCK["bright-care"]!;
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -141,9 +135,9 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
   const daysOpen = s.timings.filter((t) => t.slots.length > 0).length;
   const specialties = [...new Set(s.doctors.map((d) => d.specialty).filter((x): x is string => Boolean(x)))];
   const groups = serviceGroups(s);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 5);
-  const aboutMain = s.gallery[0] ?? { url: `${P}/consult.jpg`, alt: "Doctor consulting a patient" };
-  const aboutInset = s.gallery[1] ?? { url: `${P}/child.jpg`, alt: "Doctor checking a child" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 5);
+  const aboutMain = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
+  const aboutInset = pickAboutPhoto("about-inset", s.designPhotos, s.gallery[1], STOCK.aboutInset!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 4);
   const hourLines = s.is24x7 || !hasTimings ? [] : openDaysSummary(s.timings).split(" | ").map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const firstHours = hourLines[0];
@@ -504,7 +498,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
 
         {/* -------------------------------------------- Photo band (family) */}
         <section aria-label="Book a visit" className="relative isolate overflow-hidden px-4 py-20 text-white sm:px-6 sm:py-28">
-          <Image src={`${P}/family.jpg`} alt="" fill sizes="100vw" className="-z-20 object-cover object-[50%_30%]" />
+          <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="100vw" className="-z-20 object-cover object-[50%_30%]" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-bc-blue/95 via-bc-blue/85 to-bc-navy/50" />
           <div className="mx-auto grid max-w-[1240px] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div className="cm-reveal max-w-2xl">

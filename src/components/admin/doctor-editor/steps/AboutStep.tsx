@@ -12,6 +12,7 @@ import { InterestsPhotoFields, InterestsStoryFields } from "../BeyondMedicineFie
 import { SuggestionChips } from "@/components/admin/form/Suggestions";
 import { MEMBERSHIP_SUGGESTIONS } from "@/lib/suggestions";
 import { AddButton, Group, RepeatItem, removeAt, updateAt, type StepProps } from "../shared";
+import { designHiddenFields } from "@/templates/design-photos";
 
 const INTERESTS = ["Marathon runner", "Classical music", "Cycling", "Photography", "Yoga", "Trekking", "Reading", "Cricket"];
 
@@ -19,6 +20,8 @@ export function AboutStep({ form: f, set, err, readOnly }: StepProps) {
   const awardPhotos = f.awards.filter((a) => a.photo).length;
   const galleryRoom = LIMITS.galleryMax - awardPhotos;
   const bioLen = f.shortBio.length;
+  // Some designs have no Publications section (Clinic Modern).
+  const hidesPublications = designHiddenFields("doctor", f.portfolioTemplateId).includes("publications");
 
   return (
     <div className="space-y-5">
@@ -100,6 +103,11 @@ export function AboutStep({ form: f, set, err, readOnly }: StepProps) {
         </div>
       </Group>
 
+      {hidesPublications ? (
+        <p className="rounded-lg bg-mist px-3 py-2 text-sm text-body">
+          The chosen design doesn&apos;t show publications{f.publications.length ? `, so the ${f.publications.length} saved here are kept but not shown` : ""}. Change the design to show them.
+        </p>
+      ) : (
       <Group title="Publications (optional)">
         <div className="space-y-3">
           {f.publications.map((p, i) => (
@@ -128,6 +136,7 @@ export function AboutStep({ form: f, set, err, readOnly }: StepProps) {
           </AddButton>
         </div>
       </Group>
+      )}
 
       <Group title="Beyond medicine" description="Hobbies and interests, plus a photo and a personal story (achievements, events) shown side by side.">
         <Field label="Interests" htmlFor="interests" error={f.interests.map((_, i) => err(`interests.${i}`)).find(Boolean)}>

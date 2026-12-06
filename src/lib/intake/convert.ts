@@ -92,6 +92,9 @@ const paragraphs = (v: unknown) =>
 const image = (p?: IntakePhoto, alt?: string) => (p ? { publicId: p.publicId, url: p.url, ...(alt ? { alt } : {}) } : undefined);
 const gallery = (ps: IntakePhoto[], max: number) =>
   ps.slice(0, max).map((p) => ({ publicId: p.publicId, url: p.url, caption: p.caption ?? "", ...(p.description ? { description: p.description.slice(0, PHOTO_DESCRIPTION_MAX) } : {}) }));
+/** Own photos in place of design stock photos: every design they set some for (switching designs later keeps them). */
+const designPhotos = (p?: { design?: { design: string; slot: string; publicId: string; url: string }[] }) =>
+  (p?.design ?? []).map((x) => ({ design: x.design, slot: x.slot, publicId: x.publicId, url: x.url }));
 /** Pinned location → geo, and a maps link when none was pasted. */
 const place = (v: Record<string, unknown>) => {
   const geo = parseLocation(v.location);
@@ -356,6 +359,7 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
     gallery: gallery(allGallery, photoRoom),
     ...((BASE_TEMPLATE_KEYS as readonly string[]).includes(str(d.websiteDesign)) ? { portfolioTemplateId: str(d.websiteDesign) as TemplateKey } : {}),
     showHealthTips: str(d.healthTips) !== "no",
+    designPhotos: designPhotos(intake.photos),
     plan: "doctor",
     source: "inbound",
     ...(ownerFree ? { ownerEmail: intake.email } : {}),
@@ -522,6 +526,7 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     ...(siteDesignByValue(kind, str(d.websiteDesign)) ? { siteTemplateId: siteDesignByValue(kind, str(d.websiteDesign))!.key } : {}),
     logo: image(intake.photos?.logo, `${name} logo`),
     coverPhoto: image(intake.photos?.cover, name),
+    designPhotos: designPhotos(intake.photos),
     tagline: str(d.tagline).slice(0, 200) || undefined,
     shortDescription: str(d.shortDescription).slice(0, LIMITS.shortBio) || undefined,
     about: paragraphs(d.about),

@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -56,12 +57,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.pl-theme`.
  */
 
-const P = "/templates/pearl";
-const STOCK = [
-  { src: `${P}/hero-1.jpg`, alt: "A dentist talking with a patient in a bright dental room" },
-  { src: `${P}/hero-2.jpg`, alt: "A girl smiling at her dental check-up" },
-  { src: `${P}/hero-3.jpg`, alt: "A dentist explaining a plan with a model of the teeth" },
-];
+const STOCK = SITE_STOCK["pearl"]!;
 
 /** The tooth outline (objectBoundingBox units), used for the hero frame and the small marks. */
 const TOOTH =
@@ -192,8 +188,8 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
           .map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const groups = serviceGroups(s);
   const chips = s.services.map((x) => x.name).slice(0, 3);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A dentist with a smiling patient in the dental chair" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
 
@@ -599,7 +595,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
             {/* Between visits: everyday care, beside a photo. */}
             <div className="cm-reveal mt-20 grid overflow-hidden rounded-[36px] bg-pl-butter-soft lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <div className="relative min-h-[260px]">
-                <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:1024px) 500px, 100vw" className="object-cover" />
+                <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:1024px) 500px, 100vw" className="object-cover" />
               </div>
               <div className="p-7 sm:p-10 lg:p-12">
                 <p className="text-sm font-extrabold text-pl-aqua-2">Between visits</p>

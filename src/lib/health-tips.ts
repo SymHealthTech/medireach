@@ -61,6 +61,11 @@ export function pickHealthTips(seed: string, specialtySlugs: readonly string[], 
   return picked.map(toPublicTip);
 }
 
+/** Tips with the doctor's own cover photos (slot "tip-<slug>", templates/design-photos.ts). */
+export function withTipPhotos(tips: PublicHealthTip[], own: Record<string, string>): PublicHealthTip[] {
+  return tips.map((t) => (own[`tip-${t.slug}`] ? { ...t, cover: { ...t.cover, url: own[`tip-${t.slug}`]! } } : t));
+}
+
 /** The choices on the doctor's Health tips page: suitable tips first (max 12), and what "automatic" shows. */
 export function healthTipOptions(seed: string, specialtySlugs: readonly string[]) {
   const options = healthTipCandidates(seed, specialtySlugs)

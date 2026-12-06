@@ -25,7 +25,7 @@ export default async function SiteEditPage({ params, searchParams }: { params: P
         </div>
         <UidBadge uid={uid} />
       </div>
-      <SiteSelfEditor key={tab ?? "basics"} initial={docToForm(site.toObject())} options={options} initialTab={tab} />
+      <SiteSelfEditor key={tab ?? "design"} initial={docToForm(site.toObject())} options={options} initialTab={tab} />
     </main>
   );
 }

@@ -24,7 +24,7 @@ export default async function EditEstablishmentPage({ params, searchParams }: { 
   // Sales executives open only their own sites.
   assertOwnedPage(admin, doc);
   const unlockedUntil = isSales(admin) && doc!.status === "published" ? await editUnlockUntil(admin.id, id) : null;
-  const step = STEPS.some((s) => s.key === sp.step) ? (sp.step as StepKey) : "basics";
+  const step = STEPS.some((s) => s.key === sp.step) ? (sp.step as StepKey) : STEPS[0]!.key;
   return (
     <EstablishmentEditor key={id} initial={docToForm(doc!)} options={options} role={admin.role} initialStep={step} hints={hints} liveUnlockedUntil={unlockedUntil?.toISOString()} />
   );

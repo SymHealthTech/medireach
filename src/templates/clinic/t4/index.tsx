@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -23,7 +24,7 @@ import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { openDaysSummary } from "@/lib/timings";
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
-import { HeroSlides, type HeroSlide } from "@/templates/clinic/t2/HeroSlides";
+import { HeroSlides } from "@/templates/clinic/t2/HeroSlides";
 import { SERVICE_ICONS } from "@/templates/clinic/service-icons";
 import { BackToTop, BookDoctor, OpenNow, WeekBoard } from "@/templates/clinic/t2/Interactive";
 import { SiteAppointmentForm } from "@/templates/clinic/t2/SiteAppointmentForm";
@@ -53,12 +54,7 @@ import { Nav, type NavLink } from "./Nav";
  * re-coloured by `.ec-theme`.
  */
 
-const P = "/templates/emerald-care";
-const STOCK: HeroSlide[] = [
-  { src: `${P}/hero-1.jpg`, alt: "Doctor talking with a patient in the clinic" },
-  { src: `${P}/hero-2.jpg`, alt: "Doctor checking a patient's blood pressure" },
-  { src: `${P}/hero-3.jpg`, alt: "Doctor with a patient in a bright clinic room" },
-];
+const STOCK = SITE_STOCK["emerald-care"]!;
 
 /** Gold line–diamond–line. The lines draw in when inside a `cm-reveal` block; `still` ones (hero, footer) are simply shown. */
 function Ornament({ light, center, still }: { light?: boolean; center?: boolean; still?: boolean }) {
@@ -135,8 +131,8 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
   const hourLines = s.is24x7 || !hasTimings ? [] : openDaysSummary(s.timings).split(" | ").map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const specialties = [...new Set(s.doctors.map((d) => d.specialty).filter((x): x is string => Boolean(x)))];
   const groups = serviceGroups(s);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "Grandparents with their grandchild" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
 
   const nav: NavLink[] = [
     { label: "About", href: "#about" },
@@ -364,7 +360,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
 
         {/* ------------------------------------------------ Generations band */}
         <section aria-label="Care for the whole family" className="relative isolate overflow-hidden px-4 py-24 text-white sm:px-6 sm:py-32">
-          <Image src={`${P}/band.jpg`} alt="" fill sizes="100vw" className="-z-20 object-cover object-[50%_35%]" />
+          <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="100vw" className="-z-20 object-cover object-[50%_35%]" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ec-forest/95 via-ec-forest/80 to-ec-forest/20" />
           <div className="mx-auto max-w-[1240px]">
             <div className="cm-reveal max-w-xl">

@@ -42,7 +42,8 @@ export interface IntakeView {
 
 export function toView(doc: Pick<IntakeDoc, "_id" | "kind" | "email" | "ref" | "status" | "data" | "photos" | "missingCount" | "submittedAt" | "lastSavedAt">): IntakeView {
   const ph = doc.photos ?? { gallery: [], viaWhatsapp: false };
-  const clean = (x?: { publicId: string; url: string; caption?: string }) => (x ? { publicId: x.publicId, url: x.url, ...(x.caption ? { caption: x.caption } : {}) } : undefined);
+  const clean = (x?: { publicId: string; url: string; caption?: string; description?: string }) =>
+    x ? { publicId: x.publicId, url: x.url, ...(x.caption ? { caption: x.caption } : {}), ...(x.description ? { description: x.description } : {}) } : undefined;
   return {
     id: String(doc._id),
     kind: doc.kind,
@@ -57,6 +58,7 @@ export function toView(doc: Pick<IntakeDoc, "_id" | "kind" | "email" | "ref" | "
       ...(ph.beyond ? { beyond: clean(ph.beyond) } : {}),
       ...(ph.awards?.length ? { awards: ph.awards.map((a) => clean(a)!) } : {}),
       gallery: (ph.gallery ?? []).map((g) => clean(g)!),
+      ...(ph.design?.length ? { design: ph.design.map((p) => ({ design: p.design, slot: p.slot, publicId: p.publicId, url: p.url })) } : {}),
       viaWhatsapp: Boolean(ph.viaWhatsapp),
     },
     missingCount: doc.missingCount ?? 0,

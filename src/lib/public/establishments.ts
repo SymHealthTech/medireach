@@ -15,6 +15,14 @@ import { Establishment, type EstablishmentDoc } from "@/models/Establishment";
 import type { PublicEstablishment, PublicSiteDoctor, SiteCardData } from "@/templates/types";
 import { getTheme } from "@/themes/specialty";
 import { siteTypeName } from "@/lib/seo/establishment";
+import { designPhotoMap } from "@/templates/design-photos";
+import { siteDesignValue } from "@/templates/site-designs";
+
+/** The site's own photos for the design it is in now (the picker value of its layout). */
+function siteDesignPhotosOf(e: Pick<EstablishmentDoc, "kind" | "siteTemplateId" | "themeKey" | "designPhotos">): { designPhotos?: Record<string, string> } {
+  const own = designPhotoMap(e.designPhotos, siteDesignValue(e.kind, e.siteTemplateId ?? "classic", e.themeKey));
+  return Object.keys(own).length ? { designPhotos: own } : {};
+}
 
 /**
  * Read-only data for public clinic and hospital sites. Cached with tags; the
@@ -189,6 +197,7 @@ export function toPublicEstablishment(
       .map((g) => ({ name: g.caption.trim(), description: g.description!.trim(), photo: { url: g.url, alt: g.alt || `${g.caption.trim()} at ${e.name}`, caption: g.caption.trim() } })),
     links,
     siteTemplateId: e.siteTemplateId ?? "classic",
+    ...siteDesignPhotosOf(e),
     seo: {
       ...(e.seo?.titleOverride ? { titleOverride: e.seo.titleOverride } : {}),
       ...(e.seo?.descriptionOverride ? { descriptionOverride: e.seo.descriptionOverride } : {}),

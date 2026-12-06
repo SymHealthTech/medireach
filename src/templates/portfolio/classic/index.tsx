@@ -49,7 +49,8 @@ import { describeService, type ServiceIcon } from "@/content/service-description
 import { AppointmentForm } from "@/templates/portfolio/t2/AppointmentForm";
 import { HealthTipsSection } from "@/templates/portfolio/t2/HealthTipsSection";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
-import { specialtyPhotos, type SpecialtyPhotos } from "@/templates/shared/specialty-photos";
+import { specialtyPhotos } from "@/templates/shared/specialty-photos";
+import { SERENE_CARE_PHOTOS, withDesignPhotos } from "@/templates/design-photos";
 import { splitClinics } from "@/templates/shared/clinic-split";
 import { VisitingHospitals } from "@/templates/shared/VisitingHospitals";
 import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
@@ -77,26 +78,6 @@ import { Nav, type NavLink } from "./serene/Nav";
  *
  * NMC: no ratings, reviews, testimonials, patient counts or superlatives.
  */
-
-/**
- * Serene Care's own general photos (women doctors in everyday consultations),
- * used when the doctor's specialty has no photo set of its own
- * (templates/shared/specialty-photos.ts). Pexels, see
- * public/templates/serene-care/CREDITS.md.
- */
-const IMG = "/templates/serene-care";
-const PHOTOS: SpecialtyPhotos = {
-  key: "general",
-  hero: [
-    { src: `${IMG}/hero-1.jpg`, alt: "A doctor checking a patient in a bright clinic" },
-    { src: `${IMG}/hero-2.jpg`, alt: "A doctor talking with a patient" },
-    { src: `${IMG}/hero-3.jpg`, alt: "A doctor writing a prescription at her desk" },
-    { src: `${IMG}/hero-4.jpg`, alt: "A blood pressure check in the clinic" },
-  ],
-  band: { src: `${IMG}/band.jpg`, alt: "A doctor listening to a patient's chest" },
-  side: { src: `${IMG}/side.jpg`, alt: "A doctor listening to a patient and taking notes" },
-  feature: { src: `${IMG}/feature.jpg`, alt: "A doctor in consultation with patients" },
-};
 
 const SERVICE_ICONS: Record<ServiceIcon, typeof Stethoscope> = {
   stethoscope: Stethoscope,
@@ -261,7 +242,7 @@ function faqs(d: PublicDoctor): { q: string; a: string }[] {
 // ---------------------------------------------------------------------------
 
 export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplateProps) {
-  const photos = specialtyPhotos(d, PHOTOS);
+  const photos = withDesignPhotos(specialtyPhotos(d, SERENE_CARE_PHOTOS), d.designPhotos);
   const { main: mainClinics, visiting } = splitClinics(d.clinics);
   const clinic = d.clinics[0];
   const phone = d.phone ?? clinic?.phone;

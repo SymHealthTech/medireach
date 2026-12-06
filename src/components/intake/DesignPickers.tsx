@@ -290,7 +290,8 @@ export function DesignPicker({
   id: string;
   field: FieldDef;
   value: string;
-  onChange: (v: string) => void;
+  /** `type`: the clinic or hospital type whose designs were showing when it was picked. */
+  onChange: (v: string, type?: string) => void;
   context?: Record<string, unknown>;
   /** Show the "Not decided" tile (the form); off on the product pages. */
   undecided?: boolean;
@@ -363,7 +364,7 @@ function TypedDesignPicker({
   /** The type chosen in "About" (the picker opens on it). */
   formType: string;
   value: string;
-  onChange: (v: string) => void;
+  onChange: (v: string, type?: string) => void;
   undecided: boolean;
 }) {
   const groups = DESIGN_GROUPS[kind];
@@ -451,7 +452,7 @@ function TypedDesignPicker({
                 selected={d.ready && value === d.value}
                 disabled={!d.ready}
                 onView={d.ready ? () => setViewing(d.value) : undefined}
-                onSelect={() => onChange(d.value)}
+                onSelect={() => onChange(d.value, group.value)}
               />
             ))}
             {undecided && (
@@ -473,7 +474,7 @@ function TypedDesignPicker({
           design={current}
           title={`${group.label}: ${current.label} (${current.sub})`}
           selected={value === current.value}
-          onChoose={() => onChange(current.value)}
+          onChoose={() => onChange(current.value, group.value)}
           onClose={() => setViewing(null)}
         />
       )}

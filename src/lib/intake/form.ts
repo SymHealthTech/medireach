@@ -7,6 +7,7 @@ import type { SuggestKey } from "@/lib/suggestions";
 import type { RowsKind } from "./rows";
 import { DEFAULT_HOSPITAL_THEME, SPECIALTY_THEMES, type ThemeIconKey } from "@/themes/specialty";
 import { CLINIC_DESIGNS, DESIGNS_PER_TYPE, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
+import { DESIGN_PHOTOS_MAX, isDesignSlot } from "@/templates/design-photos";
 
 /**
  * Self-filled website forms ("Get started" → Doctor / Clinic / Hospital).
@@ -126,6 +127,13 @@ export interface IntakePhoto {
   /** Specialty clinics and hospitals: with a caption it shows the photo in "Treatments and procedures". */
   description?: string;
 }
+/** An own photo in place of one of the chosen design's stock photos (templates/design-photos.ts). */
+export interface IntakeDesignPhoto {
+  design: string;
+  slot: string;
+  publicId: string;
+  url: string;
+}
 export type SinglePhotoKey = "profile" | "logo" | "cover" | "beyond";
 export interface IntakePhotos {
   profile?: IntakePhoto;
@@ -136,6 +144,8 @@ export interface IntakePhotos {
   /** Doctors: one photo per award, captioned with the award's title (uploaded in the awards list). */
   awards?: IntakePhoto[];
   gallery: IntakePhoto[];
+  /** Own photos in place of design stock photos, per design (switching back keeps them). */
+  design?: IntakeDesignPhoto[];
   /** "I'll send my photos on WhatsApp." */
   viaWhatsapp: boolean;
 }
@@ -1005,6 +1015,9 @@ export function mergePhotos(typed: IntakePhotos, saved: IntakePhotos, galleryMax
     beyond: typed.beyond ?? saved.beyond,
     ...(typed.awards?.length || saved.awards?.length ? { awards: mergeAwardPhotos(typed.awards ?? [], saved.awards ?? []) } : {}),
     gallery,
+    ...(typed.design?.length || saved.design?.length
+      ? { design: [...(typed.design ?? []), ...(saved.design ?? [])].filter((p, i, all) => all.findIndex((q) => q.design === p.design && q.slot === p.slot) === i) }
+      : {}),
     viaWhatsapp: typed.viaWhatsapp || saved.viaWhatsapp,
   };
 }
@@ -1339,6 +1352,11 @@ export function intakePhotosSchema(kind: IntakeKind) {
     beyond: intakePhotoSchema.optional(),
     awards: z.array(intakePhotoSchema).max(AWARD_PHOTOS_MAX, `Add at most ${AWARD_PHOTOS_MAX} award photos.`).optional(),
     gallery: z.array(intakePhotoSchema).max(cfg.galleryMax, `Add at most ${cfg.galleryMax} photos.`).default([]),
+    design: z
+      .array(intakePhotoSchema.pick({ publicId: true, url: true }).extend({ design: z.string().trim().min(1).max(40), slot: z.string().trim().min(1).max(100) }))
+      .max(DESIGN_PHOTOS_MAX)
+      .optional()
+      .transform((list) => list?.filter((p, i) => isDesignSlot(kind, p.design, p.slot) && list.findIndex((q) => q.design === p.design && q.slot === p.slot) === i)),
     viaWhatsapp: z.boolean().default(false),
   });
 }
@@ -1346,7 +1364,8 @@ export function intakePhotosSchema(kind: IntakeKind) {
 /** Every uploaded photo in a form (with `data`, the doctors' photos too). */
 export function allPhotos(p: IntakePhotos, kind?: IntakeKind, data?: IntakeData): IntakePhoto[] {
   const doctors = kind && data ? doctorEntries(kind, data).flatMap(({ doctor }) => (doctor.photo ? [{ ...doctor.photo, caption: doctor.name || "Doctor photo" }] : [])) : [];
-  return [p.profile, p.logo, p.cover, p.beyond, ...(p.awards ?? []), ...p.gallery, ...doctors].filter((x): x is IntakePhoto => Boolean(x));
+  const design = (p.design ?? []).map((d) => ({ publicId: d.publicId, url: d.url, caption: `Design photo (${d.slot})` }));
+  return [p.profile, p.logo, p.cover, p.beyond, ...(p.awards ?? []), ...p.gallery, ...design, ...doctors].filter((x): x is IntakePhoto => Boolean(x));
 }
 
 /** One doctor entry as a line, for the admin notes. */

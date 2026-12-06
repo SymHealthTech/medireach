@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -26,7 +27,7 @@ import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { openDaysSummary } from "@/lib/timings";
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
-import { HeroSlides, type HeroSlide } from "@/templates/clinic/t2/HeroSlides";
+import { HeroSlides } from "@/templates/clinic/t2/HeroSlides";
 import { SERVICE_ICONS } from "@/templates/clinic/service-icons";
 import { BackToTop, OpenNow, WeekBoard } from "@/templates/clinic/t2/Interactive";
 import { SiteAppointmentForm } from "@/templates/clinic/t2/SiteAppointmentForm";
@@ -60,12 +61,7 @@ import { Nav, type NavLink } from "./Nav";
  * Care, re-coloured by `.pc-theme`.
  */
 
-const P = "/templates/prime-care";
-const STOCK: HeroSlide[] = [
-  { src: `${P}/hero-1.jpg`, alt: "Hospital ward with beds" },
-  { src: `${P}/hero-2.jpg`, alt: "Operation theatre" },
-  { src: `${P}/hero-3.jpg`, alt: "Intensive care unit" },
-];
+const STOCK = SITE_STOCK["prime-care"]!;
 
 /** Facility icon: theatre, ICU and similar rooms get the department icons; the rest the shared facility icons. */
 function placeIcon(name: string) {
@@ -108,11 +104,8 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
     : [];
   const groups = serviceGroups(s);
   const departments = s.departments;
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? {
-    url: `${P}/about.jpg`,
-    alt: `${s.name} ward corridor`,
-  };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const insurers = s.insurance?.providers ?? [];
   const icuBeds = s.beds?.types.find((b) => /icu|intensive/i.test(b.type))?.count;
   const showBeds = Boolean(s.beds && (s.beds.total || s.beds.types.length));

@@ -19,12 +19,14 @@ import { SLUG_RE, SUBDOMAIN_RE } from "@/lib/slug";
 import {
   complianceIssueSchema,
   dayTimingsSchema,
+  designPhotoSchema,
   galleryItemSchema,
   geoSchema,
   hasString,
   imageSchema,
   ownDomainSchema,
   type DayTimings,
+  type DesignPhotoRef,
   type GalleryItem,
   type ImageRef,
   type OwnDomainDoc,
@@ -126,6 +128,8 @@ export interface EstablishmentDoc {
 
   /** Page layout. The visiting card follows the site's design (theme colours); there is no separate card choice. */
   siteTemplateId: TemplateKey;
+  /** Own photos in place of design stock photos, per design (kept when switching designs). */
+  designPhotos: DesignPhotoRef[];
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
 
   // Business (never exposed publicly)
@@ -279,6 +283,7 @@ const establishmentSchema = new Schema<EstablishmentDoc>(
     },
 
     siteTemplateId: { type: String, enum: TEMPLATE_KEYS, default: DEFAULT_TEMPLATE_KEY },
+    designPhotos: { type: [designPhotoSchema], default: [] },
     seo: {
       titleOverride: str,
       descriptionOverride: str,

@@ -27,7 +27,7 @@ export default async function NewEstablishmentPage({ searchParams }: { searchPar
   if (isObjectId(id)) {
     const existing = await Establishment.findById(id).lean();
     if (existing && ownsRecord(admin, existing)) {
-      const initialStep = STEPS.some((s) => s.key === step) ? (step as StepKey) : "basics";
+      const initialStep = STEPS.some((s) => s.key === step) ? (step as StepKey) : STEPS[0]!.key;
       return <EstablishmentEditor initial={docToForm(existing)} options={options} role={admin.role} initialStep={initialStep} hints={await siteFormHints(existing._id)} />;
     }
   }

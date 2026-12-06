@@ -9,7 +9,7 @@ import { saveIntakeAction, signIntakeUploadAction, type VerifyIntakeResult } fro
 import { saveIntakeAdminAction } from "@/app/admin/(dash)/intakes/actions";
 import { signUploadAction } from "@/app/admin/(dash)/upload-actions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import type { UploadSigner } from "@/lib/client/upload-image";
+import { uploadImage, type UploadSigner } from "@/lib/client/upload-image";
 import { INTAKE_EDITABLE_STATUSES, type IntakeKind, type IntakeStatus } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import {
@@ -27,8 +27,11 @@ import {
   photosWhatsappText,
   requiredProgress,
   splitLines,
+  str,
   type IntakeData,
+  type IntakeDesignPhoto,
   type IntakePhotos,
+  type SectionDef,
 } from "@/lib/intake/form";
 import type { IntakeView } from "@/lib/intake/server";
 import { IntakeCodeForm } from "./IntakeCodeForm";
@@ -38,6 +41,8 @@ import { IntakeStart, type StartedWith } from "./IntakeStart";
 import { photosHaveDetails } from "@/lib/procedures";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
+import { designHiddenFields, designShowsTreatments } from "@/templates/design-photos";
+import { DESIGN_STEP_KEYS, IntakeDesignStep, IntakeDesignSummary } from "./IntakeDesignStep";
 
 const INTRO: Record<IntakeKind, string> = {
   doctor: "Tell us about yourself and your practice. We use this to write and design your website and visiting card.",
@@ -104,6 +109,8 @@ export function IntakeForm({
   const [justSent, setJustSent] = useState(false);
   // A new public form opens once its email is confirmed (IntakeStart).
   const [started, setStarted] = useState(admin || initial !== null);
+  // Then the website design comes first (step 1): its photos and its fields shape the rest of the form.
+  const [choosingDesign, setChoosingDesign] = useState(!admin && !str(initial?.data.websiteDesign) && !str(initial?.data.designDecision));
 
   const editable = admin || INTAKE_EDITABLE_STATUSES.includes(status);
 
@@ -176,6 +183,8 @@ export function IntakeForm({
           }
           if (!cur.id) helpers.current.rememberInUrl();
           apply(r.intake);
+          // Uploads waiting for this save need the id before React re-renders.
+          latest.current = { ...latest.current, id: r.intake.id };
           if (how === "submit") {
             setJustSent(true);
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -211,8 +220,28 @@ export function IntakeForm({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  /** The design step's own photos (in place of the design's stock photos). */
+  const changeDesignPhotos = (design: IntakeDesignPhoto[]) => changePhotos({ ...latest.current.photos, design });
+  const uploadDesignPhoto = async (file: File) => {
+    if (!(await ensureSaved())) throw new Error("Save your form first: photos are saved with it.");
+    const up = await uploadImage(file, "intake", admin ? adminSign : publicSign, { maxSide: 2000 });
+    return { publicId: up.publicId, url: up.url };
+  };
+  /** Open a section or field; design answers live on step 1. */
+  const goToField = (key: string) => {
+    if ((DESIGN_STEP_KEYS as readonly string[]).includes(key) && !admin) {
+      setChoosingDesign(true);
+      window.scrollTo({ top: 0 });
+      setTimeout(() => focusField(key), 350);
+      return;
+    }
+    focusField(key);
+  };
+
   /** Photos need a saved form (the upload is tied to it). */
   const ensureSaved = useCallback(async () => {
+    // A save already running (the first one right after the email is confirmed) gives the form its id: wait for it.
+    for (let i = 0; i < 100 && busy.current && !latest.current.id; i++) await new Promise((r) => setTimeout(r, 150));
     if (latest.current.id) return true;
     if (!latest.current.email.trim()) {
       setErrors((e) => ({ ...e, email: "Enter your email first: photos are saved with your form." }));
@@ -284,6 +313,10 @@ export function IntakeForm({
   }
 
   const missing = missingForSubmit(kind, data);
+  // Fields the chosen design doesn't show are left out of the form (their answers are kept).
+  const design = str(data.websiteDesign);
+  const hidden = new Set(designHiddenFields(kind, design));
+  const forDesign = (sec: SectionDef): SectionDef => (hidden.size ? { ...sec, fields: sec.fields.filter((f) => !hidden.has(f.key)) } : sec);
   const progress = requiredProgress(kind, data);
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const name = intakeContactName(kind, data);
@@ -365,8 +398,62 @@ export function IntakeForm({
     );
   }
 
+  const codeDialog = (
+    <Dialog open={codeFor !== null} onOpenChange={(o) => !o && setCodeFor(null)}>
+      <DialogContent className="rounded-2xl border-line bg-surface p-6 sm:max-w-md">
+        <DialogHeader className="text-left">
+          <DialogTitle className="font-display text-2xl font-semibold text-ink">Confirm your email again</DialogTitle>
+        </DialogHeader>
+        {codeFor && <IntakeCodeForm email={codeFor} kind={kind} confirm onVerified={onVerified} />}
+        <p className="text-xs text-body/70">You were logged out while filling the form. To keep your details private, we check it&apos;s you before saving. What you typed here is kept.</p>
+      </DialogContent>
+    </Dialog>
+  );
+
+  // Step 1: the website design, before the rest of the form.
+  if (choosingDesign && editable) {
+    return (
+      <div className="pb-24">
+        <header className="mb-6 space-y-4">
+          {back}
+          <div>
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
+            <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
+          </div>
+        </header>
+        {banner && (
+          <p role={banner.tone === "error" ? "alert" : "status"} className={cn("mb-4 rounded-xl p-3 text-sm", banner.tone === "error" ? "bg-clay/10 text-clay-text" : "bg-leaf/10 text-leaf-text")}>
+            {banner.text}
+          </p>
+        )}
+        <IntakeContextProvider value={{ ensureSaved, sign: admin ? adminSign : publicSign, errors, kind, data, places, siteTypes }}>
+          <div className="animate-in fade-in-0 duration-500">
+            <IntakeDesignStep
+              kind={kind}
+              data={data}
+              onChange={changeData}
+              photos={photos.design ?? []}
+              onPhotosChange={changeDesignPhotos}
+              upload={uploadDesignPhoto}
+              errors={errors}
+              onContinue={() => {
+                setChoosingDesign(false);
+                window.scrollTo({ top: 0 });
+                if (dirty) void save("auto");
+              }}
+            />
+          </div>
+        </IntakeContextProvider>
+        <p className="mt-3 text-right text-xs text-body/70" aria-live="polite">
+          {saving ? "Saving…" : dirty ? (id ? "Unsaved changes" : "Not saved yet") : savedAt && id ? `Saved ${timeOf(savedAt)}` : ""}
+        </p>
+        {codeDialog}
+      </div>
+    );
+  }
+
   return (
-    <div className={cn(!admin && "pb-32")}>
+    <div className={cn(!admin && "pb-32 animate-in fade-in-0 duration-500")}>
       {!admin && (
         <header className="mb-6 space-y-4">
           {back}
@@ -439,12 +526,14 @@ export function IntakeForm({
               </div>
             </SectionCard>
 
+            {!admin && <IntakeDesignSummary kind={kind} data={data} photos={photos.design ?? []} onChangeDesign={() => goToField("websiteDesign")} />}
+
             {sections
               .filter((s) => !(LATE_SECTIONS as readonly string[]).includes(s.key))
               .map((s) => (
                 <IntakeSection
                   key={s.key}
-                  section={s}
+                  section={forDesign(s)}
                   data={data}
                   onChange={changeData}
                   errors={errors}
@@ -486,13 +575,15 @@ export function IntakeForm({
               name={name}
               disabled={!editable}
               error={errors.photos}
-              details={kind !== "doctor" && photosHaveDetails(kind, kind === "clinic" ? String(data.clinicType ?? "") : undefined)}
+              // Treatments and procedures: shown by the chosen design (specialty clinic designs, hospitals), else by the clinic type.
+              details={kind !== "doctor" && (designShowsTreatments(kind, design) ?? photosHaveDetails(kind, kind === "clinic" ? String(data.clinicType ?? "") : undefined))}
             />
 
             {sections
-              .filter((s) => (LATE_SECTIONS as readonly string[]).includes(s.key))
+              // The design section is step 1 (the team's view keeps it here).
+              .filter((s) => (LATE_SECTIONS as readonly string[]).includes(s.key) && (admin || s.key !== "design"))
               .map((s) => (
-                <IntakeSection key={s.key} section={s} data={data} onChange={changeData} errors={errors} />
+                <IntakeSection key={s.key} section={forDesign(s)} data={data} onChange={changeData} errors={errors} />
               ))}
 
             {!admin && editable && (
@@ -506,7 +597,7 @@ export function IntakeForm({
                       {missing.map((m) => (
                         // Several awards can point at the same field, so the label is part of the key.
                         <li key={`${m.key}:${m.label}`}>
-                          <button type="button" onClick={() => focusField(m.key)} className="rounded-full border border-marigold/40 bg-marigold/10 px-3 py-1 text-sm text-ink hover:bg-marigold/20">
+                          <button type="button" onClick={() => goToField(m.key)} className="rounded-full border border-marigold/40 bg-marigold/10 px-3 py-1 text-sm text-ink hover:bg-marigold/20">
                             {m.label}
                           </button>
                         </li>
@@ -569,15 +660,7 @@ export function IntakeForm({
         </div>
       )}
 
-      <Dialog open={codeFor !== null} onOpenChange={(o) => !o && setCodeFor(null)}>
-        <DialogContent className="rounded-2xl border-line bg-surface p-6 sm:max-w-md">
-          <DialogHeader className="text-left">
-            <DialogTitle className="font-display text-2xl font-semibold text-ink">Confirm your email again</DialogTitle>
-          </DialogHeader>
-          {codeFor && <IntakeCodeForm email={codeFor} kind={kind} confirm onVerified={onVerified} />}
-          <p className="text-xs text-body/70">You were logged out while filling the form. To keep your details private, we check it&apos;s you before saving. What you typed here is kept.</p>
-        </DialogContent>
-      </Dialog>
+      {codeDialog}
     </div>
   );
 }

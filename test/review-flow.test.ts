@@ -35,10 +35,12 @@ describe("preview links", () => {
 });
 
 describe("editor steps", () => {
-  it("puts Design before Business, then Review and Publish as separate last steps, for doctors and sites", () => {
-    const order = (steps: readonly { key: string }[]) => steps.map((s) => s.key).slice(-4);
-    expect(order(doctorForm.STEPS)).toEqual(["templates", "business", "review", "publish"]);
-    expect(order(siteForm.STEPS)).toEqual(["design", "business", "review", "publish"]);
+  it("puts the website design first, then Business, Review and Publish as separate last steps, for doctors and sites", () => {
+    const order = (steps: readonly { key: string }[]) => steps.map((s) => s.key).slice(-3);
+    expect(doctorForm.STEPS[0]!.key).toBe("templates");
+    expect(siteForm.STEPS[0]!.key).toBe("design");
+    expect(order(doctorForm.STEPS)).toEqual(["business", "review", "publish"]);
+    expect(order(siteForm.STEPS)).toEqual(["business", "review", "publish"]);
     expect(doctorForm.STEPS).toHaveLength(11);
   });
 

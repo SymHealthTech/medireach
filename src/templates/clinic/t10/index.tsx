@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -62,12 +63,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.sb-theme`.
  */
 
-const P = "/templates/sorbet";
-const STOCK = [
-  { src: `${P}/blob-1.jpg`, alt: "A girl winking in the dental chair" },
-  { src: `${P}/blob-2.jpg`, alt: "A mother and daughter brushing their teeth together" },
-  { src: `${P}/blob-3.jpg`, alt: "A boy brushing his teeth" },
-];
+const STOCK = SITE_STOCK["sorbet"]!;
 
 /** Pastel blocks, in turn. */
 const SOFT = ["bg-sb-peach-soft", "bg-sb-mint-soft", "bg-sb-sky-soft", "bg-sb-lemon-soft", "bg-sb-lilac-soft"];
@@ -176,8 +172,8 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
           .map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const groups = serviceGroups(s);
   const chips = s.services.map((x) => x.name).slice(0, 3);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A father and daughter looking at a dental X-ray with the dentist" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
 
@@ -521,7 +517,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         <section aria-labelledby="habits-title" className="px-4 pb-20 sm:px-6 sm:pb-24">
           <div className="mx-auto grid max-w-[1200px] overflow-hidden rounded-[40px] bg-sb-plum text-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="relative min-h-[280px]">
-              <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:1024px) 500px, 100vw" className="object-cover" />
+              <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:1024px) 500px, 100vw" className="object-cover" />
             </div>
             <div className="p-7 sm:p-10 lg:p-12">
               <Sticker className="bg-sb-peach" tilt="-3deg">

@@ -30,6 +30,7 @@ import { AppointmentForm } from "@/templates/portfolio/t2/AppointmentForm";
 import { HealthTipsSection } from "@/templates/portfolio/t2/HealthTipsSection";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import { specialtyPhotos } from "@/templates/shared/specialty-photos";
+import { withDesignPhotos } from "@/templates/design-photos";
 import { splitClinics } from "@/templates/shared/clinic-split";
 import { VisitingHospitals } from "@/templates/shared/VisitingHospitals";
 import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
@@ -166,7 +167,7 @@ function faqs(d: PublicDoctor): { q: string; a: string }[] {
 }
 
 export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplateProps) {
-  const photos = specialtyPhotos(d);
+  const photos = withDesignPhotos(specialtyPhotos(d), d.designPhotos);
   const clinic = d.clinics[0];
   const phone = d.phone ?? clinic?.phone;
   const cardHref = d.cardUrl ?? `${d.url}/card`;

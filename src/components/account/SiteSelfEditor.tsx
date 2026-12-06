@@ -15,6 +15,7 @@ import { complianceTextFields, sectionPayload, stepForField, stepTitle, type Est
 import type { EstablishmentEditorOptions } from "@/lib/establishments/options";
 
 const TABS = [
+  { key: "design", title: "Website design", Step: DesignStep },
   { key: "basics", title: "Name, logo and about", Step: BasicsStep },
   { key: "location", title: "Address and contact", Step: LocationStep },
   { key: "timings", title: "Timings", Step: TimingsStep },
@@ -22,7 +23,6 @@ const TABS = [
   { key: "doctors", title: "Doctors", Step: DoctorsStep },
   { key: "extras", title: "", Step: ExtrasStep },
   { key: "gallery", title: "Photos", Step: GalleryStep },
-  { key: "design", title: "Website design", Step: DesignStep },
 ] as const satisfies readonly { key: StepKey; title: string; Step: (p: EStepProps) => React.ReactNode }[];
 
 export type SiteEditorTab = (typeof TABS)[number]["key"];
@@ -46,7 +46,7 @@ export function SiteSelfEditor({
   initialTab?: string;
 }) {
   const [form, setForm] = useState(initial);
-  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === initialTab) ? (initialTab as Tab) : "basics");
+  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === initialTab) ? (initialTab as Tab) : TABS[0].key);
   const [dirty, setDirty] = useState<Set<Tab>>(new Set());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);

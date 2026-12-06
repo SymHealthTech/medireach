@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -56,12 +57,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.fr-theme`.
  */
 
-const P = "/templates/frost";
-const STOCK = [
-  { src: `${P}/hero-1.jpg`, alt: "A patient in the dental chair talking with the dentist" },
-  { src: `${P}/hero-2.jpg`, alt: "A dentist explaining a plan on a tablet to a smiling patient" },
-  { src: `${P}/hero-3.jpg`, alt: "A patient smiling into a hand mirror after treatment" },
-];
+const STOCK = SITE_STOCK["frost"]!;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A small uppercase label with a mint square (and the section's number). */
@@ -153,8 +149,8 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
           .split(" | ")
           .map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const groups = serviceGroups(s);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A dentist showing a patient a photo of their teeth on a screen" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
 
@@ -436,7 +432,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
                 intro="The equipment the clinic works with, and how it keeps every instrument and surface clean."
               />
               <div className="cm-reveal relative mb-12 aspect-[16/7] overflow-hidden rounded-xl sm:aspect-[21/6]">
-                <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:1280px) 1260px, 100vw" className="object-cover object-[50%_40%]" />
+                <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:1280px) 1260px, 100vw" className="object-cover object-[50%_40%]" />
               </div>
               <div className={cn("grid gap-12", s.facilities.length > 0 && s.equipment.length > 0 && "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16")}>
                 {s.facilities.length > 0 && (

@@ -57,7 +57,7 @@ export function EstablishmentEditor({
   initial,
   options,
   role,
-  initialStep = "basics",
+  initialStep = STEPS[0].key,
   hints,
   liveUnlockedUntil,
 }: {
@@ -101,8 +101,11 @@ export function EstablishmentEditor({
   const flush = useCallback((): Promise<void> => {
     if (timer.current) clearTimeout(timer.current);
     queue.current = queue.current.then(async () => {
-      // In step order, so Doctors saves before a department that lists a newly added doctor.
-      for (const s of STEPS.map((x) => x.key).filter((k) => dirty.current.has(k))) {
+      // In step order, so Doctors saves before a department that lists a newly added doctor. A new
+      // draft is created by Basics: it goes first, then a second pass saves the steps that waited for it.
+      const pending = () => STEPS.map((x) => x.key).filter((k) => dirty.current.has(k)).sort((a, b) => Number(b === "basics") - Number(a === "basics"));
+      for (const s of [...pending(), ...(formRef.current.id ? [] : pending())]) {
+        if (!dirty.current.has(s)) continue;
         const current = formRef.current;
         if (!current.id && (s !== "basics" || current.name.trim().length < 2)) continue;
         dirty.current.delete(s);
@@ -116,6 +119,8 @@ export function EstablishmentEditor({
         }
         const server = res.data.form;
         setFieldErrors((e) => ({ ...e, [s]: {} }));
+        // The next step in this loop needs the new id before React re-renders.
+        if (!current.id) formRef.current = { ...formRef.current, id: server.id };
         setForm((prev) => ({
           ...prev,
           id: server.id,

@@ -17,6 +17,7 @@ import {
 } from "@/lib/constants";
 import { htmlToText } from "@/lib/compliance/scan";
 import { SLUG_RE, SUBDOMAIN_RE } from "@/lib/slug";
+import { DESIGN_PHOTOS_MAX, isDesignSlot, type DesignKind, type DesignPhoto } from "@/templates/design-photos";
 
 /**
  * The doctor editor's data model, shared by the browser (form state, live
@@ -144,6 +145,10 @@ export interface DoctorForm {
   portfolioTemplateId: string;
   /** Show the "Health tips" section (general articles) in designs that have one. */
   showHealthTips: boolean;
+  /** Own photos in place of the designs' stock photos (all designs; the website uses the current one's). */
+  designPhotos: DesignPhoto[];
+  /** Health tips the doctor picked (read-only here: set on the Health tips page); for the tip photos. */
+  healthTipSlugs: string[];
 
   // 10 Review
   approval: { doctorApprovedAt: string; approvedVia: "" | (typeof APPROVAL_CHANNELS)[number] };
@@ -232,6 +237,8 @@ export function emptyDoctorForm(): DoctorForm {
     internalNotes: "",
     portfolioTemplateId: "classic",
     showHealthTips: true,
+    designPhotos: [],
+    healthTipSlugs: [],
     approval: { doctorApprovedAt: "", approvedVia: "" },
   };
 }
@@ -244,7 +251,9 @@ export function randomKey(): string {
 // Steps
 // ---------------------------------------------------------------------------
 
+/** The website design comes first: its photos and sections shape the rest of the form. */
 export const STEPS = [
+  { key: "templates", title: "Website design" },
   { key: "basics", title: "Basics" },
   { key: "registration", title: "Registration and qualifications" },
   { key: "practice", title: "Practice and services" },
@@ -252,7 +261,6 @@ export const STEPS = [
   { key: "contact", title: "Contact and links" },
   { key: "about", title: "About, awards and gallery" },
   { key: "seo", title: "SEO" },
-  { key: "templates", title: "Design" },
   { key: "business", title: "Business" },
   { key: "review", title: "Review" },
   { key: "publish", title: "Publish" },
@@ -384,6 +392,25 @@ export const optOid = z
   .string()
   .refine((s) => s === "" || /^[a-f0-9]{24}$/i.test(s), "Choose an option.")
   .transform((s) => s || undefined);
+/** Own photos in place of design stock photos: only real slots of real designs, uploaded to Cloudinary. */
+export const designPhotosSchema = (...kinds: DesignKind[]) =>
+  z
+    .array(
+      z.object({
+        design: z.string().trim().min(1).max(40),
+        slot: z.string().trim().min(1).max(100),
+        publicId: z.string().min(1).max(300),
+        url: z
+          .string()
+          .max(1000)
+          .refine((u) => u.startsWith("https://res.cloudinary.com/"), "Images must be uploaded."),
+      }),
+    )
+    .max(DESIGN_PHOTOS_MAX)
+    .default([])
+    // Drop stray slots (a design that changed) instead of refusing the save; one photo per slot.
+    .transform((list) => list.filter((p, i) => kinds.some((k) => isDesignSlot(k, p.design, p.slot)) && list.findIndex((q) => q.design === p.design && q.slot === p.slot) === i));
+
 export const image = z.object({
   publicId: z.string().min(1).max(300),
   // Uploaded to Cloudinary (demo photos live there too: lib/demo-photos.ts).
@@ -611,6 +638,7 @@ export const sectionSchemas = {
   templates: z.object({
     portfolioTemplateId: z.enum(BASE_TEMPLATE_KEYS),
     showHealthTips: z.boolean().default(true),
+    designPhotos: designPhotosSchema("doctor"),
   }),
   review: approvalSchema,
   publish: approvalSchema,
@@ -636,7 +664,7 @@ export function sectionPayload(step: StepKey, f: DoctorForm): unknown {
     case "business":
       return { plan: f.plan, founding: f.founding, setupPaidAt: f.setupPaidAt, renewalPrice: f.renewalPrice, renewalDueDate: f.renewalDueDate, freeUpdateUsed: f.freeUpdateUsed, ownDomain: f.ownDomain, establishmentIds: f.establishmentIds, salesExecutive: f.salesExecutive, salesExecutiveId: f.salesExecutiveId, source: f.source, internalNotes: f.internalNotes };
     case "templates":
-      return { portfolioTemplateId: f.portfolioTemplateId, showHealthTips: f.showHealthTips };
+      return { portfolioTemplateId: f.portfolioTemplateId, showHealthTips: f.showHealthTips, designPhotos: f.designPhotos };
     case "review":
     case "publish":
       return { approval: f.approval };

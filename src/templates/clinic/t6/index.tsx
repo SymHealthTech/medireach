@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -55,12 +56,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.vv-theme`.
  */
 
-const P = "/templates/velvet";
-const STOCK = [
-  { src: `${P}/hero-1.jpg`, alt: "A woman with her eyes closed, in black and white" },
-  { src: `${P}/hero-2.jpg`, alt: "A smiling young woman with a bindi" },
-  { src: `${P}/hero-3.jpg`, alt: "A woman with her eyes closed, hands at her face" },
-];
+const STOCK = SITE_STOCK["velvet"]!;
 
 /** Small caps label with a gold rule before it. */
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
@@ -216,8 +212,8 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
     .filter((n) => n.length <= 24)
     .slice(0, 5)
     .map((n) => n.charAt(0).toLowerCase() + n.slice(1));
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A bright skin clinic treatment room" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
 
@@ -513,7 +509,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         {/* ------------------------------------------------------ Photo band */}
         <section aria-label="Book a consultation" className="grid bg-vv-nude md:grid-cols-2">
           <div className="relative min-h-[380px] md:min-h-[560px]">
-            <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-[50%_35%]" />
+            <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-[50%_35%]" />
           </div>
           <div className="cm-reveal flex flex-col justify-center px-6 py-16 sm:px-14 lg:px-20">
             <Eyebrow>

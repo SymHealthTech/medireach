@@ -1,11 +1,14 @@
 "use client";
 
-import { ClipboardList, IdCard } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, NativeSelect } from "@/components/admin/form/fields";
 import { DesignPicker } from "@/components/intake/DesignPickers";
+import { ChosenDesignPanel } from "@/components/design/DesignStudio";
+import { useUploadSigner } from "@/components/admin/form/upload-signer";
+import { uploadImage } from "@/lib/client/upload-image";
 import { Group } from "@/components/admin/doctor-editor/shared";
-import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, hospitalTypeFor } from "@/lib/intake/form";
+import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, hospitalCategoryFor, hospitalTypeFor } from "@/lib/intake/form";
 import { siteDesignByValue, siteDesignValue } from "@/templates/site-designs";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
@@ -13,9 +16,18 @@ import type { EStepProps } from "../shared";
 // The same picker as the website forms and the homepage (Get started → Clinic / Hospital).
 const websiteField = (kind: "clinic" | "hospital") => INTAKE_SECTIONS[kind].find((s) => s.key === "design")!.fields.find((x) => x.key === "websiteDesign")!;
 
-/** Website design (moved out of Basics, as in the doctor editor). The visiting card follows it: nothing to choose for the card. */
+/**
+ * Website design, the first step: the picker, then the chosen design's card
+ * and its stock photos (keep or replace). The visiting card follows the
+ * design: nothing to choose for the card.
+ */
 export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProps) {
   const kind = f.kind;
+  const sign = useUploadSigner();
+  const upload = async (file: File) => {
+    const up = await uploadImage(file, "cover", sign);
+    return { publicId: up.publicId, url: up.url };
+  };
   const website = websiteField(kind);
   const category = options.categories.find((c) => c.id === f.categoryId);
   const theme = getTheme(f.themeKey, kind);
@@ -27,7 +39,13 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
   const canUseForm = formDesign && hints?.websiteDesign !== current;
   const chosenDesign = siteDesignByValue(kind, current);
   /** A specialty design is the Classic layout in its colours; a clinic design is its own layout. */
-  const pick = (v: string) => {
+  const pick = (v: string, type?: string) => {
+    // Picked under a type before Basics has one: that is the type too.
+    if (type && !f.categoryId) {
+      const slug = kind === "clinic" ? type : hospitalCategoryFor(type);
+      const cat = options.categories.find((c) => c.kind === kind && c.slug === slug);
+      if (cat) set({ categoryId: cat.id }, { step: "basics" });
+    }
     const own = siteDesignByValue(kind, v);
     if (own) set({ siteTemplateId: own.key });
     else if (isThemeKey(v)) set({ themeKey: v, ...(chosenDesign ? { siteTemplateId: "classic" } : {}) });
@@ -60,7 +78,7 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
 
       <Group
         title="Website design"
-        description={`The designs ${kind === "hospital" ? "hospitals" : "clinics"} see on the website, by type. View opens the full sample site; every design has the same SEO.`}
+        description={`Choose the design first: its photos and sections shape the rest. The designs ${kind === "hospital" ? "hospitals" : "clinics"} see on the website, by type; View opens the full sample site. Every design has the same SEO.`}
       >
         <DesignPicker
           id="themeKey"
@@ -68,7 +86,7 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
           value={current}
           // The picker opens on the type: the clinic's or hospital's category.
           context={{ [DESIGN_TYPE_FIELD[kind]]: kind === "clinic" ? (category?.slug ?? "") : hospitalTypeFor(category?.slug ?? "") }}
-          onChange={(v) => v && pick(v)}
+          onChange={(v, type) => v && pick(v, type)}
           undecided={false}
         />
         <p className="text-sm text-muted-foreground">
@@ -93,13 +111,14 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
         )}
       </Group>
 
-      <p className="flex items-start gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-body">
-        <IdCard className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />
-        <span>
-          The digital visiting card comes with the website design (<strong className="text-ink">{chosenDesign?.name ?? theme.name}</strong>): same colours, with Call, WhatsApp,
-          Directions and Website buttons. The card page, WhatsApp image and PDFs all follow it.
-        </span>
-      </p>
+      <ChosenDesignPanel kind={kind} value={current} photos={f.designPhotos} onPhotosChange={(designPhotos) => set({ designPhotos })} upload={upload} disabled={readOnly} />
+
+      {!chosenDesign && (
+        <p className="rounded-lg bg-mist px-3 py-2 text-sm text-body">
+          The digital visiting card comes in the website design (<strong className="text-ink">{theme.name}</strong>): same colours, with Call, WhatsApp, Directions and Website
+          buttons.
+        </p>
+      )}
     </fieldset>
   );
 }

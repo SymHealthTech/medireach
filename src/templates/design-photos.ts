@@ -1,0 +1,343 @@
+import { CLINIC_DESIGNS, siteDesignByValue } from "@/templates/site-designs";
+import { PHOTO_SETS, photoGroupFor, type PhotoGroup, type SpecialtyPhotos, type StockPhoto } from "@/templates/shared/specialty-photos";
+
+/**
+ * The stock photos each website design ships with, and what a doctor, clinic
+ * or hospital can change about a design.
+ *
+ * Every design shows a few stock photos (the hero slideshow, an about photo, a
+ * wide photo band). The forms show them right after the design is chosen, so
+ * the customer can keep each one or replace it with their own photo. Their own
+ * photos are stored per design (`DesignPhoto.design`), so switching back to a
+ * design brings its photos back. Templates read their defaults from here, so
+ * the forms always show exactly what the website shows.
+ *
+ * Pure module: used by templates (server), forms (browser) and the importer.
+ */
+
+export type DesignKind = "doctor" | "clinic" | "hospital";
+
+/** One replaced stock photo, as stored on a doctor or a site. */
+export interface DesignPhoto {
+  /** Doctor: the portfolio design key ("t3"); clinic/hospital: the picker value ("bright-care"); health tips: "tips". */
+  design: string;
+  /** "hero-1", "about", "band", "tip-<slug>"… */
+  slot: string;
+  publicId: string;
+  url: string;
+}
+
+/** Health tip covers belong to the articles, not to a design: they stay when the design changes. */
+export const TIPS_DESIGN = "tips";
+export const tipSlot = (slug: string) => `tip-${slug}`;
+
+/** Slot → photo URL for one design (what templates read). */
+export type DesignPhotoMap = Record<string, string>;
+
+export const designPhotoMap = (list: readonly Pick<DesignPhoto, "design" | "slot" | "url">[] | undefined, design: string): DesignPhotoMap =>
+  Object.fromEntries((list ?? []).filter((p) => p.design === design && p.url).map((p) => [p.slot, p.url]));
+
+/** A stock photo as the forms show it: where it appears on the website and its default image. */
+export interface DesignPhotoSlot {
+  key: string;
+  label: string;
+  /** Where it appears ("Top slideshow"), for grouping. */
+  group: string;
+  src: string;
+  alt: string;
+  /** Width / height of how the website shows it (for the preview box). */
+  aspect: number;
+  /** Extra line in the form ("Shown until you add clinic photos"). */
+  note?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Doctor designs: photos come from the specialty library (specialty-photos.ts)
+// ---------------------------------------------------------------------------
+
+/** Design 1 (Serene Care) has its own general photos for doctors without a specialty set. */
+const SERENE = "/templates/serene-care";
+export const SERENE_CARE_PHOTOS: SpecialtyPhotos = {
+  key: "general",
+  hero: [
+    { src: `${SERENE}/hero-1.jpg`, alt: "A doctor checking a patient in a bright clinic" },
+    { src: `${SERENE}/hero-2.jpg`, alt: "A doctor talking with a patient" },
+    { src: `${SERENE}/hero-3.jpg`, alt: "A doctor writing a prescription at her desk" },
+    { src: `${SERENE}/hero-4.jpg`, alt: "A blood pressure check in the clinic" },
+  ],
+  band: { src: `${SERENE}/band.jpg`, alt: "A doctor listening to a patient's chest" },
+  side: { src: `${SERENE}/side.jpg`, alt: "A doctor listening to a patient and taking notes" },
+  feature: { src: `${SERENE}/feature.jpg`, alt: "A doctor in consultation with patients" },
+};
+
+type DoctorSlot = "band" | "side" | "feature";
+/** Which photos of the set each doctor design shows, and what it calls them. */
+const DOCTOR_PHOTO_USE: Record<string, { fallback?: SpecialtyPhotos; extra: Partial<Record<DoctorSlot, string>> }> = {
+  classic: { fallback: SERENE_CARE_PHOTOS, extra: { band: "Wide photo band", side: "Appointments photo", feature: "Services photo" } },
+  t2: { extra: { band: "Wide photo band", side: "About section photo", feature: "Services photo" } },
+  t3: { extra: { band: "Wide photo band", side: "About section photo", feature: "Services photo" } },
+  t4: { extra: { band: "Wide photo band", side: "Side photo", feature: "About section photo" } },
+  t5: { extra: { band: "Wide photo band", side: "Side photo" } },
+};
+
+const ASPECT = { hero: 16 / 10, band: 16 / 7, side: 4 / 5, feature: 4 / 3, about: 4 / 3, inset: 1 } as const;
+
+/** The photo set a doctor design starts from: their specialty's, else the design's own, else general clinic photos. */
+export function doctorBasePhotos(design: string, group: PhotoGroup | undefined): SpecialtyPhotos {
+  return group ? PHOTO_SETS[group] : (DOCTOR_PHOTO_USE[design]?.fallback ?? PHOTO_SETS.general);
+}
+
+/** A doctor design's photos with the doctor's own photos in place of the stock ones they replaced. */
+export function withDesignPhotos(photos: SpecialtyPhotos, own: DesignPhotoMap | undefined): SpecialtyPhotos {
+  if (!own || !Object.keys(own).length) return photos;
+  const swap = (p: StockPhoto, slot: string): StockPhoto => (own[slot] ? { ...p, src: own[slot]! } : p);
+  return {
+    ...photos,
+    hero: photos.hero.map((p, i) => swap(p, `hero-${i + 1}`)),
+    band: swap(photos.band, "band"),
+    side: swap(photos.side, "side"),
+    feature: swap(photos.feature, "feature"),
+  };
+}
+
+/** The specialty photo set for specialty slugs (primary first) and a system of medicine, as the website picks it. */
+export function photoGroupFromSlugs(slugs: readonly string[], system?: string): PhotoGroup | undefined {
+  const named = (slug: string) => ({ slug, name: slug, plural: slug });
+  return photoGroupFor({ primarySpecialty: slugs[0] ? named(slugs[0]) : undefined, secondarySpecialties: slugs.slice(1).map(named), systemOfMedicine: system ?? "" });
+}
+
+function doctorSlots(design: string, group: PhotoGroup | undefined): DesignPhotoSlot[] {
+  const use = DOCTOR_PHOTO_USE[design] ?? DOCTOR_PHOTO_USE.classic!;
+  const set = doctorBasePhotos(design, group);
+  return [
+    ...set.hero.map((p, i) => ({ key: `hero-${i + 1}`, label: `Slideshow photo ${i + 1}`, group: "Top slideshow", src: p.src, alt: p.alt, aspect: ASPECT.hero })),
+    ...(Object.entries(use.extra) as [DoctorSlot, string][]).map(([slot, label]) => ({ key: slot, label, group: "Other photos", src: set[slot].src, alt: set[slot].alt, aspect: ASPECT[slot] })),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Clinic and hospital designs: each has its own stock photos (public/templates/<design>)
+// ---------------------------------------------------------------------------
+
+export interface SiteStock {
+  hero: StockPhoto[];
+  /** About section: shown when the site's own first photo isn't there (or replaces it when set). */
+  about?: StockPhoto;
+  /** Bright Care's small about photo. */
+  aboutInset?: StockPhoto;
+  /** A wide photo band further down the page. */
+  band?: StockPhoto;
+}
+
+const stock = (dir: string, hero: [string, string][], about?: string, band?: string, extra: Partial<SiteStock> = {}): SiteStock => ({
+  hero: hero.map(([file, alt]) => ({ src: `/templates/${dir}/${file}.jpg`, alt })),
+  ...(about ? { about: { src: `/templates/${dir}/${about.split("|")[0]}.jpg`, alt: about.split("|")[1] ?? "" } } : {}),
+  ...(band ? { band: { src: `/templates/${dir}/${band.split("|")[0]}.jpg`, alt: band.split("|")[1] ?? "" } } : {}),
+  ...extra,
+});
+
+/** By picker value (site-designs.ts). Keep in step with each design's template, which reads its photos from here. */
+export const SITE_STOCK: Record<string, SiteStock> = {
+  "fresh-wellness": stock(
+    "fresh-wellness",
+    [
+      ["hero-1", "Doctor checking an elderly patient with a stethoscope"],
+      ["hero-2", "Doctor talking with a patient at the clinic desk"],
+      ["hero-3", "Clean, bright consultation room"],
+      ["hero-4", "Doctor checking a patient's blood pressure"],
+    ],
+    "family|A family at home",
+    "band|Grandparents laughing with their grandchild in the garden",
+  ),
+  "bright-care": stock(
+    "bright-care",
+    [
+      ["hero-1", "Bright, clean clinic waiting area"],
+      ["hero-2", "Doctor talking with a patient during a consultation"],
+      ["hero-3", "Clinic reception desk"],
+      ["hero-4", "Doctor with a mother and child at the clinic"],
+      ["hero-5", "Blood pressure being measured at the clinic"],
+    ],
+    "consult|Doctor consulting a patient",
+    "family|A family together at home",
+    { aboutInset: { src: "/templates/bright-care/child.jpg", alt: "Doctor checking a child" } },
+  ),
+  "emerald-care": stock(
+    "emerald-care",
+    [
+      ["hero-1", "Doctor talking with a patient in the clinic"],
+      ["hero-2", "Doctor checking a patient's blood pressure"],
+      ["hero-3", "Doctor with a patient in a bright clinic room"],
+    ],
+    "about|Grandparents with their grandchild",
+    "band|A family together",
+  ),
+  radiance: stock(
+    "radiance",
+    [
+      ["hero-1", "A young woman with clear skin"],
+      ["hero-2", "A facial skin treatment in a clinic"],
+      ["hero-3", "A woman with her eyes closed in warm sunlight"],
+    ],
+    "about|A laser facial in a bright treatment room",
+    "band|Skin care at the clinic",
+  ),
+  velvet: stock(
+    "velvet",
+    [
+      ["hero-1", "A woman with her eyes closed, in black and white"],
+      ["hero-2", "A smiling young woman with a bindi"],
+      ["hero-3", "A woman with her eyes closed, hands at her face"],
+    ],
+    "about|A bright skin clinic treatment room",
+    "band|Skin care at the clinic",
+  ),
+  aura: stock(
+    "aura",
+    [
+      ["reel-1", "A young woman touching the skin under her eye"],
+      ["reel-2", "A young woman in a blue sari"],
+      ["reel-4", "A woman in a robe in warm window light"],
+      ["reel-5", "A woman with long curly hair in golden light"],
+      ["reel-6", "A smiling woman in traditional jewellery"],
+    ],
+    "about|A peel being applied with a fan brush",
+    "band|Skin care at the clinic",
+  ),
+  pearl: stock(
+    "pearl",
+    [
+      ["hero-1", "A dentist talking with a patient in a bright dental room"],
+      ["hero-2", "A girl smiling at her dental check-up"],
+      ["hero-3", "A dentist explaining a plan with a model of the teeth"],
+    ],
+    "about|A dentist with a smiling patient in the dental chair",
+    "band|Dental care at the clinic",
+  ),
+  frost: stock(
+    "frost",
+    [
+      ["hero-1", "A patient in the dental chair talking with the dentist"],
+      ["hero-2", "A dentist explaining a plan on a tablet to a smiling patient"],
+      ["hero-3", "A patient smiling into a hand mirror after treatment"],
+    ],
+    "about|A dentist showing a patient a photo of their teeth on a screen",
+    "band|Dental care at the clinic",
+  ),
+  sorbet: stock(
+    "sorbet",
+    [
+      ["blob-1", "A girl winking in the dental chair"],
+      ["blob-2", "A mother and daughter brushing their teeth together"],
+      ["blob-3", "A boy brushing his teeth"],
+    ],
+    "about|A father and daughter looking at a dental X-ray with the dentist",
+    "band|Dental care at the clinic",
+  ),
+  "prime-care": stock(
+    "prime-care",
+    [
+      ["hero-1", "Hospital ward with beds"],
+      ["hero-2", "Operation theatre"],
+      ["hero-3", "Intensive care unit"],
+    ],
+    "about|Hospital ward corridor",
+  ),
+  "grace-care": stock(
+    "grace-care",
+    [
+      ["hero-1", "Private hospital room"],
+      ["hero-2", "Ward bed with a patient monitor"],
+      ["hero-3", "Hospital room"],
+    ],
+    "about|Hospital ward",
+  ),
+  "serene-care": stock(
+    "serene-care",
+    [
+      ["hero-1", "Hospital ward"],
+      ["hero-2", "Hospital reception"],
+      ["hero-3", "X-ray room"],
+    ],
+    "about|Hospital ward",
+  ),
+};
+
+/** How many hero slides a design shows (the site's main photo first, then the stock slides). */
+const HERO_MAX: Record<string, number> = { "bright-care": 5, "fresh-wellness": 5, aura: 6 };
+export const heroMax = (value: string) => HERO_MAX[value] ?? 4;
+
+/** The design's hero slides with the site's own photos in place of the ones it replaced. */
+export function stockHero(hero: readonly StockPhoto[], own: DesignPhotoMap | undefined): StockPhoto[] {
+  return hero.map((p, i) => (own?.[`hero-${i + 1}`] ? { ...p, src: own[`hero-${i + 1}`]! } : p));
+}
+
+/** A stock photo, or the site's own photo in its place. */
+export const stockPhoto = (p: StockPhoto, slot: string, own: DesignPhotoMap | undefined): StockPhoto => (own?.[slot] ? { ...p, src: own[slot]! } : p);
+
+/**
+ * The about photo: the one chosen for this design, else the site's first
+ * gallery photo (`own photos`), else the stock photo.
+ */
+export function pickAboutPhoto<T extends { url: string; alt: string }>(slot: string, own: DesignPhotoMap | undefined, fromGallery: T | undefined, def: StockPhoto): { url: string; alt: string } {
+  if (own?.[slot]) return { url: own[slot]!, alt: fromGallery?.alt ?? def.alt };
+  return fromGallery ?? { url: def.src, alt: def.alt };
+}
+
+function siteSlots(value: string): DesignPhotoSlot[] {
+  const s = SITE_STOCK[value];
+  if (!s) return [];
+  const out: DesignPhotoSlot[] = s.hero.map((p, i) => ({ key: `hero-${i + 1}`, label: `Slideshow photo ${i + 1}`, group: "Top slideshow", src: p.src, alt: p.alt, aspect: ASPECT.hero }));
+  // Only as many as the slideshow shows.
+  out.splice(heroMax(value));
+  if (s.about) out.push({ key: "about", label: "About section photo", group: "Other photos", src: s.about.src, alt: s.about.alt, aspect: ASPECT.about, note: "Until you choose one, your first photo from the gallery is shown here." });
+  if (s.aboutInset) out.push({ key: "about-inset", label: "About section, small photo", group: "Other photos", src: s.aboutInset.src, alt: s.aboutInset.alt, aspect: ASPECT.inset, note: "Until you choose one, your second gallery photo is shown here." });
+  if (s.band) out.push({ key: "band", label: "Wide photo band", group: "Other photos", src: s.band.src, alt: s.band.alt, aspect: ASPECT.band });
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// What the forms show for a design
+// ---------------------------------------------------------------------------
+
+/**
+ * The stock photos a design shows. Doctors' depend on their specialty
+ * (`group`); a design value that isn't a built design has none.
+ */
+export function designPhotoSlots(kind: DesignKind, value: string, group?: PhotoGroup): DesignPhotoSlot[] {
+  if (!value) return [];
+  if (kind === "doctor") return DOCTOR_PHOTO_USE[value] ? doctorSlots(value, group) : [];
+  return siteDesignByValue(kind, value) ? siteSlots(value) : [];
+}
+
+/** Form fields a design doesn't show, by form field key (Get started) and editor field ("publications"). */
+const HIDDEN: Record<string, readonly string[]> = {
+  // Clinic Modern has no Publications section.
+  "doctor:t2": ["publications"],
+};
+export const designHiddenFields = (kind: DesignKind, value: string): readonly string[] => HIDDEN[`${kind}:${value}`] ?? [];
+
+/** What hidden fields are, in words (for the editor's note). */
+export const HIDDEN_FIELD_LABEL: Record<string, string> = { publications: "Publications" };
+
+/**
+ * Does the design show "Treatments and procedures" (photos with a name and a
+ * description)? Specialty clinic designs and hospitals do; general clinic
+ * designs put every photo in one gallery. `undefined` when the design doesn't
+ * decide it (not chosen yet): the clinic type does then.
+ */
+export function designShowsTreatments(kind: DesignKind, value: string): boolean | undefined {
+  if (kind === "doctor") return false;
+  if (kind === "hospital") return true;
+  const d = CLINIC_DESIGNS.find((x) => x.ready && x.value === value);
+  return d ? Boolean(d.audience) : undefined;
+}
+
+/** Valid slot keys for a design (any specialty), so imports and saves never keep a stray slot. */
+export function isDesignSlot(kind: DesignKind, design: string, slot: string): boolean {
+  if (design === TIPS_DESIGN) return kind === "doctor" && /^tip-[a-z0-9-]{1,80}$/.test(slot);
+  return designPhotoSlots(kind, design).some((s) => s.key === slot);
+}
+
+/** Most own design photos kept per doctor or site (all designs together). */
+export const DESIGN_PHOTOS_MAX = 60;

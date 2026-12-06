@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Model, type Types } from "mongoose";
 import { INTAKE_KINDS, INTAKE_STATUSES, type IntakeKind, type IntakeStatus } from "@/lib/constants";
-import type { IntakeData, IntakePhoto } from "@/lib/intake/form";
+import type { IntakeData, IntakeDesignPhoto, IntakePhoto } from "@/lib/intake/form";
 
 /**
  * Intake: a website form a doctor, clinic or hospital fills in themselves
@@ -32,6 +32,8 @@ export interface IntakeDoc {
     /** Doctors: one photo per award, captioned with the award title. */
     awards?: IntakePhoto[];
     gallery: IntakePhoto[];
+    /** Own photos in place of the chosen design's stock photos (templates/design-photos.ts). */
+    design?: IntakeDesignPhoto[];
     viaWhatsapp: boolean;
   };
   /** Required fields still empty at the last save. */
@@ -56,7 +58,7 @@ export interface IntakeDoc {
 }
 
 const photoSchema = new Schema<IntakePhoto>(
-  { publicId: { type: String, required: true }, url: { type: String, required: true }, caption: { type: String, trim: true } },
+  { publicId: { type: String, required: true }, url: { type: String, required: true }, caption: { type: String, trim: true }, description: { type: String, trim: true } },
   { _id: false },
 );
 
@@ -76,6 +78,10 @@ const intakeSchema = new Schema<IntakeDoc>(
       beyond: { type: photoSchema, default: undefined },
       awards: { type: [photoSchema], default: undefined },
       gallery: { type: [photoSchema], default: [] },
+      design: {
+        type: [new Schema({ design: { type: String, required: true }, slot: { type: String, required: true }, publicId: { type: String, required: true }, url: { type: String, required: true } }, { _id: false })],
+        default: undefined,
+      },
       viaWhatsapp: { type: Boolean, default: false },
     },
     missingCount: { type: Number, default: 0 },

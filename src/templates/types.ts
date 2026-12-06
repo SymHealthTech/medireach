@@ -136,6 +136,8 @@ export interface PublicDoctor {
 
   /** Website design; the visiting card always comes in the same design (templates/registry.ts). */
   portfolioTemplateId: string;
+  /** The doctor's own photos in place of this design's stock photos (slot → URL, templates/design-photos.ts). */
+  designPhotos?: Record<string, string>;
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
   /** Renewal not paid after the grace period: the page shows a "temporarily unavailable" notice instead. */
   lapsed?: boolean;
@@ -320,6 +322,8 @@ export interface PublicEstablishment {
   loginUrl?: string;
   /** Page layout; the visiting card follows the site's design (theme colours). */
   siteTemplateId: string;
+  /** The site's own photos in place of its design's stock photos (slot → URL, templates/design-photos.ts). */
+  designPhotos?: Record<string, string>;
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
   /** Renewal not paid after the grace period: the page shows a "temporarily unavailable" notice instead. */
   lapsed?: boolean;

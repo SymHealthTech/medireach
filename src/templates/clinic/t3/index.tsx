@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -27,7 +28,7 @@ import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { openDaysSummary } from "@/lib/timings";
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
-import { HeroSlides, type HeroSlide } from "@/templates/clinic/t2/HeroSlides";
+import { HeroSlides } from "@/templates/clinic/t2/HeroSlides";
 import { BackToTop, BookDoctor, OpenNow } from "@/templates/clinic/t2/Interactive";
 import { SiteAppointmentForm } from "@/templates/clinic/t2/SiteAppointmentForm";
 import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
@@ -58,13 +59,7 @@ import { Nav, type NavLink } from "./Nav";
  * `.fw-theme`.
  */
 
-const P = "/templates/fresh-wellness";
-const STOCK: HeroSlide[] = [
-  { src: `${P}/hero-1.jpg`, alt: "Doctor checking an elderly patient with a stethoscope" },
-  { src: `${P}/hero-2.jpg`, alt: "Doctor talking with a patient at the clinic desk" },
-  { src: `${P}/hero-3.jpg`, alt: "Clean, bright consultation room" },
-  { src: `${P}/hero-4.jpg`, alt: "Doctor checking a patient's blood pressure" },
-];
+const STOCK = SITE_STOCK["fresh-wellness"]!;
 
 function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -140,9 +135,9 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
   const hourLines = s.is24x7 || !hasTimings ? [] : openDaysSummary(s.timings).split(" | ").map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const specialties = [...new Set(s.doctors.map((d) => d.specialty).filter((x): x is string => Boolean(x)))];
   const groups = serviceGroups(s);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 5);
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 5);
   const team = s.doctors.slice(0, 3);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/family.jpg`, alt: "A family at home" };
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const ticker = s.services.map((x) => x.name).slice(0, 16);
 
   const nav: NavLink[] = [
@@ -441,7 +436,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         <section aria-label="Care for the family" className="px-4 sm:px-6">
           <div className="mx-auto grid max-w-[1220px] overflow-hidden rounded-[36px] bg-fw-indigo text-white lg:grid-cols-2">
             <div className="relative min-h-[260px] lg:min-h-[420px]">
-              <Image src={`${P}/band.jpg`} alt="Grandparents laughing with their grandchild in the garden" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
+              <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="Grandparents laughing with their grandchild in the garden" fill sizes="(min-width:1024px) 610px, 100vw" className="object-cover" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-fw-indigo/50 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-fw-indigo/40" />
             </div>
             <div className="cm-reveal p-8 sm:p-12">

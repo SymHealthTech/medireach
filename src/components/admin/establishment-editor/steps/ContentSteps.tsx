@@ -17,6 +17,8 @@ import { coordsFromMapsUrl, mapsLinkFor, parseLocation } from "@/lib/intake/form
 import { equipmentSuggestions, facilitySuggestions, LANGUAGE_SUGGESTIONS, APPOINTMENT_NOTE_SUGGESTIONS, serviceSuggestions } from "@/lib/suggestions";
 import { parseTimingsText, timingsToText } from "@/lib/timings";
 import { photosHaveDetails } from "@/lib/procedures";
+import { designShowsTreatments } from "@/templates/design-photos";
+import { siteDesignValue } from "@/templates/site-designs";
 import { getTheme } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
 
@@ -377,7 +379,10 @@ export function ServicesStep({ form: f, set, err, readOnly, options, hints }: ES
 // ---------------------------------------------------------------- Gallery
 export function GalleryStep({ form: f, set, err, readOnly, options }: EStepProps) {
   const type = options.categories.find((c) => c.id === f.categoryId)?.slug;
-  const details = photosHaveDetails(f.kind, type ?? (f.kind === "clinic" && f.themeKey !== "general-opd" ? f.themeKey : undefined));
+  // Treatments and procedures: the design decides (specialty clinic designs and hospitals show them), else the clinic type.
+  const details =
+    designShowsTreatments(f.kind, siteDesignValue(f.kind, f.siteTemplateId, f.themeKey)) ??
+    photosHaveDetails(f.kind, type ?? (f.kind === "clinic" && f.themeKey !== "general-opd" ? f.themeKey : undefined));
   return (
     <Group
       title={details ? "Photos, treatments and procedures" : "Photos"}

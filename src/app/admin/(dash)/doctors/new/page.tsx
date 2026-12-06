@@ -35,7 +35,7 @@ export default async function NewDoctorPage({
   if (isObjectId(id)) {
     const existing = await DoctorProfile.findById(id).lean();
     if (existing && ownsRecord(admin, existing)) {
-      const initialStep = STEPS.some((s) => s.key === step) ? (step as StepKey) : "basics";
+      const initialStep = STEPS.some((s) => s.key === step) ? (step as StepKey) : STEPS[0]!.key;
       return (
         <DoctorEditor
           initial={docToForm(existing)}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarClock, LayoutDashboard, Clock, ExternalLink, IdCard, ImageIcon, MapPin, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
+import { CalendarCheck, CalendarClock, LayoutDashboard, Clock, ExternalLink, IdCard, ImageIcon, MapPin, Palette, PencilLine, Phone, Stethoscope, UserRound } from "lucide-react";
 import { ChangeRequestForm } from "@/components/account/ChangeRequestForm";
 import { LogoutButton } from "@/components/account/LogoutButton";
 import { LogoWordmark } from "@/components/brand/Logo";
@@ -49,6 +49,7 @@ function RenewalLine({ due, status, price }: { due?: Date; status: RenewalStatus
 
 /** Shortcuts into the doctor's editor (/account/profile?tab=…). */
 const EDIT_LINKS = [
+  { tab: "templates", icon: Palette, title: "Website design and photos" },
   { tab: "basics", icon: UserRound, title: "Name, photo and languages" },
   { tab: "clinics", icon: Clock, title: "Clinics, timings and fees" },
   { tab: "contact", icon: Phone, title: "Mobile, WhatsApp and links" },

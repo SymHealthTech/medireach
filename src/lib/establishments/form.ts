@@ -13,7 +13,8 @@ import {
   type RenewalStatus,
 } from "@/lib/constants";
 import { htmlToText } from "@/lib/compliance/scan";
-import { chips, dateStr, email, HHMM, image, optOid, phone, t, url, type ImageValue } from "@/lib/doctors/form";
+import { chips, dateStr, designPhotosSchema, email, HHMM, image, optOid, phone, t, url, type ImageValue } from "@/lib/doctors/form";
+import type { DesignPhoto } from "@/templates/design-photos";
 import { SLUG_RE, SUBDOMAIN_RE } from "@/lib/slug";
 import { THEME_KEYS, type ThemeKey } from "@/themes/specialty";
 
@@ -59,6 +60,8 @@ export interface EstablishmentForm {
   themeKey: ThemeKey;
   /** Page layout. The visiting card follows the design (theme colours). */
   siteTemplateId: string;
+  /** Own photos in place of the designs' stock photos (all designs; the website uses the current one's). */
+  designPhotos: DesignPhoto[];
 
   // 2 Location and contact
   address: { line1: string; line2: string; cityId: string; areaId: string; state: string; pincode: string; landmark: string; parkingNote: string };
@@ -174,6 +177,7 @@ export function emptyEstablishmentForm(kind: EstablishmentKind = "clinic"): Esta
     about: "",
     yearStarted: undefined,
     siteTemplateId: "classic",
+    designPhotos: [],
     address: { line1: "", line2: "", cityId: "", areaId: "", state: "Maharashtra", pincode: "", landmark: "", parkingNote: "" },
     mapsUrl: "",
     lat: "",
@@ -226,7 +230,9 @@ export const galleryMax = (kind: EstablishmentKind) => (kind === "hospital" ? LI
 // Steps
 // ---------------------------------------------------------------------------
 
+/** The website design comes first: its photos and sections shape the rest of the form. */
 export const STEPS = [
+  { key: "design", title: "Website design" },
   { key: "basics", title: "Basics" },
   { key: "location", title: "Location and contact" },
   { key: "timings", title: "Timings" },
@@ -235,7 +241,6 @@ export const STEPS = [
   { key: "extras", title: "Registration and hospital details" },
   { key: "gallery", title: "Gallery" },
   { key: "seo", title: "SEO" },
-  { key: "design", title: "Design" },
   { key: "business", title: "Business" },
   { key: "review", title: "Review" },
   { key: "publish", title: "Publish" },
@@ -410,6 +415,7 @@ export const sectionSchemas = {
   design: z.object({
     themeKey: z.enum(THEME_KEYS as [ThemeKey, ...ThemeKey[]]),
     siteTemplateId: z.enum(TEMPLATE_KEYS),
+    designPhotos: designPhotosSchema("clinic", "hospital"),
   }),
   location: z
     .object({
@@ -564,7 +570,7 @@ export function sectionPayload(step: StepKey, f: EstablishmentForm): unknown {
         yearStarted: f.yearStarted,
       };
     case "design":
-      return { themeKey: f.themeKey, siteTemplateId: f.siteTemplateId };
+      return { themeKey: f.themeKey, siteTemplateId: f.siteTemplateId, designPhotos: f.designPhotos };
     case "location":
       return {
         address: f.address,

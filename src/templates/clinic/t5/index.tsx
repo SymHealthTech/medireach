@@ -1,3 +1,4 @@
+import { SITE_STOCK, pickAboutPhoto, stockHero, stockPhoto } from "@/templates/design-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -55,12 +56,7 @@ import { Nav, type NavLink } from "./Nav";
  * by `.rd-theme`.
  */
 
-const P = "/templates/radiance";
-const STOCK = [
-  { src: `${P}/hero-1.jpg`, alt: "A young woman with clear skin" },
-  { src: `${P}/hero-2.jpg`, alt: "A facial skin treatment in a clinic" },
-  { src: `${P}/hero-3.jpg`, alt: "A woman with her eyes closed in warm sunlight" },
-];
+const STOCK = SITE_STOCK["radiance"]!;
 
 /** Eyebrow with a twinkling sparkle. */
 function Eyebrow({ children, light, center }: { children: React.ReactNode; light?: boolean; center?: boolean }) {
@@ -156,8 +152,8 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
   const hourLines = s.is24x7 || !hasTimings ? [] : openDaysSummary(s.timings).split(" | ").map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const groups = serviceGroups(s);
   const concerns = s.services.map((x) => x.name);
-  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...STOCK].slice(0, 4);
-  const aboutPhoto = s.gallery[0] ?? { url: `${P}/about.jpg`, alt: "A laser facial in a bright treatment room" };
+  const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
+  const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
   // Short enough to go once round the ring (it is fitted to the circle).
@@ -484,7 +480,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
               </div>
             </div>
             <div className="relative min-h-[360px] md:min-h-0">
-              <Image src={`${P}/band.jpg`} alt="" fill sizes="(min-width:768px) 520px, 100vw" className="object-cover object-[50%_30%]" />
+              <Image src={stockPhoto(STOCK.band!, "band", s.designPhotos).src} alt="" fill sizes="(min-width:768px) 520px, 100vw" className="object-cover object-[50%_30%]" />
               <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-rd-cocoa/40 via-transparent to-transparent md:bg-gradient-to-r" />
             </div>
           </div>

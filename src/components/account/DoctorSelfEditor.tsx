@@ -19,13 +19,13 @@ import type { EditorOptions } from "@/lib/doctors/options";
 import type { DoctorSelfStep } from "@/lib/self-edit";
 
 const DOCTOR_SELF_TABS = [
+  { key: "templates", title: "Website design", Step: TemplatesStep },
   { key: "basics", title: "Personal details", Step: BasicsStep },
   { key: "registration", title: "Registration and education", Step: RegistrationStep },
   { key: "practice", title: "Specialty and services", Step: PracticeStep },
   { key: "clinics", title: "Clinics and timings", Step: ClinicsStep },
   { key: "contact", title: "Phone and links", Step: ContactStep },
   { key: "about", title: "About, awards and photos", Step: AboutStep },
-  { key: "templates", title: "Website design", Step: TemplatesStep },
 ] as const satisfies readonly { key: StepKey; title: string; Step: (p: StepProps) => React.ReactNode }[];
 
 export type DoctorSelfTab = DoctorSelfStep;
@@ -36,7 +36,7 @@ export type DoctorSelfTab = DoctorSelfStep;
  * as tabs. Changes are kept across tabs and saved together; the server
  * checks each section exactly as for the team. `demo` keeps changes on screen.
  */
-export function DoctorSelfEditor({ initial, options, initialTab = "basics", demo }: { initial: DoctorForm; options: EditorOptions; initialTab?: DoctorSelfTab; demo?: boolean }) {
+export function DoctorSelfEditor({ initial, options, initialTab = DOCTOR_SELF_TABS[0].key, demo }: { initial: DoctorForm; options: EditorOptions; initialTab?: DoctorSelfTab; demo?: boolean }) {
   const [form, setForm] = useState(initial);
   const [tab, setTab] = useState<DoctorSelfTab>(initialTab);
   const [dirty, setDirty] = useState<Set<DoctorSelfTab>>(new Set());
