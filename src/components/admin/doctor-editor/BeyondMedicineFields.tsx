@@ -63,7 +63,8 @@ export function InterestsPhotoFields({
 
 /**
  * The "Beyond medicine" story: a personal achievement or hobby, not health
- * advice. Plain text; a blank line starts a new paragraph.
+ * advice. Plain text with light Markdown (lib/story.ts): a blank line starts a
+ * new paragraph, **bold**, *italic*, # sub-headings and - lists.
  */
 export function InterestsStoryFields({
   value,
@@ -97,7 +98,7 @@ export function InterestsStoryFields({
       <Field
         label="Story"
         htmlFor="interestsStory.body"
-        help={`${value.body.length}/${LIMITS.storyBody} — leave a blank line between paragraphs.`}
+        help={`${value.body.length}/${LIMITS.storyBody} — leave a blank line between paragraphs. **bold**, *italic*, a line starting with # is a sub-heading, - a bullet point.`}
         error={err("interestsStory.body")}
       >
         <Textarea

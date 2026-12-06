@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { Gallery } from "@/components/public/Gallery";
 import { cn } from "@/lib/cn";
+import { StoryBody } from "@/templates/shared/StoryBody";
 import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { DAY_SHORT, formatSlots, openDaysSummary, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -903,13 +904,19 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                     className="cm-reveal group relative overflow-hidden rounded-[28px] bg-white p-7 text-center shadow-sc ring-1 ring-sc-line transition duration-500 hover:-translate-y-1 hover:shadow-sc-lg"
                     style={delay(i * 110)}
                   >
-                    <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sc-gold via-sc-pink to-sc-gold" />
-                    <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-sc-sand text-sc-gold transition duration-500 group-hover:scale-110">
-                      <Award aria-hidden className="size-7" strokeWidth={1.6} />
-                    </span>
+                    <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-sc-gold via-sc-pink to-sc-gold" />
+                    {a.photo ? (
+                      <a href={a.photo.url} target="_blank" rel="noopener" className="relative -mx-7 -mt-7 mb-2 block aspect-[4/3] overflow-hidden bg-sc-sand">
+                        <Image src={a.photo.url} alt={a.photo.alt} fill sizes="(min-width: 768px) 330px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                      </a>
+                    ) : (
+                      <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-sc-sand text-sc-gold transition duration-500 group-hover:scale-110">
+                        <Award aria-hidden className="size-7" strokeWidth={1.6} />
+                      </span>
+                    )}
                     <p className="mt-4 font-display text-2xl text-sc-rose">{a.year}</p>
-                    <p className="mt-1 font-semibold text-sc-plum">{a.title}</p>
-                    <p className="mt-1 text-sm text-sc-muted">{a.awardingBody}</p>
+                    <p className="mt-1 break-words font-semibold text-sc-plum">{a.title}</p>
+                    <p className="mt-1 break-words text-sm text-sc-muted">{a.awardingBody}</p>
                   </li>
                 ))}
               </ul>
@@ -968,7 +975,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                 <Heading id="beyond" eyebrow="Beyond medicine" title="A little about me" lead={`What keeps ${firstName} going outside consulting hours.`} />
                 {d.interestsPhoto && (
                   <figure className="cm-reveal cm-left relative mt-10">
-                    <div aria-hidden className="absolute -inset-3 translate-x-3 translate-y-3 rounded-t-[220px] rounded-b-[32px] border border-sc-gold/60" />
+                    <div aria-hidden className="absolute -inset-2 translate-x-2 translate-y-2 rounded-t-[220px] rounded-b-[32px] border border-sc-gold/60 sm:-inset-3 sm:translate-x-3 sm:translate-y-3" />
                     <div className="relative aspect-[4/4.4] overflow-hidden rounded-t-[220px] rounded-b-[32px] shadow-sc-lg">
                       <Image
                         src={d.interestsPhoto.url}
@@ -978,7 +985,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                         className="object-cover transition duration-[1.5s] hover:scale-105"
                       />
                     </div>
-                    {d.interestsPhoto.caption && <figcaption className="mt-5 text-center font-display text-lg text-sc-plum/80">{d.interestsPhoto.caption}</figcaption>}
+                    {d.interestsPhoto.caption && <figcaption className="mt-5 break-words text-center font-display text-lg text-sc-plum/80">{d.interestsPhoto.caption}</figcaption>}
                   </figure>
                 )}
               </div>
@@ -995,23 +1002,18 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                 )}
                 {story && (
                   <article aria-labelledby="beyond-story" className="cm-reveal mt-8 rounded-[32px] bg-sc-cream p-7 ring-1 ring-sc-line sm:p-10">
-                    <h3 id="beyond-story" className="font-display text-3xl font-medium leading-tight text-sc-plum sm:text-[34px]">
+                    <h3 id="beyond-story" className="break-words font-display text-[26px] font-medium leading-tight text-sc-plum sm:text-[34px]">
                       {story.title}
                     </h3>
                     <span aria-hidden className="mt-5 block h-px w-20 bg-sc-gold" />
-                    <div className="mt-6 space-y-5 text-[17px] leading-[1.85] text-sc-text/85">
-                      {story.paragraphs.map((p, i) => (
-                        <p
-                          key={i}
-                          className={cn(
-                            i === 0 &&
-                              "first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-sc-rose",
-                          )}
-                        >
-                          {p}
-                        </p>
-                      ))}
-                    </div>
+                    <StoryBody
+                      blocks={story.blocks}
+                      className="mt-6 space-y-5 text-[17px] leading-[1.85] text-sc-text/85"
+                      first="first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-[64px] first-letter:leading-[0.8] first-letter:text-sc-rose"
+                      heading="font-display text-2xl font-medium text-sc-plum"
+                      bold="text-sc-plum"
+                      marker="marker:text-sc-rose"
+                    />
                   </article>
                 )}
               </div>

@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { Gallery } from "@/components/public/Gallery";
 import { cn } from "@/lib/cn";
+import { StoryBody } from "@/templates/shared/StoryBody";
 import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { formatSlots, openDaysSummary, slotsForDay, WEEK_ORDER, DAY_SHORT } from "@/lib/timings";
@@ -736,10 +737,17 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                   <h3 className="mt-5 text-xl font-extrabold">Awards</h3>
                   <ul className="mt-5 space-y-4">
                     {d.awards.map((a) => (
-                      <li key={`${a.title}-${a.year}`} className="border-l-2 border-cm-gold/60 pl-4">
-                        <span className="block text-sm font-bold text-cm-gold">{a.year}</span>
-                        <span className="block font-semibold">{a.title}</span>
-                        <span className="block text-sm text-white/65">{a.awardingBody}</span>
+                      <li key={`${a.title}-${a.year}`} className="flex items-start gap-4 border-l-2 border-cm-gold/60 pl-4">
+                        {a.photo && (
+                          <a href={a.photo.url} target="_blank" rel="noopener" className="relative block size-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/15 sm:size-24">
+                            <Image src={a.photo.url} alt={a.photo.alt} fill sizes="96px" className="object-cover transition duration-500 hover:scale-110" />
+                          </a>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-cm-gold">{a.year}</span>
+                          <span className="block break-words font-semibold">{a.title}</span>
+                          <span className="block break-words text-sm text-white/65">{a.awardingBody}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -775,11 +783,13 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
               <div className="lg:sticky lg:top-28">
                 <Heading id="beyond" eyebrow="Beyond medicine" title="Away from the clinic" lead={`What keeps ${firstName} going outside consulting hours.`} />
                 {d.interestsPhoto && (
-                  <figure className="cm-reveal cm-left relative mt-8 aspect-[4/3] overflow-hidden rounded-[28px] shadow-cm-lg lg:aspect-[5/4]">
-                    <Image src={d.interestsPhoto.url} alt={d.interestsPhoto.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover transition duration-[1.5s] hover:scale-105" />
+                  <figure className="cm-reveal cm-left relative mt-8 overflow-hidden rounded-[28px] bg-white shadow-cm-lg">
+                    <div className="relative aspect-[4/3] lg:aspect-[5/4]">
+                      <Image src={d.interestsPhoto.url} alt={d.interestsPhoto.alt} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover transition duration-[1.5s] hover:scale-105" />
+                    </div>
                     {d.interestsPhoto.caption && (
-                      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-cm-navy/85 to-transparent px-6 pb-5 pt-16 text-sm font-semibold text-white">
-                        <Mountain aria-hidden className="mr-2 inline size-4 text-teal-300" />
+                      <figcaption className="break-words px-5 py-4 text-sm font-semibold text-cm-navy sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-gradient-to-t sm:from-cm-navy/85 sm:to-transparent sm:px-6 sm:pb-5 sm:pt-16 sm:text-white">
+                        <Mountain aria-hidden className="mr-2 inline size-4 text-cm-teal sm:text-teal-300" />
                         {d.interestsPhoto.caption}
                       </figcaption>
                     )}
@@ -801,23 +811,18 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                 )}
                 {story && (
                   <article aria-labelledby="beyond-story" className="cm-reveal mt-6 rounded-[28px] bg-white p-7 shadow-cm ring-1 ring-cm-line sm:p-10">
-                    <h3 id="beyond-story" className="text-2xl font-extrabold leading-tight text-cm-navy sm:text-[30px]">
+                    <h3 id="beyond-story" className="break-words text-2xl font-extrabold leading-tight text-cm-navy sm:text-[30px]">
                       {story.title}
                     </h3>
                     <span aria-hidden className="mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-cm-teal to-cm-blue" />
-                    <div className="mt-6 space-y-5 text-[17px] leading-[1.8] text-cm-text/85">
-                      {story.paragraphs.map((p, i) => (
-                        <p
-                          key={i}
-                          className={cn(
-                            i === 0 &&
-                              "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-[60px] first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-cm-teal",
-                          )}
-                        >
-                          {p}
-                        </p>
-                      ))}
-                    </div>
+                    <StoryBody
+                      blocks={story.blocks}
+                      className="mt-6 space-y-5 text-[17px] leading-[1.8] text-cm-text/85"
+                      first="first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-[60px] first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-cm-teal"
+                      heading="font-extrabold text-cm-navy"
+                      bold="font-bold text-cm-navy"
+                      marker="marker:text-cm-teal"
+                    />
                   </article>
                 )}
               </div>

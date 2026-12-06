@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Gallery } from "@/components/public/Gallery";
 import { cn } from "@/lib/cn";
+import { StoryBody } from "@/templates/shared/StoryBody";
 import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { DAY_SHORT, formatSlots, openDaysSummary, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -667,10 +668,15 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
             {awards.length > 0 && (
               <ol className="mt-14 grid gap-px bg-me-line md:grid-cols-3">
                 {awards.map((a, i) => (
-                  <li key={`${a.title}-${a.year}`} className="cm-reveal group bg-me-ivory p-8 transition-colors duration-500 hover:bg-me-ink" style={delay(i * 100)}>
+                  <li key={`${a.title}-${a.year}`} className="cm-reveal group min-w-0 bg-me-ivory p-8 transition-colors duration-500 hover:bg-me-ink" style={delay(i * 100)}>
+                    {a.photo && (
+                      <a href={a.photo.url} target="_blank" rel="noopener" className="relative -mx-8 -mt-8 mb-6 block aspect-[4/3] overflow-hidden">
+                        <Image src={a.photo.url} alt={a.photo.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                      </a>
+                    )}
                     <p className="me-outline text-6xl font-bold tracking-tighter group-hover:[--me-stroke:#e8591f]">{a.year}</p>
                     <Award aria-hidden className="mt-6 size-6 text-me-orange" strokeWidth={1.8} />
-                    <p className="mt-3 text-lg font-bold text-me-ink transition-colors group-hover:text-white">{a.title}</p>
+                    <p className="mt-3 break-words text-lg font-bold text-me-ink transition-colors group-hover:text-white">{a.title}</p>
                     <p className="mt-1 text-sm text-me-muted transition-colors group-hover:text-white/60">{a.awardingBody}</p>
                   </li>
                 ))}
@@ -721,18 +727,18 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         {(d.interests.length > 0 || d.interestsPhoto || story) && (
           <section id="beyond" aria-labelledby="beyond-title" className="grid scroll-mt-16 bg-white lg:grid-cols-2">
             {d.interestsPhoto && (
-              <figure className="relative min-h-[380px] lg:sticky lg:top-0 lg:h-screen">
+              <figure className="relative min-h-[380px] min-w-0 lg:sticky lg:top-0 lg:h-screen">
                 <Image src={d.interestsPhoto.url} alt={d.interestsPhoto.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-me-ink/80 via-transparent to-transparent" />
                 {d.interestsPhoto.caption && (
-                  <figcaption className="absolute bottom-8 left-8 right-8 text-sm font-bold uppercase tracking-[0.2em] text-white">
+                  <figcaption className="absolute bottom-6 left-5 right-5 break-words text-xs font-bold uppercase leading-relaxed tracking-[0.16em] text-white sm:bottom-8 sm:left-8 sm:right-8 sm:text-sm sm:tracking-[0.2em]">
                     <span className="mr-3 inline-block h-px w-10 bg-me-orange align-middle" />
                     {d.interestsPhoto.caption}
                   </figcaption>
                 )}
               </figure>
             )}
-            <div className={cn("px-4 py-20 sm:px-10 lg:px-16 lg:py-28", !d.interestsPhoto && "lg:col-span-2 lg:mx-auto lg:max-w-4xl")}>
+            <div className={cn("min-w-0 px-4 py-20 sm:px-10 lg:px-16 lg:py-28", !d.interestsPhoto && "lg:col-span-2 lg:mx-auto lg:max-w-4xl")}>
               <Heading id="beyond" num={num()} eyebrow="Beyond medicine" title="Off duty" lead={`What keeps ${firstName} going outside clinic hours.`} />
               {d.interests.length > 0 && (
                 <ul className="cm-reveal mt-8 flex flex-wrap gap-2">
@@ -745,16 +751,17 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
               )}
               {story && (
                 <article aria-labelledby="beyond-story" className="cm-reveal mt-10">
-                  <h3 id="beyond-story" className="text-2xl font-bold uppercase leading-tight tracking-tight text-me-ink sm:text-3xl">
+                  <h3 id="beyond-story" className="break-words text-[22px] font-bold uppercase leading-tight tracking-tight text-me-ink sm:text-3xl">
                     {story.title}
                   </h3>
-                  <div className="mt-6 space-y-5 text-[17px] leading-[1.85] text-me-text/85">
-                    {story.paragraphs.map((p, i) => (
-                      <p key={i} className={cn(i === 0 && "text-xl font-medium leading-relaxed text-me-ink")}>
-                        {p}
-                      </p>
-                    ))}
-                  </div>
+                  <StoryBody
+                    blocks={story.blocks}
+                    className="mt-6 space-y-5 text-[17px] leading-[1.85] text-me-text/85"
+                    first="text-xl font-medium leading-relaxed text-me-ink"
+                    heading="uppercase tracking-tight text-me-ink"
+                    bold="font-bold text-me-ink"
+                    marker="marker:text-me-orange"
+                  />
                 </article>
               )}
             </div>

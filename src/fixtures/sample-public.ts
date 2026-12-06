@@ -29,7 +29,7 @@ export const SAMPLE_PHOTOS = {
 };
 
 /** "Beyond medicine" stories: personal achievements, not health information. */
-const SAMPLE_STORIES: Record<SampleDoctorInput["key"], NonNullable<PublicDoctor["interestsStory"]>> = {
+const SAMPLE_STORIES: Record<SampleDoctorInput["key"], { title: string; paragraphs: string[] }> = {
   gp: {
     title: "From a 5 km fun run to my first full marathon",
     paragraphs: [
@@ -52,13 +52,18 @@ const SAMPLE_STORIES: Record<SampleDoctorInput["key"], NonNullable<PublicDoctor[
   },
 };
 
+const sampleStory = (s: { title: string; paragraphs: string[] }): NonNullable<PublicDoctor["interestsStory"]> => ({
+  title: s.title,
+  blocks: s.paragraphs.map((text) => ({ kind: "p", spans: [{ text }] })),
+});
+
 /** Page-only extras (not seeded): blog posts, gallery, email, more recognition. */
 const EXTRAS: Record<SampleDoctorInput["key"], Pick<PublicDoctor, "email" | "gallery" | "interestsPhoto" | "interestsStory"> & Partial<Pick<PublicDoctor, "awards" | "memberships">>> = {
   gp: {
     email: "clinic@example.com",
     gallery: SAMPLE_GALLERY,
     interestsPhoto: SAMPLE_INTEREST_PHOTOS.gp,
-    interestsStory: SAMPLE_STORIES.gp,
+    interestsStory: sampleStory(SAMPLE_STORIES.gp),
     awards: [
       { title: "Gold medal in Medicine", awardingBody: "Sample University", year: 2010 },
       { title: "Community Health Service Award", awardingBody: "Sample Medical Association", year: 2022 },
@@ -72,7 +77,7 @@ const EXTRAS: Record<SampleDoctorInput["key"], Pick<PublicDoctor, "email" | "gal
     email: "heart.clinic@example.com",
     gallery: SAMPLE_GALLERY,
     interestsPhoto: SAMPLE_INTEREST_PHOTOS.consultant,
-    interestsStory: SAMPLE_STORIES.consultant,
+    interestsStory: sampleStory(SAMPLE_STORIES.consultant),
   },
 };
 

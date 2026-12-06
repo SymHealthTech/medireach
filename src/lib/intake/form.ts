@@ -482,7 +482,7 @@ const DOCTOR: SectionDef[] = [
         wide: true,
         max: LIMITS.storyBody,
         placeholder: "Write a few paragraphs, like a short blog post.",
-        help: "Write here, or copy from Word, Google Docs, WhatsApp or a blog and paste it. Formatting is removed; paragraphs are kept.",
+        help: "Write here, or copy from Word, Google Docs, WhatsApp, ChatGPT or a blog and paste it. Paragraphs are kept. For bold write **like this**; start a line with # for a sub-heading or - for a bullet point.",
       },
     ],
   },

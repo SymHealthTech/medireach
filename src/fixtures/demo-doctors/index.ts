@@ -1,5 +1,5 @@
 import { pickHealthTips } from "@/lib/health-tips";
-import { storyParagraphs } from "@/lib/format";
+import { storyBlocks, storyTitle } from "@/lib/story";
 import { mapEmbedUrl } from "@/lib/maps";
 import { absUrl, paths, subdomainUrl } from "@/lib/site";
 import { doctorShortSlugBase, doctorSlug } from "@/lib/slug";
@@ -96,7 +96,7 @@ function toPublic(d: DemoDoctor): PublicDoctor {
     publications: [],
     interests: d.interests,
     interestsPhoto: d.interestsPhoto,
-    interestsStory: { title: d.interestsStory.title, paragraphs: storyParagraphs(d.interestsStory.body) },
+    interestsStory: { title: storyTitle(d.interestsStory.title), blocks: storyBlocks(d.interestsStory.body, d.interestsStory.title) },
     gallery: d.gallery,
     ...(d.showHealthTips ? { healthTips: pickHealthTips(`demo-${d.key}`, [d.primarySpecialty.slug, ...d.secondarySpecialties.map((s) => s.slug)]) } : {}),
     loginUrl: `/sample/${d.key}/login`,

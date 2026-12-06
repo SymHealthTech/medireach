@@ -154,7 +154,7 @@ export interface DoctorProfileDoc {
   interests: string[];
   /** One photo for "Beyond medicine" (hobbies). Doesn't count toward the gallery limit. */
   interestsPhoto?: ImageRef & { caption?: string };
-  /** A personal story for "Beyond medicine" (achievements, hobbies). Plain text; blank lines split paragraphs. */
+  /** A personal story for "Beyond medicine" (achievements, hobbies). Plain text with light Markdown (lib/story.ts); blank lines split paragraphs. */
   interestsStory?: { title: string; body?: string };
   gallery: GalleryItem[];
   /** Show the "Health tips" section (general articles, content/health-tips.ts) in designs that have one. */

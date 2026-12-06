@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { StoryBlock } from "@/lib/story";
 
 /**
  * PublicDoctor — the sanitised, JSON-serialisable view of a DoctorProfile that
@@ -117,15 +118,16 @@ export interface PublicDoctor {
   /** Sanitised HTML (p / strong / em / lists). */
   fullBioHtml?: string;
 
-  awards: { title: string; awardingBody: string; year: number }[];
+  /** `photo`: the award or certificate photo, shown in the Awards section (not in the gallery). */
+  awards: { title: string; awardingBody: string; year: number; photo?: PublicImage }[];
   memberships: { name: string; since?: number }[];
   publications: { title: string; journal?: string; year?: number; url?: string }[];
   interests: string[];
   /** Photo for "Beyond medicine" (hobbies). Not editable in the dashboard yet. */
   interestsPhoto?: PublicImage;
-  /** Personal story beside that photo (achievements, hobbies), split into paragraphs. */
-  interestsStory?: { title: string; paragraphs: string[] };
-  /** Gallery photos plus award photos (max 5 in total). */
+  /** Personal story beside that photo (achievements, hobbies): paragraphs, sub-headings, lists, bold (lib/story.ts). */
+  interestsStory?: { title: string; blocks: StoryBlock[] };
+  /** Gallery photos (award photos count toward the limit of 5 but show under Awards). */
   gallery: PublicImage[];
   /** General health tips for the "Health tips" section (absent when the doctor turned it off). */
   healthTips?: PublicHealthTip[];

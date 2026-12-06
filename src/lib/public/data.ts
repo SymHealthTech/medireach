@@ -11,7 +11,7 @@ import { Specialty } from "@/models/Specialty";
 import { Establishment } from "@/models/Establishment";
 import { absUrl, liveDomain, paths, websiteUrl, type SiteRoute } from "@/lib/site";
 import { mapEmbedUrl } from "@/lib/maps";
-import { storyParagraphs } from "@/lib/format";
+import { storyBlocks, storyTitle } from "@/lib/story";
 import { pickHealthTips } from "@/lib/health-tips";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { CACHE_TAGS } from "@/lib/public/tags";
@@ -205,16 +205,7 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
     .filter(Boolean)
     .join(", ");
 
-  const gallery = [
-    ...d.gallery.map((g) => ({ url: g.url, alt: g.alt || `${fullName} – ${g.caption}`, caption: g.caption })),
-    ...d.awards
-      .filter((a) => a.photo)
-      .map((a) => ({
-        url: a.photo!.url,
-        alt: a.photo!.alt || `${fullName} – ${a.title}, ${a.awardingBody} ${a.year}`,
-        caption: `${a.title}, ${a.awardingBody} (${a.year})`,
-      })),
-  ];
+  const gallery = d.gallery.map((g) => ({ url: g.url, alt: g.alt || `${fullName} – ${g.caption}`, caption: g.caption }));
 
   const links = Object.fromEntries(
     Object.entries(d.links ?? {}).filter(([, v]) => typeof v === "string" && v.length > 0),
@@ -280,7 +271,14 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
     ...(d.shortBio ? { shortBio: d.shortBio } : {}),
     ...(fullBioHtml ? { fullBioHtml } : {}),
 
-    awards: d.awards.map((a) => ({ title: a.title, awardingBody: a.awardingBody, year: a.year })),
+    awards: d.awards.map((a) => ({
+      title: a.title,
+      awardingBody: a.awardingBody,
+      year: a.year,
+      ...(a.photo
+        ? { photo: { url: a.photo.url, alt: a.photo.alt || `${fullName} – ${a.title}, ${a.awardingBody} ${a.year}`, caption: `${a.title}, ${a.awardingBody} (${a.year})` } }
+        : {}),
+    })),
     memberships: d.memberships.map((m) => ({ name: m.name, ...(m.since ? { since: m.since } : {}) })),
     publications: d.publications.map((p) => ({
       title: p.title,
@@ -299,7 +297,7 @@ export function toPublicDoctor(d: LeanDoctor, masters: Masters, sites?: SiteLink
         }
       : {}),
     ...(d.interestsStory?.title
-      ? { interestsStory: { title: d.interestsStory.title, paragraphs: storyParagraphs(d.interestsStory.body) } }
+      ? { interestsStory: { title: storyTitle(d.interestsStory.title), blocks: storyBlocks(d.interestsStory.body, d.interestsStory.title) } }
       : {}),
     gallery,
     ...(d.showHealthTips !== false
@@ -373,8 +371,8 @@ export const getPublishedDoctor = unstable_cache(
     if (!doc) return null;
     return toPublicDoctor(doc, masters, await siteLinksFor(doc.clinics.map((c) => c.establishmentId)));
   },
-  // v3: carries `websiteUrl`, `cardUrl`; clinic links go to their websites.
-  ["public-doctor-v3"],
+  // v3: carries `websiteUrl`, `cardUrl`; clinic links go to their websites. v4: story `blocks`, award photos.
+  ["public-doctor-v4"],
   { tags: [CACHE_TAGS.doctors, CACHE_TAGS.establishments], revalidate: DAY },
 );
 

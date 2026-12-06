@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { Gallery } from "@/components/public/Gallery";
 import { cn } from "@/lib/cn";
+import { StoryBody } from "@/templates/shared/StoryBody";
 import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { DAY_SHORT, formatSlots, openDaysSummary, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -627,15 +628,25 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
               <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                 {d.awards.map((a, i) => (
                   <li key={`${a.title}-${a.year}`} className="cm-reveal flex flex-col items-center text-center" style={delay(i * 110)}>
-                    <span className="relative flex size-28 items-center justify-center">
-                      <Mandala className="absolute inset-0 size-full text-wh-saffron" strokeWidth={1.2} />
-                      <span className="relative flex size-16 flex-col items-center justify-center rounded-full bg-wh-forest text-wh-cream shadow-wh">
-                        <Award aria-hidden className="size-5 text-wh-saffron" />
-                        <span className="text-xs font-semibold">{a.year}</span>
+                    {a.photo ? (
+                      <a href={a.photo.url} target="_blank" rel="noopener" className="group relative flex size-44 items-center justify-center">
+                        <Mandala className="absolute inset-0 size-full text-wh-saffron" strokeWidth={1.2} />
+                        <span className="relative size-32 overflow-hidden rounded-full shadow-wh ring-4 ring-white">
+                          <Image src={a.photo.url} alt={a.photo.alt} fill sizes="128px" className="object-cover transition duration-500 group-hover:scale-110" />
+                        </span>
+                        <span className="absolute bottom-1 rounded-full bg-wh-forest px-3 py-0.5 text-xs font-semibold text-wh-cream shadow-wh">{a.year}</span>
+                      </a>
+                    ) : (
+                      <span className="relative flex size-28 items-center justify-center">
+                        <Mandala className="absolute inset-0 size-full text-wh-saffron" strokeWidth={1.2} />
+                        <span className="relative flex size-16 flex-col items-center justify-center rounded-full bg-wh-forest text-wh-cream shadow-wh">
+                          <Award aria-hidden className="size-5 text-wh-saffron" />
+                          <span className="text-xs font-semibold">{a.year}</span>
+                        </span>
                       </span>
-                    </span>
-                    <p className="mt-4 font-display text-lg font-semibold text-wh-forest">{a.title}</p>
-                    <p className="mt-1 text-sm text-wh-muted">{a.awardingBody}</p>
+                    )}
+                    <p className="mt-4 max-w-full break-words font-display text-lg font-semibold text-wh-forest">{a.title}</p>
+                    <p className="mt-1 max-w-full break-words text-sm text-wh-muted">{a.awardingBody}</p>
                   </li>
                 ))}
               </ul>
@@ -691,12 +702,12 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
               <div className="lg:sticky lg:top-28">
                 <Heading id="beyond" eyebrow="Beyond medicine" title="A little about me" lead={`What keeps ${firstName} going outside clinic hours.`} left />
                 {d.interestsPhoto && (
-                  <figure className="cm-reveal relative mt-10 rotate-[-2.5deg] bg-white p-3 pb-12 shadow-wh-lg transition duration-500 hover:rotate-0">
+                  <figure className={cn("cm-reveal relative mt-10 rotate-[-2.5deg] bg-white p-3 shadow-wh-lg transition duration-500 hover:rotate-0", !d.interestsPhoto.caption && "pb-12")}>
                     <div className="relative aspect-[4/3.4] overflow-hidden">
                       <Image src={d.interestsPhoto.url} alt={d.interestsPhoto.alt} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
                     </div>
                     {d.interestsPhoto.caption && (
-                      <figcaption className="absolute inset-x-3 bottom-3 text-center font-display text-lg text-wh-forest">{d.interestsPhoto.caption}</figcaption>
+                      <figcaption className="break-words px-2 pb-1 pt-3 text-center font-display text-lg leading-snug text-wh-forest">{d.interestsPhoto.caption}</figcaption>
                     )}
                   </figure>
                 )}
@@ -714,15 +725,17 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
                 )}
                 {story && (
                   <article aria-labelledby="beyond-story" className="cm-reveal mt-8">
-                    <h3 id="beyond-story" className="font-display text-3xl font-semibold leading-tight text-wh-forest sm:text-[34px]">
+                    <h3 id="beyond-story" className="break-words font-display text-[26px] font-semibold leading-tight text-wh-forest sm:text-[34px]">
                       {story.title}
                     </h3>
                     <Divider className="mt-4" />
-                    <div className="mt-6 space-y-5 text-[17px] leading-[1.85] text-wh-text/85">
-                      {story.paragraphs.map((p, i) => (
-                        <p key={i}>{p}</p>
-                      ))}
-                    </div>
+                    <StoryBody
+                      blocks={story.blocks}
+                      className="mt-6 space-y-5 text-[17px] leading-[1.85] text-wh-text/85"
+                      heading="font-display text-2xl font-semibold text-wh-forest"
+                      bold="text-wh-forest"
+                      marker="marker:text-wh-saffron"
+                    />
                   </article>
                 )}
               </div>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Gallery } from "@/components/public/Gallery";
 import { cn } from "@/lib/cn";
+import { StoryBody } from "@/templates/shared/StoryBody";
 import { formatPhone } from "@/lib/phone";
 import { absUrl } from "@/lib/site";
 import { DAY_SHORT, formatSlots, openDaysSummary, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -93,6 +94,7 @@ function Heading({
   light,
   className,
   action,
+  long,
 }: {
   id: string;
   eyebrow: string;
@@ -101,6 +103,8 @@ function Heading({
   light?: boolean;
   className?: string;
   action?: React.ReactNode;
+  /** A long, doctor-written title (the story): smaller type so it doesn't take over a phone screen. */
+  long?: boolean;
 }) {
   return (
     <div className={cn("cm-reveal flex flex-col gap-5 md:flex-row md:items-end md:justify-between", className)}>
@@ -114,7 +118,14 @@ function Heading({
           <HeartPulse aria-hidden className="size-3.5" strokeWidth={2.4} />
           {eyebrow}
         </p>
-        <h2 id={`${id}-title`} className={cn("mt-4 text-[32px] font-bold leading-[1.1] tracking-tight sm:text-[42px]", light ? "text-white" : "text-sp-slate")}>
+        <h2
+          id={`${id}-title`}
+          className={cn(
+            "mt-4 break-words font-bold leading-[1.1] tracking-tight",
+            long ? "text-[26px] sm:text-[36px]" : "text-[32px] sm:text-[42px]",
+            light ? "text-white" : "text-sp-slate",
+          )}
+        >
           {title}
         </h2>
         {lead && <p className={cn("mt-3 text-[17px] leading-relaxed", light ? "text-white/70" : "text-sp-muted")}>{lead}</p>}
@@ -478,11 +489,18 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
                   </p>
                   <ul className="mt-5 space-y-4">
                     {d.awards.map((a) => (
-                      <li key={`${a.title}-${a.year}`} className="flex gap-4">
-                        <span className="rounded-md bg-sp-crimson px-2 py-0.5 text-xs font-bold tabular-nums">{a.year}</span>
-                        <span>
-                          <span className="block font-semibold">{a.title}</span>
-                          <span className="block text-sm text-white/60">{a.awardingBody}</span>
+                      <li key={`${a.title}-${a.year}`} className="flex items-start gap-4">
+                        {a.photo ? (
+                          <a href={a.photo.url} target="_blank" rel="noopener" className="relative block size-20 shrink-0 overflow-hidden rounded-lg ring-1 ring-white/15">
+                            <Image src={a.photo.url} alt={a.photo.alt} fill sizes="80px" className="object-cover transition duration-500 hover:scale-110" />
+                          </a>
+                        ) : (
+                          <span className="rounded-md bg-sp-crimson px-2 py-0.5 text-xs font-bold tabular-nums">{a.year}</span>
+                        )}
+                        <span className="min-w-0">
+                          {a.photo && <span className="mb-1 inline-block rounded-md bg-sp-crimson px-2 py-0.5 text-xs font-bold tabular-nums">{a.year}</span>}
+                          <span className="block break-words font-semibold">{a.title}</span>
+                          <span className="block break-words text-sm text-white/60">{a.awardingBody}</span>
                         </span>
                       </li>
                     ))}
@@ -585,9 +603,10 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         {/* ── Beyond medicine: magazine layout ── */}
         {(d.interests.length > 0 || d.interestsPhoto || story) && (
           <Section id="beyond">
-            <Heading id="beyond" eyebrow="Beyond medicine" title={story?.title ?? "Away from the clinic"} lead={`What keeps ${firstName} going outside clinic hours.`} />
+            <Heading id="beyond" eyebrow="Beyond medicine" title={story?.title ?? "Away from the clinic"} long={(story?.title.length ?? 0) > 40} lead={`What keeps ${firstName} going outside clinic hours.`} />
             {d.interestsPhoto && (
-              <figure className="cm-reveal relative mt-10 aspect-[21/9] overflow-hidden rounded-2xl shadow-sp-lg">
+              <figure className="cm-reveal relative mt-10 overflow-hidden rounded-2xl bg-white shadow-sp-lg ring-1 ring-sp-line sm:ring-0">
+                <div className="relative aspect-[4/3] sm:aspect-[21/9]">
                 <Image
                   src={d.interestsPhoto.url}
                   alt={d.interestsPhoto.alt}
@@ -595,8 +614,9 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
                   sizes="(min-width: 1200px) 1180px, 100vw"
                   className="object-cover transition duration-[1.5s] hover:scale-105"
                 />
+                </div>
                 {d.interestsPhoto.caption && (
-                  <figcaption className="absolute bottom-4 left-4 rounded-lg bg-white/90 px-3 py-1.5 text-sm font-semibold text-sp-slate backdrop-blur">
+                  <figcaption className="break-words px-4 py-3 text-sm font-semibold text-sp-slate sm:absolute sm:bottom-4 sm:left-4 sm:max-w-[calc(100%-2rem)] sm:rounded-lg sm:bg-white/90 sm:px-3 sm:py-1.5 sm:backdrop-blur">
                     {d.interestsPhoto.caption}
                   </figcaption>
                 )}
@@ -612,19 +632,18 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
               </ul>
             )}
             {story && (
-              <article aria-label={story.title} className="cm-reveal mt-8 gap-10 text-[17px] leading-[1.85] text-sp-text/85 md:columns-2 [&>p+p]:mt-5">
-                {story.paragraphs.map((p, i) => (
-                  <p
-                    key={i}
-                    className={cn(
-                      "break-inside-avoid",
-                      i === 0 &&
-                        "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-[56px] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-sp-crimson",
-                    )}
-                  >
-                    {p}
-                  </p>
-                ))}
+              <article aria-label={story.title} className="cm-reveal mt-8">
+                <StoryBody
+                  blocks={story.blocks}
+                  className={cn(
+                    "gap-10 text-[17px] leading-[1.85] text-sp-text/85 [&>*+*]:mt-5 [&>*]:break-inside-avoid [&>h4:first-child]:!mt-0",
+                    story.blocks.length > 2 && "md:columns-2",
+                  )}
+                  first="first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-[56px] first-letter:font-bold first-letter:leading-[0.8] first-letter:text-sp-crimson"
+                  heading="text-sp-slate"
+                  bold="font-bold text-sp-slate"
+                  marker="marker:text-sp-crimson"
+                />
               </article>
             )}
           </Section>
