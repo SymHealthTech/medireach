@@ -26,7 +26,7 @@ const render = (s: PublicEstablishment) =>
 describe("clinic slot t6 (the first extra specialty slot)", () => {
   it("exists for clinics only; doctors and hospitals keep their 5 slots", () => {
     expect(TEMPLATE_KEYS).toContain("t6");
-    expect(SLOT_KEYS.clinic).toEqual([...BASE_TEMPLATE_KEYS, "t6", "t7", "t8", "t9", "t10"]);
+    expect(SLOT_KEYS.clinic).toEqual([...BASE_TEMPLATE_KEYS, "t6", "t7", "t8", "t9", "t10", "t11"]);
     expect(SLOT_KEYS.portfolio).toEqual(BASE_TEMPLATE_KEYS);
     expect(SLOT_KEYS.hospital).toEqual(BASE_TEMPLATE_KEYS);
     expect(SEED_TEMPLATE_SLOTS.clinic).toHaveLength(SLOT_KEYS.clinic.length);

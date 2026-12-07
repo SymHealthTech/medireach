@@ -234,6 +234,16 @@ export const SITE_STOCK: Record<string, SiteStock> = {
     "about|A father and daughter looking at a dental X-ray with the dentist",
     "band|Dental care at the clinic",
   ),
+  arnica: stock(
+    "arnica",
+    [
+      ["hero-1", "Small glass vials of tinctures and amber bottles on a marble slab"],
+      ["hero-2", "An old homoeopathic medicine chest of labelled vials"],
+      ["hero-3", "An amber dropper bottle with white flowers and leaves"],
+    ],
+    "about|Dried lavender, calendula and rose petals on a wooden table",
+    "band|Homoeopathic globules beside wild flowers and a dropper bottle",
+  ),
   "prime-care": stock(
     "prime-care",
     [

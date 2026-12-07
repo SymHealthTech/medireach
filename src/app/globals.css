@@ -1510,6 +1510,99 @@
 .sb-reader[open] { animation: sb-pop 450ms cubic-bezier(.34,1.3,.64,1) both; }
 .sb-dropcap > p:first-child::first-letter { float: left; font-weight: 800; font-size: 3.4em; line-height: .85; padding: .06em .12em 0 0; color: var(--color-sb-violet); }
 
+/* ---------------------------------------------------------------------------
+   Homoeopathy clinic design 1 — Arnica (templates/clinic/t11): calm and
+   botanical, like an old apothecary. Warm linen and sage with deep moss
+   green, arnica-flower yellow and a touch of lavender; Fraunces headings
+   with one italic word on a yellow brush stroke, remedy-label cards with
+   notched corners and a double rule, line-drawn sprigs and globules.
+   Reuses Bright Care's slideshow, open badge, week table, form and
+   back-to-top, re-coloured by .ar-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-ar-ink: #22332b;
+  --color-ar-moss: #3f5b45;
+  --color-ar-moss-2: #4e6e55;
+  --color-ar-sage: #a9bfa3;
+  --color-ar-sage-soft: #e6ede1;
+  --color-ar-mist: #f1f4ee;
+  --color-ar-linen: #f8f5ee;
+  --color-ar-paper: #fffdf8;
+  --color-ar-arnica: #edb23a;
+  --color-ar-arnica-soft: #fbefd0;
+  --color-ar-lavender: #8e7fb8;
+  --color-ar-lavender-soft: #ece8f4;
+  --color-ar-plum: #5e4f8c;
+  --color-ar-amber: #9b5a21;
+  --color-ar-text: #2a2f2b;
+  --color-ar-muted: #5e6a60;
+  --color-ar-line: #e3ded2;
+  --shadow-ar: 0 1px 2px rgb(34 51 43 / 0.06), 0 18px 40px -24px rgb(34 51 43 / 0.35);
+  --shadow-ar-lg: 0 2px 4px rgb(34 51 43 / 0.06), 0 40px 80px -36px rgb(34 51 43 / 0.5);
+}
+.ar-theme {
+  --color-bc-navy: #22332b;
+  --color-bc-navy-2: #2e4438;
+  --color-bc-blue: #3f5b45;
+  --color-bc-blue-2: #4e6e55;
+  --color-bc-sky: #e6ede1;
+  --color-bc-ice: #f8f5ee;
+  --color-bc-coral: #edb23a;
+  --color-bc-coral-2: #3f5b45;
+  --color-bc-coral-soft: #fbefd0;
+  --color-bc-mint: #2f7a4c;
+  --color-bc-mint-soft: #e6ede1;
+  --color-bc-sun: #edb23a;
+  --color-bc-text: #2a2f2b;
+  --color-bc-muted: #5e6a60;
+  --color-bc-line: #e3ded2;
+  --shadow-bc: 0 1px 2px rgb(34 51 43 / 0.06), 0 18px 40px -24px rgb(34 51 43 / 0.35);
+  --shadow-bc-lg: 0 2px 4px rgb(34 51 43 / 0.06), 0 40px 80px -36px rgb(34 51 43 / 0.5);
+}
+/* Hero photos come into focus like a remedy settling in water: a blur that clears. */
+.ar-slide { opacity: 0; filter: blur(16px); transition: opacity 1600ms ease, filter 1900ms cubic-bezier(.2,.7,.2,1); z-index: 0; }
+.ar-slide[data-active="true"] { opacity: 1; filter: none; z-index: 2; }
+.ar-slide[data-prev="true"] { opacity: 1; filter: none; z-index: 1; transition: none; }
+.ar-slide img { transform: scale(1.1); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.ar-slide[data-active="true"] img { transform: scale(1); }
+/* A remedy label: notched corners and a fine double rule (the shadow sits on .ar-lift around it). */
+.ar-label {
+  background: var(--color-ar-paper);
+  box-shadow: inset 0 0 0 9px var(--color-ar-paper), inset 0 0 0 10px rgb(63 91 69 / 0.32), inset 0 0 0 13px var(--color-ar-paper), inset 0 0 0 14px rgb(63 91 69 / 0.16);
+  -webkit-mask: radial-gradient(circle at 0 0, #0000 16px, #000 16.5px) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, #0000 16px, #000 16.5px) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 16px, #000 16.5px) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 16px, #000 16.5px) bottom right / 51% 51% no-repeat;
+  mask: radial-gradient(circle at 0 0, #0000 16px, #000 16.5px) top left / 51% 51% no-repeat, radial-gradient(circle at 100% 0, #0000 16px, #000 16.5px) top right / 51% 51% no-repeat, radial-gradient(circle at 0 100%, #0000 16px, #000 16.5px) bottom left / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, #0000 16px, #000 16.5px) bottom right / 51% 51% no-repeat;
+}
+.ar-label-soft { box-shadow: inset 0 0 0 8px var(--ar-label-bg, var(--color-ar-paper)), inset 0 0 0 9px rgb(63 91 69 / 0.22); }
+.ar-lift { filter: drop-shadow(0 26px 36px rgb(34 51 43 / 0.22)) drop-shadow(0 2px 3px rgb(34 51 43 / 0.08)); }
+/* The italic word of a heading, on a soft arnica-yellow brush stroke that sweeps in. */
+.ar-em { font-style: italic; color: var(--color-ar-moss); background: linear-gradient(transparent 62%, rgb(237 178 58 / 0.42) 62%, rgb(237 178 58 / 0.42) 90%, transparent 90%) no-repeat 0 0 / 100% 100%; padding: 0 .06em; }
+.ar-em-light { color: var(--color-ar-arnica); background: none; }
+.cm-armed .cm-reveal .ar-em { background-size: 0 100%; transition: background-size 1000ms cubic-bezier(.2,.7,.2,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .ar-em { background-size: 100% 100%; }
+/* Line-drawn sprigs: drawn in when their block scrolls into view (hero ones on load). */
+.cm-armed .cm-reveal .ar-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2000ms cubic-bezier(.4,.1,.2,1) 200ms; }
+.cm-armed .cm-reveal[data-shown] .ar-draw path { stroke-dashoffset: 0; }
+@keyframes ar-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ar-draw-now path { stroke-dasharray: 1; animation: ar-draw 2200ms cubic-bezier(.4,.1,.2,1) 400ms both; }
+/* The consultation timeline's stem grows down as it comes into view. */
+.cm-armed .cm-reveal .ar-stem { transform: scaleY(0); transform-origin: top; transition: transform 1800ms cubic-bezier(.2,.7,.2,1) 200ms; }
+.cm-armed .cm-reveal[data-shown] .ar-stem { transform: none; }
+@keyframes ar-spin { to { transform: rotate(360deg); } }
+.ar-spin { animation: ar-spin 46s linear infinite; }
+@keyframes ar-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.ar-float { animation: ar-float 7s ease-in-out infinite; }
+.ar-float-2 { animation: ar-float 9s ease-in-out -3s infinite; }
+.ar-card img { transition: transform 1200ms cubic-bezier(.2,.7,.2,1); }
+.ar-card:hover img { transform: scale(1.04); }
+.ar-noscroll::-webkit-scrollbar { display: none; }
+.ar-noscroll { scrollbar-width: none; }
+@keyframes ar-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ar-in { animation: ar-in 480ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ar-open { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+.ar-reader::backdrop { background: rgb(34 51 43 / 0.6); backdrop-filter: blur(4px); }
+.ar-reader[open] { animation: ar-open 460ms cubic-bezier(.2,.7,.2,1) both; }
+.ar-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-weight: 600; font-size: 3.6em; line-height: .82; padding: .05em .1em 0 0; color: var(--color-ar-moss); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -1525,5 +1618,10 @@
   .sb-slide, .sb-slide img, .sb-acc .sb-plus { transition: none !important; }
   .sb-blob, .sb-blob-2, .sb-spin, .sb-sticker, .sb-wiggle:hover, .sb-in, .sb-reader[open] { animation: none !important; }
   .cm-armed .cm-reveal .sb-word { transition: none !important; opacity: 1 !important; transform: rotate(-2deg) !important; }
+  .ar-slide, .ar-slide img, .cm-armed .cm-reveal .ar-em, .cm-armed .cm-reveal .ar-stem { transition: none !important; }
+  .cm-armed .cm-reveal .ar-em { background-size: 100% 100% !important; }
+  .cm-armed .cm-reveal .ar-stem { transform: none !important; }
+  .cm-armed .ar-draw path, .ar-draw-now path { transition: none !important; animation: none !important; stroke-dashoffset: 0 !important; }
+  .ar-spin, .ar-float, .ar-float-2, .ar-in, .ar-reader[open] { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

@@ -135,6 +135,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     swatches: ["#2B2251", "#8C7CF0", "#FFE27A"],
     palette: { primary: "#2B2251", accent: "#FFE27A", soft: "#EAE6FF" },
   },
+  {
+    key: "t11",
+    name: "Arnica",
+    ready: true,
+    value: "arnica",
+    types: ["homeopathy"],
+    sample: "amrut-homoeopathy",
+    audience: "Homoeopathy clinic",
+    colours: "Deep moss green and sage on warm linen, with arnica yellow",
+    swatches: ["#22332B", "#3F5B45", "#EDB23A"],
+    // Card accent is the arnica yellow (as on the design's moss bands).
+    palette: { primary: "#3F5B45", accent: "#EDB23A", soft: "#F1F4EE" },
+  },
 ];
 
 /**
