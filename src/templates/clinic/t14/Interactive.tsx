@@ -40,7 +40,7 @@ const DOSHAS = [
 
 /** Circle centres in the triangle diagram (viewBox 0 0 300 280). */
 const SPOTS: Record<string, [number, number]> = { vata: [150, 92], pitta: [96, 186], kapha: [204, 186] };
-const FILL: Record<string, string> = { vata: "#8a5d14", pitta: "#a8362a", kapha: "#2d5a3d" };
+const FILL: Record<string, string> = { vata: "#8a5d14", pitta: "#a8362a", kapha: "#2b6a40" };
 
 /**
  * The three doshas: three overlapping circles (every body has all three, in
@@ -60,10 +60,10 @@ export function Doshas() {
             return (
               <g key={d.key} onClick={() => setActive(i)} className="cursor-pointer">
                 <circle cx={cx} cy={cy} r="78" fill={FILL[d.key]} fillOpacity={on ? 0.9 : 0.14} stroke={FILL[d.key]} strokeOpacity="0.6" strokeWidth="1.5" style={{ transition: "fill-opacity 500ms ease" }} />
-                <text x={cx + (d.key === "vata" ? 0 : d.key === "pitta" ? -26 : 26)} y={cy + (d.key === "vata" ? -22 : 18)} textAnchor="middle" fontSize="22" fontWeight="700" fill={on ? "#fffcf6" : FILL[d.key]} style={{ transition: "fill 500ms ease" }}>
+                <text x={cx + (d.key === "vata" ? 0 : d.key === "pitta" ? -26 : 26)} y={cy + (d.key === "vata" ? -22 : 18)} textAnchor="middle" fontSize="22" fontWeight="700" fill={on ? "#fafcf5" : FILL[d.key]} style={{ transition: "fill 500ms ease" }}>
                   {d.dev}
                 </text>
-                <text x={cx + (d.key === "vata" ? 0 : d.key === "pitta" ? -26 : 26)} y={cy + (d.key === "vata" ? 0 : 40)} textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="2" fill={on ? "#fffcf6" : FILL[d.key]} style={{ transition: "fill 500ms ease" }}>
+                <text x={cx + (d.key === "vata" ? 0 : d.key === "pitta" ? -26 : 26)} y={cy + (d.key === "vata" ? 0 : 40)} textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="2" fill={on ? "#fafcf5" : FILL[d.key]} style={{ transition: "fill 500ms ease" }}>
                   {d.name.toUpperCase()}
                 </text>
               </g>
@@ -180,11 +180,11 @@ export function DayRhythm({ steps }: { steps: RhythmStep[] }) {
             <linearGradient id="tl-sky" x1="0" x2="1">
               <stop offset="0" stopColor="#e3a21a" />
               <stop offset="0.5" stopColor="#f0c05a" />
-              <stop offset="1" stopColor="#3a2a1e" />
+              <stop offset="1" stopColor="#1e4430" />
             </linearGradient>
           </defs>
           <path d="M30 196 A170 170 0 0 1 370 196" fill="none" stroke="url(#tl-sky)" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 9" />
-          <line x1="0" y1="196" x2="400" y2="196" stroke="#e6dac6" strokeWidth="2" />
+          <line x1="0" y1="196" x2="400" y2="196" stroke="#cfe0c2" strokeWidth="2" />
           {steps.map((s, i) => {
             const p = onArc(s.hour);
             return (
@@ -197,7 +197,7 @@ export function DayRhythm({ steps }: { steps: RhythmStep[] }) {
           <g className="tl-sun" style={{ transform: `translate(${sun.x}px, ${sun.y}px)` }}>
             {night ? (
               <>
-                <circle r="17" fill="#3a2a1e" />
+                <circle r="17" fill="#1e4430" />
                 <path d="M4 -10 A11 11 0 1 0 6 9 A9 9 0 1 1 4 -10 Z" fill="#fbefcf" />
               </>
             ) : (
@@ -215,7 +215,7 @@ export function DayRhythm({ steps }: { steps: RhythmStep[] }) {
             const out = onArc(s.hour, 198);
             const side = out.x < 185 ? "end" : out.x > 215 ? "start" : "middle";
             return (
-              <text key={`t${s.hour}`} x={out.x} y={out.y + 4} textAnchor={side} fontSize="12" fontWeight="700" fill={i === active ? "#a8362a" : "#6b5e52"} stroke="#fbf6ec" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" onClick={() => setActive(i)} className="cursor-pointer">
+              <text key={`t${s.hour}`} x={out.x} y={out.y + 4} textAnchor={side} fontSize="12" fontWeight="700" fill={i === active ? "#a8362a" : "#4f6153"} stroke="#f1f6ea" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke" onClick={() => setActive(i)} className="cursor-pointer">
                 {s.time}
               </text>
             );

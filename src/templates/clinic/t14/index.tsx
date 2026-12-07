@@ -150,8 +150,8 @@ function Toran({ className }: { className?: string }) {
           </g>
         ) : (
           <g key={x} className={i % 4 === 0 ? "tl-sway-2" : "tl-sway"} style={{ transformOrigin: `${x}px ${top}px` }}>
-            <path d={`M${x} ${top} C ${x + 9} ${top + 12} ${x + 7} ${top + 30} ${x} ${top + 40} C ${x - 7} ${top + 30} ${x - 9} ${top + 12} ${x} ${top} Z`} fill="#2d5a3d" />
-            <path d={`M${x} ${top + 3} L${x} ${top + 36}`} stroke="#3b7050" strokeWidth="0.8" />
+            <path d={`M${x} ${top} C ${x + 9} ${top + 12} ${x + 7} ${top + 30} ${x} ${top + 40} C ${x - 7} ${top + 30} ${x - 9} ${top + 12} ${x} ${top} Z`} fill="#2b6a40" />
+            <path d={`M${x} ${top + 3} L${x} ${top + 36}`} stroke="#3a8052" strokeWidth="0.8" />
           </g>
         );
         })}

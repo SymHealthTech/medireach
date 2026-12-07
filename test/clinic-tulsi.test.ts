@@ -41,7 +41,7 @@ describe("Ayurveda clinic design 1: Tulsi (clinic slot t14)", () => {
     expect(intakeDataSchema("clinic").parse({ websiteDesign: "tulsi" }).websiteDesign).toBe("tulsi");
     expect(siteDesignByValue("clinic", "tulsi")?.key).toBe("t14");
     expect(siteDesignValue("clinic", "t14", "ayurveda")).toBe("tulsi");
-    expect(siteDesignPalette("clinic", "t14")?.primary).toBe("#2D5A3D");
+    expect(siteDesignPalette("clinic", "t14")?.primary).toBe("#2B6A40");
     expect(homeGallery().clinic.find((d) => d.value === "tulsi")).toMatchObject({ n: 1, audience: "Ayurveda clinic" });
     // Other clinic types are not offered Tulsi.
     expect(DESIGN_GROUPS.clinic.find((g) => g.value === "homeopathy")!.designs.map((d) => d.value)).not.toContain("tulsi");

@@ -1783,52 +1783,52 @@
 
 /* ---------------------------------------------------------------------------
    Ayurveda clinic design 1 — Tulsi (templates/clinic/t14): warm and
-   traditional, like an old Ayurvedic house. Sandalwood cream with deep
-   tulsi green, turmeric and a touch of kumkum red, dark kadha brown for the
-   deep sections; Fraunces headings with the key word in kumkum over a
+   traditional, like an old Ayurvedic house. Led by green: pale tulsi-leaf
+   pages, banana-leaf bands and deep forest green for the deep sections, with
+   turmeric and a touch of kumkum red; Fraunces headings with the key word in kumkum over a
    turmeric double rule; temple-arch photo frames, a slowly turning mandala,
    a toran of mango leaves and marigolds, kolam dots, palm-leaf manuscript
    cards and a diya flame. Reuses Bright Care's slideshow, open badge, week
    table, form and back-to-top, re-coloured by .tl-theme.
 --------------------------------------------------------------------------- */
 @theme {
-  --color-tl-ink: #2b1d14;
-  --color-tl-ink-2: #3a2a1e;
-  --color-tl-leaf: #2d5a3d;
-  --color-tl-leaf-2: #3b7050;
-  --color-tl-leaf-soft: #e3ecdf;
+  --color-tl-ink: #14301f;
+  --color-tl-ink-2: #1e4430;
+  --color-tl-leaf: #2b6a40;
+  --color-tl-leaf-2: #3a8052;
+  --color-tl-leaf-soft: #d8e9cc;
   --color-tl-turmeric: #e3a21a;
   --color-tl-turmeric-soft: #fbefcf;
   --color-tl-kumkum: #a8362a;
   --color-tl-kumkum-soft: #f6e1da;
   --color-tl-brass: #8a5d14;
-  --color-tl-sandal: #f4eadb;
-  --color-tl-cream: #fbf6ec;
-  --color-tl-paper: #fffcf6;
-  --color-tl-text: #2e2620;
-  --color-tl-muted: #6b5e52;
-  --color-tl-line: #e6dac6;
-  --shadow-tl: 0 1px 2px rgb(43 29 20 / 0.06), 0 18px 40px -24px rgb(43 29 20 / 0.35);
-  --shadow-tl-lg: 0 2px 4px rgb(43 29 20 / 0.06), 0 40px 80px -36px rgb(43 29 20 / 0.5);
+  --color-tl-sandal: #e3eed6;
+  --color-tl-cream: #f1f6ea;
+  --color-tl-paper: #fafcf5;
+  --color-tl-text: #1d2a21;
+  --color-tl-muted: #4f6153;
+  --color-tl-line: #cfe0c2;
+  --shadow-tl: 0 1px 2px rgb(20 48 31 / 0.06), 0 18px 40px -24px rgb(20 48 31 / 0.35);
+  --shadow-tl-lg: 0 2px 4px rgb(20 48 31 / 0.06), 0 40px 80px -36px rgb(20 48 31 / 0.5);
 }
 .tl-theme {
-  --color-bc-navy: #2b1d14;
-  --color-bc-navy-2: #3a2a1e;
-  --color-bc-blue: #2d5a3d;
-  --color-bc-blue-2: #3b7050;
-  --color-bc-sky: #e3ecdf;
-  --color-bc-ice: #fbf6ec;
+  --color-bc-navy: #14301f;
+  --color-bc-navy-2: #1e4430;
+  --color-bc-blue: #2b6a40;
+  --color-bc-blue-2: #3a8052;
+  --color-bc-sky: #d8e9cc;
+  --color-bc-ice: #f1f6ea;
   --color-bc-coral: #e3a21a;
-  --color-bc-coral-2: #2d5a3d;
+  --color-bc-coral-2: #2b6a40;
   --color-bc-coral-soft: #fbefcf;
   --color-bc-mint: #2d7a46;
-  --color-bc-mint-soft: #e3ecdf;
+  --color-bc-mint-soft: #d8e9cc;
   --color-bc-sun: #e3a21a;
-  --color-bc-text: #2e2620;
-  --color-bc-muted: #6b5e52;
-  --color-bc-line: #e6dac6;
-  --shadow-bc: 0 1px 2px rgb(43 29 20 / 0.06), 0 18px 40px -24px rgb(43 29 20 / 0.35);
-  --shadow-bc-lg: 0 2px 4px rgb(43 29 20 / 0.06), 0 40px 80px -36px rgb(43 29 20 / 0.5);
+  --color-bc-text: #1d2a21;
+  --color-bc-muted: #4f6153;
+  --color-bc-line: #cfe0c2;
+  --shadow-bc: 0 1px 2px rgb(20 48 31 / 0.06), 0 18px 40px -24px rgb(20 48 31 / 0.35);
+  --shadow-bc-lg: 0 2px 4px rgb(20 48 31 / 0.06), 0 40px 80px -36px rgb(20 48 31 / 0.5);
 }
 /* Each photo glows in like a lamp being lit: from warm and dim to clear. */
 .tl-slide { opacity: 0; filter: sepia(.7) brightness(.75); transition: opacity 1500ms ease, filter 2200ms cubic-bezier(.2,.7,.2,1); z-index: 0; }
@@ -1844,11 +1844,11 @@
 .cm-armed .cm-reveal .tl-key { background-size: 0 2px, 0 1px; transition: background-size 1000ms cubic-bezier(.2,.7,.2,1) 400ms; }
 .cm-armed .cm-reveal[data-shown] .tl-key { background-size: 100% 2px, 100% 1px; }
 /* Kolam dots: a grid of fine brass dots. */
-.tl-dots { background-image: radial-gradient(circle, rgb(138 93 20 / 0.22) 1.3px, transparent 1.8px); background-size: 22px 22px; }
+.tl-dots { background-image: radial-gradient(circle, rgb(43 106 64 / 0.2) 1.3px, transparent 1.8px); background-size: 22px 22px; }
 .tl-dots-light { background-image: radial-gradient(circle, rgb(255 255 255 / 0.12) 1.3px, transparent 1.8px); background-size: 22px 22px; }
 /* A palm-leaf manuscript: faint ruled lines and an aged edge. */
-.tl-palm { background-color: var(--color-tl-sandal); background-image: repeating-linear-gradient(180deg, transparent 0 33px, rgb(138 93 20 / 0.09) 33px 34px); box-shadow: inset 0 0 0 1px rgb(138 93 20 / 0.16), inset 0 0 46px rgb(138 93 20 / 0.12); }
-.tl-hole { box-shadow: inset 0 1px 2px rgb(43 29 20 / 0.45); background: var(--color-tl-cream); }
+.tl-palm { background-color: var(--color-tl-sandal); background-image: repeating-linear-gradient(180deg, transparent 0 33px, rgb(43 106 64 / 0.1) 33px 34px); box-shadow: inset 0 0 0 1px rgb(43 106 64 / 0.18), inset 0 0 46px rgb(43 106 64 / 0.12); }
+.tl-hole { box-shadow: inset 0 1px 2px rgb(20 48 31 / 0.45); background: var(--color-tl-cream); }
 /* Kolam lines and leaves that draw themselves (in view; "-now" on load). */
 .cm-armed .cm-reveal .tl-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2200ms cubic-bezier(.4,.1,.2,1) 250ms; }
 .cm-armed .cm-reveal[data-shown] .tl-draw path { stroke-dashoffset: 0; }
@@ -1879,7 +1879,7 @@
 .tl-in { animation: tl-in 480ms cubic-bezier(.2,.7,.2,1) both; }
 /* The notes reader unrolls like a manuscript. */
 @keyframes tl-open { from { opacity: 0; clip-path: inset(0 0 100% 0 round 28px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 28px); } }
-.tl-reader::backdrop { background: rgb(43 29 20 / 0.62); backdrop-filter: blur(4px); }
+.tl-reader::backdrop { background: rgb(20 48 31 / 0.62); backdrop-filter: blur(4px); }
 .tl-reader[open] { animation: tl-open 620ms cubic-bezier(.2,.7,.2,1) both; }
 @media (max-width: 639px) { .tl-reader[open] { animation-name: tl-in; } }
 .tl-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-weight: 600; font-size: 3.6em; line-height: .82; padding: .05em .1em 0 0; color: var(--color-tl-kumkum); }

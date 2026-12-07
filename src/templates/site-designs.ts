@@ -182,10 +182,10 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     types: ["ayurveda"],
     sample: "dhanvantari-ayurveda",
     audience: "Ayurveda clinic",
-    colours: "Tulsi green, turmeric and kumkum red on sandalwood cream",
-    swatches: ["#2B1D14", "#2D5A3D", "#E3A21A"],
+    colours: "Tulsi and leaf greens with turmeric and a touch of kumkum red",
+    swatches: ["#14301F", "#2B6A40", "#E3A21A"],
     // Card accent is the turmeric of the design's lamps and torans.
-    palette: { primary: "#2D5A3D", accent: "#E3A21A", soft: "#FBF6EC" },
+    palette: { primary: "#2B6A40", accent: "#E3A21A", soft: "#F1F6EA" },
   },
   {
     key: "t15",
