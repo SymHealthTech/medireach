@@ -47,6 +47,16 @@ describe("photos by specialty", () => {
     expect(photoGroupFor(doc("plastic-surgeon"))).toBe("skin");
   });
 
+  it("has sets for lungs and for diabetes, thyroid and hormones", () => {
+    expect(photoGroupFor(doc("pulmonologist"))).toBe("pulmo");
+    expect(photoGroupFor(doc("endocrinologist"))).toBe("endo");
+    expect(photoGroupFor(doc("diabetologist"))).toBe("endo");
+    expect(photoGroupForSlug(slugify("Chest physician and asthma specialist"))).toBe("pulmo");
+    expect(photoGroupForSlug(slugify("Thyroid specialist"))).toBe("endo");
+    // Endodontists stay dental.
+    expect(photoGroupFor(doc("endodontist"))).toBe("dental");
+  });
+
   it("matches typed specialties by their words, primary first", () => {
     const typed = (name: string) => photoGroupForSlug(slugify(name));
     expect(typed("Consultant Gynecologist")).toBe("women");
@@ -58,7 +68,7 @@ describe("photos by specialty", () => {
     expect(typed("GI and Liver specialist")).toBe("gastro");
     expect(typed("Uro-oncologist")).toBe("oncology");
     expect(typed("Laparoscopic & Bariatric Surgeon")).toBe("surgery");
-    expect(typed("Diabetologist")).toBeUndefined();
+    expect(typed("Consultant Diabetologist")).toBe("endo");
     expect(typed("General Physician")).toBeUndefined();
     // A typed primary beats a listed secondary.
     expect(photoGroupFor(doc("consultant-gynecologist", ["dermatologist"]))).toBe("women");

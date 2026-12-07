@@ -41,6 +41,8 @@ export type PhotoGroup =
   | "gastro"
   | "oncology"
   | "surgery"
+  | "pulmo"
+  | "endo"
   | "general";
 
 /** What each photo set shows, in words (forms: "Photos for: Women's health"). */
@@ -60,6 +62,8 @@ export const PHOTO_GROUP_LABEL: Record<PhotoGroup, string> = {
   gastro: "Stomach and digestion",
   oncology: "Cancer care",
   surgery: "Surgery",
+  pulmo: "Lungs and breathing",
+  endo: "Diabetes, thyroid and hormones",
   general: "General clinic",
 };
 
@@ -211,6 +215,22 @@ export const PHOTO_SETS: Record<PhotoGroup, SpecialtyPhotos> = {
     "A surgical team preparing in the theatre",
     "A doctor talking with a patient recovering in bed",
   ),
+  pulmo: set(
+    "pulmo",
+    ["Chest X-rays", "Lung checks", "Clear answers", "Breathing easy"],
+    ["A doctor looking at a chest X-ray", "A doctor listening to a man's chest", "A doctor holding up a chest X-ray", "A woman breathing mountain air"],
+    "A woman breathing deeply, hands on her chest",
+    "A mother helping her child with a nebuliser at home",
+    "A doctor checking on a patient in a hospital room",
+  ),
+  endo: set(
+    "endo",
+    ["Diabetes care", "Sugar checks", "Eating well", "Everyday care"],
+    ["A doctor explaining a glucose meter to a mother and daughter", "Hands holding a blood glucose meter", "A balanced meal with vegetables and grains", "A woman holding an insulin pen"],
+    "Plates of fresh fruit and vegetables",
+    "Preparing an insulin dose beside a glucose meter",
+    "A doctor checking a child's blood sugar at home",
+  ),
   general: {
     key: "general",
     hero: [
@@ -274,6 +294,9 @@ const SLUG_GROUP: Record<string, PhotoGroup> = {
   "general-surgeon": "surgery",
   "laparoscopic-surgeon": "surgery",
   "bariatric-surgeon": "surgery",
+  pulmonologist: "pulmo",
+  endocrinologist: "endo",
+  diabetologist: "endo",
 };
 
 /**
@@ -295,6 +318,8 @@ const KEYWORD_GROUP: readonly [RegExp, PhotoGroup][] = [
   [/ortho|spine|joint|sports-med|rheumat|physio|pain/, "ortho"],
   [/urolog|nephro|kidney|androlog/, "uro"],
   [/gastro|hepat|liver|colorectal|proctolog|digestive/, "gastro"],
+  [/pulmo|lung|respirat|asthma|tubercul|sleep-med/, "pulmo"],
+  [/endocrin|diabet|thyroid|hormone|metabol|obesity/, "endo"],
   [/psychiat|psycholog|counsel|mental/, "mind"],
   [/ayurved|homoeo|homeo|unani|siddha|naturo/, "ayurveda"],
   [/surg|laparoscop/, "surgery"],

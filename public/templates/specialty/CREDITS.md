@@ -130,7 +130,7 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | band-2.jpg | 5699418 | Client with a psychologist |
 | feature.jpg | 9064679 | Therapist taking notes |
 
-The five sets below were downloaded 2026-12-07 and cropped to the same sizes.
+The sets below (five, then lungs and hormones) were downloaded 2026-12-07 and cropped to the same sizes.
 Hospital designs also use the first three slideshow photos of a set for
 single-specialty hospital types (maternity, children's, orthopaedic,
 surgical, eye, ENT).
@@ -194,6 +194,30 @@ surgical, eye, ENT).
 | band-1.jpg | 33904813 | Surgical team at work |
 | band-2.jpg | 11661531 | Surgical team preparing |
 | feature.jpg | 6129651 | Doctor with a patient recovering in bed |
+
+## Lungs and breathing (public/templates/specialty/pulmo)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 7579819 | Doctor looking at a chest X-ray |
+| hero-2.jpg | 8460100 | Doctor listening to a man's chest |
+| hero-3.jpg | 4225878 | Doctor holding up a chest X-ray |
+| hero-4.jpg | 9986905 | Woman breathing mountain air |
+| band-1.jpg | 6154259 | Woman breathing deeply, hands on her chest |
+| band-2.jpg | 5858855 | Child using a nebuliser at home |
+| feature.jpg | 6129240 | Doctor with a patient in a hospital room |
+
+## Diabetes, thyroid and hormones (public/templates/specialty/endo)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 7653325 | Doctor explaining a glucose meter |
+| hero-2.jpg | 6941101 | Hands holding a glucose meter |
+| hero-3.jpg | 1640777 | Balanced meal with vegetables and grains |
+| hero-4.jpg | 7653692 | Woman holding an insulin pen |
+| band-1.jpg | 5966430 | Plates of fruit and vegetables |
+| band-2.jpg | 6823483 | Preparing an insulin dose |
+| feature.jpg | 7653111 | Doctor checking a child's blood sugar at home |
 
 ## Demo doctors (public/demo)
 
