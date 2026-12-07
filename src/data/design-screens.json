@@ -32,6 +32,9 @@
   "clinic/sorbet": {
     "fullHeight": 5400
   },
+  "clinic/tulsi": {
+    "fullHeight": 5400
+  },
   "clinic/velvet": {
     "fullHeight": 5400
   },

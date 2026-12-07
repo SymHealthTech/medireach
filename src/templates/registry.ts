@@ -23,6 +23,7 @@ import ClinicT10 from "@/templates/clinic/t10";
 import ClinicT11 from "@/templates/clinic/t11";
 import ClinicT12 from "@/templates/clinic/t12";
 import ClinicT13 from "@/templates/clinic/t13";
+import ClinicT14 from "@/templates/clinic/t14";
 import HospitalClassic from "@/templates/hospital/classic";
 import HospitalT2 from "@/templates/hospital/t2";
 import HospitalT3 from "@/templates/hospital/t3";
@@ -51,7 +52,7 @@ export const registry: {
   hospital: Record<BaseTemplateKey, ComponentType<SiteTemplateProps>>;
 } = {
   portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5 },
-  clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6, t7: ClinicT7, t8: ClinicT8, t9: ClinicT9, t10: ClinicT10, t11: ClinicT11, t12: ClinicT12, t13: ClinicT13 },
+  clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6, t7: ClinicT7, t8: ClinicT8, t9: ClinicT9, t10: ClinicT10, t11: ClinicT11, t12: ClinicT12, t13: ClinicT13, t14: ClinicT14 },
   hospital: { classic: HospitalClassic, t2: HospitalT2, t3: HospitalT3, t4: HospitalT4, t5: HospitalT5 },
   card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5 },
 };

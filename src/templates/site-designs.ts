@@ -174,6 +174,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the marigold orange (as on the design's sunny band).
     palette: { primary: "#1F6F6C", accent: "#F29A2E", soft: "#FFFAF2" },
   },
+  {
+    key: "t14",
+    name: "Tulsi",
+    ready: true,
+    value: "tulsi",
+    types: ["ayurveda"],
+    sample: "dhanvantari-ayurveda",
+    audience: "Ayurveda clinic",
+    colours: "Tulsi green, turmeric and kumkum red on sandalwood cream",
+    swatches: ["#2B1D14", "#2D5A3D", "#E3A21A"],
+    // Card accent is the turmeric of the design's lamps and torans.
+    palette: { primary: "#2D5A3D", accent: "#E3A21A", soft: "#FBF6EC" },
+  },
 ];
 
 /**
