@@ -1695,6 +1695,92 @@
 .pu-drawer[open] { animation: pu-drawer 420ms cubic-bezier(.2,.7,.2,1) both; }
 .pu-dropcap > p:first-child::first-letter { float: left; font-weight: 700; font-size: 3.5em; line-height: .84; padding: .04em .12em 0 0; color: var(--color-pu-violet); }
 
+/* ---------------------------------------------------------------------------
+   Homoeopathy clinic design 3 — Calendula (templates/clinic/t13): warm and
+   sunny, named after the marigold. Cream and sand with deep teal ink,
+   calendula orange and peach; Fraunces headings with the key word circled
+   by a hand-drawn marigold loop; a bento hero, petal frames, sunburst rays.
+   Reuses Bright Care's slideshow, open badge, week table, form and
+   back-to-top, re-coloured by .ca-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-ca-ink: #10393b;
+  --color-ca-ink-2: #1a4a4c;
+  --color-ca-teal: #1f6f6c;
+  --color-ca-teal-soft: #dcece8;
+  --color-ca-marigold: #f29a2e;
+  --color-ca-marigold-2: #e3801a;
+  --color-ca-amber: #9c4f0a;
+  --color-ca-petal: #fcd29a;
+  --color-ca-peach: #fdebd3;
+  --color-ca-cream: #fffaf2;
+  --color-ca-sand: #f7eedf;
+  --color-ca-text: #22302f;
+  --color-ca-muted: #5a6866;
+  --color-ca-line: #ecdfcb;
+  --shadow-ca: 0 1px 2px rgb(16 57 59 / 0.05), 0 18px 40px -22px rgb(16 57 59 / 0.28);
+  --shadow-ca-lg: 0 2px 4px rgb(16 57 59 / 0.05), 0 40px 80px -36px rgb(16 57 59 / 0.42);
+}
+.ca-theme {
+  --color-bc-navy: #10393b;
+  --color-bc-navy-2: #1a4a4c;
+  --color-bc-blue: #1f6f6c;
+  --color-bc-blue-2: #185b59;
+  --color-bc-sky: #dcece8;
+  --color-bc-ice: #fffaf2;
+  --color-bc-coral: #1f6f6c;
+  --color-bc-coral-2: #10393b;
+  --color-bc-coral-soft: #fdebd3;
+  --color-bc-mint: #1f6f6c;
+  --color-bc-mint-soft: #dcece8;
+  --color-bc-sun: #f29a2e;
+  --color-bc-text: #22302f;
+  --color-bc-muted: #5a6866;
+  --color-bc-line: #ecdfcb;
+  --shadow-bc: 0 1px 2px rgb(16 57 59 / 0.05), 0 18px 40px -22px rgb(16 57 59 / 0.28);
+  --shadow-bc-lg: 0 2px 4px rgb(16 57 59 / 0.05), 0 40px 80px -36px rgb(16 57 59 / 0.42);
+}
+/* Each photo rises into its tile like the sun over a field. */
+.ca-slide { clip-path: inset(100% 0 0 0); transition: clip-path 1400ms cubic-bezier(.7,0,.2,1); z-index: 0; }
+.ca-slide[data-active="true"] { clip-path: inset(0); z-index: 2; }
+.ca-slide[data-prev="true"] { clip-path: inset(0); z-index: 1; transition: none; }
+.ca-slide img { transform: scale(1.1); transition: transform 9s cubic-bezier(.2,.7,.2,1); }
+.ca-slide[data-active="true"] img { transform: none; }
+/* The key word of a heading, circled by a hand-drawn marigold loop that draws itself in. */
+.ca-loop path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cm-armed .cm-reveal .ca-loop path { stroke-dashoffset: 1; transition: stroke-dashoffset 1300ms cubic-bezier(.6,0,.2,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .ca-loop path { stroke-dashoffset: 0; }
+@keyframes ca-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ca-loop-now path { animation: ca-draw 1400ms cubic-bezier(.6,0,.2,1) 500ms both; }
+/* Sunburst rays behind a tile, turning very slowly. */
+.ca-rays { background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.16) 0deg 6deg, transparent 6deg 18deg); -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 70%); mask-image: radial-gradient(circle, #000 10%, transparent 70%); }
+@keyframes ca-turn { to { transform: rotate(360deg); } }
+.ca-spin { animation: ca-turn 90s linear infinite; }
+.ca-spin-slow { animation: ca-turn 160s linear infinite; }
+@keyframes ca-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.ca-bob { animation: ca-bob 8s ease-in-out infinite; }
+/* The consultation wheel: the chosen petal fills with marigold. */
+.ca-petal { transition: fill 400ms ease; }
+.ca-petal:hover { fill: var(--color-ca-marigold); }
+.ca-pick[aria-pressed="true"] { background: var(--color-ca-ink); color: #fff; box-shadow: var(--shadow-ca); }
+/* "Often misunderstood" cards turn over to the answer. */
+.ca-flip { perspective: 1400px; }
+.ca-flip-in { transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.2,.7,.2,1); }
+.ca-flip[data-flipped="true"] .ca-flip-in { transform: rotateY(180deg); }
+.ca-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ca-back { transform: rotateY(180deg); }
+/* The care journey line fills as the page scrolls through it (--ca-p, 0 to 1). */
+.ca-fill { transform: scaleY(var(--ca-p, 0)); transform-origin: top; }
+.ca-card img { transition: transform 1100ms cubic-bezier(.2,.7,.2,1); }
+.ca-card:hover img { transform: scale(1.05); }
+@keyframes ca-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ca-in { animation: ca-in 480ms cubic-bezier(.2,.7,.2,1) both; }
+/* The notes reader rises into the middle of the screen. */
+@keyframes ca-open { from { opacity: 0; transform: translateY(32px) scale(.97); } to { opacity: 1; transform: none; } }
+.ca-reader::backdrop { background: rgb(16 57 59 / 0.6); backdrop-filter: blur(4px); }
+.ca-reader[open] { animation: ca-open 480ms cubic-bezier(.2,.7,.2,1) both; }
+.ca-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-weight: 600; font-size: 3.7em; line-height: .8; padding: .06em .1em 0 0; color: var(--color-ca-marigold-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -1719,5 +1805,8 @@
   .cm-armed .cm-reveal .pu-grow { transition: none !important; transform: none !important; }
   .pu-ring { animation: none !important; opacity: .35; transform: scale(1.12); }
   .pu-orbit, .pu-orbit > *, .pu-float, .pu-float-2, .pu-marquee, .pu-in, .pu-drawer[open] { animation: none !important; }
+  .ca-slide, .ca-slide img, .ca-petal, .ca-flip-in { transition: none !important; }
+  .cm-armed .cm-reveal .ca-loop path { transition: none !important; stroke-dashoffset: 0 !important; }
+  .ca-loop-now path, .ca-spin, .ca-spin-slow, .ca-bob, .ca-in, .ca-reader[open] { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

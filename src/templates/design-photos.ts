@@ -254,6 +254,16 @@ export const SITE_STOCK: Record<string, SiteStock> = {
     "about|Blue flowers and a small corked bottle in soft light",
     "band|A pasque flower in a sunlit meadow",
   ),
+  calendula: stock(
+    "calendula",
+    [
+      ["hero-1", "Orange and yellow calendula flowers in a garden"],
+      ["hero-2", "Hands sorting calendula petals in a bowl"],
+      ["hero-3", "Close-up of an orange flower's petals"],
+    ],
+    "about|Dried flowers and petals on a wooden table",
+    "band|Orange flowers on a dark background",
+  ),
   "prime-care": stock(
     "prime-care",
     [

@@ -161,6 +161,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the flower's gold stamen colour.
     palette: { primary: "#6A4C9C", accent: "#E0A43A", soft: "#F6F3FA" },
   },
+  {
+    key: "t13",
+    name: "Calendula",
+    ready: true,
+    value: "calendula",
+    types: ["homeopathy"],
+    sample: "prakruti-homoeopathy",
+    audience: "Homoeopathy clinic",
+    colours: "Calendula orange and peach on warm cream, with deep teal",
+    swatches: ["#10393B", "#1F6F6C", "#F29A2E"],
+    // Card accent is the marigold orange (as on the design's sunny band).
+    palette: { primary: "#1F6F6C", accent: "#F29A2E", soft: "#FFFAF2" },
+  },
 ];
 
 /**
