@@ -284,6 +284,16 @@ export const SITE_STOCK: Record<string, SiteStock> = {
     "about|Amla fruit on the branch",
     "band|Saffron threads on a wooden spoon",
   ),
+  kamal: stock(
+    "kamal",
+    [
+      ["hero-1", "Pink lotus buds above their leaves"],
+      ["hero-2", "A lit brass oil lamp"],
+      ["hero-3", "A herbal compress tied with lemongrass"],
+    ],
+    "about|Two open pink lotus flowers among leaves",
+    "band|A drop of water on a lotus leaf",
+  ),
   "prime-care": stock(
     "prime-care",
     [

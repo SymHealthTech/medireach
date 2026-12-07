@@ -200,6 +200,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the saffron of the design's threads and buttons.
     palette: { primary: "#1F2350", accent: "#E8731C", soft: "#FBF7F0" },
   },
+  {
+    key: "t16",
+    name: "Kamal",
+    ready: true,
+    value: "kamal",
+    types: ["ayurveda"],
+    sample: "nila-ayurveda",
+    audience: "Ayurveda clinic",
+    colours: "Lotus pink and pollen gold on cream, with deep plum",
+    swatches: ["#3A1630", "#D9577E", "#FFF8F3"],
+    // Card accent is the lotus pink of the design's petals and key words.
+    palette: { primary: "#3A1630", accent: "#D9577E", soft: "#FFF8F3" },
+  },
 ];
 
 /**

@@ -1995,6 +1995,108 @@
 .ks-sheet[open] { animation: ks-rise 560ms cubic-bezier(.2,.8,.2,1) both; }
 .ks-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-style: italic; font-weight: 500; font-size: 3.8em; line-height: .8; padding: .05em .12em 0 0; color: var(--color-ks-saffron-2); }
 
+/* ---------------------------------------------------------------------------
+   Kamal (clinic slot t16): Ayurveda clinic design 3, named after the
+   lotus. Cream and blush with deep plum ink, lotus pink, lotus-leaf green
+   and pollen gold. Fraunces headings with one italic word in lotus
+   pink over a soft wash that spreads in; petal-shaped photo frames, a
+   lotus that opens on load, ripples on still water, petals drifting down.
+   Reuses Bright Care's slideshow, open badge, week table, form and
+   back-to-top, re-coloured by .km-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-km-plum: #3a1630;
+  --color-km-plum-2: #52203f;
+  --color-km-lotus: #d9577e;
+  --color-km-lotus-2: #a8325a;
+  --color-km-lotus-soft: #fbe3ea;
+  --color-km-leaf: #3e7550;
+  --color-km-leaf-2: #2c5a3c;
+  --color-km-leaf-soft: #e4f0e6;
+  --color-km-gold: #e9b949;
+  --color-km-gold-2: #8a6410;
+  --color-km-gold-soft: #fbf0d2;
+  --color-km-cream: #fff8f3;
+  --color-km-blush: #fcefee;
+  --color-km-paper: #ffffff;
+  --color-km-text: #2e1f2a;
+  --color-km-muted: #6e5b66;
+  --color-km-line: #f0dce0;
+  --shadow-km: 0 1px 2px rgb(58 22 48 / 0.06), 0 18px 40px -24px rgb(58 22 48 / 0.3);
+  --shadow-km-lg: 0 2px 4px rgb(58 22 48 / 0.06), 0 40px 80px -36px rgb(58 22 48 / 0.45);
+}
+.km-theme {
+  --color-bc-navy: #3a1630;
+  --color-bc-navy-2: #52203f;
+  --color-bc-blue: #3a1630;
+  --color-bc-blue-2: #52203f;
+  --color-bc-sky: #fbe3ea;
+  --color-bc-ice: #fff8f3;
+  --color-bc-coral: #a8325a;
+  --color-bc-coral-2: #3a1630;
+  --color-bc-coral-soft: #fbe3ea;
+  --color-bc-mint: #2c5a3c;
+  --color-bc-mint-soft: #e4f0e6;
+  --color-bc-sun: #e9b949;
+  --color-bc-text: #2e1f2a;
+  --color-bc-muted: #6e5b66;
+  --color-bc-line: #f0dce0;
+  --shadow-bc: 0 1px 2px rgb(58 22 48 / 0.06), 0 18px 40px -24px rgb(58 22 48 / 0.3);
+  --shadow-bc-lg: 0 2px 4px rgb(58 22 48 / 0.06), 0 40px 80px -36px rgb(58 22 48 / 0.45);
+}
+/* Each photo blooms in: out of focus and a little large, then sharp. */
+.km-slide { opacity: 0; filter: blur(14px); transform: scale(1.08); transition: opacity 1500ms ease, filter 1500ms ease, transform 1800ms cubic-bezier(.2,.7,.2,1); z-index: 0; }
+.km-slide[data-active="true"] { opacity: 1; filter: none; transform: none; z-index: 2; }
+.km-slide[data-prev="true"] { opacity: 1; filter: none; transform: none; z-index: 1; transition: none; }
+/* Photo frames: a lotus petal (SVG clip in the page), and a soft pebble. */
+.km-petal { clip-path: url(#km-petal); }
+.km-pebble { border-radius: 58% 42% 46% 54% / 52% 46% 54% 48%; }
+/* The key word of a heading: italic lotus pink over a soft wash that spreads in. */
+.km-key { font-style: italic; font-weight: 400; color: var(--color-km-lotus-2); padding: 0 .06em; background: linear-gradient(transparent 62%, var(--color-km-lotus-soft) 62%, var(--color-km-lotus-soft) 92%, transparent 92%) 0 0 / 100% 100% no-repeat; }
+.km-key-light { color: #f7a9c0; background-image: linear-gradient(transparent 62%, rgb(255 255 255 / 0.12) 62%, rgb(255 255 255 / 0.12) 92%, transparent 92%); }
+.cm-armed .cm-reveal .km-key { background-size: 0 100%; transition: background-size 1100ms cubic-bezier(.6,0,.2,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .km-key { background-size: 100% 100%; }
+/* The lotus opens once, on load: each petal turns out from the centre. */
+@keyframes km-open { from { transform: rotate(0deg) scale(.55); opacity: 0; } to { transform: rotate(var(--r, 0deg)) scale(1); opacity: 1; } }
+.km-open > * { transform-origin: 0 0; animation: km-open 1600ms cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+/* Ripples on still water. */
+@keyframes km-ripple { 0% { transform: scale(.55); opacity: 0; } 25% { opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+.km-ripple { transform-origin: center; animation: km-ripple 9s ease-out infinite; }
+.km-ripple-2 { animation-delay: -3s; }
+.km-ripple-3 { animation-delay: -6s; }
+/* Petals drifting down. */
+@keyframes km-fall { 0% { transform: translate(0, -10vh) rotate(0deg); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .9; } 100% { transform: translate(60px, 105vh) rotate(260deg); opacity: 0; } }
+.km-fall { animation: km-fall 22s linear infinite; }
+@keyframes km-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.km-bob { animation: km-bob 7s ease-in-out infinite; }
+.km-bob-2 { animation: km-bob 9s ease-in-out -3s infinite; }
+@keyframes km-turn { to { transform: rotate(360deg); } }
+.km-turn { animation: km-turn 120s linear infinite; }
+/* Options, chips and season bands. */
+.km-opt { transition: background-color 250ms ease, color 250ms ease, box-shadow 250ms ease, transform 250ms ease; }
+.km-opt[aria-pressed="true"] { background: var(--color-km-plum); color: #fff; box-shadow: var(--shadow-km); }
+.km-opt[aria-pressed="true"] .km-opt-k { background: var(--color-km-lotus); color: #fff; }
+.km-chip[aria-pressed="true"] { background: var(--color-km-plum); color: #fff; }
+.km-season { transition: transform 400ms cubic-bezier(.3,.8,.2,1), box-shadow 300ms ease, filter 300ms ease; }
+.km-season[aria-pressed="true"] { transform: translateY(-4px); box-shadow: inset 0 0 0 2px var(--color-km-plum), var(--shadow-km); }
+.km-bar { transition: width 900ms cubic-bezier(.3,.8,.2,1); }
+/* The first visit's stem grows as it comes into view, and its steps open one by one. */
+.cm-armed .cm-reveal .km-grow { transform: scaleY(0); transform-origin: top; transition: transform 2200ms cubic-bezier(.6,0,.2,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .km-grow { transform: none; }
+.cm-armed .cm-reveal .km-leafin { opacity: 0; transform: scale(.4) rotate(-25deg); transition: opacity 500ms ease, transform 800ms cubic-bezier(.3,.8,.2,1); transition-delay: var(--d, 0ms); }
+.cm-armed .cm-reveal[data-shown] .km-leafin { opacity: 1; transform: none; }
+.km-card img { transition: transform 1200ms cubic-bezier(.2,.7,.2,1); }
+.km-card:hover img { transform: scale(1.05); }
+.km-noscroll::-webkit-scrollbar { display: none; }
+.km-noscroll { scrollbar-width: none; }
+@keyframes km-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.km-in { animation: km-in 500ms cubic-bezier(.2,.7,.2,1) both; }
+/* The notes reader: a full page that slides in from the right. */
+@keyframes km-slide-in { from { transform: translateX(6%); opacity: 0; } to { transform: none; opacity: 1; } }
+.km-reader::backdrop { background: rgb(58 22 48 / 0.55); backdrop-filter: blur(4px); }
+.km-reader[open] { animation: km-slide-in 480ms cubic-bezier(.2,.8,.2,1) both; }
+.km-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-style: italic; font-weight: 400; font-size: 3.8em; line-height: .8; padding: .05em .12em 0 0; color: var(--color-km-lotus-2); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -2030,5 +2132,11 @@
   .cm-armed .cm-reveal .ks-key { background-size: 100% .3em !important; }
   .cm-armed .cm-reveal .ks-fill { transform: none !important; }
   .ks-orbit, .ks-orbit-rev, .ks-drift, .ks-drift-2, .ks-drift-3, .ks-glow, .ks-marquee, .ks-in, .ks-sheet[open] { animation: none !important; }
+  .km-slide, .km-opt, .km-season, .km-bar, .cm-armed .cm-reveal .km-key, .cm-armed .cm-reveal .km-grow, .cm-armed .cm-reveal .km-leafin { transition: none !important; }
+  .cm-armed .cm-reveal .km-grow, .cm-armed .cm-reveal .km-leafin { transform: none !important; opacity: 1 !important; }
+  .cm-armed .cm-reveal .km-key { background-size: 100% 100% !important; }
+  .km-open > *, .km-ripple, .km-fall, .km-bob, .km-bob-2, .km-turn, .km-in, .km-reader[open] { animation: none !important; }
+  .km-open > * { transform: rotate(var(--r, 0deg)) !important; opacity: 1 !important; }
+  .km-fall, .km-ripple { display: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }
