@@ -1603,6 +1603,98 @@
 .ar-reader[open] { animation: ar-open 460ms cubic-bezier(.2,.7,.2,1) both; }
 .ar-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-weight: 600; font-size: 3.6em; line-height: .82; padding: .05em .1em 0 0; color: var(--color-ar-moss); }
 
+/* ---------------------------------------------------------------------------
+   Homoeopathy clinic design 2 — Pulsatilla (templates/clinic/t12): light and
+   modern, named after the violet pasque flower. Soft lilac-white and white
+   with deep aubergine, pulsatilla violet, silver sage and a gold "stamen"
+   accent; bold sans headings with one word in a violet-to-mauve gradient;
+   ripples (potentisation) around a round photo slideshow, globules, pills.
+   Reuses Bright Care's slideshow, open badge, week table, form and
+   back-to-top, re-coloured by .pu-theme.
+--------------------------------------------------------------------------- */
+@theme {
+  --color-pu-ink: #261f3a;
+  --color-pu-ink-2: #352c4f;
+  --color-pu-violet: #6a4c9c;
+  --color-pu-violet-2: #553c84;
+  --color-pu-lilac: #c9b8e4;
+  --color-pu-lilac-soft: #efe9f7;
+  --color-pu-mist: #f6f3fa;
+  --color-pu-white: #fdfcfe;
+  --color-pu-sage: #8fae98;
+  --color-pu-sage-soft: #e7efe9;
+  --color-pu-gold: #e0a43a;
+  --color-pu-gold-soft: #fbeed3;
+  --color-pu-mauve: #b46f93;
+  --color-pu-text: #2c2838;
+  --color-pu-muted: #645e74;
+  --color-pu-line: #e6e0ee;
+  --shadow-pu: 0 1px 2px rgb(38 31 58 / 0.05), 0 18px 44px -22px rgb(38 31 58 / 0.3);
+  --shadow-pu-lg: 0 2px 4px rgb(38 31 58 / 0.05), 0 44px 90px -40px rgb(38 31 58 / 0.45);
+}
+.pu-theme {
+  --color-bc-navy: #261f3a;
+  --color-bc-navy-2: #352c4f;
+  --color-bc-blue: #6a4c9c;
+  --color-bc-blue-2: #553c84;
+  --color-bc-sky: #efe9f7;
+  --color-bc-ice: #f6f3fa;
+  --color-bc-coral: #6a4c9c;
+  --color-bc-coral-2: #553c84;
+  --color-bc-coral-soft: #efe9f7;
+  --color-bc-mint: #2f7a4c;
+  --color-bc-mint-soft: #e7efe9;
+  --color-bc-sun: #e0a43a;
+  --color-bc-text: #2c2838;
+  --color-bc-muted: #645e74;
+  --color-bc-line: #e6e0ee;
+  --shadow-bc: 0 1px 2px rgb(38 31 58 / 0.05), 0 18px 44px -22px rgb(38 31 58 / 0.3);
+  --shadow-bc-lg: 0 2px 4px rgb(38 31 58 / 0.05), 0 44px 90px -40px rgb(38 31 58 / 0.45);
+}
+/* The hero's photos sit in a circle (the slideshow's photo layer is its first child). */
+.pu-orb > div:first-child { border-radius: 9999px; }
+/* Each photo turns gently into place as it fades in, like a swirl in water. */
+.pu-slide { opacity: 0; transition: opacity 1500ms ease; z-index: 0; }
+.pu-slide[data-active="true"] { opacity: 1; z-index: 2; }
+.pu-slide[data-prev="true"] { opacity: 1; z-index: 1; transition: none; }
+.pu-slide img { transform: scale(1.12) rotate(-4deg); transition: transform 8s cubic-bezier(.2,.7,.2,1); }
+.pu-slide[data-active="true"] img { transform: none; }
+/* Ripples spreading from the photo: potentisation, one step after another. */
+@keyframes pu-ripple { 0% { transform: scale(.92); opacity: 0; } 15% { opacity: .55; } 100% { transform: scale(1.42); opacity: 0; } }
+.pu-ring { animation: pu-ripple 7.5s cubic-bezier(.2,.6,.3,1) infinite; animation-delay: var(--pu-delay, 0s); }
+/* The key word of each heading, in the flower's violet fading to mauve. */
+.pu-grad { background: linear-gradient(100deg, var(--color-pu-violet) 10%, var(--color-pu-mauve) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+.pu-grad-light { background-image: linear-gradient(100deg, #d9c8f5 10%, #f3c97a 90%); }
+/* A white globule, lit from the top left. */
+.pu-globule { border-radius: 9999px; background: radial-gradient(circle at 34% 30%, #fff 0, #fff 22%, #efe9f7 62%, #cbbde3 100%); box-shadow: 0 6px 14px -6px rgb(38 31 58 / 0.35); }
+/* Faint dots behind the hero. */
+.pu-dots { background-image: radial-gradient(rgb(106 76 156 / 0.16) 1.2px, transparent 1.3px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 72%); }
+@keyframes pu-orbit { to { transform: rotate(360deg); } }
+.pu-orbit { animation: pu-orbit 80s linear infinite; }
+.pu-orbit > * { animation: pu-orbit 80s linear infinite reverse; }
+@keyframes pu-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.pu-float { animation: pu-float 7s ease-in-out infinite; }
+.pu-float-2 { animation: pu-float 9s ease-in-out -4s infinite; }
+@keyframes pu-marquee { to { transform: translateX(-50%); } }
+.pu-marquee { animation: pu-marquee 60s linear infinite; }
+/* The journey line and the process line draw across as they come into view. */
+.cm-armed .cm-reveal .pu-grow { transform: scaleX(0); transform-origin: left; transition: transform 1600ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .pu-grow { transform: none; }
+/* Questions open with a turning plus (native <details>). */
+.pu-acc summary { list-style: none; }
+.pu-acc summary::-webkit-details-marker { display: none; }
+.pu-acc .pu-plus { transition: transform 300ms cubic-bezier(.2,.7,.2,1); }
+.pu-acc[open] .pu-plus { transform: rotate(45deg); }
+.pu-card img { transition: transform 1100ms cubic-bezier(.2,.7,.2,1); }
+.pu-card:hover img { transform: scale(1.05); }
+@keyframes pu-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pu-in { animation: pu-in 460ms cubic-bezier(.2,.7,.2,1) both; }
+/* The notes reader slides in from the right, like a page pulled from a file. */
+@keyframes pu-drawer { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pu-drawer::backdrop { background: rgb(38 31 58 / 0.55); backdrop-filter: blur(3px); }
+.pu-drawer[open] { animation: pu-drawer 420ms cubic-bezier(.2,.7,.2,1) both; }
+.pu-dropcap > p:first-child::first-letter { float: left; font-weight: 700; font-size: 3.5em; line-height: .84; padding: .04em .12em 0 0; color: var(--color-pu-violet); }
+
 @media (prefers-reduced-motion: reduce) {
   .wh-slide, .sp-slide, .bc-slide, .bc-slide img, .fw-slide, .fw-slide img, .ec-slide, .ec-slide img, .pc-slide, .pc-slide img, .gc-slide, .gc-slide img, .tc-slide, .tc-slide img, .rd-slide, .rd-slide img, .vv-slide, .vv-slide img, .vv-word > span { transition: none !important; }
   .bc-ping, .bc-float, .bc-ecg, .bc-marquee, .bc-progress, .fw-drift, .fw-marquee, .ec-ring, .pc-pulse, .pc-marquee, .pc-in, .pc-fade, .gc-float, .gc-float-2, .gc-ring, .gc-pulse, .gc-in, .tc-wave, .tc-float, .tc-float-2, .tc-pulse, .tc-in, .rd-spin, .rd-float, .rd-float-2, .rd-marquee, .rd-twinkle, .rd-in, .rd-reader[open], .vv-in, .vv-reader[open], .vv-marquee, .au-reel, .au-turn, .au-bob, .au-in, .au-reader[open] { animation: none !important; }
@@ -1623,5 +1715,9 @@
   .cm-armed .cm-reveal .ar-stem { transform: none !important; }
   .cm-armed .ar-draw path, .ar-draw-now path { transition: none !important; animation: none !important; stroke-dashoffset: 0 !important; }
   .ar-spin, .ar-float, .ar-float-2, .ar-in, .ar-reader[open] { animation: none !important; }
+  .pu-slide, .pu-slide img, .pu-acc .pu-plus { transition: none !important; }
+  .cm-armed .cm-reveal .pu-grow { transition: none !important; transform: none !important; }
+  .pu-ring { animation: none !important; opacity: .35; transform: scale(1.12); }
+  .pu-orbit, .pu-orbit > *, .pu-float, .pu-float-2, .pu-marquee, .pu-in, .pu-drawer[open] { animation: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }

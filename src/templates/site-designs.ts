@@ -148,6 +148,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the arnica yellow (as on the design's moss bands).
     palette: { primary: "#3F5B45", accent: "#EDB23A", soft: "#F1F4EE" },
   },
+  {
+    key: "t12",
+    name: "Pulsatilla",
+    ready: true,
+    value: "pulsatilla",
+    types: ["homeopathy"],
+    sample: "saumya-homoeopathy",
+    audience: "Homoeopathy clinic",
+    colours: "Pulsatilla violet and silver sage on soft lilac-white, with deep aubergine",
+    swatches: ["#261F3A", "#6A4C9C", "#8FAE98"],
+    // Card accent is the flower's gold stamen colour.
+    palette: { primary: "#6A4C9C", accent: "#E0A43A", soft: "#F6F3FA" },
+  },
 ];
 
 /**

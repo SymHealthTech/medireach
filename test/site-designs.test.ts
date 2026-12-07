@@ -37,7 +37,7 @@ describe("sample sites (design gallery)", () => {
   });
 
   it("registers five clinic and five hospital slots", () => {
-    expect(Object.keys(registry.clinic)).toEqual(["classic", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"]);
+    expect(Object.keys(registry.clinic)).toEqual(["classic", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12"]);
     expect(Object.keys(registry.hospital)).toEqual(["classic", "t2", "t3", "t4", "t5"]);
   });
 });

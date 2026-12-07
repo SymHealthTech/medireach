@@ -206,7 +206,7 @@ describe("form definitions", () => {
     expect(DESIGN_GROUPS.hospital.map((g) => g.value)).toEqual(["multispecialty", "general", "maternity", "children", "orthopaedic", "surgical", "eye", "ent"]);
     for (const g of [...DESIGN_GROUPS.clinic, ...DESIGN_GROUPS.hospital]) expect(g.designs).toHaveLength(DESIGNS_PER_TYPE);
     // General and multispecialty clinics and every hospital type have their own designs; specialty clinics get
-    // theirs one by one (skin: Radiance, Velvet, Aura; dental: Pearl, Frost, Sorbet; homoeopathy: Arnica), the rest are "coming soon" (the old specialty sample designs are not offered any more).
+    // theirs one by one (skin: Radiance, Velvet, Aura; dental: Pearl, Frost, Sorbet; homoeopathy: Arnica, Pulsatilla), the rest are "coming soon" (the old specialty sample designs are not offered any more).
     for (const g of [...DESIGN_GROUPS.clinic.filter((x) => ["general-opd", "multispecialty"].includes(x.value)), ...DESIGN_GROUPS.hospital]) {
       expect(g.designs.every((d) => d.ready)).toBe(true);
     }
@@ -215,8 +215,8 @@ describe("form definitions", () => {
     const dental = DESIGN_GROUPS.clinic.find((g) => g.value === "dental")!;
     expect(dental.designs.map((d) => [d.value, d.ready])).toEqual([["pearl", true], ["frost", true], ["sorbet", true]]);
     const homeo = DESIGN_GROUPS.clinic.find((g) => g.value === "homeopathy")!;
-    expect(homeo.designs.map((d) => d.ready)).toEqual([true, false, false]);
-    expect(homeo.designs[0]!.value).toBe("arnica");
+    expect(homeo.designs.map((d) => d.ready)).toEqual([true, true, false]);
+    expect(homeo.designs.slice(0, 2).map((d) => d.value)).toEqual(["arnica", "pulsatilla"]);
     // Every built design can be saved; "coming soon" slots can't.
     for (const kind of ["clinic", "hospital"] as const) {
       for (const d of DESIGN_GROUPS[kind].flatMap((g) => g.designs)) {

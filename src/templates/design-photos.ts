@@ -244,6 +244,16 @@ export const SITE_STOCK: Record<string, SiteStock> = {
     "about|Dried lavender, calendula and rose petals on a wooden table",
     "band|Homoeopathic globules beside wild flowers and a dropper bottle",
   ),
+  pulsatilla: stock(
+    "pulsatilla",
+    [
+      ["hero-1", "Violet pasque flowers with golden stamens"],
+      ["hero-2", "A small corked bottle beside dried blue flowers"],
+      ["hero-3", "Fresh herbs and blue flowers in a white mortar"],
+    ],
+    "about|Blue flowers and a small corked bottle in soft light",
+    "band|A pasque flower in a sunlit meadow",
+  ),
   "prime-care": stock(
     "prime-care",
     [
