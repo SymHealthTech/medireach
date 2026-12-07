@@ -187,6 +187,19 @@ export const CLINIC_DESIGNS: readonly SiteDesign[] = [
     // Card accent is the turmeric of the design's lamps and torans.
     palette: { primary: "#2D5A3D", accent: "#E3A21A", soft: "#FBF6EC" },
   },
+  {
+    key: "t15",
+    name: "Kesar",
+    ready: true,
+    value: "kesar",
+    types: ["ayurveda"],
+    sample: "ojas-ayurveda",
+    audience: "Ayurveda clinic",
+    colours: "Saffron and kesar red on ivory, with deep indigo",
+    swatches: ["#1F2350", "#E8731C", "#FBF7F0"],
+    // Card accent is the saffron of the design's threads and buttons.
+    palette: { primary: "#1F2350", accent: "#E8731C", soft: "#FBF7F0" },
+  },
 ];
 
 /**

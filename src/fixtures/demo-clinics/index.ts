@@ -22,6 +22,7 @@ import { AMRUT_HOMOEOPATHY } from "./amrut-homoeopathy";
 import { SAUMYA_HOMOEOPATHY } from "./saumya-homoeopathy";
 import { PRAKRUTI_HOMOEOPATHY } from "./prakruti-homoeopathy";
 import { DHANVANTARI_AYURVEDA } from "./dhanvantari-ayurveda";
+import { OJAS_AYURVEDA } from "./ojas-ayurveda";
 import { JEEVANDEEP_HOSPITAL } from "./jeevandeep-hospital";
 import { VATSALYA_HOSPITAL } from "./vatsalya-hospital";
 import { ASHWATH_HOSPITAL } from "./ashwath-hospital";
@@ -38,7 +39,7 @@ export type { DemoClinic } from "./types";
  * (uploads them to Cloudinary; see lib/demo-photos.ts), list it here, and reserve its subdomain in
  * config/reserved.ts (RESERVED_SUBDOMAINS + SAMPLE_SUBDOMAINS as "clinic/{key}").
  */
-export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, KANTI_CLINIC, MUSKAAN_DENTAL, HASYA_DENTAL, KHUSHI_DENTAL, AMRUT_HOMOEOPATHY, SAUMYA_HOMOEOPATHY, PRAKRUTI_HOMOEOPATHY, DHANVANTARI_AYURVEDA, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
+export const DEMO_CLINICS: readonly DemoClinic[] = [SWASTHYA_CLINIC, SANJEEVANI_CLINIC, GOYAL_CLINIC, TVACHA_CLINIC, AABHA_CLINIC, KANTI_CLINIC, MUSKAAN_DENTAL, HASYA_DENTAL, KHUSHI_DENTAL, AMRUT_HOMOEOPATHY, SAUMYA_HOMOEOPATHY, PRAKRUTI_HOMOEOPATHY, DHANVANTARI_AYURVEDA, OJAS_AYURVEDA, JEEVANDEEP_HOSPITAL, VATSALYA_HOSPITAL, ASHWATH_HOSPITAL];
 
 /** "clinic" or "hospital". */
 export const demoKind = (c: DemoClinic): "clinic" | "hospital" => c.kind ?? "clinic";

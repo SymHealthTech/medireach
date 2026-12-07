@@ -34,6 +34,7 @@ const BUILT: { type: SiteTemplateType; key: TemplateKey; name: string; oldNames:
   { type: "clinic", key: "t12", name: "Pulsatilla", oldNames: [] },
   { type: "clinic", key: "t13", name: "Calendula", oldNames: [] },
   { type: "clinic", key: "t14", name: "Tulsi", oldNames: [] },
+  { type: "clinic", key: "t15", name: "Kesar", oldNames: [] },
   { type: "hospital", key: "t2", name: "Prime Care", oldNames: ["Hospital Design 2"] },
   { type: "hospital", key: "t3", name: "Grace Care", oldNames: ["Hospital Design 3"] },
   { type: "hospital", key: "t4", name: "Serene Care", oldNames: ["Hospital Design 4"] },

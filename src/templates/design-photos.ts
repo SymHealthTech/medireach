@@ -274,6 +274,16 @@ export const SITE_STOCK: Record<string, SiteStock> = {
     "about|A tulsi sprig with flower spikes",
     "band|Turmeric roots and powder beside yellow flowers",
   ),
+  kesar: stock(
+    "kesar",
+    [
+      ["hero-1", "Warm water poured from a copper jug into a copper cup"],
+      ["hero-2", "A wooden mortar, glass bottles and yellow flowers"],
+      ["hero-3", "A therapist pressing two herbal compresses on a back"],
+    ],
+    "about|Amla fruit on the branch",
+    "band|Saffron threads on a wooden spoon",
+  ),
   "prime-care": stock(
     "prime-care",
     [
