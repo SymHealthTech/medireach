@@ -42,7 +42,7 @@ import { photosHaveDetails } from "@/lib/procedures";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
 import { designHiddenFields, designShowsTreatments } from "@/templates/design-photos";
-import { DESIGN_STEP_KEYS, IntakeDesignStep, IntakeDesignSummary } from "./IntakeDesignStep";
+import { DESIGN_STEP_KEYS, DOCTOR_SPECIALTY_KEYS, IntakeDesignStep, IntakeDesignSummary } from "./IntakeDesignStep";
 
 const INTRO: Record<IntakeKind, string> = {
   doctor: "Tell us about yourself and your practice. We use this to write and design your website and visiting card.",
@@ -315,7 +315,8 @@ export function IntakeForm({
   const missing = missingForSubmit(kind, data);
   // Fields the chosen design doesn't show are left out of the form (their answers are kept).
   const design = str(data.websiteDesign);
-  const hidden = new Set(designHiddenFields(kind, design));
+  // Fields the design step asks (a doctor's specialty) aren't asked again below; the team's view keeps them in place.
+  const hidden = new Set([...designHiddenFields(kind, design), ...(kind === "doctor" && !admin ? DOCTOR_SPECIALTY_KEYS : [])]);
   const forDesign = (sec: SectionDef): SectionDef => (hidden.size ? { ...sec, fields: sec.fields.filter((f) => !hidden.has(f.key)) } : sec);
   const progress = requiredProgress(kind, data);
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;

@@ -1,22 +1,35 @@
 "use client";
 
-import { ArrowRight, Palette, Pencil } from "lucide-react";
+import { ArrowRight, Palette, Pencil, Stethoscope } from "lucide-react";
 import { ChosenDesignPanel, designInfo, type DesignPhotoUpload } from "@/components/design/DesignStudio";
 import { cn } from "@/lib/cn";
 import type { IntakeKind } from "@/lib/constants";
-import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, NOT_SURE, splitList, str, type FieldValue, type IntakeData, type IntakeDesignPhoto } from "@/lib/intake/form";
+import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, NOT_SURE, hospitalCategoryFor, isShown, splitList, str, type FieldValue, type IntakeData, type IntakeDesignPhoto } from "@/lib/intake/form";
 import { slugify } from "@/lib/slug";
-import { photoGroupFromSlugs } from "@/templates/design-photos";
+import { designPhotoSource, photoGroupFromSlugs } from "@/templates/design-photos";
+import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import { DesignPicker } from "./DesignPickers";
 import { IntakeField, SectionCard } from "./IntakeFields";
 
 const designFields = (kind: IntakeKind) => INTAKE_SECTIONS[kind].find((s) => s.key === "design")!.fields;
 
-/** Keys answered on the design step (the "what's missing" links open it). */
-export const DESIGN_STEP_KEYS = ["websiteDesign", "healthTips", "designDecision"] as const;
+/**
+ * Doctors answer their specialty on the design step, right after the design:
+ * the design's photos follow it. The rest of the form leaves these out.
+ */
+export const DOCTOR_SPECIALTY_KEYS = ["specialty", "otherSpecialties", "systemOfMedicine", "systemOther"] as const;
 
-/** A doctor's specialty photo set from the form's answers (the design photos follow it, as on the website). */
+/** Keys answered on the design step (the "what's missing" links open it). The specialty keys are doctors' only. */
+export const DESIGN_STEP_KEYS = ["websiteDesign", "healthTips", "designDecision", ...DOCTOR_SPECIALTY_KEYS] as const;
+
+const DOCTOR_SPECIALTY_FIELDS = INTAKE_SECTIONS.doctor.flatMap((s) => s.fields).filter((f) => (DOCTOR_SPECIALTY_KEYS as readonly string[]).includes(f.key));
+
+/**
+ * The photo set the design's stock photos follow, from the form's answers (as
+ * on the website): a doctor's specialty, a hospital's type.
+ */
 export function intakePhotoGroup(kind: IntakeKind, data: IntakeData) {
+  if (kind === "hospital") return hospitalPhotoGroup(hospitalCategoryFor(str(data.hospitalType)));
   if (kind !== "doctor") return undefined;
   const slugs = [str(data.specialty), ...splitList(data.otherSpecialties)].filter(Boolean).map(slugify);
   return photoGroupFromSlugs(slugs, str(data.systemOfMedicine));
@@ -60,11 +73,27 @@ export function IntakeDesignStep({
     onChange(next);
   };
 
+  const group = intakePhotoGroup(kind, data);
+  const field = (f: (typeof fields)[number]) => (
+    <IntakeField key={f.key} field={f} errKey={f.key} value={data[f.key] as FieldValue | undefined} error={errors[f.key]} onChange={(v) => onChange({ ...data, [f.key]: v })} context={data} />
+  );
+  // Doctors: the specialty, before the photos (they follow it).
+  const specialty =
+    kind === "doctor" ? (
+      <div className="space-y-3">
+        <div>
+          <h4 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+            <Stethoscope className="size-5 text-lagoon" aria-hidden /> Your specialty
+          </h4>
+          <p className="mt-0.5 text-sm text-body/80">The design&apos;s photos follow it: a gynaecologist gets women&apos;s health photos, an orthopaedic surgeon bones and joints, and so on.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">{DOCTOR_SPECIALTY_FIELDS.filter((f) => isShown(f, data)).map(field)}</div>
+      </div>
+    ) : null;
+
   const options = (
     <div className="grid gap-4 sm:grid-cols-2">
-      {others.map((f) => (
-        <IntakeField key={f.key} field={f} errKey={f.key} value={data[f.key] as FieldValue | undefined} error={errors[f.key]} onChange={(v) => onChange({ ...data, [f.key]: v })} context={data} />
-      ))}
+      {others.map(field)}
     </div>
   );
 
@@ -72,17 +101,34 @@ export function IntakeDesignStep({
     <div className="space-y-5">
       <SectionCard
         id="section-design"
-        title="Step 1 · Choose your website design"
-        description="Start with the look. Each design has its own photos, which you can keep or replace below, and your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+        title={kind === "doctor" ? "Step 1 · Your website design and specialty" : "Step 1 · Choose your website design"}
+        description={
+          kind === "doctor"
+            ? "Start with the look, then your specialty: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+            : "Start with the look. Each design has its own photos, which you can keep or replace below, and your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+        }
       >
         <fieldset disabled={disabled} className="min-w-0 space-y-5">
           <DesignPicker id="intake-websiteDesign" field={website} value={value} onChange={pick} context={data} />
           {value && value !== NOT_SURE && designInfo(kind, value) ? (
-            <ChosenDesignPanel kind={kind} value={value} photos={photos} onPhotosChange={onPhotosChange} upload={upload} group={intakePhotoGroup(kind, data)} disabled={disabled}>
+            <ChosenDesignPanel
+              kind={kind}
+              value={value}
+              photos={photos}
+              onPhotosChange={onPhotosChange}
+              upload={upload}
+              group={group}
+              before={specialty}
+              unmatchedHint={str(data.specialty) ? "Your specialty doesn't have its own photos yet: replace any of them with yours." : "Add your specialty above to see photos that suit it."}
+              disabled={disabled}
+            >
               {options}
             </ChosenDesignPanel>
           ) : (
-            options
+            <>
+              {specialty && <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">{specialty}</div>}
+              {options}
+            </>
           )}
         </fieldset>
       </SectionCard>
@@ -104,6 +150,7 @@ export function IntakeDesignSummary({ kind, data, photos, onChangeDesign, classN
   const value = str(data.websiteDesign);
   const info = value ? designInfo(kind, value) : undefined;
   const own = photos.filter((p) => p.design === value).length;
+  const source = info ? designPhotoSource(kind, value, intakePhotoGroup(kind, data)) : undefined;
   return (
     <section
       id="section-design-summary"
@@ -123,6 +170,12 @@ export function IntakeDesignSummary({ kind, data, photos, onChangeDesign, classN
               : "With the design's own photos. You can replace them any time."
             : "We'll help you choose. You can pick one any time."}
         </p>
+        {kind === "doctor" && str(data.specialty) && (
+          <p className="text-sm text-body/80">
+            Specialty <strong className="text-ink">{str(data.specialty)}</strong>
+            {source?.matched ? ` · ${source.label} photos` : ""}
+          </p>
+        )}
       </div>
       {info?.swatches && (
         <span className="hidden -space-x-1.5 sm:flex">
@@ -136,7 +189,7 @@ export function IntakeDesignSummary({ kind, data, photos, onChangeDesign, classN
         onClick={onChangeDesign}
         className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-lagoon/40 bg-surface px-4 text-sm font-semibold text-lagoon hover:bg-lagoon/5"
       >
-        <Pencil className="size-4" aria-hidden /> {info ? "Change design or photos" : "Choose a design"}
+        <Pencil className="size-4" aria-hidden /> {info ? (kind === "doctor" ? "Change design, specialty or photos" : "Change design or photos") : kind === "doctor" ? "Choose a design and specialty" : "Choose a design"}
       </button>
     </section>
   );

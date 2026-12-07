@@ -7,10 +7,14 @@ import type { PublicDoctor } from "@/templates/types";
  * so on. The primary specialty is checked first, then the others, then the
  * system of medicine (Ayurveda, homoeopathy…). With no match, the design's
  * own general photos are used (`fallback`), else general clinic photos.
+ * Hospital designs use a set too for single-specialty hospital types
+ * (`hospitalPhotoGroup`). The forms show the same set (design-photos.ts).
  *
  * To add a specialty: put 7 photos in public/templates/specialty/<key>/
- * (hero-1…4, band-1, band-2, feature), add a set below, map its specialty
- * slugs in SLUG_GROUP, and credit the photos in that folder's CREDITS.md.
+ * (hero-1…4 1920×1200, band-1 1920×1100, band-2 1600×1100, feature
+ * 1200×900), add a set below and a PHOTO_GROUP_LABEL, map its specialty
+ * slugs in SLUG_GROUP (and words in KEYWORD_GROUP), and credit the photos
+ * in public/templates/specialty/CREDITS.md.
  * Pexels photos (free licence). No photo shows the doctor.
  */
 
@@ -21,7 +25,43 @@ export interface StockPhoto {
   caption?: string;
 }
 
-export type PhotoGroup = "women" | "ortho" | "kids" | "heart" | "skin" | "dental" | "eye" | "ent" | "ayurveda" | "mind" | "general";
+export type PhotoGroup =
+  | "women"
+  | "ortho"
+  | "kids"
+  | "heart"
+  | "skin"
+  | "dental"
+  | "eye"
+  | "ent"
+  | "ayurveda"
+  | "mind"
+  | "neuro"
+  | "uro"
+  | "gastro"
+  | "oncology"
+  | "surgery"
+  | "general";
+
+/** What each photo set shows, in words (forms: "Photos for: Women's health"). */
+export const PHOTO_GROUP_LABEL: Record<PhotoGroup, string> = {
+  women: "Women's health",
+  ortho: "Bones and joints",
+  kids: "Children's health",
+  heart: "Heart care",
+  skin: "Skin care",
+  dental: "Dental care",
+  eye: "Eye care",
+  ent: "Ear, nose and throat",
+  ayurveda: "Ayurveda and natural care",
+  mind: "Mental health",
+  neuro: "Brain and nerves",
+  uro: "Kidney and urology",
+  gastro: "Stomach and digestion",
+  oncology: "Cancer care",
+  surgery: "Surgery",
+  general: "General clinic",
+};
 
 export interface SpecialtyPhotos {
   key: PhotoGroup;
@@ -131,6 +171,46 @@ export const PHOTO_SETS: Record<PhotoGroup, SpecialtyPhotos> = {
     "A client talking with a psychologist",
     "A therapist taking notes with a client",
   ),
+  neuro: set(
+    "neuro",
+    ["Brain scans", "Nerve tests", "Clear explanations", "Headache care"],
+    ["A doctor pointing at brain MRI scans", "An EEG check of brain activity", "A doctor going over brain scans with a patient", "A woman with a headache, fingers at her temples"],
+    "A doctor studying a brain MRI",
+    "A woman with her hands over her ears in the sun",
+    "A doctor talking with an older patient at the computer",
+  ),
+  uro: set(
+    "uro",
+    ["Consultations", "Unhurried care", "Kidney health", "Staying well"],
+    ["A doctor talking with an older man in the clinic", "A doctor consulting an older patient at her desk", "Models of the kidneys and other organs", "A man drinking water after a walk"],
+    "A doctor taking notes during a consultation",
+    "A glass of water held in a hand",
+    "A senior doctor in consultation",
+  ),
+  gastro: set(
+    "gastro",
+    ["Digestive health", "Check-ups", "Eating well", "Clear advice"],
+    ["A person with both hands on an upset stomach", "A doctor checking a patient in a clinic room", "A fibre-rich breakfast bowl with fruit and nuts", "A doctor smiling while talking with a patient"],
+    "A healthy breakfast bowl with fruit and seeds",
+    "An anatomy model with the stomach labelled",
+    "A doctor writing notes for a patient",
+  ),
+  oncology: set(
+    "oncology",
+    ["Care and support", "Regular check-ups", "Through every stage", "Clear answers"],
+    ["A doctor with a patient and her friend at the table", "A doctor checking a patient's blood pressure", "A patient in a headscarf with her doctor", "A doctor going over results with a patient"],
+    "Pink ribbons for cancer awareness",
+    "A doctor holding a pink ribbon",
+    "A doctor talking with a patient in a hospital room",
+  ),
+  surgery: set(
+    "surgery",
+    ["The operating theatre", "The surgical team", "Before your surgery", "Surgical care"],
+    ["A surgical team in the operating theatre", "Surgeons at work during an operation", "A doctor reassuring a patient before a procedure", "A surgeon operating under bright theatre lights"],
+    "A surgical team at work in the theatre",
+    "A surgical team preparing in the theatre",
+    "A doctor talking with a patient recovering in bed",
+  ),
   general: {
     key: "general",
     hero: [
@@ -182,7 +262,65 @@ const SLUG_GROUP: Record<string, PhotoGroup> = {
   "siddha-doctor": "ayurveda",
   psychiatrist: "mind",
   psychologist: "mind",
+  neurologist: "neuro",
+  neurosurgeon: "neuro",
+  urologist: "uro",
+  nephrologist: "uro",
+  gastroenterologist: "gastro",
+  hepatologist: "gastro",
+  "medical-oncologist": "oncology",
+  "surgical-oncologist": "oncology",
+  "radiation-oncologist": "oncology",
+  "general-surgeon": "surgery",
+  "laparoscopic-surgeon": "surgery",
+  "bariatric-surgeon": "surgery",
 };
+
+/**
+ * Typed specialties ("Consultant Gynecologist", "Pediatric neurologist",
+ * "Laparoscopic & GI surgeon") that aren't in the list: matched by word
+ * parts, in this order (the first match wins, so "neurosurgeon" is neuro,
+ * "orthodontist" dental and "surgical oncologist" cancer care).
+ */
+const KEYWORD_GROUP: readonly [RegExp, PhotoGroup][] = [
+  [/dent|orthodon|periodon|prosthodon|maxillofacial/, "dental"],
+  [/onco|cancer/, "oncology"],
+  [/neuro|brain|epilep|stroke/, "neuro"],
+  [/ophthalm|optom|eye|retina|cornea|glaucoma|cataract/, "eye"],
+  [/(^|-)ent(-|$)|otolaryng|otorhino|audiolog/, "ent"],
+  [/gyn|obstet|infertil|fertility|ivf|maternity|women/, "women"],
+  [/paediatr|pediatr|neonat|child/, "kids"],
+  [/cardi|heart|vascular/, "heart"],
+  [/derma|cosmet|skin|trichol|aesthetic|plastic/, "skin"],
+  [/ortho|spine|joint|sports-med|rheumat|physio|pain/, "ortho"],
+  [/urolog|nephro|kidney|androlog/, "uro"],
+  [/gastro|hepat|liver|colorectal|proctolog|digestive/, "gastro"],
+  [/psychiat|psycholog|counsel|mental/, "mind"],
+  [/ayurved|homoeo|homeo|unani|siddha|naturo/, "ayurveda"],
+  [/surg|laparoscop/, "surgery"],
+];
+
+/** One specialty slug's photo set: the list first, then word parts. */
+export function photoGroupForSlug(slug: string): PhotoGroup | undefined {
+  if (SLUG_GROUP[slug]) return SLUG_GROUP[slug];
+  return KEYWORD_GROUP.find(([re]) => re.test(slug))?.[1];
+}
+
+/**
+ * Hospital types with their own photos (hospital category slug → set): a
+ * maternity hospital's slideshow shows mothers and babies, not a general ward.
+ */
+const HOSPITAL_GROUP: Record<string, PhotoGroup> = {
+  "maternity-hospital": "women",
+  "childrens-hospital": "kids",
+  "orthopaedic-hospital": "ortho",
+  "surgical-hospital": "surgery",
+  "eye-hospital": "eye",
+  "ent-hospital": "ent",
+};
+
+/** A hospital's photo set from its category slug, or undefined for the design's own hospital photos. */
+export const hospitalPhotoGroup = (categorySlug: string | undefined): PhotoGroup | undefined => (categorySlug ? HOSPITAL_GROUP[categorySlug] : undefined);
 
 /** Systems of medicine with their own photos (when no specialty matched). */
 const SYSTEM_GROUP: Record<string, PhotoGroup> = { ayurveda: "ayurveda", homoeopathy: "ayurveda", homeopathy: "ayurveda", unani: "ayurveda", siddha: "ayurveda" };
@@ -192,7 +330,11 @@ type DoctorBits = Pick<PublicDoctor, "primarySpecialty" | "secondarySpecialties"
 /** Which photo set fits this doctor, or undefined for the general photos. */
 export function photoGroupFor(d: DoctorBits): PhotoGroup | undefined {
   const slugs = [d.primarySpecialty?.slug, ...d.secondarySpecialties.map((s) => s.slug)].filter(Boolean) as string[];
-  for (const s of slugs) if (SLUG_GROUP[s]) return SLUG_GROUP[s];
+  // The primary specialty first, then the others, then the system of medicine.
+  for (const s of slugs) {
+    const g = photoGroupForSlug(s);
+    if (g) return g;
+  }
   return d.systemOfMedicine ? SYSTEM_GROUP[d.systemOfMedicine] : undefined;
 }
 

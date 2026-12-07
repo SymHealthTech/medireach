@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Check, ExternalLink, ImagePlus, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Info, Loader2, RotateCcw, Sparkles, Stethoscope } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { siteDesignByValue } from "@/templates/site-designs";
-import { designPhotoSlots, type DesignKind, type DesignPhoto, type DesignPhotoSlot } from "@/templates/design-photos";
+import { designPhotoSlots, designPhotoSource, type DesignKind, type DesignPhoto, type DesignPhotoSlot } from "@/templates/design-photos";
 import type { PhotoGroup } from "@/templates/shared/specialty-photos";
 
 /** Upload one picked photo (compressed first) and return where it is. */
@@ -170,6 +170,8 @@ export function ChosenDesignPanel({
   onPhotosChange,
   upload,
   group,
+  before,
+  unmatchedHint,
   disabled,
   children,
 }: {
@@ -179,8 +181,12 @@ export function ChosenDesignPanel({
   photos: readonly DesignPhoto[];
   onPhotosChange: (next: DesignPhoto[]) => void;
   upload: DesignPhotoUpload;
-  /** Doctors: the specialty photo set the design starts from. */
+  /** Doctors: the specialty photo set the design starts from; hospitals: their type's (maternity…). */
   group?: PhotoGroup;
+  /** Shown above the photos (Get started asks the specialty here, so the photos can follow it). */
+  before?: ReactNode;
+  /** Doctors without a matched specialty: how to get specialty photos ("Add your specialty above"). */
+  unmatchedHint?: ReactNode;
   disabled?: boolean;
   children?: ReactNode;
 }) {
@@ -193,6 +199,7 @@ export function ChosenDesignPanel({
     return children ? <div className="space-y-4">{children}</div> : null;
   }
   const slots = designPhotoSlots(kind, value, group);
+  const source = designPhotoSource(kind, value, group);
   const groups = [...new Set(slots.map((s) => s.group))];
   const ownCount = slots.filter((s) => photos.some((p) => p.design === value && p.slot === s.key)).length;
 
@@ -234,6 +241,7 @@ export function ChosenDesignPanel({
         </div>
 
         <div key={`photos-${value}`} className="min-w-0 animate-in fade-in-0 slide-in-from-bottom-3 duration-500">
+          {before && <div className="mb-5 border-b border-line pb-5">{before}</div>}
           {slots.length > 0 && (
             <>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -242,7 +250,30 @@ export function ChosenDesignPanel({
                   {ownCount ? `${ownCount} of ${slots.length} replaced` : "All design photos"}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-body/80">
+              {source && (
+                // Keyed by the set: a new specialty fades the line in with the new photos.
+                <p
+                  key={source.label}
+                  aria-live="polite"
+                  className={cn(
+                    "mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-sm animate-in fade-in-0 duration-500",
+                    source.matched ? "bg-leaf/10 text-leaf-text" : "bg-mist text-body",
+                  )}
+                >
+                  {source.matched ? <Stethoscope className="mt-0.5 size-4 shrink-0" aria-hidden /> : <Info className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />}
+                  <span>
+                    {source.matched ? (
+                      <>
+                        Photos chosen for {kind === "hospital" ? "your hospital type" : "your specialty"}: <strong>{source.label}</strong>
+                        {kind === "doctor" ? ". They change with your specialty." : "."}
+                      </>
+                    ) : (
+                      <>General clinic photos. {unmatchedHint ?? "Photos that suit your specialty are shown once it is added."}</>
+                    )}
+                  </span>
+                </p>
+              )}
+              <p className="mt-2 text-sm text-body/80">
                 These photos come with the design. Keep them, or replace any with your own (your clinic, your team). Photos are resized and compressed for you. No patient photos.
               </p>
               <div className="mt-3 space-y-4">

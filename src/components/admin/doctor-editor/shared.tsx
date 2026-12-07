@@ -22,6 +22,8 @@ export interface StepProps {
   hints?: DoctorFormHints;
   /** "owner": the doctor's own dashboard (hides team-only controls such as the login email). */
   audience?: "admin" | "owner";
+  /** Open another step (and focus a field there), e.g. the specialty from the design step. */
+  goToStep?: (step: StepKey, focusId?: string) => void;
 }
 
 /** A titled group inside a step. */

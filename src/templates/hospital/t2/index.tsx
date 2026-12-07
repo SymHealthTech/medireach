@@ -1,4 +1,5 @@
-import { SITE_STOCK, pickAboutPhoto, stockHero } from "@/templates/design-photos";
+import { pickAboutPhoto, siteStockFor, stockHero } from "@/templates/design-photos";
+import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -61,7 +62,7 @@ import { Nav, type NavLink } from "./Nav";
  * Care, re-coloured by `.pc-theme`.
  */
 
-const STOCK = SITE_STOCK["prime-care"]!;
+const DESIGN = "prime-care";
 
 /** Facility icon: theatre, ICU and similar rooms get the department icons; the rest the shared facility icons. */
 function placeIcon(name: string) {
@@ -104,6 +105,8 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
     : [];
   const groups = serviceGroups(s);
   const departments = s.departments;
+  // Single-specialty hospitals (maternity, children's…) get that specialty's slideshow.
+  const STOCK = siteStockFor(DESIGN, hospitalPhotoGroup(s.category?.slug));
   const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
   const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const insurers = s.insurance?.providers ?? [];

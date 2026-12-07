@@ -15,10 +15,12 @@ import {
   designHiddenFields,
   designPhotoMap,
   designPhotoSlots,
+  designPhotoSource,
   designShowsTreatments,
   isDesignSlot,
   photoGroupFromSlugs,
   pickAboutPhoto,
+  siteStockFor,
   stockHero,
   withDesignPhotos,
 } from "@/templates/design-photos";
@@ -47,6 +49,40 @@ describe("design stock photos", () => {
     }
     // Every stock entry belongs to a built design.
     for (const value of Object.keys(SITE_STOCK)) expect(siteDesignByValue("clinic", value) ?? siteDesignByValue("hospital", value), value).toBeTruthy();
+  });
+
+  it("gives single-specialty hospitals their type's slideshow, in the forms and on the website", () => {
+    for (const d of SITE_DESIGNS.hospital.filter((x) => x.ready)) {
+      const own = designPhotoSlots("hospital", d.value);
+      const maternity = designPhotoSlots("hospital", d.value, "women");
+      expect(maternity[0]!.src, d.value).toBe(PHOTO_SETS.women.hero[0]!.src);
+      // The design's own hospital photo stays in the slideshow, and the about photo is the design's.
+      expect(maternity.filter((s) => s.key.startsWith("hero-")).map((s) => s.src)).toContain(own[0]!.src);
+      expect(maternity.find((s) => s.key === "about")?.src).toBe(own.find((s) => s.key === "about")?.src);
+      expect(siteStockFor(d.value, "women").hero[0]!.src).toBe(PHOTO_SETS.women.hero[0]!.src);
+      for (const s of maternity) expect(isDesignSlot("hospital", d.value, s.key), s.key).toBe(true);
+    }
+    // Clinic designs keep their own photos whatever is passed.
+    expect(designPhotoSlots("clinic", "bright-care", "women")[0]!.src).toBe(SITE_STOCK["bright-care"]!.hero[0]!.src);
+    expect(siteStockFor("bright-care", "women")).toBe(SITE_STOCK["bright-care"]);
+    expect(designPhotoSource("hospital", "prime-care", "women")).toEqual({ label: "Women's health", matched: true });
+    expect(designPhotoSource("hospital", "prime-care")).toBeUndefined();
+    expect(designPhotoSource("doctor", "t3", "neuro")).toEqual({ label: "Brain and nerves", matched: true });
+    expect(designPhotoSource("doctor", "t3")).toEqual({ label: "General clinic", matched: false });
+    expect(designPhotoSource("clinic", "bright-care")).toBeUndefined();
+  });
+
+  it("renders a maternity hospital with mothers and babies in the slideshow", () => {
+    const site = DEMO_PUBLIC_CLINICS["vatsalya-hospital"]!;
+    expect(site.category?.slug).toBe("maternity-hospital");
+    const Site = registry.hospital[site.siteTemplateId as keyof typeof registry.hospital];
+    // Without its own main photo, the first slide (the one rendered on the server) is the specialty's.
+    expect(renderSite(Site, { ...site, coverPhoto: undefined })).toContain(PHOTO_SETS.women.hero[0]!.src);
+    // A multi-speciality hospital keeps the design's own slideshow.
+    const general = DEMO_PUBLIC_CLINICS["jeevandeep-hospital"]!;
+    const generalHtml = renderSite(registry.hospital[general.siteTemplateId as keyof typeof registry.hospital], { ...general, coverPhoto: undefined });
+    expect(generalHtml).not.toContain("/templates/specialty/");
+    expect(generalHtml).toContain(SITE_STOCK["prime-care"]!.hero[0]!.src);
   });
 
   it("lists every doctor design's photos from the specialty set, and the files exist", () => {

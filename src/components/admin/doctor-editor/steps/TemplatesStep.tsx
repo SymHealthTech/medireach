@@ -1,14 +1,18 @@
 "use client";
 
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Pencil } from "lucide-react";
 import { DesignPicker } from "@/components/intake/DesignPickers";
 import { ChosenDesignPanel, DesignPhotoTile, setDesignPhoto } from "@/components/design/DesignStudio";
 import { useUploadSigner } from "@/components/admin/form/upload-signer";
 import { SwitchField } from "@/components/admin/form/fields";
+import { useMasterOptions } from "@/components/admin/form/MasterSelect";
 import { uploadImage } from "@/lib/client/upload-image";
+import { slugify } from "@/lib/slug";
 import { pickHealthTips } from "@/lib/health-tips";
 import { DESIGN_OPTIONS, INTAKE_SECTIONS } from "@/lib/intake/form";
 import { HIDDEN_FIELD_LABEL, TIPS_DESIGN, designHiddenFields, photoGroupFromSlugs, tipSlot } from "@/templates/design-photos";
+import type { DoctorForm } from "@/lib/doctors/form";
+import type { EditorOptions } from "@/lib/doctors/options";
 import { Group, type StepProps } from "../shared";
 
 // The same picker as the website form and the homepage (Get started → Doctor).
@@ -20,12 +24,29 @@ const WEBSITE_FIELD = DESIGN_FIELDS.find((x) => x.key === "websiteDesign")!;
  * its stock photos (keep or replace) and its options. The visiting card always
  * comes in the same design, so there is nothing to choose for it.
  */
-export function TemplatesStep({ form: f, set, readOnly, hints, options }: StepProps) {
+/**
+ * The doctor's specialty photo set, as the website picks it (primary
+ * specialty, then the others, then the system of medicine). Includes
+ * specialties added a moment ago with "Other", so the photos follow straight away.
+ */
+export function useDoctorPhotoGroup(f: Pick<DoctorForm, "primarySpecialtyId" | "secondarySpecialtyIds" | "systemOfMedicine">, options: EditorOptions) {
+  const specialties = useMasterOptions("specialty", options.specialties);
+  const slugOf = (id: string) => {
+    const s = specialties.find((x) => x.id === id);
+    return s ? (options.specialties.find((x) => x.id === id)?.slug ?? slugify(s.name)) : undefined;
+  };
+  const specialtySlugs = [slugOf(f.primarySpecialtyId), ...f.secondarySpecialtyIds.map(slugOf)].filter((x): x is string => Boolean(x));
+  return {
+    group: photoGroupFromSlugs(specialtySlugs, f.systemOfMedicine),
+    specialtySlugs,
+    primaryName: specialties.find((s) => s.id === f.primarySpecialtyId)?.name,
+  };
+}
+
+export function TemplatesStep({ form: f, set, readOnly, hints, options, audience, goToStep }: StepProps) {
   const sign = useUploadSigner();
   const formDesign = hints?.websiteDesign ? DESIGN_OPTIONS.doctor.find((d) => d.value === hints.websiteDesign)?.label : undefined;
-  const slugOf = (id: string) => options.specialties.find((s) => s.id === id)?.slug;
-  const specialtySlugs = [slugOf(f.primarySpecialtyId), ...f.secondarySpecialtyIds.map(slugOf)].filter((x): x is string => Boolean(x));
-  const group = photoGroupFromSlugs(specialtySlugs, f.systemOfMedicine);
+  const { group, specialtySlugs, primaryName } = useDoctorPhotoGroup(f, options);
   const hidden = designHiddenFields("doctor", f.portfolioTemplateId);
   const upload = async (file: File) => {
     const up = await uploadImage(file, "cover", sign);
@@ -57,6 +78,28 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options }: StepPr
         onPhotosChange={(designPhotos) => set({ designPhotos })}
         upload={upload}
         group={group}
+        before={
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-body">
+            <span>
+              {audience === "owner" ? "Your specialty" : "Specialty"}: <strong className="text-ink">{primaryName ?? "not chosen yet"}</strong>
+              {f.secondarySpecialtyIds.length > 0 ? ` + ${f.secondarySpecialtyIds.length} more` : ""}
+            </span>
+            {goToStep && !readOnly && (
+              <button
+                type="button"
+                onClick={() => goToStep("practice", "primarySpecialtyId")}
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-lagoon hover:bg-lagoon/5"
+              >
+                <Pencil className="size-3.5" aria-hidden /> {primaryName ? "Change specialty" : "Choose specialty"}
+              </button>
+            )}
+          </div>
+        }
+        unmatchedHint={
+          primaryName
+            ? "This specialty doesn't have its own photos yet: replace any of them with your own."
+            : "Choose the specialty to see photos that suit it."
+        }
         disabled={readOnly}
       >
         {hidden.length > 0 && (

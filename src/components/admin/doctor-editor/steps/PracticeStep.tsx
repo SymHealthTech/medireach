@@ -5,11 +5,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChipInput, Field, NativeSelect } from "@/components/admin/form/fields";
 import { addMaster, MasterSelect, useMasterOptions, type MasterOption } from "@/components/admin/form/MasterSelect";
 import { useState } from "react";
-import { Loader2, Plus } from "lucide-react";
+import { ImageIcon, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SuggestionChips } from "@/components/admin/form/Suggestions";
 import { conditionSuggestions, doctorServiceSuggestions } from "@/lib/suggestions";
+import { PHOTO_GROUP_LABEL } from "@/templates/shared/specialty-photos";
 import { AddButton, Group, grid2, RepeatItem, removeAt, updateAt, type StepProps } from "../shared";
+import { useDoctorPhotoGroup } from "./TemplatesStep";
 
 /** "Other: not in the list" for secondary specialties: type a name, it's added to the list and ticked. */
 function OtherSpecialty({ disabled, existing, onAdded }: { disabled: boolean; existing: MasterOption[]; onAdded: (id: string) => void }) {
@@ -56,7 +58,8 @@ function OtherSpecialty({ disabled, existing, onAdded }: { disabled: boolean; ex
   );
 }
 
-export function PracticeStep({ form: f, set, err, options, readOnly, hints }: StepProps) {
+export function PracticeStep({ form: f, set, err, options, readOnly, hints, goToStep }: StepProps) {
+  const { group } = useDoctorPhotoGroup(f, options);
   const secondary = new Set(f.secondarySpecialtyIds);
   const specialties = useMasterOptions("specialty", options.specialties);
   // Suggestions follow the primary specialty (the same lists as the website form).
@@ -101,6 +104,19 @@ export function PracticeStep({ form: f, set, err, options, readOnly, hints }: St
             />
           </Field>
         </div>
+        {/* The website design's stock photos follow the specialty: say so where it is changed. */}
+        <p aria-live="polite" className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-mist px-3 py-2 text-sm text-body">
+          <ImageIcon className="size-4 shrink-0 text-lagoon" aria-hidden />
+          <span>
+            Website photos follow the specialty: <strong className="text-ink">{PHOTO_GROUP_LABEL[group ?? "general"]}</strong>
+            {group ? "" : " (this specialty has no photo set of its own)"}.
+          </span>
+          {goToStep && (
+            <button type="button" onClick={() => goToStep("templates")} className="font-semibold text-lagoon underline-offset-2 hover:underline">
+              See or replace them
+            </button>
+          )}
+        </p>
         <details className="rounded-lg border border-line bg-background p-3">
           <summary className="cursor-pointer text-sm font-medium">
             Secondary specialties {f.secondarySpecialtyIds.length > 0 && `(${f.secondarySpecialtyIds.length})`}

@@ -130,6 +130,71 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | band-2.jpg | 5699418 | Client with a psychologist |
 | feature.jpg | 9064679 | Therapist taking notes |
 
+The five sets below were downloaded 2026-12-07 and cropped to the same sizes.
+Hospital designs also use the first three slideshow photos of a set for
+single-specialty hospital types (maternity, children's, orthopaedic,
+surgical, eye, ENT).
+
+## Brain and nerves (public/templates/specialty/neuro)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 4226264 | Doctor pointing at brain MRI scans |
+| hero-2.jpg | 19034027 | EEG check |
+| hero-3.jpg | 6010864 | Doctor going over brain scans with a patient |
+| hero-4.jpg | 12955556 | Woman with a headache |
+| band-1.jpg | 4226219 | Doctor studying a brain MRI |
+| band-2.jpg | 7298395 | Woman with hands over her ears outdoors |
+| feature.jpg | 8413389 | Doctor with an older patient at the computer |
+
+## Kidney and urology (public/templates/specialty/uro)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 8413410 | Doctor talking with an older man |
+| hero-2.jpg | 39192358 | Doctor consulting an older patient |
+| hero-3.jpg | 7269622 | Models of the kidneys and other organs |
+| hero-4.jpg | 4853101 | Man drinking water |
+| band-1.jpg | 39192382 | Doctor taking notes in a consultation |
+| band-2.jpg | 8537879 | Glass of water |
+| feature.jpg | 39192335 | Senior doctor in consultation |
+
+## Stomach and digestion (public/templates/specialty/gastro)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 7298668 | Hands on an upset stomach |
+| hero-2.jpg | 6129040 | Doctor checking a patient in a clinic room |
+| hero-3.jpg | 4220141 | Fibre-rich breakfast bowl |
+| hero-4.jpg | 7579831 | Doctor talking with a patient |
+| band-1.jpg | 16744880 | Breakfast bowl with fruit and seeds |
+| band-2.jpg | 8471918 | Anatomy model with the stomach labelled |
+| feature.jpg | 39192334 | Doctor writing notes |
+
+## Cancer care (public/templates/specialty/oncology)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 7659570 | Doctor with a patient and her friend |
+| hero-2.jpg | 7659568 | Blood pressure check |
+| hero-3.jpg | 7659870 | Patient in a headscarf with her doctor |
+| hero-4.jpg | 6010866 | Doctor going over results with a patient |
+| band-1.jpg | 7723613 | Pink ribbons |
+| band-2.jpg | 7659777 | Doctor holding a pink ribbon |
+| feature.jpg | 6129150 | Doctor with a patient in a hospital room |
+
+## Surgery (public/templates/specialty/surgery)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 33916252 | Surgical team in the operating theatre |
+| hero-2.jpg | 13548724 | Surgeons during an operation |
+| hero-3.jpg | 16167398 | Doctor reassuring a patient before a procedure |
+| hero-4.jpg | 6291297 | Surgeon under theatre lights |
+| band-1.jpg | 33904813 | Surgical team at work |
+| band-2.jpg | 11661531 | Surgical team preparing |
+| feature.jpg | 6129651 | Doctor with a patient recovering in bed |
+
 ## Demo doctors (public/demo)
 
 | File | Pexels id | What it shows |

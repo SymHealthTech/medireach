@@ -87,7 +87,22 @@ export function DoctorSelfEditor({ initial, options, initialTab = DOCTOR_SELF_TA
     });
 
   const current = DOCTOR_SELF_TABS.find((t) => t.key === tab)!;
-  const stepProps: StepProps = { form, set, err, options, readOnly: false, role: "superadmin", doctorId: form.id, audience: "owner" };
+  const stepProps: StepProps = {
+    form,
+    set,
+    err,
+    options,
+    readOnly: false,
+    role: "superadmin",
+    doctorId: form.id,
+    audience: "owner",
+    goToStep: (step, focusId) => {
+      if (!DOCTOR_SELF_TABS.some((t) => t.key === step)) return;
+      setTab(step as DoctorSelfTab);
+      top.current?.scrollIntoView({ behavior: "smooth" });
+      if (focusId) setTimeout(() => document.getElementById(focusId)?.focus(), 350);
+    },
+  };
   const tabIssues = (key: StepKey) => issues.some((i) => stepForField(i.field) === key) || Object.keys(errors).some((f) => stepForField(f) === key);
 
   return (

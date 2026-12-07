@@ -242,7 +242,7 @@ export function DoctorEditor({
     welcomeToast(res.data);
   }
 
-  const stepProps: StepProps = { form, set, err, options, readOnly, role, doctorId: form.id, hints };
+  const stepProps: StepProps = { form, set, err, options, readOnly, role, doctorId: form.id, hints, goToStep: (s, id) => void goTo(s, id) };
   const name = [form.title, form.firstName, form.lastName].filter(Boolean).join(" ").trim();
   const liveUrl = form.status === "published" && form.slug && form.citySlug ? absUrl(paths.doctor(form.citySlug, form.slug)) : undefined;
 

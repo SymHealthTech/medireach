@@ -1,5 +1,5 @@
 import { CLINIC_DESIGNS, siteDesignByValue } from "@/templates/site-designs";
-import { PHOTO_SETS, photoGroupFor, type PhotoGroup, type SpecialtyPhotos, type StockPhoto } from "@/templates/shared/specialty-photos";
+import { PHOTO_GROUP_LABEL, PHOTO_SETS, photoGroupFor, type PhotoGroup, type SpecialtyPhotos, type StockPhoto } from "@/templates/shared/specialty-photos";
 
 /**
  * The stock photos each website design ships with, and what a doctor, clinic
@@ -263,6 +263,20 @@ export const SITE_STOCK: Record<string, SiteStock> = {
   ),
 };
 
+/**
+ * A clinic or hospital design's stock photos for this site. Hospital designs
+ * serve every hospital type, so a single-specialty hospital (maternity,
+ * children's, orthopaedic, surgical, eye, ENT: `hospitalPhotoGroup`) gets
+ * that specialty's slideshow (three of its photos, then the design's own
+ * first hospital photo); the about photo stays the design's own. Clinic
+ * designs are already made for their clinic types.
+ */
+export function siteStockFor(value: string, group?: PhotoGroup): SiteStock {
+  const base = SITE_STOCK[value]!;
+  if (!group || group === "general" || !siteDesignByValue("hospital", value)) return base;
+  return { ...base, hero: [...PHOTO_SETS[group].hero.slice(0, 3).map(({ src, alt }) => ({ src, alt })), ...base.hero.slice(0, 1)] };
+}
+
 /** How many hero slides a design shows (the site's main photo first, then the stock slides). */
 const HERO_MAX: Record<string, number> = { "bright-care": 5, "fresh-wellness": 5, aura: 6 };
 export const heroMax = (value: string) => HERO_MAX[value] ?? 4;
@@ -284,9 +298,9 @@ export function pickAboutPhoto<T extends { url: string; alt: string }>(slot: str
   return fromGallery ?? { url: def.src, alt: def.alt };
 }
 
-function siteSlots(value: string): DesignPhotoSlot[] {
-  const s = SITE_STOCK[value];
-  if (!s) return [];
+function siteSlots(value: string, group?: PhotoGroup): DesignPhotoSlot[] {
+  if (!SITE_STOCK[value]) return [];
+  const s = siteStockFor(value, group);
   const out: DesignPhotoSlot[] = s.hero.map((p, i) => ({ key: `hero-${i + 1}`, label: `Slideshow photo ${i + 1}`, group: "Top slideshow", src: p.src, alt: p.alt, aspect: ASPECT.hero }));
   // Only as many as the slideshow shows.
   out.splice(heroMax(value));
@@ -301,13 +315,26 @@ function siteSlots(value: string): DesignPhotoSlot[] {
 // ---------------------------------------------------------------------------
 
 /**
- * The stock photos a design shows. Doctors' depend on their specialty
- * (`group`); a design value that isn't a built design has none.
+ * The stock photos a design shows. Doctors' depend on their specialty, a
+ * hospital's on its type (`group`); a design value that isn't a built design
+ * has none.
  */
 export function designPhotoSlots(kind: DesignKind, value: string, group?: PhotoGroup): DesignPhotoSlot[] {
   if (!value) return [];
   if (kind === "doctor") return DOCTOR_PHOTO_USE[value] ? doctorSlots(value, group) : [];
-  return siteDesignByValue(kind, value) ? siteSlots(value) : [];
+  return siteDesignByValue(kind, value) ? siteSlots(value, kind === "hospital" ? group : undefined) : [];
+}
+
+/**
+ * Which photo set a design's stock photos come from, in words, for the forms
+ * ("Women's health"), or undefined when the design has its own photos
+ * whatever the specialty (clinic designs, general hospitals).
+ */
+export function designPhotoSource(kind: DesignKind, value: string, group?: PhotoGroup): { label: string; matched: boolean } | undefined {
+  if (kind === "clinic" || !value) return undefined;
+  if (kind === "hospital") return group && group !== "general" && siteDesignByValue("hospital", value) ? { label: PHOTO_GROUP_LABEL[group], matched: true } : undefined;
+  if (!DOCTOR_PHOTO_USE[value]) return undefined;
+  return group ? { label: PHOTO_GROUP_LABEL[group], matched: true } : { label: PHOTO_GROUP_LABEL.general, matched: false };
 }
 
 /** Form fields a design doesn't show, by form field key (Get started) and editor field ("publications"). */
@@ -336,7 +363,8 @@ export function designShowsTreatments(kind: DesignKind, value: string): boolean 
 /** Valid slot keys for a design (any specialty), so imports and saves never keep a stray slot. */
 export function isDesignSlot(kind: DesignKind, design: string, slot: string): boolean {
   if (design === TIPS_DESIGN) return kind === "doctor" && /^tip-[a-z0-9-]{1,80}$/.test(slot);
-  return designPhotoSlots(kind, design).some((s) => s.key === slot);
+  // Hospitals: a single-specialty slideshow can have more slides than the design's own.
+  return designPhotoSlots(kind, design).some((s) => s.key === slot) || (kind === "hospital" && designPhotoSlots(kind, design, "women").some((s) => s.key === slot));
 }
 
 /** Most own design photos kept per doctor or site (all designs together). */

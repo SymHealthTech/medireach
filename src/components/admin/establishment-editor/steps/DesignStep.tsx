@@ -10,6 +10,7 @@ import { uploadImage } from "@/lib/client/upload-image";
 import { Group } from "@/components/admin/doctor-editor/shared";
 import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, hospitalCategoryFor, hospitalTypeFor } from "@/lib/intake/form";
 import { siteDesignByValue, siteDesignValue } from "@/templates/site-designs";
+import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 import type { EStepProps } from "../shared";
 
@@ -111,7 +112,16 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
         )}
       </Group>
 
-      <ChosenDesignPanel kind={kind} value={current} photos={f.designPhotos} onPhotosChange={(designPhotos) => set({ designPhotos })} upload={upload} disabled={readOnly} />
+      <ChosenDesignPanel
+        kind={kind}
+        value={current}
+        photos={f.designPhotos}
+        onPhotosChange={(designPhotos) => set({ designPhotos })}
+        upload={upload}
+        // Maternity, children's, orthopaedic… hospitals: the slideshow follows the type, as on the website.
+        group={kind === "hospital" ? hospitalPhotoGroup(category?.slug) : undefined}
+        disabled={readOnly}
+      />
 
       {!chosenDesign && (
         <p className="rounded-lg bg-mist px-3 py-2 text-sm text-body">

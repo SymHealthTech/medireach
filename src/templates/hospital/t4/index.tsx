@@ -1,4 +1,5 @@
-import { SITE_STOCK, pickAboutPhoto, stockHero } from "@/templates/design-photos";
+import { pickAboutPhoto, siteStockFor, stockHero } from "@/templates/design-photos";
+import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -62,7 +63,7 @@ import { Nav, type NavLink } from "./Nav";
  * testimonials, before/after or superiority claims.
  */
 
-const STOCK = SITE_STOCK["serene-care"]!;
+const DESIGN = "serene-care";
 
 /** Facility icon: theatre, babies and classes get their own; then department icons; then the shared facility icons. */
 function placeIcon(name: string) {
@@ -106,6 +107,8 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
     : [];
   const groups = serviceGroups(s);
   const departments = s.departments;
+  // Single-specialty hospitals (maternity, children's…) get that specialty's slideshow.
+  const STOCK = siteStockFor(DESIGN, hospitalPhotoGroup(s.category?.slug));
   const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
   const aboutMain = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const aboutSmall = s.gallery[1] ?? s.procedures[0]?.photo;
