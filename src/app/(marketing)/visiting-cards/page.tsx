@@ -8,7 +8,7 @@ import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink"
 import { VISITING_CARDS } from "@/content/marketing";
 import { DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
-import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
+import { SAMPLE_DESIGNS, doctorDesignAudience, doctorDesignNumber } from "@/lib/sample-designs";
 import { absUrl } from "@/lib/site";
 import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
 import { comingSoonClinicTypes, comingSoonDoctorCategories } from "@/lib/home-gallery";
@@ -48,7 +48,7 @@ interface Item {
 const doctorItems = (): Item[] =>
   SAMPLE_DESIGNS.filter((d) => d.ready).map((d) => ({
     id: `doctor-${d.key}`,
-    name: d.name,
+    name: doctorDesignAudience(d) ? `${doctorDesignAudience(d)} · Design ${doctorDesignNumber(d)}: ${d.name}` : d.name,
     subtitle: d.colours,
     swatches: d.swatches,
     designHref: `/sample/${d.sample}?design=${d.key}`,

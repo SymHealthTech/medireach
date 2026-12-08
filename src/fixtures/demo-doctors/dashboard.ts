@@ -1,3 +1,4 @@
+import { SLOT_KEYS } from "@/lib/constants";
 import type { InquiryRow } from "@/components/account/InquiryList";
 import { DEFAULT_BANNED_PHRASES } from "@/config/banned-phrases";
 import { PUNE_AREAS, SEED_COUNCILS, SEED_DEGREES, SEED_SPECIALTIES, SEED_TEMPLATE_SLOTS } from "@/data/masters";
@@ -45,7 +46,7 @@ export function demoInquiries(d: DemoDoctor, now = Date.now()): InquiryRow[] {
  */
 export function demoEditorOptions(): EditorOptions {
   const slot = (type: "portfolio", names: readonly string[]) =>
-    names.map((name, i) => ({ type, key: i === 0 ? "classic" : `t${i + 1}`, name, status: "ready" }));
+    names.map((name, i) => ({ type, key: SLOT_KEYS.portfolio[i]!, name, status: "ready" }));
   return {
     cities: [{ id: "pune", name: "Pune", slug: "pune", state: "Maharashtra" }],
     areas: PUNE_AREAS.map((name) => ({ id: slugify(name), name, slug: slugify(name), cityId: "pune" })),

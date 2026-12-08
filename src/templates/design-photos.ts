@@ -78,6 +78,8 @@ const DOCTOR_PHOTO_USE: Record<string, { fallback?: SpecialtyPhotos; extra: Part
   t3: { extra: { band: "Wide photo band", side: "About section photo", feature: "Services photo" } },
   t4: { extra: { band: "Wide photo band", side: "Side photo", feature: "About section photo" } },
   t5: { extra: { band: "Wide photo band", side: "Side photo" } },
+  // Lumen (dermatologists): always the skin set (its category's photos).
+  t6: { extra: { band: "Your visit photo", side: "Conditions photo", feature: "Services photo" } },
 };
 
 const ASPECT = { hero: 16 / 10, band: 16 / 7, side: 4 / 5, feature: 4 / 3, about: 4 / 3, inset: 1 } as const;

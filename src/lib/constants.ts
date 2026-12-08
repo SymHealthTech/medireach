@@ -142,6 +142,14 @@ export const CLINIC_EXTRA_TEMPLATE_KEYS = ["t6", "t7", "t8", "t9", "t10", "t11",
 /** Every slot key of any type (stored as portfolioTemplateId / siteTemplateId). */
 export const TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, ...CLINIC_EXTRA_TEMPLATE_KEYS] as const;
 export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
+/**
+ * Doctor portfolio slots: the 5 base slots (general physician / consultant
+ * designs) plus one per specialty design (skin…), the same keys as the clinic
+ * extras but separate slots. Add the next key here when a new doctor specialty
+ * design is built.
+ */
+export const DOCTOR_TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, "t6"] as const;
+export type DoctorTemplateKey = (typeof DOCTOR_TEMPLATE_KEYS)[number];
 /** A slot's position (classic, t2 … t16), for sorting: the keys don't sort as text ("t10" < "t2"). */
 export const slotIndex = (key: string): number => {
   const i = (TEMPLATE_KEYS as readonly string[]).indexOf(key);
@@ -149,9 +157,9 @@ export const slotIndex = (key: string): number => {
 };
 /** Sorts template slots by type, then slot position. */
 export const bySlot = <T extends { type?: string; key: string }>(a: T, b: T): number => (a.type ?? "").localeCompare(b.type ?? "") || slotIndex(a.key) - slotIndex(b.key);
-/** The slots each type has: clinics have the extra specialty slots too. */
+/** The slots each type has: clinics and doctors have extra specialty slots too. */
 export const SLOT_KEYS: Record<SiteTemplateType, readonly TemplateKey[]> = {
-  portfolio: BASE_TEMPLATE_KEYS,
+  portfolio: DOCTOR_TEMPLATE_KEYS,
   clinic: TEMPLATE_KEYS,
   hospital: BASE_TEMPLATE_KEYS,
 };

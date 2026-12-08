@@ -8,7 +8,7 @@ import { sectionSchemas as siteSchemas } from "@/lib/establishments/form";
 import { DEMO_PUBLIC_DOCTORS } from "@/fixtures/demo-doctors";
 import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { SAMPLE_SITES } from "@/fixtures/sample-sites";
-import { BASE_TEMPLATE_KEYS } from "@/lib/constants";
+import { DOCTOR_TEMPLATE_KEYS } from "@/lib/constants";
 import { cardDocks, registry, resolveCardDock, resolveCardTemplate } from "@/templates/registry";
 import { DOCK_HEIGHT, PRINT_DOCK_HEIGHT, doctorCardActions, dockSlots, siteCardActions } from "@/templates/card/actions";
 import ClassicCard from "@/templates/card/classic";
@@ -31,7 +31,7 @@ async function pdfLinks(bytes: Uint8Array): Promise<{ url: string; rect: number[
 
 describe("the visiting card follows the website design", () => {
   it("uses the card of the doctor's website design (Classic when that design isn't ready)", () => {
-    for (const key of BASE_TEMPLATE_KEYS) expect(resolveCardTemplate(key)).toBe(registry.card[key]);
+    for (const key of DOCTOR_TEMPLATE_KEYS) expect(resolveCardTemplate(key)).toBe(registry.card[key]);
     expect(resolveCardTemplate("t4", { portfolio: ["classic", "t4"] })).toBe(registry.card.t4);
     expect(resolveCardTemplate("t4", { portfolio: ["classic"] })).toBe(registry.card.classic);
     expect(resolveCardDock("t4", { portfolio: ["classic"] })).toBe(cardDocks.classic);
@@ -106,7 +106,7 @@ describe("card buttons", () => {
   });
 
   it("are real links on the card page only", () => {
-    for (const key of BASE_TEMPLATE_KEYS) {
+    for (const key of DOCTOR_TEMPLATE_KEYS) {
       const Card = registry.card[key];
       const doctor: PublicDoctor = { ...d, photo: undefined, portfolioTemplateId: key };
       const print = renderToStaticMarkup(createElement(Card, cardProps(doctor, "print", "html")));

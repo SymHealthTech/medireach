@@ -11,16 +11,20 @@ describe("doctor design categories", () => {
   it("puts the five built designs under general physician / consultant, first", () => {
     expect(DOCTOR_CATEGORIES[0]!.value).toBe(GENERAL_DOCTOR_CATEGORY);
     const general = DOCTOR_DESIGN_GROUPS.find((g) => g.value === GENERAL_DOCTOR_CATEGORY)!;
-    expect(general.designs.map((d) => d.value)).toEqual(SAMPLE_DESIGNS.map((d) => d.key));
+    expect(general.designs.map((d) => d.value)).toEqual(SAMPLE_DESIGNS.filter((d) => d.categories.includes(GENERAL_DOCTOR_CATEGORY)).map((d) => d.key));
     expect(general.designs.every((d) => d.ready && d.sampleHref.startsWith("/sample/"))).toBe(true);
     expect(general.designs.map((d) => d.label)).toEqual(["Design 1", "Design 2", "Design 3", "Design 4", "Design 5"]);
   });
 
-  it("shows every specialty category as three coming-soon slots until its designs are built", () => {
+  it("shows every specialty category as three slots: its built designs first, then coming soon", () => {
     for (const g of DOCTOR_DESIGN_GROUPS.filter((x) => x.value !== GENERAL_DOCTOR_CATEGORY)) {
+      const built = SAMPLE_DESIGNS.filter((d) => d.ready && d.categories.includes(g.value));
       expect(g.designs).toHaveLength(3);
-      expect(g.designs.every((d) => !d.ready && d.value.startsWith(`${g.value}:`))).toBe(true);
+      expect(g.designs.slice(0, built.length).map((d) => d.value)).toEqual(built.map((d) => d.key));
+      expect(g.designs.slice(built.length).every((d) => !d.ready && d.value.startsWith(`${g.value}:`))).toBe(true);
     }
+    const skin = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "dermatologist")!;
+    expect(skin.designs[0]).toMatchObject({ value: "t6", label: "Design 1", sub: "Lumen", ready: true, sampleHref: "/sample/neel-khandekar?design=t6" });
   });
 
   it("has unique values, an icon each, and the important specialties", () => {
@@ -80,17 +84,21 @@ describe("doctor design categories", () => {
   });
 
   it("general designs take the specialty's photos; a design made for a category keeps its own", () => {
-    for (const d of SAMPLE_DESIGNS) {
+    for (const d of SAMPLE_DESIGNS.filter((x) => x.categories.includes(GENERAL_DOCTOR_CATEGORY))) {
       expect(doctorDesignCategory(d.key).value).toBe(GENERAL_DOCTOR_CATEGORY);
       expect(doctorDesignPhotoGroup(d.key, "heart")).toBe("heart");
       expect(doctorDesignPhotoGroup(d.key, undefined)).toBeUndefined();
     }
     expect(doctorDesignCategory("").value).toBe(GENERAL_DOCTOR_CATEGORY);
+    // Lumen (dermatologists) keeps the skin photos.
+    expect(doctorDesignCategory("t6").value).toBe("dermatologist");
+    expect(doctorDesignPhotoGroup("t6", "heart")).toBe("skin");
+    expect(doctorDesignPhotoGroup("t6", undefined)).toBe("skin");
     // A future gynaecologist design keeps women's health photos whatever else the doctor adds.
-    SAMPLE_DESIGNS.push({ ...SAMPLE_DESIGNS[0]!, key: "t9" as never, categories: ["gynaecologist"] });
+    SAMPLE_DESIGNS.push({ ...SAMPLE_DESIGNS[0]!, key: "t99" as never, categories: ["gynaecologist"] });
     try {
-      expect(doctorDesignCategory("t9").value).toBe("gynaecologist");
-      expect(doctorDesignPhotoGroup("t9", "endo")).toBe("women");
+      expect(doctorDesignCategory("t99").value).toBe("gynaecologist");
+      expect(doctorDesignPhotoGroup("t99", "endo")).toBe("women");
     } finally {
       SAMPLE_DESIGNS.pop();
     }

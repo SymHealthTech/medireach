@@ -6,7 +6,8 @@ import type { PhotoGroup } from "@/templates/shared/specialty-photos";
 const GENERAL = [GENERAL_DOCTOR_CATEGORY] as const;
 
 /**
- * The five portfolio designs shown on sample pages. Flip `ready` as each one is
+ * The portfolio designs shown on sample pages: five general ones, then the
+ * specialty designs (each made for one doctor category). Flip `ready` as each one is
  * built. `sample` is the example doctor the design gallery opens it with
  * (/sample/{sample}?design={key}); demo doctors live in fixtures/demo-doctors.
  * `colours` / `swatches` describe the design (its visiting card has the same).
@@ -28,7 +29,20 @@ export const SAMPLE_DESIGNS: SampleDesign[] = [
   { key: "t3", name: "Modern Edge", ready: true, sample: "siddharth-rane", colours: "Ink, cobalt and signal orange", swatches: ["#0D1422", "#2445E0", "#E8591F"], categories: GENERAL },
   { key: "t4", name: "Warm Heritage", ready: true, sample: "prachi-bhave", colours: "Forest green, terracotta and saffron", swatches: ["#1F4A3A", "#B4522C", "#E0A33A"], categories: GENERAL },
   { key: "t5", name: "Specialist Pro", ready: true, sample: "kunal-bhatia", colours: "Slate with crimson", swatches: ["#0F1B2D", "#C21E3A", "#F3F6FA"], categories: GENERAL },
+  { key: "t6", name: "Lumen", ready: true, sample: "neel-khandekar", colours: "Deep indigo, iris and peach", swatches: ["#231C47", "#5B3FD0", "#F7A58B"], categories: ["dermatologist"] },
 ];
+
+/** The designs made for the same doctor category as `d` (its picker group), in list order. */
+export const doctorDesignPeers = (d: SampleDesign): SampleDesign[] => SAMPLE_DESIGNS.filter((x) => x.categories[0] === d.categories[0]);
+
+/** A doctor design's number within its category ("Design 1" of the dermatologist designs). */
+export const doctorDesignNumber = (d: SampleDesign): number => doctorDesignPeers(d).indexOf(d) + 1;
+
+/** Who a specialty design is for ("Dermatologist"); none for the general designs. */
+export function doctorDesignAudience(d: SampleDesign): string | undefined {
+  const c = doctorCategory(d.categories[0]);
+  return c && c.value !== GENERAL_DOCTOR_CATEGORY ? c.audience : undefined;
+}
 
 /** The category a doctor design is made for (general physician / consultant for the first five and any unknown key). */
 export function doctorDesignCategory(design: string | undefined): DoctorCategory {

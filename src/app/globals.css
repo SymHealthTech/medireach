@@ -2140,3 +2140,76 @@
   .km-fall, .km-ripple { display: none !important; }
   .wh-slide[data-active="true"] img, .sp-slide[data-active="true"] img, .wh-spin, .wh-spin-rev, .wh-sway, .sp-beat, .sp-scan { animation: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Lumen" (templates/portfolio/t6), dermatologists' design 1.
+   A closer look at skin: deep indigo, iris for actions, warm peach accents
+   on pearl, light Fraunces headings, and a round "lens" (a dermatoscope's
+   view) with a turning measuring ring. `lm-` prefix; `.lm-theme` re-colours
+   the shared Clinic Modern widgets (form, health tips).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-lm-ink: #231c47;
+  --color-lm-ink-2: #342a63;
+  --color-lm-iris: #5b3fd0;
+  --color-lm-iris-2: #4a31b3;
+  --color-lm-lilac: #eee9fb;
+  --color-lm-lilac-2: #d9cff6;
+  --color-lm-peach: #f7a58b;
+  --color-lm-peach-soft: #fdede6;
+  --color-lm-pearl: #faf8fc;
+  --color-lm-text: #221c3a;
+  --color-lm-muted: #6b6585;
+  --color-lm-line: #e6e1f0;
+  --shadow-lm: 0 1px 2px rgb(35 28 71 / 0.05), 0 12px 30px -12px rgb(35 28 71 / 0.18);
+  --shadow-lm-lg: 0 2px 6px rgb(35 28 71 / 0.06), 0 34px 70px -28px rgb(35 28 71 / 0.42);
+}
+.lm-theme {
+  --color-cm-navy: #231c47;
+  --color-cm-navy-2: #342a63;
+  --color-cm-blue: #5b3fd0;
+  --color-cm-blue-soft: #eee9fb;
+  --color-cm-teal: #5b3fd0;
+  --color-cm-teal-2: #4a31b3;
+  --color-cm-mint: #eee9fb;
+  --color-cm-sky: #faf8fc;
+  --color-cm-text: #221c3a;
+  --color-cm-muted: #6b6585;
+  --color-cm-line: #e6e1f0;
+  --color-cm-gold: #f7a58b;
+  --shadow-cm: 0 1px 2px rgb(35 28 71 / 0.05), 0 12px 30px -12px rgb(35 28 71 / 0.18);
+  --shadow-cm-lg: 0 2px 6px rgb(35 28 71 / 0.06), 0 34px 70px -28px rgb(35 28 71 / 0.42);
+}
+/* The lens slideshow: the next photo comes into focus as it fades in. */
+.lm-slide { opacity: 0; transform: scale(1.12); filter: blur(10px) saturate(.9); transition: opacity 1300ms ease, transform 2200ms cubic-bezier(.2,.7,.2,1), filter 1500ms ease; }
+.lm-slide[data-active="true"] { opacity: 1; transform: scale(1); filter: none; }
+/* The measuring ring round the lens turns slowly; the inner ring the other way. */
+@keyframes lm-turn { to { transform: rotate(360deg); } }
+.lm-turn { animation: lm-turn 90s linear infinite; transform-origin: 50% 50%; }
+.lm-turn-rev { animation: lm-turn 140s linear infinite reverse; transform-origin: 50% 50%; }
+/* A soft light sweeping across the lens, like a lamp passing over skin. */
+@keyframes lm-sheen { 0%, 30% { transform: translateX(-120%) rotate(18deg); } 60%, 100% { transform: translateX(120%) rotate(18deg); } }
+.lm-sheen { animation: lm-sheen 7s ease-in-out infinite; }
+/* Floating chips round the lens. */
+@keyframes lm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.lm-bob { animation: lm-bob 6s ease-in-out infinite; }
+.lm-bob-2 { animation: lm-bob 7s ease-in-out -3s infinite; }
+/* Wavy skin layers: drawn from left to right as they scroll in. */
+.cm-armed .cm-reveal .lm-layer { transform: scaleX(0); transform-origin: left; transition: transform 1200ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--lm-delay, 0ms); }
+.cm-armed .cm-reveal[data-shown] .lm-layer { transform: none; }
+/* Headings: a peach underline grows under the accent word. */
+.lm-accent { background: linear-gradient(transparent 68%, rgb(247 165 139 / 0.55) 68%, rgb(247 165 139 / 0.55) 92%, transparent 92%) no-repeat 0 0 / 100% 100%; }
+.cm-armed .cm-reveal .lm-accent { background-size: 0% 100%; transition: background-size 900ms cubic-bezier(.2,.7,.2,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .lm-accent { background-size: 100% 100%; }
+/* Concern finder: chips pop in when a tab changes. */
+@keyframes lm-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+.lm-pop { animation: lm-pop 420ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--lm-delay, 0ms); }
+.lm-reader[open] > div { animation: lm-pop 360ms cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-slide { transition: none !important; filter: none !important; transform: none !important; }
+  .lm-turn, .lm-turn-rev, .lm-bob, .lm-bob-2, .lm-pop, .lm-reader[open] > div { animation: none !important; }
+  .lm-sheen { display: none !important; }
+  .cm-armed .cm-reveal .lm-layer { transition: none !important; transform: none !important; }
+  .cm-armed .cm-reveal .lm-accent { transition: none !important; background-size: 100% 100% !important; }
+}

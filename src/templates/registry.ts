@@ -4,12 +4,14 @@ import CardT2, * as t2Card from "@/templates/card/t2";
 import CardT3, * as t3Card from "@/templates/card/t3";
 import CardT4, * as t4Card from "@/templates/card/t4";
 import CardT5, * as t5Card from "@/templates/card/t5";
+import CardT6, * as t6Card from "@/templates/card/t6";
 import type { CardDocks } from "@/templates/card/actions";
 import ClassicPortfolio from "@/templates/portfolio/classic";
 import PortfolioT2 from "@/templates/portfolio/t2";
 import PortfolioT3 from "@/templates/portfolio/t3";
 import PortfolioT4 from "@/templates/portfolio/t4";
 import PortfolioT5 from "@/templates/portfolio/t5";
+import PortfolioT6 from "@/templates/portfolio/t6";
 import ClinicClassic from "@/templates/clinic/classic";
 import ClinicT2 from "@/templates/clinic/t2";
 import ClinicT3 from "@/templates/clinic/t3";
@@ -32,7 +34,7 @@ import HospitalT3 from "@/templates/hospital/t3";
 import HospitalT4 from "@/templates/hospital/t4";
 import HospitalT5 from "@/templates/hospital/t5";
 import type { CardTemplateProps, PortfolioTemplateProps, SiteTemplateProps } from "@/templates/types";
-import { DEFAULT_TEMPLATE_KEY, type BaseTemplateKey, type TemplateKey } from "@/lib/constants";
+import { DEFAULT_TEMPLATE_KEY, type BaseTemplateKey, type DoctorTemplateKey, type TemplateKey } from "@/lib/constants";
 
 /**
  * Template registry: one component per design slot. To ship a new design,
@@ -44,30 +46,31 @@ import { DEFAULT_TEMPLATE_KEY, type BaseTemplateKey, type TemplateKey } from "@/
  * colours and style): there is no separate card choice. The card follows the
  * website design, so a design that isn't ready shows the Classic card too.
  *
- * Clinics have extra slots (t6…) for specialty clinic designs; doctors and
- * hospitals have the 5 base slots.
+ * Clinics and doctors have extra slots (t6…) for specialty designs
+ * (DOCTOR_TEMPLATE_KEYS for doctors); hospitals have the 5 base slots.
  */
 export const registry: {
-  portfolio: Record<BaseTemplateKey, ComponentType<PortfolioTemplateProps>>;
-  card: Record<BaseTemplateKey, ComponentType<CardTemplateProps>>;
+  portfolio: Record<DoctorTemplateKey, ComponentType<PortfolioTemplateProps>>;
+  card: Record<DoctorTemplateKey, ComponentType<CardTemplateProps>>;
   clinic: Record<TemplateKey, ComponentType<SiteTemplateProps>>;
   hospital: Record<BaseTemplateKey, ComponentType<SiteTemplateProps>>;
 } = {
-  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5 },
+  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5, t6: PortfolioT6 },
   clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6, t7: ClinicT7, t8: ClinicT8, t9: ClinicT9, t10: ClinicT10, t11: ClinicT11, t12: ClinicT12, t13: ClinicT13, t14: ClinicT14, t15: ClinicT15, t16: ClinicT16 },
   hospital: { classic: HospitalClassic, t2: HospitalT2, t3: HospitalT3, t4: HospitalT4, t5: HospitalT5 },
-  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5 },
+  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5, t6: CardT6 },
 };
 
 const docks = (m: { PHONE_DOCK: CardDocks["phone"]; PRINT_DOCK: CardDocks["print"] }): CardDocks => ({ phone: m.PHONE_DOCK, print: m.PRINT_DOCK });
 
 /** Where each card design draws its buttons on the phone and print cards (for the clickable PDFs). */
-export const cardDocks: Record<BaseTemplateKey, CardDocks> = {
+export const cardDocks: Record<DoctorTemplateKey, CardDocks> = {
   classic: docks(classicCard),
   t2: docks(t2Card),
   t3: docks(t3Card),
   t4: docks(t4Card),
   t5: docks(t5Card),
+  t6: docks(t6Card),
 };
 
 /** Keys whose slot status is "ready", per type (see lib/public/templates.ts). */

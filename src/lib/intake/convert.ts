@@ -1,6 +1,6 @@
 import "server-only";
 import mongoose, { type Types } from "mongoose";
-import { LIMITS, PRACTITIONER_TYPES, SYSTEMS_OF_MEDICINE, GENDERS, BASE_TEMPLATE_KEYS, type IntakeKind, type TemplateKey } from "@/lib/constants";
+import { LIMITS, PRACTITIONER_TYPES, SYSTEMS_OF_MEDICINE, GENDERS, DOCTOR_TEMPLATE_KEYS, type IntakeKind, type TemplateKey } from "@/lib/constants";
 import { PHOTO_DESCRIPTION_MAX } from "@/lib/procedures";
 import { getTheme, isThemeKey } from "@/themes/specialty";
 import { DEFAULT_HOSPITAL_CATEGORY, INDIAN_CITIES, INDIAN_STATES } from "@/data/masters";
@@ -357,7 +357,7 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
     ...(intake.photos?.beyond ? { interestsPhoto: { ...image(intake.photos.beyond, str(d.beyondTitle) || "Beyond medicine")!, caption: str(d.beyondTitle).slice(0, 120) || undefined } } : {}),
     ...(story || str(d.beyondTitle) ? { interestsStory: { title: str(d.beyondTitle).slice(0, 200) || "Beyond medicine", ...(story ? { body: story.slice(0, LIMITS.storyBody) } : {}) } } : {}),
     gallery: gallery(allGallery, photoRoom),
-    ...((BASE_TEMPLATE_KEYS as readonly string[]).includes(str(d.websiteDesign)) ? { portfolioTemplateId: str(d.websiteDesign) as TemplateKey } : {}),
+    ...((DOCTOR_TEMPLATE_KEYS as readonly string[]).includes(str(d.websiteDesign)) ? { portfolioTemplateId: str(d.websiteDesign) as TemplateKey } : {}),
     showHealthTips: str(d.healthTips) !== "no",
     designPhotos: designPhotos(intake.photos),
     plan: "doctor",

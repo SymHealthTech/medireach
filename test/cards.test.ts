@@ -1,3 +1,4 @@
+import { DOCTOR_TEMPLATE_KEYS } from "@/lib/constants";
 import { describe, expect, it } from "vitest";
 import QRCode from "qrcode";
 import { PDFDocument } from "pdf-lib";
@@ -30,9 +31,9 @@ describe("QR path", () => {
 });
 
 describe("template registry", () => {
-  it("has five slots for both types", () => {
-    expect(Object.keys(registry.portfolio)).toEqual(["classic", "t2", "t3", "t4", "t5"]);
-    expect(Object.keys(registry.card)).toEqual(["classic", "t2", "t3", "t4", "t5"]);
+  it("has a website and a card for every doctor slot", () => {
+    expect(Object.keys(registry.portfolio)).toEqual([...DOCTOR_TEMPLATE_KEYS]);
+    expect(Object.keys(registry.card)).toEqual([...DOCTOR_TEMPLATE_KEYS]);
   });
 
   it("falls back to Classic unless the slot is ready", () => {

@@ -7,7 +7,7 @@ import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { SEED_TEMPLATE_SLOTS } from "@/data/masters";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoBase, demoClinicForm, demoClinicUid, demoSiteEditorOptions } from "@/fixtures/demo-clinics";
 import { AABHA_CLINIC } from "@/fixtures/demo-clinics/aabha-clinic";
-import { BASE_TEMPLATE_KEYS, SLOT_KEYS, TEMPLATE_KEYS } from "@/lib/constants";
+import { BASE_TEMPLATE_KEYS, DOCTOR_TEMPLATE_KEYS, SLOT_KEYS, TEMPLATE_KEYS } from "@/lib/constants";
 import { scanText } from "@/lib/compliance/scan";
 import { sectionPayload, sectionSchemas } from "@/lib/establishments/form";
 import { homeGallery } from "@/lib/home-gallery";
@@ -24,10 +24,10 @@ const render = (s: PublicEstablishment) =>
   renderToStaticMarkup(createElement(ClinicVelvet, { site: s, seo: { heading: createElement("h1", null, s.name), intro: "INTRO", quickFacts: null } })).replace(/%2F/gi, "/");
 
 describe("clinic slot t6 (the first extra specialty slot)", () => {
-  it("exists for clinics only; doctors and hospitals keep their 5 slots", () => {
+  it("exists for clinics and doctors (separate slots); hospitals keep their 5 slots", () => {
     expect(TEMPLATE_KEYS).toContain("t6");
     expect(SLOT_KEYS.clinic).toEqual([...BASE_TEMPLATE_KEYS, "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13", "t14", "t15", "t16"]);
-    expect(SLOT_KEYS.portfolio).toEqual(BASE_TEMPLATE_KEYS);
+    expect(SLOT_KEYS.portfolio).toEqual(DOCTOR_TEMPLATE_KEYS);
     expect(SLOT_KEYS.hospital).toEqual(BASE_TEMPLATE_KEYS);
     expect(SEED_TEMPLATE_SLOTS.clinic).toHaveLength(SLOT_KEYS.clinic.length);
     expect(SEED_TEMPLATE_SLOTS.clinic[5]).toBe("Velvet");

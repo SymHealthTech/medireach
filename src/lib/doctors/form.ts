@@ -10,7 +10,7 @@ import {
   LIMITS,
   PRACTITIONER_TYPES,
   SYSTEMS_OF_MEDICINE,
-  BASE_TEMPLATE_KEYS,
+  DOCTOR_TEMPLATE_KEYS,
   type DoctorPlan,
   type DoctorStatus,
   type RenewalStatus,
@@ -636,7 +636,7 @@ export const sectionSchemas = {
     internalNotes: t(2000),
   }),
   templates: z.object({
-    portfolioTemplateId: z.enum(BASE_TEMPLATE_KEYS),
+    portfolioTemplateId: z.enum(DOCTOR_TEMPLATE_KEYS),
     showHealthTips: z.boolean().default(true),
     designPhotos: designPhotosSchema("doctor"),
   }),

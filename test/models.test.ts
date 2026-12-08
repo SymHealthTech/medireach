@@ -13,7 +13,7 @@ import { TemplateSlot } from "@/models/TemplateSlot";
 import { ClinicCategory } from "@/models/ClinicCategory";
 import { isThemeKey } from "@/themes/specialty";
 import { PUNE_AREAS } from "@/data/masters";
-import { BASE_TEMPLATE_KEYS, bySlot, CLINIC_EXTRA_TEMPLATE_KEYS } from "@/lib/constants";
+import { BASE_TEMPLATE_KEYS, bySlot, CLINIC_EXTRA_TEMPLATE_KEYS, DOCTOR_TEMPLATE_KEYS } from "@/lib/constants";
 
 let mongod: MongoMemoryServer;
 
@@ -36,8 +36,8 @@ describe("seedMasters", () => {
     expect(first.degrees).toBeGreaterThanOrEqual(30);
     expect(first.councils).toBeGreaterThanOrEqual(30);
     expect(first.clinicCategories).toBe(23); // 14 clinic types + Hospital + 8 hospital types
-    // portfolio, clinic, hospital × 5, plus the clinic-only specialty slots (no card slots: the card follows the website design)
-    expect(first.templateSlots).toBe(3 * BASE_TEMPLATE_KEYS.length + CLINIC_EXTRA_TEMPLATE_KEYS.length);
+    // doctor slots (5 general + specialty), clinic slots (5 + specialty), hospital × 5 (no card slots: the card follows the website design)
+    expect(first.templateSlots).toBe(DOCTOR_TEMPLATE_KEYS.length + BASE_TEMPLATE_KEYS.length + CLINIC_EXTRA_TEMPLATE_KEYS.length + BASE_TEMPLATE_KEYS.length);
     expect(first.settings).toBe(1);
 
     const second = await seedMasters();
@@ -60,7 +60,7 @@ describe("seedMasters", () => {
   it("creates classic as the only ready + default slot per type", async () => {
     for (const type of ["portfolio", "clinic", "hospital"] as const) {
       const slots = (await TemplateSlot.find({ type }).lean()).sort(bySlot);
-      expect(slots.map((s) => s.key)).toEqual(["classic", "t2", "t3", "t4", "t5", ...(type === "clinic" ? CLINIC_EXTRA_TEMPLATE_KEYS : [])]);
+      expect(slots.map((s) => s.key)).toEqual(type === "portfolio" ? [...DOCTOR_TEMPLATE_KEYS] : ["classic", "t2", "t3", "t4", "t5", ...(type === "clinic" ? CLINIC_EXTRA_TEMPLATE_KEYS : [])]);
       expect(slots.filter((s) => s.isDefault).map((s) => s.key)).toEqual(["classic"]);
       expect(slots.filter((s) => s.status === "ready").map((s) => s.key)).toEqual(["classic"]);
     }

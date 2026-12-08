@@ -376,7 +376,8 @@ export const SEED_COUNCILS: readonly { name: string; state?: string; slug?: stri
  * rest are reserved and shown as "Coming soon".
  */
 export const SEED_TEMPLATE_SLOTS = {
-  portfolio: ["Serene Care", "Clinic Modern", "Modern Edge", "Warm Heritage", "Specialist Pro"],
+  // Doctor designs: slots 1–5 general physician / consultant; slot 6 onwards (DOCTOR_TEMPLATE_KEYS) specialty designs: slot 6 Lumen (dermatologists: Design 1).
+  portfolio: ["Serene Care", "Clinic Modern", "Modern Edge", "Warm Heritage", "Specialist Pro", "Lumen"],
   // Clinic designs with their own colours: slot 3 Fresh Wellness, slot 2 Bright Care, slot 4 Emerald Care (general clinics: Design 1, 2, 3); slot 5 Radiance (skin clinics: Design 1).
   // Slot 6 onwards (clinics only, CLINIC_EXTRA_TEMPLATE_KEYS): more specialty designs; slot 6 Velvet, slot 7 Aura (skin clinics: Design 2, 3); slot 8 Pearl, slot 9 Frost, slot 10 Sorbet (dental clinics: Design 1, 2, 3); slot 11 Arnica, slot 12 Pulsatilla, slot 13 Calendula (homoeopathy clinics: Design 1, 2, 3); slot 14 Tulsi, slot 15 Kesar, slot 16 Kamal (Ayurveda clinics: Design 1, 2, 3).
   clinic: ["Classic", "Bright Care", "Fresh Wellness", "Emerald Care", "Radiance", "Velvet", "Aura", "Pearl", "Frost", "Sorbet", "Arnica", "Pulsatilla", "Calendula", "Tulsi", "Kesar", "Kamal"],

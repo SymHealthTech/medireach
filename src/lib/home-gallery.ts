@@ -3,7 +3,7 @@ import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { designScreens, type DesignScreens } from "@/lib/design-screens";
 import { DESIGN_GROUPS, DOCTOR_DESIGN_GROUPS } from "@/lib/intake/form";
 import type { DoctorCategoryIcon } from "@/templates/doctor-categories";
-import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
+import { SAMPLE_DESIGNS, doctorDesignAudience, doctorDesignNumber } from "@/lib/sample-designs";
 import { PRODUCTION_HOSTNAME } from "@/lib/site";
 import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
 import type { ThemeIconKey } from "@/themes/specialty";
@@ -38,13 +38,15 @@ export interface GalleryDesign {
 const ready = (d: GalleryDesign) => d.screens !== null && !!d.demoHref;
 
 function doctorDesigns(): GalleryDesign[] {
-  return SAMPLE_DESIGNS.map((d, i) => {
+  return SAMPLE_DESIGNS.map((d) => {
     const doc = SAMPLE_PUBLIC_DOCTORS[d.sample];
     const built = d.ready && !!doc;
+    const audience = doctorDesignAudience(d);
     return {
       kind: "doctor",
       value: d.key,
-      n: i + 1,
+      n: doctorDesignNumber(d),
+      ...(audience ? { audience } : {}),
       name: d.name,
       colours: d.colours,
       swatches: d.swatches,

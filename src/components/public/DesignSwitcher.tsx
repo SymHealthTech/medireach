@@ -6,12 +6,13 @@ import { createPortal } from "react-dom";
 import { Palette } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { TemplateKey } from "@/lib/constants";
-import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
+import { SAMPLE_DESIGNS, doctorDesignPeers } from "@/lib/sample-designs";
 
 /**
  * Floating pill on sample pages: one tap opens another design with its own
  * demo doctor (SAMPLE_DESIGNS[].sample), so each design shows a different
- * doctor, specialty and story.
+ * doctor, specialty and story. Only the designs of the same doctor category
+ * (general, dermatologist…), numbered within it.
  * Always fixed to the screen: bottom centre on phones (above the sticky
  * contact bar), bottom right on larger screens. Rendered into <body> through
  * a portal, so no transformed or blurred ancestor can turn "fixed" into
@@ -26,6 +27,7 @@ export function DesignSwitcher({ current }: { current: TemplateKey }) {
 
 function Switcher({ current }: { current: TemplateKey }) {
   const active = SAMPLE_DESIGNS.find((d) => d.key === current) ?? SAMPLE_DESIGNS[0]!;
+  const peers = doctorDesignPeers(active);
   return (
     <nav
       aria-label="Sample designs"
@@ -37,7 +39,7 @@ function Switcher({ current }: { current: TemplateKey }) {
         {active.name}
       </span>
       <ul className="flex items-center gap-1">
-        {SAMPLE_DESIGNS.map((d, i) => {
+        {peers.map((d, i) => {
           const isActive = d.key === active.key;
           const label = `${i + 1}`;
           const cls = cn(

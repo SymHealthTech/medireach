@@ -251,3 +251,10 @@ surgical, eye, ENT).
 | kunal-bhatia/clinic-4.jpg | 7108341 | ECG electrodes being placed |
 | kunal-bhatia/clinic-5.jpg | 5215023 | Doctor listening to a patient's heart |
 | kunal-bhatia/beyond.jpg | 10983166 | Tiger resting on a forest road |
+| neel-khandekar/portrait*.jpg | 27298085 | Doctor in a white coat, arms crossed (cropped; stethoscope brand mark blurred) |
+| neel-khandekar/clinic-1.jpg | 32260065 | Procedure on the scalp (name and logo on the scrubs blurred) |
+| neel-khandekar/clinic-2.jpg | 29648642 | Skin treatment with a ring light |
+| neel-khandekar/clinic-3.jpg | 10822254 | Light treatment on the face |
+| neel-khandekar/clinic-4.jpg | 39570856 | Young man checking his hairline |
+| neel-khandekar/clinic-5.jpg | 9496258 | Cream on the back of a hand |
+| neel-khandekar/beyond.jpg | 19877800 | Trekkers on a Himalayan trail |
