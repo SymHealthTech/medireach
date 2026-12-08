@@ -2377,3 +2377,103 @@
   .tr-scan { display: none; }
   .cm-armed .cm-reveal .tr-bar { transition: none !important; transform: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Zest" (templates/portfolio/t9), dentists' design 1.
+   Fresh and confident: near-black, a bright lime for actions and highlights,
+   chalk white; bold sans headings with a "smile" curve drawn under the key
+   words; rounded cards. A clickable map of the teeth, a labelled drawing of
+   a tooth, treatment tabs, a two-minute brushing timer, clinic cards.
+   `zs-` prefix; `.zs-theme` re-colours the shared Clinic Modern widgets.
+   Lime is only ever a background or a highlight: text on light grounds uses
+   `zs-leaf` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-zs-ink: #111511;
+  --color-zs-ink-2: #1e241d;
+  --color-zs-lime: #c8f04a;
+  --color-zs-lime-2: #b6de35;
+  --color-zs-lime-soft: #eefbca;
+  --color-zs-leaf: #3d6912;
+  --color-zs-chalk: #f6f7f2;
+  --color-zs-mist: #e9ede0;
+  --color-zs-gum: #f3b2aa;
+  --color-zs-text: #171a16;
+  --color-zs-muted: #5b6256;
+  --color-zs-line: #dde2d3;
+  --shadow-zs: 0 1px 2px rgb(17 21 17 / 0.05), 0 14px 30px -16px rgb(17 21 17 / 0.25);
+  --shadow-zs-lg: 0 2px 6px rgb(17 21 17 / 0.06), 0 36px 70px -30px rgb(17 21 17 / 0.45);
+}
+.zs-theme {
+  --color-cm-navy: #111511;
+  --color-cm-navy-2: #1e241d;
+  --color-cm-blue: #3d6912;
+  --color-cm-blue-soft: #eefbca;
+  --color-cm-teal: #3d6912;
+  --color-cm-teal-2: #2f520d;
+  --color-cm-mint: #eefbca;
+  --color-cm-sky: #f6f7f2;
+  --color-cm-text: #171a16;
+  --color-cm-muted: #5b6256;
+  --color-cm-line: #dde2d3;
+  --color-cm-gold: #3d6912;
+  --shadow-cm: 0 1px 2px rgb(17 21 17 / 0.05), 0 14px 30px -16px rgb(17 21 17 / 0.25);
+  --shadow-cm-lg: 0 2px 6px rgb(17 21 17 / 0.06), 0 36px 70px -30px rgb(17 21 17 / 0.45);
+}
+/* The smile under a heading's key word: drawn when the heading comes into view (in the hero: on load). */
+.zs-smile path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes zs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.zs-smile-now path { animation: zs-draw 1100ms cubic-bezier(.65,0,.25,1) 700ms both; }
+.cm-armed .cm-reveal .zs-smile path { stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(.65,0,.25,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .zs-smile path { stroke-dashoffset: 0; }
+/* The hero portrait rises out of a circle; the lime shape behind it slowly changes. */
+@keyframes zs-reveal { from { clip-path: circle(0% at 50% 100%); } to { clip-path: circle(150% at 50% 100%); } }
+.zs-reveal { animation: zs-reveal 1400ms cubic-bezier(.65,0,.25,1) 150ms both; }
+@keyframes zs-blob {
+  0%, 100% { border-radius: 58% 42% 46% 54% / 52% 44% 56% 48%; }
+  33% { border-radius: 44% 56% 58% 42% / 46% 58% 42% 54%; }
+  66% { border-radius: 52% 48% 40% 60% / 58% 46% 54% 42%; }
+}
+.zs-blob { animation: zs-blob 14s ease-in-out infinite; }
+/* The photo deck beside the portrait: cards change places. */
+.zs-card { transition: transform 900ms cubic-bezier(.65,0,.25,1), opacity 900ms ease, z-index 0s 450ms; }
+/* The band of treatments under the hero runs sideways. */
+@keyframes zs-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.zs-marquee { animation: zs-marquee 48s linear infinite; }
+.zs-marquee-wrap:hover .zs-marquee { animation-play-state: paused; }
+/* Panels fade in when a tab changes. */
+@keyframes zs-pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.zs-pop { animation: zs-pop 420ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--zs-delay, 0ms); }
+.zs-reader[open] > div { animation: zs-pop 340ms cubic-bezier(.2,.7,.2,1) both; }
+.zs-tabs { scrollbar-width: none; }
+.zs-tabs::-webkit-scrollbar { display: none; }
+/* Teeth in the map: the chosen kind turns lime, one at a time from the front. */
+.zs-tooth { transition: fill 350ms ease, stroke 350ms ease, transform 350ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--zs-delay, 0ms); transform-box: fill-box; transform-origin: center; }
+.zs-tooth[data-on="true"] { transform: scale(1.08); }
+/* The tooth drawing: parts draw themselves in view; a concern group lights the parts it affects. */
+.zs-anatomy [data-line] { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cm-armed .cm-reveal .zs-anatomy [data-line] { stroke-dashoffset: 1; transition: stroke-dashoffset 1600ms cubic-bezier(.65,0,.25,1); transition-delay: var(--zs-delay, 0ms); }
+.cm-armed .cm-reveal[data-shown] .zs-anatomy [data-line] { stroke-dashoffset: 0; }
+.zs-anatomy [data-part] { transition: fill 300ms ease, stroke 300ms ease, background-color 300ms ease, color 300ms ease, opacity 300ms ease; }
+.zs-concerns:has([data-zone="teeth"]:hover) .zs-anatomy :is([data-part="enamel"], [data-part="dentine"], [data-part="pulp"]),
+.zs-concerns:has([data-zone="gums"]:hover) .zs-anatomy :is([data-part="gum"], [data-part="bone"]),
+.zs-concerns:has([data-zone="bite"]:hover) .zs-anatomy :is([data-part="enamel"], [data-part="root"]),
+.zs-concerns:has([data-zone="mouth"]:hover) .zs-anatomy [data-part="gum"] { --zs-lit: 1; }
+.zs-anatomy path[data-part] { stroke-width: calc(1.6px + var(--zs-lit, 0) * 2px); filter: drop-shadow(0 0 calc(var(--zs-lit, 0) * 7px) rgb(200 240 74 / 0.9)); transition: stroke-width 300ms ease, filter 300ms ease; }
+.zs-anatomy span[data-part] { background-color: rgb(200 240 74 / calc(var(--zs-lit, 0) * 1)); }
+/* Brushing timer: the ring fills; the quarter being brushed glows. */
+.zs-ring { transition: stroke-dashoffset 1000ms linear; }
+@keyframes zs-glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.zs-glow { animation: zs-glow 1.2s ease-in-out infinite; }
+/* The visit line fills across when it comes into view. */
+.cm-armed .cm-reveal .zs-fill { transform: scaleX(0); transform-origin: left; transition: transform 1600ms cubic-bezier(.65,0,.25,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .zs-fill { transform: none; }
+.cm-armed .cm-reveal .zs-fill-y { transform: scaleY(0); transform-origin: top; transition: transform 1600ms cubic-bezier(.65,0,.25,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .zs-fill-y { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zs-smile-now path, .zs-reveal, .zs-blob, .zs-marquee, .zs-pop, .zs-reader[open] > div, .zs-glow { animation: none !important; }
+  .cm-armed .cm-reveal .zs-smile path, .cm-armed .cm-reveal .zs-anatomy [data-line] { transition: none !important; stroke-dashoffset: 0 !important; }
+  .cm-armed .cm-reveal .zs-fill, .cm-armed .cm-reveal .zs-fill-y { transition: none !important; transform: none !important; }
+  .zs-card, .zs-tooth, .zs-ring { transition: none !important; }
+}

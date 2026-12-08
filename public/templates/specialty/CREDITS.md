@@ -271,3 +271,9 @@ surgical, eye, ENT).
 | rehan-mirza/clinic-3.jpg | 7446680 | Skin treatment under a magnifying lamp, by Gustavo Fring (lamp label blurred) |
 | rehan-mirza/clinic-4.jpg | 32260064 | Scalp procedure under a head lamp, by Dr. Haror's Wellness (name on the scrubs blurred) |
 | rehan-mirza/beyond.jpg | 20093341 | A road bicycle by a green hill road, by Allan Carvalho |
+| kabir-sequeira/portrait*.jpg | Unsplash vIE7XtQ_5ek | Smiling dentist in a white tunic (cropped). From [Unsplash](https://unsplash.com/photos/vIE7XtQ_5ek) by SoyBreno (@soybrenofotografia), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| kabir-sequeira/clinic-1.jpg | 7800675 | Dentists going over an X-ray with a patient, by Nadezhda Moryak (air-conditioner and coat badges blurred) |
+| kabir-sequeira/clinic-2.jpg | 7800663 | Matching the shade of a tooth, by Nadezhda Moryak (labels on the shade guide blurred) |
+| kabir-sequeira/clinic-3.jpg | 7800657 | A child's dental check-up, by Nadezhda Moryak |
+| kabir-sequeira/clinic-4.jpg | 7800665 | A dental X-ray on a screen, by Nadezhda Moryak |
+| kabir-sequeira/beyond.jpg | 8496267 | A shuttlecock on a badminton racket, by Amit Rai (shuttle band and racket print blurred) |

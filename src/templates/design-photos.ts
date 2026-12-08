@@ -84,6 +84,8 @@ const DOCTOR_PHOTO_USE: Record<string, { fallback?: SpecialtyPhotos; extra: Part
   t7: { extra: { band: "Treatments photo", side: "Conditions photo", feature: "About section photo" } },
   // Terra (dermatologists): the skin set too; the hero photos make the strip under the hero.
   t8: { extra: { band: "Your visit photo", side: "Concerns photo", feature: "About section photo" } },
+  // Zest (dentists): the dental set; the hero photos make the stack beside the portrait.
+  t9: { extra: { band: "Your visit photo", side: "Daily care photo", feature: "About section photo" } },
 };
 
 const ASPECT = { hero: 16 / 10, band: 16 / 7, side: 4 / 5, feature: 4 / 3, about: 4 / 3, inset: 1 } as const;

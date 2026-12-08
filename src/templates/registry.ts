@@ -7,6 +7,7 @@ import CardT5, * as t5Card from "@/templates/card/t5";
 import CardT6, * as t6Card from "@/templates/card/t6";
 import CardT7, * as t7Card from "@/templates/card/t7";
 import CardT8, * as t8Card from "@/templates/card/t8";
+import CardT9, * as t9Card from "@/templates/card/t9";
 import type { CardDocks } from "@/templates/card/actions";
 import ClassicPortfolio from "@/templates/portfolio/classic";
 import PortfolioT2 from "@/templates/portfolio/t2";
@@ -16,6 +17,7 @@ import PortfolioT5 from "@/templates/portfolio/t5";
 import PortfolioT6 from "@/templates/portfolio/t6";
 import PortfolioT7 from "@/templates/portfolio/t7";
 import PortfolioT8 from "@/templates/portfolio/t8";
+import PortfolioT9 from "@/templates/portfolio/t9";
 import ClinicClassic from "@/templates/clinic/classic";
 import ClinicT2 from "@/templates/clinic/t2";
 import ClinicT3 from "@/templates/clinic/t3";
@@ -59,10 +61,10 @@ export const registry: {
   clinic: Record<TemplateKey, ComponentType<SiteTemplateProps>>;
   hospital: Record<BaseTemplateKey, ComponentType<SiteTemplateProps>>;
 } = {
-  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5, t6: PortfolioT6, t7: PortfolioT7, t8: PortfolioT8 },
+  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5, t6: PortfolioT6, t7: PortfolioT7, t8: PortfolioT8, t9: PortfolioT9 },
   clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6, t7: ClinicT7, t8: ClinicT8, t9: ClinicT9, t10: ClinicT10, t11: ClinicT11, t12: ClinicT12, t13: ClinicT13, t14: ClinicT14, t15: ClinicT15, t16: ClinicT16 },
   hospital: { classic: HospitalClassic, t2: HospitalT2, t3: HospitalT3, t4: HospitalT4, t5: HospitalT5 },
-  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5, t6: CardT6, t7: CardT7, t8: CardT8 },
+  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5, t6: CardT6, t7: CardT7, t8: CardT8, t9: CardT9 },
 };
 
 const docks = (m: { PHONE_DOCK: CardDocks["phone"]; PRINT_DOCK: CardDocks["print"] }): CardDocks => ({ phone: m.PHONE_DOCK, print: m.PRINT_DOCK });
@@ -77,6 +79,7 @@ export const cardDocks: Record<DoctorTemplateKey, CardDocks> = {
   t6: docks(t6Card),
   t7: docks(t7Card),
   t8: docks(t8Card),
+  t9: docks(t9Card),
 };
 
 /** Keys whose slot status is "ready", per type (see lib/public/templates.ts). */

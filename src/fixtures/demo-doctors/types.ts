@@ -66,6 +66,8 @@ export interface DemoDoctor {
   registration: { number: string; year: number };
   qualifications: { degree: DemoNamed; specialization?: string; institute: string; year: number }[];
   practitionerType: "gp" | "consultant";
+  /** Allopathy unless set (dentists: "dental"). */
+  systemOfMedicine?: "allopathy" | "dental";
   primarySpecialty: DemoNamed & { plural: string };
   secondarySpecialties: (DemoNamed & { plural: string })[];
   services: { name: string; description: string }[];

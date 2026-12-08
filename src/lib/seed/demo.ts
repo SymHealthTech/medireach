@@ -55,7 +55,7 @@ async function seedOne(d: DemoDoctor, opts: SeedDemoOptions & { owner: boolean }
     photo: demoImage(d.photo.url, d.photo.alt),
     languages: d.languages,
     practiceSinceYear: d.practiceSinceYear,
-    systemOfMedicine: "allopathy",
+    systemOfMedicine: d.systemOfMedicine ?? "allopathy",
     registration: {
       councilId: await idOf(Council.findOne({ slug: d.council.slug }).lean(), `council "${d.council.slug}"`),
       number: d.registration.number,

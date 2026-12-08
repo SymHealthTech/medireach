@@ -76,6 +76,7 @@ export function demoDoctorForm(d: DemoDoctor): DoctorForm {
     photo: { publicId: "demo", url: d.photo.url },
     languages: d.languages,
     practiceSinceYear: d.practiceSinceYear,
+    ...(d.systemOfMedicine ? { systemOfMedicine: d.systemOfMedicine } : {}),
     registration: { councilId: d.council.slug, number: d.registration.number, year: d.registration.year, nmrId: "" },
     qualifications: d.qualifications.map((q) => ({ degreeId: q.degree.slug, specialization: q.specialization ?? "", institute: q.institute, year: q.year })),
     practitionerType: d.practitionerType,

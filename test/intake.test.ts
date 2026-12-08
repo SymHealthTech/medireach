@@ -115,7 +115,7 @@ describe("form definitions", () => {
 
   it("asks for the design decision, and drops unknown design codes instead of failing", () => {
     expect(missingForSubmit("doctor", { ...fullDoctor(), designDecision: "" }).map((m) => m.key)).toEqual(["designDecision"]);
-    const d = intakeDataSchema("doctor").parse({ ...fullDoctor(), websiteDesign: "t9" });
+    const d = intakeDataSchema("doctor").parse({ ...fullDoctor(), websiteDesign: "t99" });
     expect(d.websiteDesign).toBe(""); // not a design
     // No card question any more: the card comes in the website design, and an old card answer is dropped.
     expect(intakeDataSchema("doctor").parse(fullDoctor())).not.toHaveProperty("cardStyle");
