@@ -46,7 +46,7 @@ describe("doctor slot t10: Coral (dentists' design 2)", () => {
     expect(coral).toMatchObject({ name: "Coral", ready: true, sample: "tanvi-kamat", categories: ["dentist"] });
     expect(doctorDesignNumber(coral)).toBe(2);
     expect(doctorDesignAudience(coral)).toBe("Dentist");
-    expect(doctorDesignPeers(coral).map((d) => d.key)).toEqual(["t9", "t10"]);
+    expect(doctorDesignPeers(coral).map((d) => d.key)).toEqual(["t9", "t10", "t11"]);
     expect(doctorDesignPhotoGroup("t10", "heart")).toBe("dental");
     const dental = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "dentist")!;
     expect(dental.designs[1]).toMatchObject({ value: "t10", label: "Design 2", sub: "Coral", ready: true, sampleHref: "/sample/tanvi-kamat?design=t10" });

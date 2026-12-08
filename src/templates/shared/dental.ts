@@ -1,5 +1,5 @@
 /**
- * Dentist designs (Zest t9, Coral t10): helpers and content shared by the
+ * Dentist designs (Zest t9, Coral t10, Mint t11): helpers and content shared by the
  * server pages and their client widgets. No "use client" here, so server
  * pages may import values.
  */
@@ -279,3 +279,63 @@ export function toothName(fdi: number): string {
   const jaw = [1, 2, 5, 6].includes(q) ? "Upper" : "Lower";
   return `${jaw} ${side} ${(milk ? MILK_POSITION : POSITION)[n - 1]}${milk ? " (milk tooth)" : ""}`;
 }
+
+// ---------------------------------------------------------------------------
+// The first visit, myths and facts, and the ways to replace a missing tooth
+// (general information shown by the dentist designs; no claims or comparisons
+// between clinics)
+// ---------------------------------------------------------------------------
+
+export interface VisitStep {
+  title: string;
+  text: string;
+}
+
+/** What usually happens at a first visit, in order. */
+export const FIRST_VISIT: VisitStep[] = [
+  { title: "Arrive", text: "A short form about your health and any medicines you take. Bring old X-rays or reports if you have them." },
+  { title: "Talk", text: "What brings you in, what worries you, and anything that bothered you at a dentist before." },
+  { title: "Check", text: "Teeth, gums, bite and the soft parts of the mouth, with a mirror and a good light." },
+  { title: "X-rays, if needed", text: "Only the ones that help with a decision, and you are told why each one is taken." },
+  { title: "The plan", text: "What was found, the options, how many visits each takes and what it costs." },
+  { title: "You decide", text: "Nothing starts until you agree. Simple care can sometimes begin the same day." },
+];
+
+export type Verdict = "myth" | "fact" | "partly";
+
+export interface MythFact {
+  claim: string;
+  verdict: Verdict;
+  text: string;
+}
+
+export const VERDICT_LABEL: Record<Verdict, string> = { myth: "Myth", fact: "Fact", partly: "Partly true" };
+
+/** Common beliefs about teeth, each with a short, plain answer. */
+export const MYTHS: MythFact[] = [
+  { claim: "Brushing harder cleans teeth better.", verdict: "myth", text: "Hard scrubbing wears the enamel and pushes the gums back. A soft brush and small, gentle circles for two minutes clean well." },
+  { claim: "If your gums bleed, stop brushing them.", verdict: "myth", text: "Bleeding is usually a sign of inflamed gums. Keep brushing gently, clean between the teeth, and have them checked if it lasts more than a week or two." },
+  { claim: "Milk teeth do not matter, they fall out anyway.", verdict: "myth", text: "Milk teeth hold the space for adult teeth and help children chew and speak. Decay in them can hurt and spread." },
+  { claim: "Root canal treatment is very painful.", verdict: "myth", text: "It is done under local anaesthesia and usually feels much like a filling. It relieves the pain of an infected tooth." },
+  { claim: "Sugar harms teeth mainly by the amount you eat.", verdict: "partly", text: "How often matters more than how much. Sipping and snacking through the day keeps acid on the teeth for longer." },
+  { claim: "You only need a dentist when something hurts.", verdict: "myth", text: "Early decay and gum disease often do not hurt. A check-up finds them while the treatment is still small." },
+  { claim: "A missing back tooth does not need replacing.", verdict: "myth", text: "The teeth beside the gap can drift and tilt, and the tooth above or below can grow into the space. The options are worth talking through." },
+  { claim: "Children can use fluoride toothpaste.", verdict: "fact", text: "A smear for children under three and a pea-sized amount from three to six, with an adult helping. Spit it out, do not rinse." },
+];
+
+export type ReplaceOption = "implant" | "bridge" | "denture";
+
+/** Ways to replace a missing tooth, compared point by point (general information). */
+export const REPLACE_OPTIONS: { key: ReplaceOption; title: string; text: string }[] = [
+  { key: "implant", title: "Implant", text: "A small post placed in the jawbone, with a crown on top." },
+  { key: "bridge", title: "Bridge", text: "A false tooth held in place by crowns on the teeth either side." },
+  { key: "denture", title: "Denture", text: "A plate with one or more false teeth, taken out to clean." },
+];
+
+export const REPLACE_ROWS: { label: string; values: Record<ReplaceOption, string> }[] = [
+  { label: "Fixed or removable", values: { implant: "Fixed", bridge: "Fixed", denture: "Removable" } },
+  { label: "The teeth next to it", values: { implant: "Left as they are", bridge: "Shaped to hold the crowns", denture: "Clasps may rest on them" } },
+  { label: "Usually needs", values: { implant: "Enough healthy bone and gums", bridge: "Strong teeth either side", denture: "Healthy gums; can replace many teeth" } },
+  { label: "How long it takes", values: { implant: "A few months, while the bone heals around the post", bridge: "A few weeks", denture: "A few weeks" } },
+  { label: "Cleaning at home", values: { implant: "Like a natural tooth, with care around the post", bridge: "Floss threaded under the false tooth", denture: "Taken out, brushed and soaked every day" } },
+];

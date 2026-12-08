@@ -34,6 +34,7 @@ export const SAMPLE_DESIGNS: SampleDesign[] = [
   { key: "t8", name: "Terra", ready: true, sample: "rehan-mirza", colours: "Charcoal, terracotta and sand with sage", swatches: ["#1E1B18", "#B4573A", "#EFE5D7"], categories: ["dermatologist"] },
   { key: "t9", name: "Zest", ready: true, sample: "kabir-sequeira", colours: "Near-black, lime and chalk white", swatches: ["#111511", "#C8F04A", "#F6F7F2"], categories: ["dentist"] },
   { key: "t10", name: "Coral", ready: true, sample: "tanvi-kamat", colours: "Deep sea blue, coral and shell white", swatches: ["#0F2F44", "#F2684F", "#FBF7F2"], categories: ["dentist"] },
+  { key: "t11", name: "Mint", ready: true, sample: "rohan-mehendale", colours: "Bottle green, fresh mint and white", swatches: ["#0C3326", "#6EE7B7", "#F2F9F5"], categories: ["dentist"] },
 ];
 
 /** The designs made for the same doctor category as `d` (its picker group), in list order. */

@@ -283,3 +283,9 @@ surgical, eye, ENT).
 | tanvi-kamat/clinic-3.jpg | 6502635 | A dentist at the chair with a patient, by cottonbro studio (bottle label blurred) |
 | tanvi-kamat/clinic-4.jpg | 4269265 | A dental chair in a bright clinic, by Cedric Fauntleroy |
 | tanvi-kamat/beyond.jpg | 40895353 | Hands shaping a clay bowl on a potter's wheel, by Vitaly Gariev |
+| rohan-mehendale/portrait*.jpg | 17792882 | Smiling dentist with folded arms by the treatment chair (cropped; the name embroidered on his tunic painted out) |
+| rohan-mehendale/clinic-1.jpg | 30902075 | A dental chair and stool in a white treatment room, by Duy Tân Đại học (chair maker's name and model blurred) |
+| rohan-mehendale/clinic-2.jpg | 7788367 | A crown being designed on screen in a dental lab, by Ivan Babydov (background screens blurred) |
+| rohan-mehendale/clinic-3.jpg | 7788493 | A technician shaping artificial teeth in a dental lab, by Ivan Babydov |
+| rohan-mehendale/clinic-4.jpg | 7422519 | Dental models of crowns and a full set of teeth, by Emeric Kalil |
+| rohan-mehendale/beyond.jpg | 258045 | A cyclist on a mountain road at sunset, by Pixabay |

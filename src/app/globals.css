@@ -2561,3 +2561,101 @@
   .cm-armed .cm-reveal .cr-line-y { transition: none !important; transform: none !important; }
   .cr-track { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Mint" (templates/portfolio/t11), dentists' design 3.
+   Fresh and airy: bottle green ink, fresh mint and white on an ice-mint
+   page; bold Jakarta headings with one word under a mint marker stroke;
+   a centred hero with the portrait in a tall capsule, glass cards and a
+   moving strip of treatments. The first visit step by step, a concern
+   finder, treatment cards that open, implant/bridge/denture compared,
+   myth-or-fact cards that flip, clinics with a week timetable.
+   `mn-` prefix; `.mn-theme` re-colours the shared Clinic Modern widgets.
+   Mint is a background or an accent: text on light grounds uses
+   `mn-leaf` or `mn-ink` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-mn-ink: #0c3326;
+  --color-mn-ink-2: #134434;
+  --color-mn-mint: #6ee7b7;
+  --color-mn-mint-2: #4fd39d;
+  --color-mn-mint-soft: #dcf6ea;
+  --color-mn-leaf: #127a57;
+  --color-mn-ice: #f2f9f5;
+  --color-mn-butter: #fbeaa8;
+  --color-mn-butter-ink: #6f5300;
+  --color-mn-rose: #fadcd5;
+  --color-mn-rose-ink: #9c3520;
+  --color-mn-text: #12241c;
+  --color-mn-muted: #53665c;
+  --color-mn-line: #d9e7df;
+  --shadow-mn: 0 1px 2px rgb(12 51 38 / 0.05), 0 18px 36px -20px rgb(12 51 38 / 0.3);
+  --shadow-mn-lg: 0 2px 6px rgb(12 51 38 / 0.06), 0 44px 90px -40px rgb(12 51 38 / 0.5);
+}
+.mn-theme {
+  --color-cm-navy: #0c3326;
+  --color-cm-navy-2: #134434;
+  --color-cm-blue: #127a57;
+  --color-cm-blue-soft: #dcf6ea;
+  --color-cm-teal: #127a57;
+  --color-cm-teal-2: #0c3326;
+  --color-cm-mint: #dcf6ea;
+  --color-cm-sky: #f2f9f5;
+  --color-cm-text: #12241c;
+  --color-cm-muted: #53665c;
+  --color-cm-line: #d9e7df;
+  --color-cm-gold: #127a57;
+  --shadow-cm: 0 1px 2px rgb(12 51 38 / 0.05), 0 18px 36px -20px rgb(12 51 38 / 0.3);
+  --shadow-cm-lg: 0 2px 6px rgb(12 51 38 / 0.06), 0 44px 90px -40px rgb(12 51 38 / 0.5);
+}
+/* The mint marker under a heading's key word: swept in when the heading comes into view (in the hero: on load). */
+.mn-marker {
+  background-image: linear-gradient(transparent 60%, var(--color-mn-mint) 60%, var(--color-mn-mint) 90%, transparent 90%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.08em;
+}
+.mn-marker-dark { background-image: linear-gradient(transparent 60%, rgb(110 231 183 / 0.35) 60%, rgb(110 231 183 / 0.35) 90%, transparent 90%); }
+@keyframes mn-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+.mn-marker-now { animation: mn-sweep 1100ms cubic-bezier(.65,0,.25,1) 500ms both; }
+.cm-armed .cm-reveal .mn-marker { background-size: 0% 100%; transition: background-size 1100ms cubic-bezier(.65,0,.25,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .mn-marker { background-size: 100% 100%; }
+/* Soft mint light drifting behind the hero. */
+@keyframes mn-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(4%, -3%) scale(1.08); } }
+.mn-blob { animation: mn-blob 18s ease-in-out infinite; }
+/* The strip of treatments under the hero. */
+@keyframes mn-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.mn-marquee { animation: mn-marquee 46s linear infinite; }
+.mn-marquee-wrap:hover .mn-marquee { animation-play-state: paused; }
+/* Glass cards float gently. */
+@keyframes mn-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.mn-float { animation: mn-float 7s ease-in-out infinite; }
+/* The capsule portrait rises into its frame. */
+@keyframes mn-rise { from { clip-path: inset(100% 0 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+.mn-rise { animation: mn-rise 1200ms cubic-bezier(.65,0,.25,1) 150ms both; }
+/* "Open now" dot. */
+@keyframes mn-pulse { 0% { box-shadow: 0 0 0 0 rgb(79 211 157 / 0.6); } 100% { box-shadow: 0 0 0 9px rgb(79 211 157 / 0); } }
+.mn-pulse { animation: mn-pulse 1.8s ease-out infinite; }
+/* Panels fade in when a choice changes. */
+@keyframes mn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.mn-in { animation: mn-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+.mn-open[open] > div { animation: mn-in 340ms cubic-bezier(.2,.7,.2,1) both; }
+/* Myth-or-fact cards turn over. */
+.mn-flip { transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.65,0,.25,1); }
+.mn-flip[data-flipped="true"] { transform: rotateY(180deg); }
+.mn-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mn-back { transform: rotateY(180deg); }
+.mn-scroll { scrollbar-width: none; }
+.mn-scroll::-webkit-scrollbar { display: none; }
+/* The first-visit line fills as it comes into view. */
+.cm-armed .cm-reveal .mn-fill-x { transform: scaleX(0); transform-origin: left; transition: transform 1600ms cubic-bezier(.65,0,.25,1) 200ms; }
+.cm-armed .cm-reveal[data-shown] .mn-fill-x { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-marker-now, .mn-blob, .mn-marquee, .mn-float, .mn-rise, .mn-pulse, .mn-in, .mn-open[open] > div { animation: none !important; }
+  .cm-armed .cm-reveal .mn-marker { transition: none !important; background-size: 100% 100% !important; }
+  .cm-armed .cm-reveal .mn-fill-x { transition: none !important; transform: none !important; }
+  .mn-flip { transition: none !important; }
+}

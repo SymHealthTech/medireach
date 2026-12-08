@@ -45,7 +45,7 @@ describe("doctor slot t9: Zest (dentists' design 1)", () => {
     expect(zest).toMatchObject({ name: "Zest", ready: true, sample: "kabir-sequeira", categories: ["dentist"] });
     expect(doctorDesignNumber(zest)).toBe(1);
     expect(doctorDesignAudience(zest)).toBe("Dentist");
-    expect(doctorDesignPeers(zest).map((d) => d.key)).toEqual(["t9", "t10"]);
+    expect(doctorDesignPeers(zest).map((d) => d.key)).toEqual(["t9", "t10", "t11"]);
     expect(doctorDesignPhotoGroup("t9", "heart")).toBe("dental");
     const dental = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "dentist")!;
     expect(dental.designs[0]).toMatchObject({ value: "t9", label: "Design 1", sub: "Zest", ready: true, sampleHref: "/sample/kabir-sequeira?design=t9" });
