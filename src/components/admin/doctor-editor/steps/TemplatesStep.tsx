@@ -10,7 +10,9 @@ import { uploadImage } from "@/lib/client/upload-image";
 import { slugify } from "@/lib/slug";
 import { pickHealthTips } from "@/lib/health-tips";
 import { DESIGN_OPTIONS, INTAKE_SECTIONS } from "@/lib/intake/form";
-import { GENERAL_DOCTOR_CATEGORY, doctorCategory } from "@/templates/doctor-categories";
+import { GENERAL_DOCTOR_CATEGORY, doctorCategory, type DoctorCategory } from "@/templates/doctor-categories";
+import { doctorDesignPhotoGroup } from "@/lib/sample-designs";
+import { SpecialtyChooser } from "@/components/design/SpecialtyChooser";
 import { HIDDEN_FIELD_LABEL, TIPS_DESIGN, designHiddenFields, photoGroupFromSlugs, tipSlot } from "@/templates/design-photos";
 import type { DoctorForm } from "@/lib/doctors/form";
 import type { EditorOptions } from "@/lib/doctors/options";
@@ -47,7 +49,32 @@ export function useDoctorPhotoGroup(f: Pick<DoctorForm, "primarySpecialtyId" | "
 export function TemplatesStep({ form: f, set, readOnly, hints, options, audience, goToStep }: StepProps) {
   const sign = useUploadSigner();
   const formDesign = hints?.websiteDesign ? DESIGN_OPTIONS.doctor.find((d) => d.value === hints.websiteDesign)?.label : undefined;
-  const { group, specialtySlugs, primaryName } = useDoctorPhotoGroup(f, options);
+  const { group: specialtyGroup, specialtySlugs, primaryName } = useDoctorPhotoGroup(f, options);
+  // General designs follow the specialty; a design made for a category keeps that category's photos.
+  const group = doctorDesignPhotoGroup(f.portfolioTemplateId, specialtyGroup);
+  const specialties = useMasterOptions("specialty", options.specialties);
+  const idOf = (name: string) => specialties.find((s) => s.name.trim().toLowerCase() === name.trim().toLowerCase())?.id;
+  const nameOf = (id: string) => specialties.find((s) => s.id === id)?.name;
+  // Specialty changes made here are saved with "Specialty and services" (and the system of medicine with registration).
+  const choosePrimary = (name: string, c: DoctorCategory) => {
+    const id = idOf(name);
+    if (!id) return;
+    set((prev) => ({ primarySpecialtyId: id, secondarySpecialtyIds: prev.secondarySpecialtyIds.filter((x) => x !== id) }), { step: "practice" });
+    if (c.system && c.system !== "allopathy" && f.systemOfMedicine === "allopathy") set({ systemOfMedicine: c.system }, { step: "registration" });
+  };
+  const toggleAdditional = (name: string) => {
+    const id = idOf(name);
+    if (!id) return;
+    set(
+      (prev) =>
+        prev.secondarySpecialtyIds.includes(id)
+          ? { secondarySpecialtyIds: prev.secondarySpecialtyIds.filter((x) => x !== id) }
+          : prev.primarySpecialtyId === id
+            ? {}
+            : { secondarySpecialtyIds: [...prev.secondarySpecialtyIds, id].slice(0, 5) },
+      { step: "practice" },
+    );
+  };
   // A specialty category from the website form (e.g. waiting for a gynaecologist design).
   const formCategory = hints?.designCategory === GENERAL_DOCTOR_CATEGORY ? undefined : doctorCategory(hints?.designCategory);
   const hidden = designHiddenFields("doctor", f.portfolioTemplateId);
@@ -94,20 +121,29 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
         upload={upload}
         group={group}
         before={
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-body">
-            <span>
-              {audience === "owner" ? "Your specialty" : "Specialty"}: <strong className="text-ink">{primaryName ?? "not chosen yet"}</strong>
-              {f.secondarySpecialtyIds.length > 0 ? ` + ${f.secondarySpecialtyIds.length} more` : ""}
-            </span>
-            {goToStep && !readOnly && (
-              <button
-                type="button"
-                onClick={() => goToStep("practice", "primarySpecialtyId")}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-lagoon hover:bg-lagoon/5"
-              >
-                <Pencil className="size-3.5" aria-hidden /> {primaryName ? "Change specialty" : "Choose specialty"}
-              </button>
-            )}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-display text-lg font-semibold text-ink">{audience === "owner" ? "Your specialty" : "Specialty"}</h4>
+              {goToStep && !readOnly && (
+                <button
+                  type="button"
+                  onClick={() => goToStep("practice", "primarySpecialtyId")}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-lagoon hover:bg-lagoon/5"
+                >
+                  <Pencil className="size-3.5" aria-hidden /> More specialty options
+                </button>
+              )}
+            </div>
+            <SpecialtyChooser
+              design={f.portfolioTemplateId}
+              primary={primaryName ?? ""}
+              additional={f.secondarySpecialtyIds.map(nameOf).filter((x): x is string => Boolean(x))}
+              onPrimary={choosePrimary}
+              onToggleAdditional={toggleAdditional}
+              initialArea={hints?.designCategory}
+              available={(name) => Boolean(idOf(name))}
+              disabled={readOnly}
+            />
           </div>
         }
         unmatchedHint={

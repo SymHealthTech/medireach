@@ -42,6 +42,8 @@ export interface DoctorCategory {
   label: string;
   /** Who its designs are for, beside the design number ("Gynaecologist · Design 1"). */
   audience: string;
+  /** The area in a patient's words, for the specialty chooser of the general designs ("Women's health"). */
+  area: string;
   icon: DoctorCategoryIcon;
   /** Specialties doctors in this category usually have (quick picks in the form; the first fills an empty specialty when a design is picked). */
   specialties: readonly string[];
@@ -49,7 +51,17 @@ export interface DoctorCategory {
   system?: "allopathy" | "dental" | "ayurveda" | "homeopathy";
   /** Specialty photo sets that put a doctor in this category (see specialty-photos.ts). */
   groups?: readonly PhotoGroup[];
+  /** Its photo set, when not the first of `groups` (Ayurveda and homoeopathy share one). */
+  photos?: PhotoGroup;
 }
+
+/**
+ * Photos: in the general designs the stock photos follow the doctor's own
+ * specialty (then the others, then the system of medicine). A design made
+ * for a category always keeps that category's photos: extra specialties
+ * added there don't change them.
+ */
+export const categoryPhotoGroup = (c: DoctorCategory | undefined): PhotoGroup | undefined => (c ? (c.photos ?? c.groups?.[0]) : undefined);
 
 /** The category with the first five designs, and the fallback for any specialty not listed. */
 export const GENERAL_DOCTOR_CATEGORY = "general";
@@ -60,16 +72,17 @@ export const DOCTOR_CATEGORIES: readonly DoctorCategory[] = [
     value: GENERAL_DOCTOR_CATEGORY,
     label: "General physician / Consultant",
     audience: "General physician / Consultant",
+    area: "General medicine",
     icon: "stethoscope",
-    specialties: ["General Physician", "Family Physician", "Consultant Physician"],
+    specialties: ["General Physician", "Family Physician", "Consultant Physician", "Geriatrician", "Critical Care Specialist", "Haematologist"],
   },
-  { value: "gynaecologist", label: "Gynaecologist", audience: "Gynaecologist", icon: "flower", specialties: ["Gynaecologist", "Obstetrician", "Infertility Specialist"], groups: ["women"] },
-  { value: "paediatrician", label: "Paediatrician", audience: "Paediatrician", icon: "baby", specialties: ["Paediatrician", "Neonatologist", "Paediatric Surgeon"], groups: ["kids"] },
-  { value: "dermatologist", label: "Dermatologist", audience: "Dermatologist", icon: "sparkles", specialties: ["Dermatologist", "Cosmetologist", "Trichologist", "Plastic Surgeon"], groups: ["skin"] },
+  { value: "gynaecologist", label: "Gynaecologist", audience: "Gynaecologist", area: "Women's health", icon: "flower", specialties: ["Gynaecologist", "Obstetrician", "Infertility Specialist"], groups: ["women"] },
+  { value: "paediatrician", label: "Paediatrician", audience: "Paediatrician", area: "Children", icon: "baby", specialties: ["Paediatrician", "Neonatologist", "Paediatric Surgeon"], groups: ["kids"] },
+  { value: "dermatologist", label: "Dermatologist", audience: "Dermatologist", area: "Skin and hair", icon: "sparkles", specialties: ["Dermatologist", "Cosmetologist", "Trichologist", "Plastic Surgeon"], groups: ["skin"] },
   {
     value: "dentist",
     label: "Dentist",
-    audience: "Dentist",
+    audience: "Dentist", area: "Teeth",
     icon: "smile",
     specialties: ["Dentist", "Orthodontist", "Endodontist", "Periodontist", "Prosthodontist", "Paediatric Dentist", "Oral and Maxillofacial Surgeon"],
     system: "dental",
@@ -78,7 +91,7 @@ export const DOCTOR_CATEGORIES: readonly DoctorCategory[] = [
   {
     value: "orthopaedic",
     label: "Orthopaedic surgeon",
-    audience: "Orthopaedic surgeon",
+    audience: "Orthopaedic surgeon", area: "Bones and joints",
     icon: "bone",
     specialties: ["Orthopaedic Surgeon", "Spine Surgeon", "Sports Medicine Specialist", "Rheumatologist", "Pain Management Specialist"],
     groups: ["ortho"],
@@ -86,24 +99,24 @@ export const DOCTOR_CATEGORIES: readonly DoctorCategory[] = [
   {
     value: "cardiologist",
     label: "Cardiologist",
-    audience: "Cardiologist",
+    audience: "Cardiologist", area: "Heart",
     icon: "heart",
     specialties: ["Cardiologist", "Interventional Cardiologist", "Cardiothoracic Surgeon", "Vascular Surgeon"],
     groups: ["heart"],
   },
-  { value: "ent", label: "ENT specialist", audience: "ENT specialist", icon: "ear", specialties: ["ENT Specialist"], groups: ["ent"] },
-  { value: "eye", label: "Eye specialist", audience: "Eye specialist", icon: "eye", specialties: ["Ophthalmologist"], groups: ["eye"] },
-  { value: "ayurveda", label: "Ayurveda consultant", audience: "Ayurveda consultant", icon: "leaf", specialties: ["Ayurvedic Doctor"], system: "ayurveda" },
-  { value: "homeopathy", label: "Homoeopathic doctor", audience: "Homoeopathic doctor", icon: "droplets", specialties: ["Homoeopathic Doctor"], system: "homeopathy" },
-  { value: "psychiatrist", label: "Psychiatrist", audience: "Psychiatrist", icon: "mind", specialties: ["Psychiatrist"], groups: ["mind"] },
-  { value: "neurologist", label: "Neurologist", audience: "Neurologist", icon: "brain", specialties: ["Neurologist", "Neurosurgeon"], groups: ["neuro"] },
-  { value: "gastroenterologist", label: "Gastroenterologist", audience: "Gastroenterologist", icon: "gut", specialties: ["Gastroenterologist", "Hepatologist"], groups: ["gastro"] },
-  { value: "urologist", label: "Urologist / Nephrologist", audience: "Urologist / Nephrologist", icon: "kidney", specialties: ["Urologist", "Nephrologist"], groups: ["uro"] },
-  { value: "pulmonologist", label: "Pulmonologist", audience: "Pulmonologist", icon: "lungs", specialties: ["Pulmonologist"], groups: ["pulmo"] },
+  { value: "ent", label: "ENT specialist", audience: "ENT specialist", area: "Ear, nose and throat", icon: "ear", specialties: ["ENT Specialist"], groups: ["ent"] },
+  { value: "eye", label: "Eye specialist", audience: "Eye specialist", area: "Eyes", icon: "eye", specialties: ["Ophthalmologist"], groups: ["eye"] },
+  { value: "ayurveda", label: "Ayurveda consultant", audience: "Ayurveda consultant", area: "Ayurveda", icon: "leaf", specialties: ["Ayurvedic Doctor"], system: "ayurveda", photos: "ayurveda" },
+  { value: "homeopathy", label: "Homoeopathic doctor", audience: "Homoeopathic doctor", area: "Homoeopathy", icon: "droplets", specialties: ["Homoeopathic Doctor"], system: "homeopathy", photos: "ayurveda" },
+  { value: "psychiatrist", label: "Psychiatrist", audience: "Psychiatrist", area: "Mental health", icon: "mind", specialties: ["Psychiatrist"], groups: ["mind"] },
+  { value: "neurologist", label: "Neurologist", audience: "Neurologist", area: "Brain and nerves", icon: "brain", specialties: ["Neurologist", "Neurosurgeon"], groups: ["neuro"] },
+  { value: "gastroenterologist", label: "Gastroenterologist", audience: "Gastroenterologist", area: "Stomach and liver", icon: "gut", specialties: ["Gastroenterologist", "Hepatologist"], groups: ["gastro"] },
+  { value: "urologist", label: "Urologist / Nephrologist", audience: "Urologist / Nephrologist", area: "Kidney and urology", icon: "kidney", specialties: ["Urologist", "Nephrologist"], groups: ["uro"] },
+  { value: "pulmonologist", label: "Pulmonologist", audience: "Pulmonologist", area: "Lungs and chest", icon: "lungs", specialties: ["Pulmonologist"], groups: ["pulmo"] },
   {
     value: "diabetologist",
     label: "Diabetologist / Endocrinologist",
-    audience: "Diabetologist / Endocrinologist",
+    audience: "Diabetologist / Endocrinologist", area: "Diabetes and hormones",
     icon: "syringe",
     specialties: ["Diabetologist", "Endocrinologist"],
     groups: ["endo"],
@@ -111,12 +124,12 @@ export const DOCTOR_CATEGORIES: readonly DoctorCategory[] = [
   {
     value: "oncologist",
     label: "Oncologist",
-    audience: "Oncologist",
+    audience: "Oncologist", area: "Cancer care",
     icon: "ribbon",
     specialties: ["Medical Oncologist", "Surgical Oncologist", "Radiation Oncologist"],
     groups: ["oncology"],
   },
-  { value: "surgeon", label: "General surgeon", audience: "General surgeon", icon: "scissors", specialties: ["General Surgeon", "Laparoscopic Surgeon", "Bariatric Surgeon"], groups: ["surgery"] },
+  { value: "surgeon", label: "General surgeon", audience: "General surgeon", area: "Surgery", icon: "scissors", specialties: ["General Surgeon", "Laparoscopic Surgeon", "Bariatric Surgeon"], groups: ["surgery"] },
 ];
 
 /** A category by its value. */

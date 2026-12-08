@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SEED_SPECIALTIES } from "@/data/masters";
 import { DOCTOR_DESIGN_GROUPS, designSummary, intakeDataSchema } from "@/lib/intake/form";
-import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
+import { SAMPLE_DESIGNS, doctorDesignCategory, doctorDesignPhotoGroup } from "@/lib/sample-designs";
 import { slugify } from "@/lib/slug";
-import { DOCTOR_CATEGORIES, GENERAL_DOCTOR_CATEGORY, doctorCategory, doctorCategoryFor } from "@/templates/doctor-categories";
+import { DOCTOR_CATEGORIES, GENERAL_DOCTOR_CATEGORY, categoryPhotoGroup, doctorCategory, doctorCategoryFor } from "@/templates/doctor-categories";
+import { PHOTO_SETS } from "@/templates/shared/specialty-photos";
 import { DOCTOR_CATEGORY_ICONS } from "@/themes/icons";
 
 describe("doctor design categories", () => {
@@ -67,5 +68,31 @@ describe("doctor design categories", () => {
     expect(intakeDataSchema("doctor").parse({ designCategory: "nope" }).designCategory).toBe("");
     expect(designSummary("doctor", data).website).toBe("Not decided (looked at Gynaecologist designs)");
     expect(designSummary("doctor", { websiteDesign: "t2", designCategory: "general" }).website).toBe("Clinic Modern");
+  });
+
+  it("gives every specialty category an area and its own photo set; general follows the doctor's specialty", () => {
+    for (const c of DOCTOR_CATEGORIES) {
+      expect(c.area.length).toBeGreaterThan(2);
+      if (c.value === GENERAL_DOCTOR_CATEGORY) expect(categoryPhotoGroup(c)).toBeUndefined();
+      else expect(PHOTO_SETS[categoryPhotoGroup(c)!], c.value).toBeTruthy();
+    }
+    expect(categoryPhotoGroup(doctorCategory("homeopathy"))).toBe("ayurveda");
+  });
+
+  it("general designs take the specialty's photos; a design made for a category keeps its own", () => {
+    for (const d of SAMPLE_DESIGNS) {
+      expect(doctorDesignCategory(d.key).value).toBe(GENERAL_DOCTOR_CATEGORY);
+      expect(doctorDesignPhotoGroup(d.key, "heart")).toBe("heart");
+      expect(doctorDesignPhotoGroup(d.key, undefined)).toBeUndefined();
+    }
+    expect(doctorDesignCategory("").value).toBe(GENERAL_DOCTOR_CATEGORY);
+    // A future gynaecologist design keeps women's health photos whatever else the doctor adds.
+    SAMPLE_DESIGNS.push({ ...SAMPLE_DESIGNS[0]!, key: "t9" as never, categories: ["gynaecologist"] });
+    try {
+      expect(doctorDesignCategory("t9").value).toBe("gynaecologist");
+      expect(doctorDesignPhotoGroup("t9", "endo")).toBe("women");
+    } finally {
+      SAMPLE_DESIGNS.pop();
+    }
   });
 });

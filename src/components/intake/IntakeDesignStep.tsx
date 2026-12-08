@@ -1,13 +1,16 @@
 "use client";
 
-import { ArrowRight, Palette, Pencil, Stethoscope } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ChevronDown, Palette, Pencil, Stethoscope } from "lucide-react";
 import { ChosenDesignPanel, designInfo, type DesignPhotoUpload } from "@/components/design/DesignStudio";
 import { cn } from "@/lib/cn";
 import type { IntakeKind } from "@/lib/constants";
 import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, NOT_SURE, hospitalCategoryFor, isShown, splitList, str, type FieldValue, type IntakeData, type IntakeDesignPhoto } from "@/lib/intake/form";
 import { slugify } from "@/lib/slug";
 import { designPhotoSource, photoGroupFromSlugs } from "@/templates/design-photos";
-import { GENERAL_DOCTOR_CATEGORY, doctorCategory, doctorCategoryFor } from "@/templates/doctor-categories";
+import { DOCTOR_CATEGORIES, GENERAL_DOCTOR_CATEGORY, doctorCategory, doctorCategoryFor, type DoctorCategory } from "@/templates/doctor-categories";
+import { doctorDesignCategory, doctorDesignPhotoGroup } from "@/lib/sample-designs";
+import { SpecialtyChooser } from "@/components/design/SpecialtyChooser";
 import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import { DesignPicker } from "./DesignPickers";
 import { IntakeField, SectionCard } from "./IntakeFields";
@@ -33,7 +36,8 @@ export function intakePhotoGroup(kind: IntakeKind, data: IntakeData) {
   if (kind === "hospital") return hospitalPhotoGroup(hospitalCategoryFor(str(data.hospitalType)));
   if (kind !== "doctor") return undefined;
   const slugs = [str(data.specialty), ...splitList(data.otherSpecialties)].filter(Boolean).map(slugify);
-  return photoGroupFromSlugs(slugs, str(data.systemOfMedicine));
+  // General designs follow the specialty; a design made for a category keeps that category's photos.
+  return doctorDesignPhotoGroup(str(data.websiteDesign), photoGroupFromSlugs(slugs, str(data.systemOfMedicine)));
 }
 
 /**
@@ -91,13 +95,21 @@ export function IntakeDesignStep({
     return out;
   }
 
-  // The specialty block offers the open category's specialties as quick picks.
-  // Once a specialty is chosen they follow it (a cardiologist looking at the general designs still sees cardiology picks).
-  const category = doctorCategory(str(data.specialty) ? doctorCategoryFor(str(data.specialty), str(data.systemOfMedicine)) : str(data.designCategory) || doctorCategoryFor("", str(data.systemOfMedicine)));
-  const quickPick = (name: string) => {
-    const next: IntakeData = { ...data, specialty: name, ...(category ? { designCategory: category.value } : {}) };
-    if (category?.system && !str(data.systemOfMedicine)) next.systemOfMedicine = category.system;
+  // The chooser: the main specialty and the others they practise (a comma list in the form).
+  const additional = splitList(data.otherSpecialties);
+  const choosePrimary = (name: string, c: DoctorCategory) => {
+    const next: IntakeData = { ...data, specialty: name, otherSpecialties: additional.filter((a) => a.toLowerCase() !== name.toLowerCase()).join(", ") };
+    if (c.system && !str(data.systemOfMedicine)) next.systemOfMedicine = c.system;
     onChange(next);
+  };
+  // Names the chooser lists; anything else was typed, so the typing fields stay open.
+  const listed = (n: string) => DOCTOR_CATEGORIES.some((c) => c.specialties.some((x) => x.toLowerCase() === n.toLowerCase()));
+  // Opened by them (or by a typed answer) it stays open while they type.
+  const [typedShown, setTypedShown] = useState(false);
+  const typedOpen = Boolean(errors.specialty || errors.otherSpecialties || (str(data.specialty) && !listed(str(data.specialty))) || additional.some((a) => !listed(a)));
+  const toggleAdditional = (name: string) => {
+    const on = additional.some((a) => a.toLowerCase() === name.toLowerCase());
+    onChange({ ...data, otherSpecialties: (on ? additional.filter((a) => a.toLowerCase() !== name.toLowerCase()) : [...additional, name]).join(", ") });
   };
 
   const group = intakePhotoGroup(kind, data);
@@ -122,31 +134,33 @@ export function IntakeDesignStep({
           <h4 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
             <Stethoscope className="size-5 text-lagoon" aria-hidden /> Your specialty
           </h4>
-          <p className="mt-0.5 text-sm text-body/80">The design&apos;s photos follow it: a gynaecologist gets women&apos;s health photos, an orthopaedic surgeon bones and joints, and so on.</p>
+          <p className="mt-0.5 text-sm text-body/80">
+            {doctorDesignCategory(value).value === GENERAL_DOCTOR_CATEGORY
+              ? "Pick the area, then your specialty. The design's photos follow it: a gynaecologist gets women's health photos, an orthopaedic surgeon bones and joints, and so on."
+              : "Pick your specialty within the design's category, and any others you also practise."}
+          </p>
         </div>
-        {category && category.specialties.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Specialties for ${category.label}`}>
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-body/70">{category.label}:</span>
-            {category.specialties.map((name) => {
-              const on = str(data.specialty).toLowerCase() === name.toLowerCase();
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => quickPick(name)}
-                  className={cn(
-                    "inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition-colors",
-                    on ? "border-lagoon bg-lagoon text-white" : "border-line bg-surface text-body hover:border-lagoon/50 hover:text-ink",
-                  )}
-                >
-                  {name}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">{DOCTOR_SPECIALTY_FIELDS.filter((f) => isShown(f, data)).map(field)}</div>
+        <SpecialtyChooser
+          design={value}
+          primary={str(data.specialty)}
+          additional={additional}
+          onPrimary={choosePrimary}
+          onToggleAdditional={toggleAdditional}
+          initialArea={str(data.designCategory)}
+          disabled={disabled}
+        />
+        {/* Typing a specialty (not in the lists, or "Other") stays possible; open when it needs attention or holds a typed one. */}
+        <details
+          open={typedOpen || typedShown}
+          onToggle={(e) => setTypedShown(e.currentTarget.open)}
+          className="group rounded-xl border border-line bg-surface/60 px-3 py-2 [&_summary::-webkit-details-marker]:hidden"
+        >
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-lagoon">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /> Specialty not listed? Type it here
+          </summary>
+          <div className="grid gap-4 pb-2 pt-3 sm:grid-cols-2">{DOCTOR_SPECIALTY_FIELDS.filter((f) => f.key !== "systemOfMedicine" && f.key !== "systemOther" && isShown(f, data)).map(field)}</div>
+        </details>
+        <div className="grid gap-4 sm:grid-cols-2">{DOCTOR_SPECIALTY_FIELDS.filter((f) => (f.key === "systemOfMedicine" || f.key === "systemOther") && isShown(f, data)).map(field)}</div>
       </div>
     ) : null;
 
@@ -163,7 +177,7 @@ export function IntakeDesignStep({
         title={kind === "doctor" ? "Step 1 · Your website design and specialty" : "Step 1 · Choose your website design"}
         description={
           kind === "doctor"
-            ? "Choose your specialty, then a design made for it, then confirm your specialty below: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+            ? "Choose the design category and a design, then your specialty: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
             : "Start with the look. Each design has its own photos, which you can keep or replace below, and your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
         }
       >

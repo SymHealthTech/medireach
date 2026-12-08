@@ -401,7 +401,8 @@ function TypedDesignPicker({
   const [seenType, setSeenType] = useState(formType);
   if (formType !== seenType) {
     setSeenType(formType);
-    if (isType(formType)) setActiveState(formType);
+    // Doctors who already chose a design stay on it (a cardiologist on a general design isn't sent to the coming-soon cardiology slots).
+    if (isType(formType) && !(kind === "doctor" && groups.some(has))) setActiveState(formType);
   }
   const group = groups.find((g) => g.value === active) ?? groups[0]!;
   const chosenElsewhere = has(group) ? undefined : groups.find(has);
@@ -431,8 +432,8 @@ function TypedDesignPicker({
     <>
       <div id={id} role="group" aria-label={field.label} className="space-y-4">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-body/70">{doctor ? "1. Your specialty" : `1. Type of ${typeWord}`}</p>
-          <div ref={row} role="group" aria-label={doctor ? "Your specialty" : `Type of ${typeWord}`} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+          <p className="text-xs font-semibold uppercase tracking-wide text-body/70">{doctor ? "1. Design category" : `1. Type of ${typeWord}`}</p>
+          <div ref={row} role="group" aria-label={doctor ? "Design category" : `Type of ${typeWord}`} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
             {groups.map((g) => {
               const Icon = iconOf(g);
               const on = g.value === group.value;

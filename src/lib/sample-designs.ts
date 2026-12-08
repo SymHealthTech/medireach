@@ -1,5 +1,6 @@
 import type { TemplateKey } from "@/lib/constants";
-import { GENERAL_DOCTOR_CATEGORY } from "@/templates/doctor-categories";
+import { GENERAL_DOCTOR_CATEGORY, categoryPhotoGroup, doctorCategory, type DoctorCategory } from "@/templates/doctor-categories";
+import type { PhotoGroup } from "@/templates/shared/specialty-photos";
 
 /** The first five designs: general physicians and consultants. */
 const GENERAL = [GENERAL_DOCTOR_CATEGORY] as const;
@@ -28,3 +29,15 @@ export const SAMPLE_DESIGNS: SampleDesign[] = [
   { key: "t4", name: "Warm Heritage", ready: true, sample: "prachi-bhave", colours: "Forest green, terracotta and saffron", swatches: ["#1F4A3A", "#B4522C", "#E0A33A"], categories: GENERAL },
   { key: "t5", name: "Specialist Pro", ready: true, sample: "kunal-bhatia", colours: "Slate with crimson", swatches: ["#0F1B2D", "#C21E3A", "#F3F6FA"], categories: GENERAL },
 ];
+
+/** The category a doctor design is made for (general physician / consultant for the first five and any unknown key). */
+export function doctorDesignCategory(design: string | undefined): DoctorCategory {
+  const d = SAMPLE_DESIGNS.find((x) => x.key === design);
+  return doctorCategory(d?.categories[0]) ?? doctorCategory(GENERAL_DOCTOR_CATEGORY)!;
+}
+
+/** The photo set a doctor design shows: its category's own, else (general designs) the one from the doctor's specialties. */
+export function doctorDesignPhotoGroup(design: string | undefined, fromSpecialty: PhotoGroup | undefined): PhotoGroup | undefined {
+  const c = doctorDesignCategory(design);
+  return c.value === GENERAL_DOCTOR_CATEGORY ? fromSpecialty : (categoryPhotoGroup(c) ?? fromSpecialty);
+}

@@ -669,6 +669,9 @@ export function IntakeForm({
 function focusField(key: string) {
   const el = document.getElementById(fieldId(key)) ?? document.getElementById(`section-${key}`);
   if (!el) return;
+  // A field inside a folded part (step 1's "Specialty not listed?") opens it first.
+  const folded = el.closest("details");
+  if (folded && !folded.open) folded.open = true;
   el.scrollIntoView({ behavior: "smooth", block: "center" });
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) el.focus({ preventScroll: true });
 }
