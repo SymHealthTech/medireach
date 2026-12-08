@@ -32,6 +32,8 @@ export interface DoctorFormHints {
   clinics: FormClinic[];
   /** Design choices: website design key (the card comes in the same design), "final" / "discuss". */
   websiteDesign?: string;
+  /** The design category (doctor-categories.ts) they looked at last in the picker. */
+  designCategory?: string;
   designDecision?: string;
   /** "yes" / "no": add the Health tips section. */
   healthTips?: string;
@@ -160,6 +162,7 @@ export function doctorHints(ref: string, data: IntakeData, intakeId?: string): D
     ...(str(data.specialty) ? { specialty: str(data.specialty) } : {}),
     ...(str(data.systemOfMedicine) === "other" && str(data.systemOther) ? { systemOther: str(data.systemOther) } : {}),
     ...(str(data.websiteDesign) ? { websiteDesign: str(data.websiteDesign) } : {}),
+    ...(str(data.designCategory) ? { designCategory: str(data.designCategory) } : {}),
     ...(str(data.designDecision) ? { designDecision: str(data.designDecision) } : {}),
     ...(str(data.healthTips) ? { healthTips: str(data.healthTips) } : {}),
     qualificationLines: lines,

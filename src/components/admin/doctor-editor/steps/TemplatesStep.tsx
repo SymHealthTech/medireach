@@ -10,6 +10,7 @@ import { uploadImage } from "@/lib/client/upload-image";
 import { slugify } from "@/lib/slug";
 import { pickHealthTips } from "@/lib/health-tips";
 import { DESIGN_OPTIONS, INTAKE_SECTIONS } from "@/lib/intake/form";
+import { GENERAL_DOCTOR_CATEGORY, doctorCategory } from "@/templates/doctor-categories";
 import { HIDDEN_FIELD_LABEL, TIPS_DESIGN, designHiddenFields, photoGroupFromSlugs, tipSlot } from "@/templates/design-photos";
 import type { DoctorForm } from "@/lib/doctors/form";
 import type { EditorOptions } from "@/lib/doctors/options";
@@ -47,6 +48,8 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
   const sign = useUploadSigner();
   const formDesign = hints?.websiteDesign ? DESIGN_OPTIONS.doctor.find((d) => d.value === hints.websiteDesign)?.label : undefined;
   const { group, specialtySlugs, primaryName } = useDoctorPhotoGroup(f, options);
+  // A specialty category from the website form (e.g. waiting for a gynaecologist design).
+  const formCategory = hints?.designCategory === GENERAL_DOCTOR_CATEGORY ? undefined : doctorCategory(hints?.designCategory);
   const hidden = designHiddenFields("doctor", f.portfolioTemplateId);
   const upload = async (file: File) => {
     const up = await uploadImage(file, "cover", sign);
@@ -57,18 +60,30 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
 
   return (
     <fieldset disabled={readOnly} className="min-w-0 space-y-5">
-      {hints && (formDesign || hints.designDecision) && (
+      {hints && (formDesign || hints.designDecision || formCategory) && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-sage/60 px-3 py-2 text-sm text-ink">
           <ClipboardList className="size-4 shrink-0" aria-hidden />
           <span>
             Website form {hints.ref}: website <strong>{formDesign ?? "not decided"}</strong>
+            {formCategory ? ` · Looked at ${formCategory.label} designs` : ""}
             {hints.designDecision === "discuss" ? " · Not final: talk to the doctor first." : hints.designDecision === "final" ? " · Final choice." : ""}
             {hints.healthTips ? ` · Health tips: ${hints.healthTips === "no" ? "no" : "yes"}` : ""}
           </span>
         </p>
       )}
-      <Group title="Website design" description="Choose the design first: its photos and sections shape the rest. View opens the full sample site; every design has the same SEO.">
-        <DesignPicker id="portfolioTemplateId" field={WEBSITE_FIELD} value={f.portfolioTemplateId} onChange={(v) => v && set({ portfolioTemplateId: v })} undecided={false} />
+      <Group
+        title="Website design"
+        description="Choose the specialty, then a design made for it: its photos and sections shape the rest. View opens the full sample site; every design has the same SEO."
+      >
+        <DesignPicker
+          id="portfolioTemplateId"
+          field={WEBSITE_FIELD}
+          value={f.portfolioTemplateId}
+          onChange={(v) => v && set({ portfolioTemplateId: v })}
+          // Opens on the doctor's category: the main specialty, else the system of medicine (else the category from the website form).
+          context={{ specialty: specialtySlugs[0] ?? primaryName ?? "", systemOfMedicine: f.systemOfMedicine, designCategory: primaryName ? "" : (hints?.designCategory ?? "") }}
+          undecided={false}
+        />
       </Group>
 
       <ChosenDesignPanel

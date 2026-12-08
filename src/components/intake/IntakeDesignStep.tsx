@@ -7,6 +7,7 @@ import type { IntakeKind } from "@/lib/constants";
 import { DESIGN_TYPE_FIELD, INTAKE_SECTIONS, NOT_SURE, hospitalCategoryFor, isShown, splitList, str, type FieldValue, type IntakeData, type IntakeDesignPhoto } from "@/lib/intake/form";
 import { slugify } from "@/lib/slug";
 import { designPhotoSource, photoGroupFromSlugs } from "@/templates/design-photos";
+import { GENERAL_DOCTOR_CATEGORY, doctorCategory, doctorCategoryFor } from "@/templates/doctor-categories";
 import { hospitalPhotoGroup } from "@/templates/shared/specialty-photos";
 import { DesignPicker } from "./DesignPickers";
 import { IntakeField, SectionCard } from "./IntakeFields";
@@ -20,7 +21,7 @@ const designFields = (kind: IntakeKind) => INTAKE_SECTIONS[kind].find((s) => s.k
 export const DOCTOR_SPECIALTY_KEYS = ["specialty", "otherSpecialties", "systemOfMedicine", "systemOther"] as const;
 
 /** Keys answered on the design step (the "what's missing" links open it). The specialty keys are doctors' only. */
-export const DESIGN_STEP_KEYS = ["websiteDesign", "healthTips", "designDecision", ...DOCTOR_SPECIALTY_KEYS] as const;
+export const DESIGN_STEP_KEYS = ["websiteDesign", "designCategory", "healthTips", "designDecision", ...DOCTOR_SPECIALTY_KEYS] as const;
 
 const DOCTOR_SPECIALTY_FIELDS = INTAKE_SECTIONS.doctor.flatMap((s) => s.fields).filter((f) => (DOCTOR_SPECIALTY_KEYS as readonly string[]).includes(f.key));
 
@@ -63,19 +64,55 @@ export function IntakeDesignStep({
 }) {
   const fields = designFields(kind);
   const website = fields.find((f) => f.key === "websiteDesign")!;
-  const others = fields.filter((f) => f.key !== "websiteDesign");
+  // The category is set by the picker's chips, not typed.
+  const others = fields.filter((f) => f.key !== "websiteDesign" && f.key !== "designCategory");
   const value = str(data.websiteDesign);
 
   const pick = (v: string, type?: string) => {
     const next: IntakeData = { ...data, websiteDesign: v };
     // Picked under a clinic or hospital type: that is their type too, unless they already chose one.
     if (kind !== "doctor" && type && !str(data[DESIGN_TYPE_FIELD[kind]])) next[DESIGN_TYPE_FIELD[kind]] = type;
+    if (kind === "doctor" && type) Object.assign(next, categoryAnswers(type));
+    onChange(next);
+  };
+
+  // Doctors: the category they open is kept with the form (the team sees which specialty design they wait for).
+  const openCategory = (type: string) => {
+    if (kind === "doctor" && type !== str(data.designCategory)) onChange({ ...data, designCategory: type });
+  };
+
+  /** A design picked under a specialty category fills an empty specialty and system of medicine from it. */
+  function categoryAnswers(type: string): IntakeData {
+    const c = doctorCategory(type);
+    const out: IntakeData = { designCategory: type };
+    if (!c || c.value === GENERAL_DOCTOR_CATEGORY) return out;
+    if (!str(data.specialty) && c.specialties[0]) out.specialty = c.specialties[0];
+    if (!str(data.systemOfMedicine) && c.system) out.systemOfMedicine = c.system;
+    return out;
+  }
+
+  // The specialty block offers the open category's specialties as quick picks.
+  // Once a specialty is chosen they follow it (a cardiologist looking at the general designs still sees cardiology picks).
+  const category = doctorCategory(str(data.specialty) ? doctorCategoryFor(str(data.specialty), str(data.systemOfMedicine)) : str(data.designCategory) || doctorCategoryFor("", str(data.systemOfMedicine)));
+  const quickPick = (name: string) => {
+    const next: IntakeData = { ...data, specialty: name, ...(category ? { designCategory: category.value } : {}) };
+    if (category?.system && !str(data.systemOfMedicine)) next.systemOfMedicine = category.system;
     onChange(next);
   };
 
   const group = intakePhotoGroup(kind, data);
+  const change = (key: string, v: FieldValue) => {
+    const next: IntakeData = { ...data, [key]: v };
+    // A new specialty (or system) moves the design picker to its category; keep the stored one in step.
+    if (kind === "doctor" && (key === "specialty" || key === "systemOfMedicine")) {
+      const was = doctorCategoryFor(str(data.specialty), str(data.systemOfMedicine));
+      const now = doctorCategoryFor(str(next.specialty), str(next.systemOfMedicine));
+      if (now !== was) next.designCategory = now;
+    }
+    onChange(next);
+  };
   const field = (f: (typeof fields)[number]) => (
-    <IntakeField key={f.key} field={f} errKey={f.key} value={data[f.key] as FieldValue | undefined} error={errors[f.key]} onChange={(v) => onChange({ ...data, [f.key]: v })} context={data} />
+    <IntakeField key={f.key} field={f} errKey={f.key} value={data[f.key] as FieldValue | undefined} error={errors[f.key]} onChange={(v) => change(f.key, v)} context={data} />
   );
   // Doctors: the specialty, before the photos (they follow it).
   const specialty =
@@ -87,6 +124,28 @@ export function IntakeDesignStep({
           </h4>
           <p className="mt-0.5 text-sm text-body/80">The design&apos;s photos follow it: a gynaecologist gets women&apos;s health photos, an orthopaedic surgeon bones and joints, and so on.</p>
         </div>
+        {category && category.specialties.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Specialties for ${category.label}`}>
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-body/70">{category.label}:</span>
+            {category.specialties.map((name) => {
+              const on = str(data.specialty).toLowerCase() === name.toLowerCase();
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => quickPick(name)}
+                  className={cn(
+                    "inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition-colors",
+                    on ? "border-lagoon bg-lagoon text-white" : "border-line bg-surface text-body hover:border-lagoon/50 hover:text-ink",
+                  )}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">{DOCTOR_SPECIALTY_FIELDS.filter((f) => isShown(f, data)).map(field)}</div>
       </div>
     ) : null;
@@ -104,12 +163,12 @@ export function IntakeDesignStep({
         title={kind === "doctor" ? "Step 1 · Your website design and specialty" : "Step 1 · Choose your website design"}
         description={
           kind === "doctor"
-            ? "Start with the look, then your specialty: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+            ? "Choose your specialty, then a design made for it, then confirm your specialty below: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
             : "Start with the look. Each design has its own photos, which you can keep or replace below, and your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
         }
       >
         <fieldset disabled={disabled} className="min-w-0 space-y-5">
-          <DesignPicker id="intake-websiteDesign" field={website} value={value} onChange={pick} context={data} />
+          <DesignPicker id="intake-websiteDesign" field={website} value={value} onChange={pick} onTypeChange={openCategory} context={data} />
           {value && value !== NOT_SURE && designInfo(kind, value) ? (
             <ChosenDesignPanel
               kind={kind}

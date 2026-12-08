@@ -127,6 +127,10 @@ export const HOME = {
       title: "Specialty clinic designs",
       text: "Designs made for each specialty clinic are on their way. Until then, any clinic can choose one of the clinic designs here.",
     },
+    specialtyDoctor: {
+      title: "Designs for specialists",
+      text: "Designs made for each specialty are on their way. Until then, any doctor can choose one of the designs here: it shows your own specialty and photos that suit it.",
+    },
     all: "See all designs",
     help: {
       title: "Not sure which one?",
@@ -229,6 +233,10 @@ export const VISITING_CARDS = {
     title: "Specialty clinic designs",
     text: "Each specialty clinic design will come with its own card. They are added here one by one as the designs are ready.",
     comingSoon: "Coming soon",
+  },
+  specialtyDoctor: {
+    title: "Designs for specialists",
+    text: "Each specialty doctor design will come with its own card. They are added here one by one as the designs are ready.",
   },
   view: "View full card",
   close: "Close",

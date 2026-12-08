@@ -7,7 +7,7 @@ import { designPreviewTheme } from "@/templates/site-designs";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { bySlot, type SiteTemplateType } from "@/lib/constants";
 import { connectToDatabase } from "@/lib/db";
-import { DESIGN_GROUPS, DESIGN_OPTIONS } from "@/lib/intake/form";
+import { DESIGN_GROUPS, DESIGN_OPTIONS, DOCTOR_DESIGN_GROUPS } from "@/lib/intake/form";
 import { ensureMasterLists } from "@/lib/masters/server";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
@@ -105,19 +105,32 @@ export default async function DesignsAdminPage({ searchParams }: { searchParams:
       {kind === "doctor" ? (
         <section className="space-y-3">
           <div>
-            <h2 className="font-display text-xl font-semibold text-ink">In the doctor website form</h2>
-            <p className="max-w-2xl text-sm text-muted-foreground">What doctors can pick in Get started → Doctor. Only ready designs can be picked.</p>
+            <h2 className="font-display text-xl font-semibold text-ink">In the doctor website form, by specialty</h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              Doctors pick their specialty first, then one of its designs (Get started, this dashboard and the doctor&apos;s own login). The first five designs are for general
+              physicians and consultants; the other specialties are coming soon. To add a design for a specialty, build it and list the specialty in its
+              <code className="mx-1 rounded bg-muted px-1 py-0.5 text-xs">categories</code>
+              (<code className="rounded bg-muted px-1 py-0.5 text-xs">src/lib/sample-designs.ts</code>).
+            </p>
           </div>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-            {DESIGN_OPTIONS.doctor.map((d) => (
-              <li key={d.value} className="flex flex-col gap-1 rounded-xl border border-line bg-card p-3 shadow-soft">
-                <p className="font-semibold text-ink">{d.label}</p>
-                <p className="text-xs text-muted-foreground">{d.ready ? "Ready" : "Coming soon"}</p>
-                {d.ready && (
-                  <a href={d.sampleHref} target="_blank" rel="noopener" className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-semibold text-ink hover:underline">
-                    <ExternalLink className="size-3.5" /> View sample
-                  </a>
-                )}
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {DOCTOR_DESIGN_GROUPS.map((g) => (
+              <li key={g.value} className={`space-y-2 rounded-xl border border-line bg-card p-3 shadow-soft ${g.designs.length > 3 ? "md:col-span-2 xl:col-span-3" : ""}`}>
+                <p className="font-semibold text-ink">{g.label}</p>
+                <ul className={`grid gap-2 ${g.designs.length > 3 ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-3"}`}>
+                  {g.designs.map((d) => (
+                    <li key={d.value} className="min-w-0 space-y-0.5">
+                      <p className="truncate text-xs font-medium text-ink">{d.label}</p>
+                      {d.ready ? (
+                        <a href={d.sampleHref} target="_blank" rel="noopener" className="inline-flex max-w-full items-center gap-1 truncate text-xs text-muted-foreground hover:text-ink hover:underline">
+                          <ExternalLink className="size-3 shrink-0" /> {d.sub}
+                        </a>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">Coming soon</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>

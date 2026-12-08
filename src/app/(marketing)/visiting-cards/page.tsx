@@ -11,8 +11,8 @@ import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { absUrl } from "@/lib/site";
 import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
-import { comingSoonClinicTypes } from "@/lib/home-gallery";
-import { THEME_ICONS } from "@/themes/icons";
+import { comingSoonClinicTypes, comingSoonDoctorCategories } from "@/lib/home-gallery";
+import { DOCTOR_CATEGORY_ICONS, THEME_ICONS } from "@/themes/icons";
 import type { CardVariant } from "@/templates/types";
 
 /**
@@ -151,16 +151,24 @@ export default async function VisitingCardsPage() {
               ))}
             </ul>
             <p className="mt-6 text-center text-sm text-muted-foreground">{C.sampleNote}</p>
-            {g === "clinic" && comingSoonClinicTypes().length > 0 && (
-              <div id="specialty-clinics" className="mt-14 scroll-mt-36">
-                <div className="mb-8 max-w-2xl">
-                  <h3 className="font-display text-2xl font-semibold text-ink lg:text-[28px]">{C.specialty.title}</h3>
-                  <p className="mt-2 text-body/85">{C.specialty.text}</p>
-                </div>
-                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {comingSoonClinicTypes().map((t) => {
-                    const Icon = THEME_ICONS[t.icon];
-                    return (
+            {(() => {
+              // Specialty designs still to come: clinic types, doctor categories.
+              const soon =
+                g === "clinic"
+                  ? comingSoonClinicTypes().map((t) => ({ ...t, Icon: THEME_ICONS[t.icon] }))
+                  : g === "doctor"
+                    ? comingSoonDoctorCategories().map((t) => ({ ...t, Icon: DOCTOR_CATEGORY_ICONS[t.icon] }))
+                    : [];
+              if (!soon.length) return null;
+              const copy = g === "doctor" ? C.specialtyDoctor : C.specialty;
+              return (
+                <div id={g === "doctor" ? "specialty-doctors" : "specialty-clinics"} className="mt-14 scroll-mt-36">
+                  <div className="mb-8 max-w-2xl">
+                    <h3 className="font-display text-2xl font-semibold text-ink lg:text-[28px]">{copy.title}</h3>
+                    <p className="mt-2 text-body/85">{copy.text}</p>
+                  </div>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {soon.map(({ Icon, ...t }) => (
                       <li key={t.value} className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-ink/15 bg-surface/70 p-4">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-mint text-lagoon">
                           <Icon aria-hidden className="size-5" strokeWidth={1.75} />
@@ -172,11 +180,11 @@ export default async function VisitingCardsPage() {
                           </span>
                         </span>
                       </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
           </div>
         </section>
       ))}

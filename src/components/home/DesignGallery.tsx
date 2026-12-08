@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Hourglass, MessagesSquare, MousePointer2, Sparkles } from "lucide-react";
+import { ArrowRight, ExternalLink, Hourglass, MessagesSquare, MousePointer2, Sparkles, type LucideIcon } from "lucide-react";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { HOME } from "@/content/marketing";
 import { cn } from "@/lib/cn";
 import type { GalleryDesign, GalleryKind } from "@/lib/home-gallery";
-import { THEME_ICONS } from "@/themes/icons";
+import { DOCTOR_CATEGORY_ICONS, THEME_ICONS } from "@/themes/icons";
+import type { DoctorCategoryIcon } from "@/templates/doctor-categories";
 import type { ThemeIconKey } from "@/themes/specialty";
 import { BrowserFrame, ScrollShot } from "./ScreenFrames";
 
@@ -20,17 +21,21 @@ const KINDS: GalleryKind[] = ["doctor", "clinic", "hospital"];
  * "Live demo websites": Doctors / Clinics / Hospitals tabs, then a card per
  * design with its real screenshot (the whole page scrolls past while you
  * point at it), colours, demo site, "Live demo" and "Choose this design".
- * Designs without a screenshot show as "coming soon". Clinics end with a
- * "coming soon" tile for the specialty clinic types that have no design yet.
+ * Designs without a screenshot show as "coming soon". Doctors and clinics
+ * end with a "coming soon" tile for the specialties / clinic types that have
+ * no design yet.
  */
 export function DesignGallery({
   designs,
   soon,
+  doctorSoon = [],
   helpHref,
 }: {
   designs: Record<GalleryKind, GalleryDesign[]>;
   /** Clinic types with no design yet. */
   soon: { value: string; label: string; icon: ThemeIconKey }[];
+  /** Doctor categories with no design yet. */
+  doctorSoon?: { value: string; label: string; icon: DoctorCategoryIcon }[];
   /** WhatsApp link for "Help me choose". */
   helpHref: string;
 }) {
@@ -86,7 +91,12 @@ export function DesignGallery({
         ))}
         {kind === "clinic" && soon.length > 0 && (
           <div className={CELL}>
-            <SpecialtySoonCard types={soon} />
+            <SpecialtySoonCard title={G.specialty.title} text={G.specialty.text} types={soon.map((t) => ({ ...t, Icon: THEME_ICONS[t.icon] }))} />
+          </div>
+        )}
+        {kind === "doctor" && doctorSoon.length > 0 && (
+          <div className={CELL}>
+            <SpecialtySoonCard title={G.specialtyDoctor.title} text={G.specialtyDoctor.text} types={doctorSoon.map((t) => ({ ...t, Icon: DOCTOR_CATEGORY_ICONS[t.icon] }))} />
           </div>
         )}
         <div className={CELL}>
@@ -210,7 +220,7 @@ function HelpCard({ href, kind }: { href: string; kind: GalleryKind }) {
   );
 }
 
-function SpecialtySoonCard({ types }: { types: { value: string; label: string; icon: ThemeIconKey }[] }) {
+function SpecialtySoonCard({ title, text, types }: { title: string; text: string; types: { value: string; label: string; Icon: LucideIcon }[] }) {
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-soft">
       <div aria-hidden className="mr-spin-slow absolute -right-16 -top-16 size-56 rounded-full border border-dashed border-white/15" />
@@ -221,12 +231,11 @@ function SpecialtySoonCard({ types }: { types: { value: string; label: string; i
         <span className="rounded-full bg-marigold px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">{G.comingSoon}</span>
       </div>
       <h3 className="relative mt-5 flex items-center gap-2 font-display text-2xl font-semibold">
-        <Sparkles aria-hidden className="size-5 text-marigold" /> {G.specialty.title}
+        <Sparkles aria-hidden className="size-5 text-marigold" /> {title}
       </h3>
-      <p className="relative mt-2 text-sm text-white/75">{G.specialty.text}</p>
+      <p className="relative mt-2 text-sm text-white/75">{text}</p>
       <ul className="relative mt-4 flex flex-wrap gap-1.5">
-        {types.map((t) => {
-          const Icon = THEME_ICONS[t.icon];
+        {types.map(({ Icon, ...t }) => {
           return (
             <li key={t.value} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/85">
               <Icon aria-hidden className="size-3.5" strokeWidth={2} />

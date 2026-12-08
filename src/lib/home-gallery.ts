@@ -1,7 +1,8 @@
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
 import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { designScreens, type DesignScreens } from "@/lib/design-screens";
-import { DESIGN_GROUPS } from "@/lib/intake/form";
+import { DESIGN_GROUPS, DOCTOR_DESIGN_GROUPS } from "@/lib/intake/form";
+import type { DoctorCategoryIcon } from "@/templates/doctor-categories";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { PRODUCTION_HOSTNAME } from "@/lib/site";
 import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
@@ -89,6 +90,11 @@ export function homeGallery(): Record<GalleryKind, GalleryDesign[]> {
 /** Clinic types still waiting for their own designs ("coming soon"); each drops off when a design for it is built. */
 export function comingSoonClinicTypes(): { value: string; label: string; icon: ThemeIconKey }[] {
   return DESIGN_GROUPS.clinic.filter((g) => !g.designs.some((d) => d.ready)).map(({ value, label, icon }) => ({ value, label, icon }));
+}
+
+/** Doctor categories still waiting for their own designs ("coming soon"); each drops off when a design for it is built. */
+export function comingSoonDoctorCategories(): { value: string; label: string; icon: DoctorCategoryIcon }[] {
+  return DOCTOR_DESIGN_GROUPS.filter((g) => !g.designs.some((d) => d.ready)).map(({ value, label, icon }) => ({ value, label, icon }));
 }
 
 /** One slide of the hero showcase (components/home/HeroShowcase.tsx). */

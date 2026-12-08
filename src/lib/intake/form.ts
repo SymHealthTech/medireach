@@ -8,6 +8,7 @@ import type { RowsKind } from "./rows";
 import { DEFAULT_HOSPITAL_THEME, SPECIALTY_THEMES, type ThemeIconKey } from "@/themes/specialty";
 import { CLINIC_DESIGNS, DESIGNS_PER_TYPE, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
 import { DESIGN_PHOTOS_MAX, isDesignSlot } from "@/templates/design-photos";
+import { DOCTOR_CATEGORIES, doctorCategory, type DoctorCategoryIcon } from "@/templates/doctor-categories";
 
 /**
  * Self-filled website forms ("Get started" → Doctor / Clinic / Hospital).
@@ -325,6 +326,13 @@ const designSection = (kind: IntakeKind): SectionDef => ({
     ...(kind === "doctor"
       ? [
           {
+            // The category whose designs they looked at last (set by the picker, not typed): the team sees which specialty design they want.
+            key: "designCategory",
+            label: "Design category",
+            type: "select" as const,
+            options: DOCTOR_CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+          },
+          {
             key: "healthTips",
             label: "Add a “Health tips” section?",
             type: "choice" as const,
@@ -558,11 +566,11 @@ export interface DesignChoice {
   sampleHref: string;
 }
 
-export interface DesignGroup {
-  /** The clinic or hospital type (same values as the "Type of …" field). */
+export interface DesignGroup<I extends string = ThemeIconKey> {
+  /** The clinic or hospital type (same values as the "Type of …" field), or the doctor category. */
   value: string;
   label: string;
-  icon: ThemeIconKey;
+  icon: I;
   /** Colours for the previews of unbuilt designs. */
   themeKey: string;
   /** Always DESIGNS_PER_TYPE long; designs not built yet are "coming soon". */
@@ -605,6 +613,29 @@ export const DESIGN_GROUPS: Record<"clinic" | "hospital", DesignGroup[]> = {
     designGroup(t.value, t.label, HOSPITAL_TYPE_ICON[t.value] ?? "hospital", clinicBuilt(t.value, "hospital"), DEFAULT_HOSPITAL_THEME, "hospital"),
   ),
 };
+
+/**
+ * Website design picker for doctors: the category (general physician /
+ * consultant, gynaecologist, paediatrician…) first, then its designs. The
+ * first five designs are general; the specialty categories show their slots
+ * as "coming soon" until a design lists them in `categories`
+ * (lib/sample-designs.ts).
+ */
+export const DOCTOR_DESIGN_GROUPS: DesignGroup<DoctorCategoryIcon>[] = DOCTOR_CATEGORIES.map((c) => {
+  const built = SAMPLE_DESIGNS.filter((d) => d.ready && d.categories.includes(c.value));
+  return {
+    value: c.value,
+    label: c.label,
+    icon: c.icon,
+    themeKey: "general-opd",
+    designs: Array.from({ length: Math.max(DESIGNS_PER_TYPE, built.length) }, (_, i): DesignChoice => {
+      const d = built[i];
+      return d
+        ? { value: d.key, label: `Design ${i + 1}`, sub: d.name, ready: true, sampleHref: `/sample/${d.sample}?design=${d.key}` }
+        : { value: `${c.value}:${i + 1}`, label: `Design ${i + 1}`, ready: false, sampleHref: "" };
+    }),
+  };
+});
 
 /** The form field holding the clinic or hospital type (the design picker opens on it). */
 export const DESIGN_TYPE_FIELD: Record<"clinic" | "hospital", string> = { clinic: "clinicType", hospital: "hospitalType" };
@@ -1381,8 +1412,11 @@ export function photosWhatsappText(ref: string | undefined, email: string, name:
 /** The applicant's design choices in words, for the admin (review page and draft notes). */
 export function designSummary(kind: IntakeKind, data: IntakeData): { website: string; decision: string; final: boolean } {
   const design = DESIGN_OPTIONS[kind].find((d) => d.value === data.websiteDesign);
+  // Doctors: the category they looked at, when it isn't the design's own (e.g. waiting for a gynaecologist design).
+  const category = kind === "doctor" ? doctorCategory(data.designCategory) : undefined;
+  const wants = category && !SAMPLE_DESIGNS.some((d) => d.key === data.websiteDesign && d.categories.includes(category.value)) ? ` (looked at ${category.label} designs)` : "";
   return {
-    website: design ? design.label : "Not decided",
+    website: `${design ? design.label : "Not decided"}${wants}`,
     decision: data.designDecision === "final" ? "Final" : data.designDecision === "discuss" ? "Not final: talk to them before finalising" : "Not answered",
     final: data.designDecision === "final",
   };

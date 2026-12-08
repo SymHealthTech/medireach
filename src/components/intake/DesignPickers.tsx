@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { Check, ExternalLink, Expand, HelpCircle, Monitor, Smartphone, X } from "lucide-react";
+import { Check, ExternalLink, Expand, HelpCircle, Hourglass, Monitor, Smartphone, X, type LucideIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { ThemeMiniPreview } from "@/components/public/ThemeMiniPreview";
 import { cn } from "@/lib/cn";
 import type { IntakeKind } from "@/lib/constants";
 import { pickerScreens, type DesignScreens } from "@/lib/design-screens";
-import { DESIGN_GROUPS, DESIGN_OPTIONS, DESIGN_TYPE_FIELD, NOT_SURE, type DesignGroup, type FieldDef } from "@/lib/intake/form";
+import { DESIGN_GROUPS, DESIGN_TYPE_FIELD, DOCTOR_DESIGN_GROUPS, NOT_SURE, type DesignGroup, type FieldDef } from "@/lib/intake/form";
 import { designPreviewTheme } from "@/templates/site-designs";
 import { BrandLoader } from "@/components/loading/BrandLoader";
-import { THEME_ICONS } from "@/themes/icons";
+import { DOCTOR_CATEGORY_ICONS, THEME_ICONS } from "@/themes/icons";
+import type { ThemeIconKey } from "@/themes/specialty";
+import { GENERAL_DOCTOR_CATEGORY, doctorCategoryFor, type DoctorCategoryIcon } from "@/templates/doctor-categories";
 
 const tile = (selected: boolean, disabled?: boolean) =>
   cn(
@@ -274,10 +276,14 @@ function WebsiteViewer({
   );
 }
 
+const text = (v: unknown) => (typeof v === "string" ? v : "");
+
 /**
- * Website design. Doctors: one row of portfolio designs. Clinics and
- * hospitals: their type first (chips), then that type's designs. Each tile has
- * View (the sample site, full screen) and Select; plus "Not decided".
+ * Website design: the doctor's category (general physician / consultant,
+ * gynaecologist…) or the clinic / hospital type first (chips), then its
+ * designs. Each tile has View (the sample site, full screen) and Select;
+ * plus "Not decided". Doctors' `context` carries `specialty` (slug or name)
+ * and `systemOfMedicine`, so the picker opens on their category.
  */
 export function DesignPicker({
   id,
@@ -286,48 +292,50 @@ export function DesignPicker({
   onChange,
   context = {},
   undecided = true,
+  onTypeChange,
 }: {
   id: string;
   field: FieldDef;
   value: string;
-  /** `type`: the clinic or hospital type whose designs were showing when it was picked. */
+  /** `type`: the clinic or hospital type (doctors: the category) whose designs were showing when it was picked. */
   onChange: (v: string, type?: string) => void;
   context?: Record<string, unknown>;
   /** Show the "Not decided" tile (the form); off on the product pages. */
   undecided?: boolean;
+  /** A type (doctors: category) chip was opened, before any design is picked. */
+  onTypeChange?: (type: string) => void;
 }) {
   const kind: IntakeKind = field.kind ?? "doctor";
-  if (kind === "doctor") return <DoctorDesignPicker id={id} field={field} value={value} onChange={onChange} undecided={undecided} />;
-  const formType = context[DESIGN_TYPE_FIELD[kind]];
-  return <TypedDesignPicker id={id} field={field} kind={kind} formType={typeof formType === "string" ? formType : ""} value={value} onChange={onChange} undecided={undecided} />;
-}
-
-function DoctorDesignPicker({ id, field, value, onChange, undecided }: { id: string; field: FieldDef; value: string; onChange: (v: string) => void; undecided: boolean }) {
-  const options = DESIGN_OPTIONS.doctor;
-  const [viewing, setViewing] = useState<string | null>(null);
-  const current = options.find((o) => o.value === viewing);
+  if (kind === "doctor") {
+    return (
+      <TypedDesignPicker
+        id={id}
+        field={field}
+        kind="doctor"
+        groups={DOCTOR_DESIGN_GROUPS}
+        iconOf={(g) => DOCTOR_CATEGORY_ICONS[g.icon as DoctorCategoryIcon]}
+        formType={doctorCategoryFor(text(context.specialty), text(context.systemOfMedicine))}
+        initialType={text(context.designCategory)}
+        value={value}
+        onChange={onChange}
+        onTypeChange={onTypeChange}
+        undecided={undecided}
+      />
+    );
+  }
   return (
-    <>
-      <div id={id} role="group" aria-label={field.label} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {options.map((o) => (
-          <OptionTile
-            key={o.value}
-            name={o.label}
-            sub={o.ready ? undefined : "Coming soon"}
-            preview={(() => {
-              const shots = o.ready ? pickerScreens("doctor", o.value) : null;
-              return shots ? <ScreenThumb screens={shots} /> : o.ready ? <DoctorDesignMock label={o.label} /> : <ComingSoonPreview />;
-            })()}
-            selected={value === o.value}
-            disabled={!o.ready}
-            onView={o.ready ? () => setViewing(o.value) : undefined}
-            onSelect={() => onChange(o.value)}
-          />
-        ))}
-        {undecided && <NotSureTile selected={value === NOT_SURE} onSelect={() => onChange(NOT_SURE)} text="Help me choose" />}
-      </div>
-      {current && <WebsiteViewer design={current} title={current.label} selected={value === current.value} onChoose={() => onChange(current.value)} onClose={() => setViewing(null)} />}
-    </>
+    <TypedDesignPicker
+      id={id}
+      field={field}
+      kind={kind}
+      groups={DESIGN_GROUPS[kind]}
+      iconOf={(g) => THEME_ICONS[g.icon as ThemeIconKey]}
+      formType={text(context[DESIGN_TYPE_FIELD[kind]])}
+      value={value}
+      onChange={onChange}
+      onTypeChange={onTypeChange}
+      undecided={undecided}
+    />
   );
 }
 
@@ -349,37 +357,51 @@ function ComingSoonPreview() {
   );
 }
 
+type AnyGroup = DesignGroup<string>;
+
 function TypedDesignPicker({
   id,
   field,
   kind,
+  groups,
+  iconOf,
   formType,
+  initialType,
   value,
   onChange,
+  onTypeChange,
   undecided,
 }: {
   id: string;
   field: FieldDef;
-  kind: "clinic" | "hospital";
-  /** The type chosen in "About" (the picker opens on it). */
+  kind: IntakeKind;
+  groups: readonly AnyGroup[];
+  iconOf: (g: AnyGroup) => LucideIcon;
+  /** The type chosen in "About" (doctors: the category of their specialty); the picker opens on it. */
   formType: string;
+  /** The type they last looked at (a saved form), opened first when it is still a type. */
+  initialType?: string;
   value: string;
   onChange: (v: string, type?: string) => void;
+  onTypeChange?: (type: string) => void;
   undecided: boolean;
 }) {
-  const groups = DESIGN_GROUPS[kind];
-  const has = (g: DesignGroup) => value !== NOT_SURE && g.designs.some((d) => d.ready && d.value === value);
+  const has = (g: AnyGroup) => value !== NOT_SURE && g.designs.some((d) => d.ready && d.value === value);
   const isType = (t: string) => groups.some((g) => g.value === t);
   // Open on their own type, unless the chosen design is only under another type.
-  const [active, setActive] = useState(() => {
-    const own = groups.find((g) => g.value === formType);
+  const [active, setActiveState] = useState(() => {
+    const own = groups.find((g) => g.value === (initialType && isType(initialType) ? initialType : formType));
     return (own && (value === NOT_SURE || has(own)) ? own : (groups.find(has) ?? own ?? groups[0]!)).value;
   });
-  // Changing the type in "About" moves the picker to it.
+  const setActive = (t: string) => {
+    setActiveState(t);
+    onTypeChange?.(t);
+  };
+  // Changing the type in "About" (doctors: the specialty) moves the picker to it.
   const [seenType, setSeenType] = useState(formType);
   if (formType !== seenType) {
     setSeenType(formType);
-    if (isType(formType)) setActive(formType);
+    if (isType(formType)) setActiveState(formType);
   }
   const group = groups.find((g) => g.value === active) ?? groups[0]!;
   const chosenElsewhere = has(group) ? undefined : groups.find(has);
@@ -401,14 +423,18 @@ function TypedDesignPicker({
   }, [active]);
 
   const typeWord = kind === "clinic" ? "clinic" : "hospital";
+  const doctor = kind === "doctor";
+  // Doctors: a category whose designs aren't built yet points to the general designs meanwhile.
+  const general = doctor ? groups.find((g) => g.value === GENERAL_DOCTOR_CATEGORY) : undefined;
+  const soon = doctor && general && group.value !== general.value && !group.designs.some((d) => d.ready);
   return (
     <>
       <div id={id} role="group" aria-label={field.label} className="space-y-4">
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-body/70">1. Type of {typeWord}</p>
-          <div ref={row} role="group" aria-label={`Type of ${typeWord}`} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+          <p className="text-xs font-semibold uppercase tracking-wide text-body/70">{doctor ? "1. Your specialty" : `1. Type of ${typeWord}`}</p>
+          <div ref={row} role="group" aria-label={doctor ? "Your specialty" : `Type of ${typeWord}`} className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
             {groups.map((g) => {
-              const Icon = THEME_ICONS[g.icon];
+              const Icon = iconOf(g);
               const on = g.value === group.value;
               return (
                 <button
@@ -433,11 +459,22 @@ function TypedDesignPicker({
               );
             })}
           </div>
-          {!isType(formType) && formType && <p className="text-xs text-body/70">Your {typeWord} type isn&apos;t listed. Pick the closest one, or choose “Not decided”.</p>}
+          {!doctor && !isType(formType) && formType && <p className="text-xs text-body/70">Your {typeWord} type isn&apos;t listed. Pick the closest one, or choose “Not decided”.</p>}
         </div>
 
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-body/70">2. Designs for {group.label}</p>
+          {soon && general && (
+            <p className="flex flex-wrap items-start gap-x-2 gap-y-1 rounded-lg bg-marigold/10 px-3 py-2 text-sm text-ink">
+              <Hourglass className="mt-0.5 size-4 shrink-0 text-marigold-700" aria-hidden />
+              <span className="min-w-0 flex-1">
+                {group.label} designs are coming soon. Until then, any {general.label} design works for you: it shows your own specialty, photos that suit it and your details.
+              </span>
+              <button type="button" onClick={() => setActive(general.value)} className="font-semibold text-lagoon underline underline-offset-2">
+                Show {general.label} designs
+              </button>
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {group.designs.map((d) => (
               <OptionTile
@@ -447,7 +484,8 @@ function TypedDesignPicker({
                 preview={(() => {
                   if (!d.ready) return <ComingSoonPreview />;
                   const shots = pickerScreens(kind, d.value);
-                  return shots ? <ScreenThumb screens={shots} /> : <ThemeMiniPreview theme={designPreviewTheme(d.value, kind)} />;
+                  if (shots) return <ScreenThumb screens={shots} />;
+                  return kind === "doctor" ? <DoctorDesignMock label={d.sub ?? d.label} /> : <ThemeMiniPreview theme={designPreviewTheme(d.value, kind)} />;
                 })()}
                 selected={d.ready && value === d.value}
                 disabled={!d.ready}
