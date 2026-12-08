@@ -2659,3 +2659,89 @@
   .cm-armed .cm-reveal .mn-fill-x { transition: none !important; transform: none !important; }
   .mn-flip { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Neem" (templates/portfolio/t12), Ayurveda doctors' design 1.
+   Calm and refined: deep forest green, sage and antique gold on warm ivory;
+   Fraunces headings with the key word in italic gold. A full-width hero of
+   Ayurveda photos under a forest-green wash, with the doctor's portrait in a
+   gold-ringed arch; the three doshas, the eight-fold examination as a wheel,
+   treatments by kind, Panchakarma, the day and the six seasons, medicines
+   taken safely, clinics with their week.
+   `nm-` prefix; `.nm-theme` re-colours the shared Clinic Modern widgets.
+   Gold is an accent on dark grounds: on light grounds text uses `nm-moss`,
+   `nm-forest` or `nm-gold-ink` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-nm-forest: #0f2a1d;
+  --color-nm-forest-2: #173a29;
+  --color-nm-moss: #2f5d3e;
+  --color-nm-sage: #9db89a;
+  --color-nm-sage-soft: #e4ecdc;
+  --color-nm-gold: #c9a45c;
+  --color-nm-gold-2: #ddbd7c;
+  --color-nm-gold-ink: #7d5f22;
+  --color-nm-gold-soft: #f3e8cf;
+  --color-nm-ivory: #f6f3ea;
+  --color-nm-paper: #fffdf7;
+  --color-nm-text: #1c2a21;
+  --color-nm-muted: #55635a;
+  --color-nm-line: #dde3d2;
+  --shadow-nm: 0 1px 2px rgb(15 42 29 / 0.05), 0 18px 40px -22px rgb(15 42 29 / 0.32);
+  --shadow-nm-lg: 0 2px 6px rgb(15 42 29 / 0.06), 0 48px 96px -44px rgb(15 42 29 / 0.55);
+}
+.nm-theme {
+  --color-cm-navy: #0f2a1d;
+  --color-cm-navy-2: #173a29;
+  --color-cm-blue: #2f5d3e;
+  --color-cm-blue-soft: #e4ecdc;
+  --color-cm-teal: #2f5d3e;
+  --color-cm-teal-2: #0f2a1d;
+  --color-cm-mint: #e4ecdc;
+  --color-cm-sky: #f6f3ea;
+  --color-cm-text: #1c2a21;
+  --color-cm-muted: #55635a;
+  --color-cm-line: #dde3d2;
+  --color-cm-gold: #7d5f22;
+  --shadow-cm: 0 1px 2px rgb(15 42 29 / 0.05), 0 18px 40px -22px rgb(15 42 29 / 0.32);
+  --shadow-cm-lg: 0 2px 6px rgb(15 42 29 / 0.06), 0 48px 96px -44px rgb(15 42 29 / 0.55);
+}
+/* Hero photos: cross-fade, each slowly drifting closer while it shows. */
+.nm-slide { opacity: 0; transition: opacity 1600ms ease; }
+.nm-slide[data-active="true"] { opacity: 1; }
+.nm-slide > img { transform: scale(1.04); transition: transform 9000ms linear; }
+.nm-slide[data-active="true"] > img { transform: scale(1.14); }
+/* The slide's progress line. */
+@keyframes nm-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.nm-progress { transform-origin: left; animation: nm-progress var(--nm-interval, 7000ms) linear both; }
+/* The portrait arch draws up into its frame, its gold ring turning slowly. */
+@keyframes nm-rise { from { clip-path: inset(100% 0 0 0 round 999px 999px 0 0); } to { clip-path: inset(0 0 0 0 round 999px 999px 0 0); } }
+.nm-rise { animation: nm-rise 1300ms cubic-bezier(.65,0,.25,1) 250ms both; }
+@keyframes nm-spin { to { transform: rotate(360deg); } }
+.nm-spin { animation: nm-spin 60s linear infinite; }
+/* Gold rule drawn under a heading as it comes into view. */
+.nm-rule { transform-origin: left; }
+.cm-armed .cm-reveal .nm-rule { transform: scaleX(0); transition: transform 1100ms cubic-bezier(.65,0,.25,1) 250ms; }
+.cm-armed .cm-reveal[data-shown] .nm-rule { transform: none; }
+/* Leaves drifting gently. */
+@keyframes nm-sway { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-6px); } }
+.nm-sway { animation: nm-sway 9s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes nm-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.nm-float { animation: nm-float 7s ease-in-out infinite; }
+@keyframes nm-pulse { 0% { box-shadow: 0 0 0 0 rgb(201 164 92 / 0.6); } 100% { box-shadow: 0 0 0 9px rgb(201 164 92 / 0); } }
+.nm-pulse { animation: nm-pulse 1.8s ease-out infinite; }
+@keyframes nm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.nm-in { animation: nm-in 480ms cubic-bezier(.2,.7,.2,1) both; }
+.nm-open[open] > div { animation: nm-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+/* The sun moving along the day line, and the season ring's marker. */
+.nm-sun { transition: left 900ms cubic-bezier(.65,0,.25,1), background-color 600ms ease; }
+.nm-wheel-hand { transition: transform 900ms cubic-bezier(.65,0,.25,1); }
+.nm-scroll { scrollbar-width: none; }
+.nm-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-slide, .nm-slide > img { transition: none !important; transform: none !important; }
+  .nm-progress, .nm-rise, .nm-spin, .nm-sway, .nm-float, .nm-pulse, .nm-in, .nm-open[open] > div { animation: none !important; }
+  .cm-armed .cm-reveal .nm-rule { transition: none !important; transform: none !important; }
+  .nm-sun, .nm-wheel-hand { transition: none !important; }
+}

@@ -289,3 +289,9 @@ surgical, eye, ENT).
 | rohan-mehendale/clinic-3.jpg | 7788493 | A technician shaping artificial teeth in a dental lab, by Ivan Babydov |
 | rohan-mehendale/clinic-4.jpg | 7422519 | Dental models of crowns and a full set of teeth, by Emeric Kalil |
 | rohan-mehendale/beyond.jpg | 258045 | A cyclist on a mountain road at sunset, by Pixabay |
+| ketan-abhyankar/portrait*.jpg | 5938772 | A smiling man in a beige kurta outdoors, by Sadanand Gunaga (cropped; the top extended with a blur of the background) |
+| ketan-abhyankar/clinic-1.jpg | 6187421 | Herbal compresses pressed on a patient's back, by Tima Miroshnichenko |
+| ketan-abhyankar/clinic-2.jpg | 34698421 | Fresh amla, roselle and turmeric at a market, by Sozib Mia (name from the download file) |
+| ketan-abhyankar/clinic-3.jpg | 39409482 | Herbal tea with moringa and curry leaves, by gee-nika (name from the download file) |
+| ketan-abhyankar/clinic-4.jpg | 5480150 | Preparing herbs in a stone mortar, by Yan Krukau |
+| ketan-abhyankar/beyond.jpg | 29647402 | A trekker resting above the Sahyadri hills at Prabalmachi, by shubya26 (name from the download file) |
