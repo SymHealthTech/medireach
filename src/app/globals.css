@@ -2213,3 +2213,89 @@
   .cm-armed .cm-reveal .lm-layer { transition: none !important; transform: none !important; }
   .cm-armed .cm-reveal .lm-accent { transition: none !important; background-size: 100% 100% !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Blush" (templates/portfolio/t7), dermatologists' design 2.
+   Warm and editorial, like a good skin-care journal: deep wine, rose for
+   actions, blush and cream, antique gold details, large Fraunces headings
+   with italic accents. A full-width hero of skin photos with the doctor's
+   own portrait in front, inside an arch with a turning "Skin · Hair · Nails"
+   seal. `bs-` prefix; `.bs-theme` re-colours
+   the shared Clinic Modern widgets (form, health tips).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-bs-wine: #3f1020;
+  --color-bs-wine-2: #5a1a2f;
+  --color-bs-rose: #c2334d;
+  --color-bs-rose-2: #a3263e;
+  --color-bs-blush: #f8e3df;
+  --color-bs-blush-2: #f0cbc4;
+  --color-bs-cream: #fcf7f2;
+  --color-bs-sand: #f4eae0;
+  --color-bs-gold: #b8894a;
+  --color-bs-gold-soft: #e6cf9f;
+  --color-bs-text: #2b1a1f;
+  --color-bs-muted: #7a6267;
+  --color-bs-line: #eddcd5;
+  --shadow-bs: 0 1px 2px rgb(63 16 32 / 0.05), 0 14px 32px -14px rgb(63 16 32 / 0.2);
+  --shadow-bs-lg: 0 2px 6px rgb(63 16 32 / 0.06), 0 36px 72px -30px rgb(63 16 32 / 0.45);
+}
+.bs-theme {
+  --color-cm-navy: #3f1020;
+  --color-cm-navy-2: #5a1a2f;
+  --color-cm-blue: #c2334d;
+  --color-cm-blue-soft: #f8e3df;
+  --color-cm-teal: #c2334d;
+  --color-cm-teal-2: #a3263e;
+  --color-cm-mint: #f8e3df;
+  --color-cm-sky: #fcf7f2;
+  --color-cm-text: #2b1a1f;
+  --color-cm-muted: #7a6267;
+  --color-cm-line: #eddcd5;
+  --color-cm-gold: #b8894a;
+  --shadow-cm: 0 1px 2px rgb(63 16 32 / 0.05), 0 14px 32px -14px rgb(63 16 32 / 0.2);
+  --shadow-cm-lg: 0 2px 6px rgb(63 16 32 / 0.06), 0 36px 72px -30px rgb(63 16 32 / 0.45);
+}
+/* The seal's ring of words turns slowly. */
+@keyframes bs-spin { to { transform: rotate(360deg); } }
+.bs-spin { animation: bs-spin 36s linear infinite; transform-origin: 50% 50%; }
+/* The hero portrait is unveiled from the bottom of its arch. */
+@keyframes bs-unveil { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+.bs-unveil { animation: bs-unveil 1400ms cubic-bezier(.65,0,.25,1) 150ms both; }
+@keyframes bs-settle { from { transform: scale(1.14); } to { transform: none; } }
+.bs-settle { animation: bs-settle 2200ms cubic-bezier(.2,.7,.2,1) 150ms both; }
+/* The hero's background photos: a cross-fade, and a slow zoom on the photo showing. */
+.bs-slide { opacity: 0; transition: opacity 1400ms ease; }
+.bs-slide[data-active="true"] { opacity: 1; }
+@keyframes bs-kenburns { from { transform: scale(1.02); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+.bs-slide[data-active="true"] .bs-kenburns { animation: bs-kenburns 9s ease-out both; }
+/* The ribbon of concerns under the hero. */
+@keyframes bs-marquee { to { transform: translateX(-50%); } }
+.bs-marquee { animation: bs-marquee 48s linear infinite; }
+.bs-ribbon:hover .bs-marquee { animation-play-state: paused; }
+/* Gold sparkles that glint now and then. */
+@keyframes bs-glint { 0%, 70%, 100% { transform: scale(1) rotate(0); opacity: .9; } 80% { transform: scale(1.35) rotate(45deg); opacity: 1; } }
+.bs-glint { animation: bs-glint 4.5s ease-in-out infinite; animation-delay: var(--bs-delay, 0ms); transform-origin: 50% 50%; }
+/* Floating chips by the portrait. */
+@keyframes bs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.bs-float { animation: bs-float 6.5s ease-in-out infinite; }
+.bs-float-2 { animation: bs-float 7.5s ease-in-out -3.5s infinite; }
+/* Headings: a hand-drawn gold stroke is drawn under the italic accent. */
+.bs-stroke path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cm-armed .cm-reveal .bs-stroke path { stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(.65,0,.25,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .bs-stroke path { stroke-dashoffset: 0; }
+/* The A–Z index: items fade in when the filter changes. */
+@keyframes bs-pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.bs-pop { animation: bs-pop 380ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--bs-delay, 0ms); }
+.bs-reader[open] > div { animation: bs-pop 340ms cubic-bezier(.2,.7,.2,1) both; }
+/* The visit steps: the gold thread between them is drawn across. */
+.cm-armed .cm-reveal .bs-thread { transform: scaleX(0); transform-origin: left; transition: transform 1500ms cubic-bezier(.65,0,.25,1) 200ms; }
+.cm-armed .cm-reveal[data-shown] .bs-thread { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-slide { transition: none !important; }
+  .bs-slide[data-active="true"] .bs-kenburns { animation: none !important; }
+  .bs-spin, .bs-marquee, .bs-glint, .bs-float, .bs-float-2, .bs-pop, .bs-reader[open] > div, .bs-unveil, .bs-settle { animation: none !important; }
+  .cm-armed .cm-reveal .bs-stroke path { transition: none !important; stroke-dashoffset: 0 !important; }
+  .cm-armed .cm-reveal .bs-thread { transition: none !important; transform: none !important; }
+}

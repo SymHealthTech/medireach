@@ -258,3 +258,10 @@ surgical, eye, ENT).
 | neel-khandekar/clinic-4.jpg | 39570856 | Young man checking his hairline |
 | neel-khandekar/clinic-5.jpg | 9496258 | Cream on the back of a hand |
 | neel-khandekar/beyond.jpg | 19877800 | Trekkers on a Himalayan trail |
+| mahek-siddiqui/portrait*.jpg | Unsplash H9lg5Noj660 | Doctor in a white coat, arms crossed (cropped). From [Unsplash](https://unsplash.com/photos/H9lg5Noj660) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| mahek-siddiqui/clinic-1.jpg | 13899821 | Scalp check with a handheld camera (brand name on the camera blurred) |
+| mahek-siddiqui/clinic-2.jpg | 36930338 | Skin treatment under a magnifying lamp |
+| mahek-siddiqui/clinic-3.jpg | 14438367 | Treatment pen near a patient's face |
+| mahek-siddiqui/clinic-4.jpg | 3985361 | Face being cleansed before a treatment |
+| mahek-siddiqui/clinic-5.jpg | 7581083 | Patient prepared for a procedure |
+| mahek-siddiqui/beyond.jpg | 30283531 | A potter's hands shaping a clay pot |

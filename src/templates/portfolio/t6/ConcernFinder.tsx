@@ -3,18 +3,10 @@
 import { useId, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { concernArea, SKIN_AREA_LABEL, type SkinArea } from "@/templates/shared/skin-concerns";
 
-type Area = "skin" | "hair" | "nails";
-
-const AREA_LABEL: Record<Area, string> = { skin: "Skin", hair: "Hair and scalp", nails: "Nails" };
-
-/** Which area a condition is about, from its words (anything else is skin). */
-export function concernArea(name: string): Area {
-  const n = name.toLowerCase();
-  if (/nail|paronych|onycho/.test(n)) return "nails";
-  if (/hair|scalp|alopecia|dandruff|bald|grey|gray|beard|eyebrow|hirsut|lice|telogen/.test(n)) return "hair";
-  return "skin";
-}
+type Area = SkinArea;
+const AREA_LABEL = SKIN_AREA_LABEL;
 
 /**
  * Conditions sorted into skin, hair and nails, with a search box. Every

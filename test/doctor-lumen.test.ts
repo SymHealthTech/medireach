@@ -18,7 +18,7 @@ import { registry, resolveCardTemplate, resolvePortfolioTemplate } from "@/templ
 import { PHOTO_SETS } from "@/templates/shared/specialty-photos";
 import LumenPortfolio from "@/templates/portfolio/t6";
 import CardT6 from "@/templates/card/t6";
-import { concernArea } from "@/templates/portfolio/t6/ConcernFinder";
+import { concernArea } from "@/templates/shared/skin-concerns";
 import type { PublicDoctor } from "@/templates/types";
 
 const demo = DEMO_PUBLIC_DOCTORS["neel-khandekar"]!;
@@ -47,7 +47,7 @@ describe("doctor slot t6: Lumen (dermatologists' design 1)", () => {
     expect(lumen).toMatchObject({ name: "Lumen", ready: true, sample: "neel-khandekar", categories: ["dermatologist"] });
     expect(doctorDesignNumber(lumen)).toBe(1);
     expect(doctorDesignAudience(lumen)).toBe("Dermatologist");
-    expect(doctorDesignPeers(lumen)).toEqual([lumen]);
+    expect(doctorDesignPeers(lumen).map((d) => d.key)).toEqual(["t6", "t7"]);
     // The general designs keep their own numbering, and their switcher doesn't show Lumen.
     expect(doctorDesignPeers(SAMPLE_DESIGNS[0]!).map((d) => d.key)).toEqual(["classic", "t2", "t3", "t4", "t5"]);
     expect(doctorDesignAudience(SAMPLE_DESIGNS[0]!)).toBeUndefined();
