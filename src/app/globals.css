@@ -2477,3 +2477,87 @@
   .cm-armed .cm-reveal .zs-fill, .cm-armed .cm-reveal .zs-fill-y { transition: none !important; transform: none !important; }
   .zs-card, .zs-tooth, .zs-ring { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Coral" (templates/portfolio/t10), dentists' design 2.
+   Calm and light, like a seaside clinic: deep sea blue, coral and warm shell
+   white with soft sky panels; Fraunces headings with one italic word over a
+   coral wave. The portrait in a dental-mirror frame, care at every age,
+   a treatment guide (visits and steps), dental first aid, a credentials
+   timeline, clinics by tab with the full week.
+   `cr-` prefix; `.cr-theme` re-colours the shared Clinic Modern widgets.
+   Coral is a background or an accent: text on light grounds uses
+   `cr-coral-ink` or `cr-sea` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-cr-deep: #0f2f44;
+  --color-cr-deep-2: #173e57;
+  --color-cr-coral: #f2684f;
+  --color-cr-coral-2: #e5553b;
+  --color-cr-coral-ink: #b33a24;
+  --color-cr-coral-soft: #fde4dc;
+  --color-cr-shell: #fbf7f2;
+  --color-cr-sand: #f3eadf;
+  --color-cr-sky: #ddebf4;
+  --color-cr-sky-2: #c3dcec;
+  --color-cr-sea: #2b6a8e;
+  --color-cr-text: #1b2a35;
+  --color-cr-muted: #586977;
+  --color-cr-line: #e4ddd3;
+  --shadow-cr: 0 1px 2px rgb(15 47 68 / 0.05), 0 16px 34px -18px rgb(15 47 68 / 0.28);
+  --shadow-cr-lg: 0 2px 6px rgb(15 47 68 / 0.06), 0 40px 80px -34px rgb(15 47 68 / 0.45);
+}
+.cr-theme {
+  --color-cm-navy: #0f2f44;
+  --color-cm-navy-2: #173e57;
+  --color-cm-blue: #2b6a8e;
+  --color-cm-blue-soft: #ddebf4;
+  --color-cm-teal: #2b6a8e;
+  --color-cm-teal-2: #0f2f44;
+  --color-cm-mint: #ddebf4;
+  --color-cm-sky: #fbf7f2;
+  --color-cm-text: #1b2a35;
+  --color-cm-muted: #586977;
+  --color-cm-line: #e4ddd3;
+  --color-cm-gold: #b33a24;
+  --shadow-cm: 0 1px 2px rgb(15 47 68 / 0.05), 0 16px 34px -18px rgb(15 47 68 / 0.28);
+  --shadow-cm-lg: 0 2px 6px rgb(15 47 68 / 0.06), 0 40px 80px -34px rgb(15 47 68 / 0.45);
+}
+/* The coral wave under a heading's key word: drawn when the heading comes into view (in the hero: on load). */
+.cr-wavy path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes cr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.cr-wavy-now path { animation: cr-draw 1300ms cubic-bezier(.65,0,.25,1) 600ms both; }
+.cm-armed .cm-reveal .cr-wavy path { stroke-dashoffset: 1; transition: stroke-dashoffset 1300ms cubic-bezier(.65,0,.25,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .cr-wavy path { stroke-dashoffset: 0; }
+/* Sea waves drift slowly sideways. */
+@keyframes cr-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cr-drift { animation: cr-drift 26s linear infinite; }
+.cr-drift-slow { animation: cr-drift 40s linear infinite reverse; }
+/* The mirror: the round portrait opens from the centre, then the handle draws in. */
+@keyframes cr-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(71% at 50% 50%); } }
+.cr-open { animation: cr-open 1300ms cubic-bezier(.65,0,.25,1) 150ms both; }
+.cr-handle { stroke-dasharray: 1; animation: cr-draw 900ms cubic-bezier(.65,0,.25,1) 1200ms both; }
+/* Small floating cards bob gently. */
+@keyframes cr-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.cr-bob { animation: cr-bob 6s ease-in-out infinite; }
+/* "Open now" dot. */
+@keyframes cr-pulse { 0% { box-shadow: 0 0 0 0 rgb(43 106 142 / 0.45); } 100% { box-shadow: 0 0 0 9px rgb(43 106 142 / 0); } }
+.cr-pulse { animation: cr-pulse 1.8s ease-out infinite; }
+/* Panels fade in when a choice changes. */
+@keyframes cr-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cr-in { animation: cr-in 460ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--cr-delay, 0ms); }
+.cr-faq[open] > div { animation: cr-in 340ms cubic-bezier(.2,.7,.2,1) both; }
+.cr-scroll { scrollbar-width: none; }
+.cr-scroll::-webkit-scrollbar { display: none; }
+/* The age line fills up to the chosen age. */
+.cr-track { transition: width 700ms cubic-bezier(.65,0,.25,1), height 700ms cubic-bezier(.65,0,.25,1); }
+/* The credentials timeline draws down as it comes into view. */
+.cm-armed .cm-reveal .cr-line-y { transform: scaleY(0); transform-origin: top; transition: transform 1800ms cubic-bezier(.65,0,.25,1) 200ms; }
+.cm-armed .cm-reveal[data-shown] .cr-line-y { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-wavy-now path, .cr-drift, .cr-drift-slow, .cr-open, .cr-handle, .cr-bob, .cr-pulse, .cr-in, .cr-faq[open] > div { animation: none !important; }
+  .cm-armed .cm-reveal .cr-wavy path { transition: none !important; stroke-dashoffset: 0 !important; }
+  .cm-armed .cm-reveal .cr-line-y { transition: none !important; transform: none !important; }
+  .cr-track { transition: none !important; }
+}

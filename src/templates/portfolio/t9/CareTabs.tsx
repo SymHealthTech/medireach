@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Baby, LayoutGrid, Layers, Plus, Puzzle, Ruler, Scissors, ShieldCheck, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { CareGroup } from "./dental";
+import type { CareGroup } from "@/templates/shared/dental";
 
 const ICONS: Record<CareGroup | "all", typeof ShieldCheck> = {
   all: LayoutGrid,

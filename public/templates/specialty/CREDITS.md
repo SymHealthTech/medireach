@@ -277,3 +277,9 @@ surgical, eye, ENT).
 | kabir-sequeira/clinic-3.jpg | 7800657 | A child's dental check-up, by Nadezhda Moryak |
 | kabir-sequeira/clinic-4.jpg | 7800665 | A dental X-ray on a screen, by Nadezhda Moryak |
 | kabir-sequeira/beyond.jpg | 8496267 | A shuttlecock on a badminton racket, by Amit Rai (shuttle band and racket print blurred) |
+| tanvi-kamat/portrait*.jpg | 33067699 | Smiling woman in a white coat, by Kaweny Denyele (cropped; the sign behind her painted over in plain grey and the name on her coat blurred) |
+| tanvi-kamat/clinic-1.jpg | 6812453 | A dental surgery with the chair and a desk, by Pavel Danilyuk (equipment label and air-conditioner badge blurred) |
+| tanvi-kamat/clinic-2.jpg | 6528850 | A dentist checking a patient's teeth, by cottonbro studio |
+| tanvi-kamat/clinic-3.jpg | 6502635 | A dentist at the chair with a patient, by cottonbro studio (bottle label blurred) |
+| tanvi-kamat/clinic-4.jpg | 4269265 | A dental chair in a bright clinic, by Cedric Fauntleroy |
+| tanvi-kamat/beyond.jpg | 40895353 | Hands shaping a clay bowl on a potter's wheel, by Vitaly Gariev |

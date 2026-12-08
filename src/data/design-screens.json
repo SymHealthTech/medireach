@@ -50,6 +50,9 @@
   "doctor/classic": {
     "fullHeight": 5400
   },
+  "doctor/t10": {
+    "fullHeight": 5400
+  },
   "doctor/t2": {
     "fullHeight": 5400
   },

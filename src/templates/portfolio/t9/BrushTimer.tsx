@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { ADULT_TEETH } from "./dental";
+import { ADULT_TEETH } from "@/templates/shared/dental";
 
 const TOTAL = 120;
 const QUARTERS = [

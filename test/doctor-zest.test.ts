@@ -17,7 +17,7 @@ import { cardProps } from "@/lib/cards/render";
 import { designPhotoSlots } from "@/templates/design-photos";
 import { registry, resolveCardTemplate, resolvePortfolioTemplate } from "@/templates/registry";
 import { PHOTO_SETS } from "@/templates/shared/specialty-photos";
-import { ADULT_TEETH, CHILD_TEETH, careGroup, dentalArea, toothName } from "@/templates/portfolio/t9/dental";
+import { ADULT_TEETH, CHILD_TEETH, careGroup, dentalArea, toothName } from "@/templates/shared/dental";
 import ZestPortfolio from "@/templates/portfolio/t9";
 import CardT9 from "@/templates/card/t9";
 import type { PublicDoctor } from "@/templates/types";
@@ -45,7 +45,7 @@ describe("doctor slot t9: Zest (dentists' design 1)", () => {
     expect(zest).toMatchObject({ name: "Zest", ready: true, sample: "kabir-sequeira", categories: ["dentist"] });
     expect(doctorDesignNumber(zest)).toBe(1);
     expect(doctorDesignAudience(zest)).toBe("Dentist");
-    expect(doctorDesignPeers(zest).map((d) => d.key)).toEqual(["t9"]);
+    expect(doctorDesignPeers(zest).map((d) => d.key)).toEqual(["t9", "t10"]);
     expect(doctorDesignPhotoGroup("t9", "heart")).toBe("dental");
     const dental = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "dentist")!;
     expect(dental.designs[0]).toMatchObject({ value: "t9", label: "Design 1", sub: "Zest", ready: true, sampleHref: "/sample/kabir-sequeira?design=t9" });

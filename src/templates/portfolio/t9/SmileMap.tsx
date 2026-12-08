@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { ADULT_TEETH, CHILD_TEETH, toothName, type Tooth, type ToothKind } from "./dental";
+import { ADULT_TEETH, CHILD_TEETH, toothName, type Tooth, type ToothKind } from "@/templates/shared/dental";
 
 const INFO: Record<ToothKind, { name: string; what: string; adult?: string; child?: string; watch: string[] }> = {
   incisor: {
