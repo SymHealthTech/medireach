@@ -2745,3 +2745,94 @@
   .cm-armed .cm-reveal .nm-rule { transition: none !important; transform: none !important; }
   .nm-sun, .nm-wheel-hand { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Chandan" (templates/portfolio/t13), Ayurveda doctors'
+   design 2. Warm and earthy: sandalwood cream, olive leaf green, turmeric
+   and clay. Fraunces headings whose key word sits on a turmeric stroke;
+   section labels in Devanagari beside the English. A split hero: words on
+   cream, Ayurveda photos wiping one into the next in a tall panel, the
+   portrait in a circle with a turning ring of words. A prakriti self-check,
+   treatments as an index, the six tastes, Panchakarma in three phases.
+   `cd-` prefix; `.cd-theme` re-colours the shared Clinic Modern widgets.
+   Turmeric is a ground for dark words, never a text colour on cream: text
+   uses `cd-olive`, `cd-clay` or `cd-turmeric-ink` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-cd-deep: #232b17;
+  --color-cd-deep-2: #2f3a20;
+  --color-cd-olive: #44602a;
+  --color-cd-leaf: #8ba75a;
+  --color-cd-leaf-soft: #e7ecd8;
+  --color-cd-turmeric: #e2a82b;
+  --color-cd-turmeric-2: #f0c766;
+  --color-cd-turmeric-ink: #85580a;
+  --color-cd-turmeric-soft: #f8e8c2;
+  --color-cd-clay: #a94c27;
+  --color-cd-clay-soft: #f3ddcf;
+  --color-cd-sand: #f5eddf;
+  --color-cd-paper: #fffaf2;
+  --color-cd-text: #2a2418;
+  --color-cd-muted: #6b6253;
+  --color-cd-line: #e5d9c3;
+  --shadow-cd: 0 1px 2px rgb(35 43 23 / 0.05), 0 18px 40px -22px rgb(60 45 20 / 0.32);
+  --shadow-cd-lg: 0 2px 6px rgb(35 43 23 / 0.06), 0 48px 96px -44px rgb(60 45 20 / 0.5);
+}
+.cd-theme {
+  --color-cm-navy: #232b17;
+  --color-cm-navy-2: #2f3a20;
+  --color-cm-blue: #44602a;
+  --color-cm-blue-soft: #e7ecd8;
+  --color-cm-teal: #44602a;
+  --color-cm-teal-2: #232b17;
+  --color-cm-mint: #e7ecd8;
+  --color-cm-sky: #f5eddf;
+  --color-cm-text: #2a2418;
+  --color-cm-muted: #6b6253;
+  --color-cm-line: #e5d9c3;
+  --color-cm-gold: #85580a;
+  --shadow-cm: 0 1px 2px rgb(35 43 23 / 0.05), 0 18px 40px -22px rgb(60 45 20 / 0.32);
+  --shadow-cm-lg: 0 2px 6px rgb(35 43 23 / 0.06), 0 48px 96px -44px rgb(60 45 20 / 0.5);
+}
+/* The key word of a heading on a turmeric stroke, drawn as it comes into view. */
+.cd-mark { background: linear-gradient(transparent 62%, rgb(226 168 43 / 0.45) 62%, rgb(226 168 43 / 0.45) 92%, transparent 92%) no-repeat 0 0 / 100% 100%; }
+.cm-armed .cm-reveal .cd-mark { background-size: 0% 100%; transition: background-size 1000ms cubic-bezier(.65,0,.25,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .cd-mark { background-size: 100% 100%; }
+/* Hero panel photos: each wipes up over the last, drifting slowly closer. */
+.cd-slide { clip-path: inset(100% 0 0 0); transition: clip-path 1300ms cubic-bezier(.65,0,.25,1); z-index: 0; }
+.cd-slide[data-state="on"] { clip-path: inset(0 0 0 0); z-index: 2; }
+.cd-slide[data-state="was"] { clip-path: inset(0 0 0 0); z-index: 1; transition: none; }
+.cd-slide > img { transform: scale(1.12); transition: transform 8000ms linear; }
+.cd-slide[data-state="on"] > img { transform: scale(1.02); }
+@keyframes cd-progress { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.cd-progress { transform-origin: top; animation: cd-progress var(--cd-interval, 6500ms) linear both; }
+/* The ring of words around the portrait. */
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+.cd-spin { animation: cd-spin 40s linear infinite; }
+/* The portrait circle opening. */
+@keyframes cd-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(50% at 50% 50%); } }
+.cd-open { animation: cd-open 1200ms cubic-bezier(.65,0,.25,1) 300ms both; }
+/* Words running along the olive strip. */
+@keyframes cd-marquee { to { transform: translateX(-50%); } }
+.cd-marquee { animation: cd-marquee 48s linear infinite; }
+.cd-marquee-wrap:hover .cd-marquee { animation-play-state: paused; }
+@keyframes cd-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cd-in { animation: cd-in 460ms cubic-bezier(.2,.7,.2,1) both; }
+.cd-open-d[open] > div { animation: cd-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+/* Bars filling in the prakriti result. */
+.cd-bar { transition: width 900ms cubic-bezier(.65,0,.25,1); }
+/* The six-taste wheel. */
+.cd-petal { transition: transform 500ms cubic-bezier(.2,.7,.2,1), fill 300ms ease, opacity 300ms ease; transform-box: fill-box; transform-origin: center; }
+@keyframes cd-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.cd-sway { animation: cd-sway 8s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes cd-pulse { 0% { box-shadow: 0 0 0 0 rgb(226 168 43 / 0.6); } 100% { box-shadow: 0 0 0 9px rgb(226 168 43 / 0); } }
+.cd-pulse { animation: cd-pulse 1.8s ease-out infinite; }
+.cd-scroll { scrollbar-width: none; }
+.cd-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-slide, .cd-slide > img { transition: none !important; transform: none !important; }
+  .cd-progress, .cd-spin, .cd-open, .cd-marquee, .cd-in, .cd-open-d[open] > div, .cd-sway, .cd-pulse { animation: none !important; }
+  .cm-armed .cm-reveal .cd-mark { transition: none !important; background-size: 100% 100% !important; }
+  .cd-bar, .cd-petal { transition: none !important; }
+}

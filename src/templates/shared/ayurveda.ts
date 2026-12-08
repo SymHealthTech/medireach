@@ -251,3 +251,83 @@ export function ayurvedaFaqs(d: PublicDoctor): { q: string; a: string }[] {
   if (d.languages.length) out.push({ q: `Which languages does ${d.fullName} speak?`, a: `${d.languages.join(", ")}.` });
   return out;
 }
+
+/* ── For Chandan (t13), Ayurveda doctors' design 2 ─────────────────────── */
+
+export interface PrakritiQuestion {
+  q: string;
+  /** One answer for each dosha, in the order vata, pitta, kapha. */
+  options: [string, string, string];
+}
+
+/**
+ * A short, general self-check of the body's tendencies, as Ayurveda reads
+ * them. Not a diagnosis: the physician assesses prakriti at the consultation.
+ */
+export const PRAKRITI_QUESTIONS: PrakritiQuestion[] = [
+  { q: "Your build", options: ["Slim, light; hard to put on weight", "Medium and muscular", "Broad and solid; puts on weight easily"] },
+  { q: "Your skin", options: ["Dry and rough, cracks in winter", "Warm, soft, flushes or rashes easily", "Smooth, cool and a little oily"] },
+  { q: "Your appetite", options: ["Comes and goes; meals are irregular", "Strong; irritable if a meal is late", "Steady but small; can skip a meal easily"] },
+  { q: "Your digestion", options: ["Gas and bloating, a tendency to constipation", "Quick, with acidity or loose stools at times", "Slow; heavy after meals"] },
+  { q: "Your sleep", options: ["Light, broken, easily woken", "Sound but short", "Deep and long; slow to wake"] },
+  { q: "Heat and cold", options: ["Feels the cold; likes warmth", "Feels the heat; likes cool places", "Comfortable in most weather but dislikes damp cold"] },
+  { q: "Under stress", options: ["Worried and restless", "Irritable and impatient", "Calm, sometimes withdrawn"] },
+  { q: "The way you work", options: ["Quick, many ideas, bursts of energy", "Focused, organised, competitive", "Slow to start, steady and patient"] },
+];
+
+export type RasaKey = "madhura" | "amla" | "lavana" | "katu" | "tikta" | "kashaya";
+export type DoshaEffect = "up" | "down";
+
+export interface Rasa {
+  key: RasaKey;
+  name: string;
+  dev: string;
+  english: string;
+  foods: string[];
+  /** How the taste is said to move each dosha. */
+  effect: Record<DoshaKey, DoshaEffect>;
+  note: string;
+}
+
+/** Shad rasa: Ayurveda's six tastes, with everyday foods for each. Food information only. */
+export const RASAS: Rasa[] = [
+  { key: "madhura", name: "Madhura", dev: "मधुर", english: "Sweet", foods: ["Rice and wheat", "Milk and ghee", "Dates", "Sweet potato"], effect: { vata: "down", pitta: "down", kapha: "up" }, note: "Nourishing and grounding; the base of most meals." },
+  { key: "amla", name: "Amla", dev: "अम्ल", english: "Sour", foods: ["Lemon", "Curd", "Tamarind", "Kokum"], effect: { vata: "down", pitta: "up", kapha: "up" }, note: "Wakes up the appetite; good in small amounts." },
+  { key: "lavana", name: "Lavana", dev: "लवण", english: "Salty", foods: ["Rock salt", "Sea salt", "Pickles", "Papad"], effect: { vata: "down", pitta: "up", kapha: "up" }, note: "Helps taste and digestion; too much holds water." },
+  { key: "katu", name: "Katu", dev: "कटु", english: "Pungent", foods: ["Ginger", "Black pepper", "Garlic", "Mustard"], effect: { vata: "up", pitta: "up", kapha: "down" }, note: "Warming and light; clears heaviness." },
+  { key: "tikta", name: "Tikta", dev: "तिक्त", english: "Bitter", foods: ["Bitter gourd", "Fenugreek", "Methi leaves", "Turmeric"], effect: { vata: "up", pitta: "down", kapha: "down" }, note: "Cooling and drying; a little goes a long way." },
+  { key: "kashaya", name: "Kashaya", dev: "कषाय", english: "Astringent", foods: ["Moong and other pulses", "Pomegranate", "Raw banana", "Green leafy vegetables"], effect: { vata: "up", pitta: "down", kapha: "down" }, note: "Firming and drying; the dry feeling in the mouth." },
+];
+
+export interface PanchakarmaPhase {
+  name: string;
+  dev: string;
+  english: string;
+  text: string;
+  steps: string[];
+}
+
+/** The three phases of a Panchakarma course. How long each lasts is decided for each patient. */
+export const PANCHAKARMA_PHASES: PanchakarmaPhase[] = [
+  {
+    name: "Purvakarma",
+    dev: "पूर्वकर्म",
+    english: "Preparation",
+    text: "The body is prepared over a few days before the main therapy.",
+    steps: ["An examination and your reports", "Medicated ghee or oil taken by mouth (snehana)", "Oil massage and herbal steam (swedana)", "Light, simple food"],
+  },
+  {
+    name: "Pradhanakarma",
+    dev: "प्रधानकर्म",
+    english: "The main therapy",
+    text: "The therapy chosen for you, such as virechana, basti or nasya, given at the clinic and watched closely.",
+    steps: ["One of the five actions, chosen for you", "Given at the clinic, under supervision", "Rest on the day"],
+  },
+  {
+    name: "Paschatkarma",
+    dev: "पश्चात्कर्म",
+    english: "After care",
+    text: "A graded diet brings digestion back slowly, with advice on routine.",
+    steps: ["Thin gruel first, then soft and then regular meals (samsarjana)", "Rest and an early night", "A review before the course ends"],
+  },
+];

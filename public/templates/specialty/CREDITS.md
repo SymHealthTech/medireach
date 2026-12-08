@@ -295,3 +295,9 @@ surgical, eye, ENT).
 | ketan-abhyankar/clinic-3.jpg | 39409482 | Herbal tea with moringa and curry leaves, by gee-nika (name from the download file) |
 | ketan-abhyankar/clinic-4.jpg | 5480150 | Preparing herbs in a stone mortar, by Yan Krukau |
 | ketan-abhyankar/beyond.jpg | 29647402 | A trekker resting above the Sahyadri hills at Prabalmachi, by shubya26 (name from the download file) |
+| mrunal-gadgil/portrait*.jpg | 15752232 | A woman doctor in a white coat against a plain wall, by Yasin Aydın (cropped) |
+| mrunal-gadgil/clinic-1.jpg | 6187847 | Oiled hands holding a wooden massage tool, by Tima Miroshnichenko (cropped) |
+| mrunal-gadgil/clinic-2.jpg | 35328838 | A bhringraj flower in natural light, by Masum Bin Zafar (cropped) |
+| mrunal-gadgil/clinic-3.jpg | 20689436 | Ghee, honey, herbs and turmeric on a table, by Galiya Tenisheva |
+| mrunal-gadgil/clinic-4.jpg | 5480193 | Hands mixing dried herbs in a stone mortar, by Yan Krukau |
+| mrunal-gadgil/beyond.jpg | 38564485 | A woman gardening in Himachal Pradesh, by Vala Vatsal (cropped) |

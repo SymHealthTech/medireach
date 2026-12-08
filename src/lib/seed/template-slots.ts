@@ -28,6 +28,7 @@ const BUILT: { type: SiteTemplateType; key: TemplateKey; name: string; oldNames:
   { type: "portfolio", key: "t10", name: "Coral", oldNames: [] },
   { type: "portfolio", key: "t11", name: "Mint", oldNames: [] },
   { type: "portfolio", key: "t12", name: "Neem", oldNames: [] },
+  { type: "portfolio", key: "t13", name: "Chandan", oldNames: [] },
   { type: "clinic", key: "t2", name: "Bright Care", oldNames: ["Bold Photo"] },
   { type: "clinic", key: "t3", name: "Fresh Wellness", oldNames: ["Calm Minimal"] },
   { type: "clinic", key: "t4", name: "Emerald Care", oldNames: ["Heritage"] },

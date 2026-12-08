@@ -148,7 +148,7 @@ export type TemplateKey = (typeof TEMPLATE_KEYS)[number];
  * extras but separate slots. Add the next key here when a new doctor specialty
  * design is built.
  */
-export const DOCTOR_TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, "t6", "t7", "t8", "t9", "t10", "t11", "t12"] as const;
+export const DOCTOR_TEMPLATE_KEYS = [...BASE_TEMPLATE_KEYS, "t6", "t7", "t8", "t9", "t10", "t11", "t12", "t13"] as const;
 export type DoctorTemplateKey = (typeof DOCTOR_TEMPLATE_KEYS)[number];
 /** A slot's position (classic, t2 … t16), for sorting: the keys don't sort as text ("t10" < "t2"). */
 export const slotIndex = (key: string): number => {
