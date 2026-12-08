@@ -2299,3 +2299,81 @@
   .cm-armed .cm-reveal .bs-stroke path { transition: none !important; stroke-dashoffset: 0 !important; }
   .cm-armed .cm-reveal .bs-thread { transition: none !important; transform: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Terra" (templates/portfolio/t8), dermatologists' design 3.
+   Calm and modern, like a good skin-care brand: charcoal, terracotta for
+   actions, sand and stone, sage for hair; bold sans headings, small spaced
+   capitals for labels, thin rules. The doctor's portrait as a tall panel
+   beside the hero, labelled drawings of skin, hair and nails, a sliding
+   shelf of treatments, and the week drawn as bars. `tr-` prefix; `.tr-theme`
+   re-colours the shared Clinic Modern widgets (form, health tips).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-tr-ink: #1e1b18;
+  --color-tr-ink-2: #2e2a26;
+  --color-tr-clay: #b4573a;
+  --color-tr-clay-2: #964429;
+  --color-tr-clay-soft: #f3ddd2;
+  --color-tr-sand: #efe5d7;
+  --color-tr-stone: #f8f4ee;
+  --color-tr-sage: #6f7f62;
+  --color-tr-sage-soft: #dfe5d6;
+  --color-tr-text: #23201c;
+  --color-tr-muted: #6f675e;
+  --color-tr-line: #e4dacb;
+  --shadow-tr: 0 1px 2px rgb(30 27 24 / 0.05), 0 12px 28px -14px rgb(30 27 24 / 0.22);
+  --shadow-tr-lg: 0 2px 6px rgb(30 27 24 / 0.06), 0 34px 70px -30px rgb(30 27 24 / 0.45);
+}
+.tr-theme {
+  --color-cm-navy: #1e1b18;
+  --color-cm-navy-2: #2e2a26;
+  --color-cm-blue: #b4573a;
+  --color-cm-blue-soft: #f3ddd2;
+  --color-cm-teal: #b4573a;
+  --color-cm-teal-2: #964429;
+  --color-cm-mint: #efe5d7;
+  --color-cm-sky: #f8f4ee;
+  --color-cm-text: #23201c;
+  --color-cm-muted: #6f675e;
+  --color-cm-line: #e4dacb;
+  --color-cm-gold: #6f7f62;
+  --shadow-cm: 0 1px 2px rgb(30 27 24 / 0.05), 0 12px 28px -14px rgb(30 27 24 / 0.22);
+  --shadow-cm-lg: 0 2px 6px rgb(30 27 24 / 0.06), 0 34px 70px -30px rgb(30 27 24 / 0.45);
+}
+/* The hero portrait panel opens from the right; the photo settles. */
+@keyframes tr-open { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.tr-open { animation: tr-open 1300ms cubic-bezier(.65,0,.25,1) 100ms both; }
+@keyframes tr-settle { from { transform: scale(1.12); } to { transform: none; } }
+.tr-settle { animation: tr-settle 2000ms cubic-bezier(.2,.7,.2,1) 100ms both; }
+/* Line drawings (skin, hair, nails) draw themselves when they come into view, and when a tab changes. */
+.tr-draw [data-line] { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@keyframes tr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.tr-draw [data-line] { animation: tr-draw 1600ms cubic-bezier(.65,0,.25,1) both; animation-delay: var(--tr-delay, 0ms); }
+/* …but only once the drawing has scrolled into view. */
+.cm-armed .cm-reveal:not([data-shown]) .tr-draw [data-line], .cm-armed .cm-reveal:not([data-shown]) .tr-draw .tr-pop { animation-play-state: paused; }
+/* A light sweeps down the drawing, like a lamp moving over the skin. */
+@keyframes tr-scan { 0% { transform: translateY(-10%); opacity: 0; } 15%, 85% { opacity: .9; } 100% { transform: translateY(1000%); opacity: 0; } }
+.tr-scan { animation: tr-scan 5.5s cubic-bezier(.45,0,.55,1) 800ms infinite; }
+/* Labelled points pulse gently. */
+@keyframes tr-ping { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.6); opacity: 0; } }
+.tr-ping { animation: tr-ping 2.4s cubic-bezier(0,0,.2,1) infinite; animation-delay: var(--tr-delay, 0ms); transform-box: fill-box; transform-origin: center; }
+/* Panels fade in when a tab or clinic changes. */
+@keyframes tr-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tr-pop { animation: tr-pop 400ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--tr-delay, 0ms); }
+.tr-reader[open] > div { animation: tr-pop 340ms cubic-bezier(.2,.7,.2,1) both; }
+/* The treatments shelf scrolls sideways without a scroll bar. */
+.tr-shelf { scrollbar-width: none; }
+.tr-shelf::-webkit-scrollbar { display: none; }
+/* The week's bars grow from the left when they come into view. */
+.cm-armed .cm-reveal .tr-bar { transform: scaleX(0); transform-origin: left; transition: transform 900ms cubic-bezier(.65,0,.25,1); transition-delay: var(--tr-delay, 0ms); }
+.cm-armed .cm-reveal[data-shown] .tr-bar { transform: none; }
+/* Outlined numbers for the visit steps. */
+.tr-outline { color: transparent; -webkit-text-stroke: 1.5px currentColor; }
+.tr-outline { -webkit-text-stroke-color: var(--tr-stroke, #b4573a); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-open, .tr-settle, .tr-scan, .tr-ping, .tr-pop, .tr-reader[open] > div, .tr-draw [data-line] { animation: none !important; }
+  .tr-scan { display: none; }
+  .cm-armed .cm-reveal .tr-bar { transition: none !important; transform: none !important; }
+}

@@ -44,7 +44,7 @@ describe("doctor slot t7: Blush (dermatologists' design 2)", () => {
     expect(blush).toMatchObject({ name: "Blush", ready: true, sample: "mahek-siddiqui", categories: ["dermatologist"] });
     expect(doctorDesignNumber(blush)).toBe(2);
     expect(doctorDesignAudience(blush)).toBe("Dermatologist");
-    expect(doctorDesignPeers(blush).map((d) => d.key)).toEqual(["t6", "t7"]);
+    expect(doctorDesignPeers(blush).map((d) => d.key)).toEqual(["t6", "t7", "t8"]);
     expect(doctorDesignPhotoGroup("t7", "heart")).toBe("skin");
     const skin = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "dermatologist")!;
     expect(skin.designs.slice(0, 2)).toMatchObject([

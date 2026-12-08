@@ -113,6 +113,7 @@ export const RESERVED_SUBDOMAINS = [
   "drkunalbhatia",
   "drneelkhandekar",
   "drmaheksiddiqui",
+  "drrehanmirza",
   // Demo clinics (fixtures/demo-clinics).
   "sanjeevaniclinic",
   "swasthyaclinic",
@@ -150,6 +151,7 @@ export const SAMPLE_SUBDOMAINS: Record<string, string> = {
   drkunalbhatia: "kunal-bhatia",
   drneelkhandekar: "neel-khandekar",
   drmaheksiddiqui: "mahek-siddiqui",
+  drrehanmirza: "rehan-mirza",
   sanjeevaniclinic: "clinic/sanjeevani-clinic",
   swasthyaclinic: "clinic/swasthya-clinic",
   goyalclinic: "clinic/goyal-clinic",

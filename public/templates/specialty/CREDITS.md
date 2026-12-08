@@ -265,3 +265,9 @@ surgical, eye, ENT).
 | mahek-siddiqui/clinic-4.jpg | 3985361 | Face being cleansed before a treatment |
 | mahek-siddiqui/clinic-5.jpg | 7581083 | Patient prepared for a procedure |
 | mahek-siddiqui/beyond.jpg | 30283531 | A potter's hands shaping a clay pot |
+| rehan-mirza/portrait*.jpg | Unsplash 1O8CJy1A7Wo | Doctor in a white coat, hands in pockets (cropped). From [Unsplash](https://unsplash.com/photos/1O8CJy1A7Wo) by mohamad azaam (@mreke88), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| rehan-mirza/clinic-1.jpg | 40594081 | Scalp check with a lighted magnifier, by Hülya Ermiş Belek (faint text on the handle blurred) |
+| rehan-mirza/clinic-2.jpg | 4586740 | Consultation in front of a mirror, by Anna Shvets |
+| rehan-mirza/clinic-3.jpg | 7446680 | Skin treatment under a magnifying lamp, by Gustavo Fring (lamp label blurred) |
+| rehan-mirza/clinic-4.jpg | 32260064 | Scalp procedure under a head lamp, by Dr. Haror's Wellness (name on the scrubs blurred) |
+| rehan-mirza/beyond.jpg | 20093341 | A road bicycle by a green hill road, by Allan Carvalho |

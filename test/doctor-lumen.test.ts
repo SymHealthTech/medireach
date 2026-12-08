@@ -47,7 +47,7 @@ describe("doctor slot t6: Lumen (dermatologists' design 1)", () => {
     expect(lumen).toMatchObject({ name: "Lumen", ready: true, sample: "neel-khandekar", categories: ["dermatologist"] });
     expect(doctorDesignNumber(lumen)).toBe(1);
     expect(doctorDesignAudience(lumen)).toBe("Dermatologist");
-    expect(doctorDesignPeers(lumen).map((d) => d.key)).toEqual(["t6", "t7"]);
+    expect(doctorDesignPeers(lumen).map((d) => d.key)).toEqual(["t6", "t7", "t8"]);
     // The general designs keep their own numbering, and their switcher doesn't show Lumen.
     expect(doctorDesignPeers(SAMPLE_DESIGNS[0]!).map((d) => d.key)).toEqual(["classic", "t2", "t3", "t4", "t5"]);
     expect(doctorDesignAudience(SAMPLE_DESIGNS[0]!)).toBeUndefined();
