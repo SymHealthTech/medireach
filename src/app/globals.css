@@ -2927,3 +2927,94 @@
   .cm-armed .cm-reveal .tm-key { transition: none !important; background-size: 100% 2px, 100% 1px !important; }
   .tm-fill, .tm-move { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Cobalt" (templates/portfolio/t15), homoeopathic doctors'
+   design 1. A homoeopathic dispensary: cobalt and apothecary-glass blue
+   with deep navy, white globules on porcelain, arnica yellow and a calm sage.
+   A full-width hero of homoeopathy photos, each spreading over the last
+   from a drop with a ripple, under a navy wash, with the doctor's
+   prescription-label card in front. Bold sans headings whose key word is a
+   serif italic over a line of globules.
+   `cb-` prefix; `.cb-theme` re-colours the shared Clinic Modern widgets.
+   Arnica yellow and the light blue are accents on dark grounds: on light
+   grounds text uses `cb-cobalt`, `cb-arnica-ink` or `cb-sage` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-cb-ink: #0e1c33;
+  --color-cb-ink-2: #162a49;
+  --color-cb-navy: #1d3561;
+  --color-cb-cobalt: #2a55a0;
+  --color-cb-cobalt-2: #8fb0e8;
+  --color-cb-sky: #dfe8f6;
+  --color-cb-ice: #eef3fa;
+  --color-cb-arnica: #f2b632;
+  --color-cb-arnica-2: #f8d27a;
+  --color-cb-arnica-soft: #fcf0cf;
+  --color-cb-arnica-ink: #855600;
+  --color-cb-sage: #3f6b50;
+  --color-cb-sage-soft: #e1ece4;
+  --color-cb-porcelain: #f6f7f4;
+  --color-cb-paper: #ffffff;
+  --color-cb-text: #17223a;
+  --color-cb-muted: #56617a;
+  --color-cb-line: #dde3ec;
+  --shadow-cb: 0 1px 2px rgb(14 28 51 / 0.05), 0 18px 40px -22px rgb(14 28 51 / 0.3);
+  --shadow-cb-lg: 0 2px 6px rgb(14 28 51 / 0.06), 0 48px 96px -44px rgb(14 28 51 / 0.55);
+}
+.cb-theme {
+  --color-cm-navy: #0e1c33;
+  --color-cm-navy-2: #162a49;
+  --color-cm-blue: #2a55a0;
+  --color-cm-blue-soft: #dfe8f6;
+  --color-cm-teal: #2a55a0;
+  --color-cm-teal-2: #1d3561;
+  --color-cm-mint: #dfe8f6;
+  --color-cm-sky: #eef3fa;
+  --color-cm-text: #17223a;
+  --color-cm-muted: #56617a;
+  --color-cm-line: #dde3ec;
+  --color-cm-gold: #855600;
+  --shadow-cm: 0 1px 2px rgb(14 28 51 / 0.05), 0 18px 40px -22px rgb(14 28 51 / 0.3);
+  --shadow-cm-lg: 0 2px 6px rgb(14 28 51 / 0.06), 0 48px 96px -44px rgb(14 28 51 / 0.55);
+}
+/* Hero photos: the new photo spreads over the last from a drop (a growing circle) with a ripple ring, drifting slowly closer. */
+.cb-slide { z-index: 0; visibility: hidden; clip-path: circle(0% at var(--x, 70%) var(--y, 45%)); transition: clip-path 1500ms cubic-bezier(.6,0,.2,1); }
+.cb-slide[data-state="on"] { z-index: 2; visibility: visible; clip-path: circle(150% at var(--x, 70%) var(--y, 45%)); }
+.cb-slide[data-state="was"] { z-index: 1; visibility: visible; clip-path: circle(150% at var(--x, 70%) var(--y, 45%)); transition: none; }
+.cb-slide .cb-zoom { position: absolute; inset: 0; transform: scale(1.03); transition: transform 9000ms linear; }
+.cb-slide[data-state="on"] .cb-zoom { transform: scale(1.11); }
+@keyframes cb-ripple { from { transform: translate(-50%, -50%) scale(0); opacity: .9; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.cb-ripple { position: absolute; width: 160vmax; height: 160vmax; border-radius: 9999px; border: 2px solid rgb(248 210 122 / 0.55); animation: cb-ripple 1700ms cubic-bezier(.3,0,.2,1) both; pointer-events: none; }
+.cb-ripple + .cb-ripple { animation-delay: 220ms; border-color: rgb(143 176 232 / 0.45); }
+@keyframes cb-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.cb-progress { transform-origin: left; animation: cb-progress var(--cb-interval, 7500ms) linear both; }
+/* The key word of a heading: serif italic over a line of globules, which roll in as it comes into view. */
+.cb-key { font-family: var(--font-fraunces); font-style: italic; font-weight: 600; letter-spacing: -0.01em; background: radial-gradient(circle at 50% 50%, var(--cb-dot, var(--color-cb-arnica)) 2.6px, transparent 3.2px) 0 100% / 10px 8px repeat-x; padding-bottom: .18em; }
+.cm-armed .cm-reveal .cb-key { background-size: 10px 0; transition: background-size 700ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .cb-key { background-size: 10px 8px; }
+/* A globule: a small white sugar pill with a highlight. */
+.cb-globule { border-radius: 9999px; background: radial-gradient(circle at 34% 30%, #fff 0 18%, #f1f3f6 40%, #cfd6e1 100%); box-shadow: inset -1px -2px 3px rgb(14 28 51 / 0.12), 0 2px 4px rgb(14 28 51 / 0.12); }
+@keyframes cb-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.cb-float { animation: cb-float 6s ease-in-out infinite; }
+/* The prescription card rising into place. */
+@keyframes cb-card { from { opacity: 0; transform: translateY(36px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
+.cb-card { animation: cb-card 1100ms cubic-bezier(.2,.7,.2,1) 350ms both; }
+@keyframes cb-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.cb-in { animation: cb-in 460ms cubic-bezier(.2,.7,.2,1) both; }
+.cb-open[open] > div { animation: cb-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+/* The potency vials filling, and moving markers. */
+.cb-fill { transition: height 700ms cubic-bezier(.65,0,.25,1), width 700ms cubic-bezier(.65,0,.25,1), opacity 400ms ease; }
+.cb-move { transition: left 700ms cubic-bezier(.65,0,.25,1), transform 500ms cubic-bezier(.2,.7,.2,1), background-color 300ms ease, color 300ms ease; }
+/* A dotted rule, as on a pharmacy label. */
+.cb-dots { background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 50% / 6px 4px repeat-x; }
+.cb-scroll { scrollbar-width: none; }
+.cb-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-slide, .cb-slide .cb-zoom { transition: none !important; transform: none !important; }
+  .cb-ripple { display: none; }
+  .cb-progress, .cb-float, .cb-card, .cb-in, .cb-open[open] > div { animation: none !important; }
+  .cm-armed .cm-reveal .cb-key { transition: none !important; background-size: 10px 8px !important; }
+  .cb-fill, .cb-move { transition: none !important; }
+}

@@ -51,7 +51,7 @@ export interface DoctorCategory {
   system?: "allopathy" | "dental" | "ayurveda" | "homeopathy";
   /** Specialty photo sets that put a doctor in this category (see specialty-photos.ts). */
   groups?: readonly PhotoGroup[];
-  /** Its photo set, when not the first of `groups` (Ayurveda and homoeopathy share one). */
+  /** Its photo set, when not the first of `groups` (Ayurveda and homoeopathy have no specialty groups of their own). */
   photos?: PhotoGroup;
 }
 
@@ -107,7 +107,7 @@ export const DOCTOR_CATEGORIES: readonly DoctorCategory[] = [
   { value: "ent", label: "ENT specialist", audience: "ENT specialist", area: "Ear, nose and throat", icon: "ear", specialties: ["ENT Specialist"], groups: ["ent"] },
   { value: "eye", label: "Eye specialist", audience: "Eye specialist", area: "Eyes", icon: "eye", specialties: ["Ophthalmologist"], groups: ["eye"] },
   { value: "ayurveda", label: "Ayurveda consultant", audience: "Ayurveda consultant", area: "Ayurveda", icon: "leaf", specialties: ["Ayurvedic Doctor"], system: "ayurveda", photos: "ayurveda" },
-  { value: "homeopathy", label: "Homoeopathic doctor", audience: "Homoeopathic doctor", area: "Homoeopathy", icon: "droplets", specialties: ["Homoeopathic Doctor"], system: "homeopathy", photos: "ayurveda" },
+  { value: "homeopathy", label: "Homoeopathic doctor", audience: "Homoeopathic doctor", area: "Homoeopathy", icon: "droplets", specialties: ["Homoeopathic Doctor"], system: "homeopathy", photos: "homeo" },
   { value: "psychiatrist", label: "Psychiatrist", audience: "Psychiatrist", area: "Mental health", icon: "mind", specialties: ["Psychiatrist"], groups: ["mind"] },
   { value: "neurologist", label: "Neurologist", audience: "Neurologist", area: "Brain and nerves", icon: "brain", specialties: ["Neurologist", "Neurosurgeon"], groups: ["neuro"] },
   { value: "gastroenterologist", label: "Gastroenterologist", audience: "Gastroenterologist", area: "Stomach and liver", icon: "gut", specialties: ["Gastroenterologist", "Hepatologist"], groups: ["gastro"] },

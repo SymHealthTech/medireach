@@ -106,7 +106,7 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | band-2.jpg | 5867732 | Child's throat check |
 | feature.jpg | 7579821 | Throat examination |
 
-## Ayurveda and homoeopathy (public/templates/specialty/ayurveda)
+## Ayurveda, Unani and Siddha (public/templates/specialty/ayurveda)
 
 | File | Pexels id | What it shows |
 | --- | --- | --- |
@@ -117,6 +117,18 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | band-1.jpg | 31346461 | Turmeric roots |
 | band-2.jpg | 7526026 | Herbal remedy ingredients |
 | feature.jpg | 23511128 | Herbal remedies and balms |
+
+## Homoeopathy (public/templates/specialty/homeo)
+
+| File | Pexels id | What it shows |
+| --- | --- | --- |
+| hero-1.jpg | 7526012 | Mortar, dropper bottle and small vials with yellow flowers |
+| hero-2.jpg | 7019497 | Droppers over three amber remedy bottles |
+| hero-3.jpg | 34224927 | Arnica flower |
+| hero-4.jpg | 5998440 | Doctor writing a prescription |
+| band-1.jpg | 7232916 | White globules, close up |
+| band-2.jpg | 35694091 | Calendula flowers |
+| feature.jpg | 20419213 | Hand holding small vials of dried flowers (cropped) |
 
 ## Mental health (public/templates/specialty/mind)
 
@@ -307,3 +319,9 @@ surgical, eye, ENT).
 | nikhil-panicker/clinic-3.jpg | 5480054 | Hands grinding dried herbs in a stone mortar, by Yan Krukau |
 | nikhil-panicker/clinic-4.jpg | 23512149 | Jars of dried herbs on a small table among green plants, by Nora Brody (cropped) |
 | nikhil-panicker/beyond.jpg | 37384515 | The Kerala backwaters through the window of a wooden boat, by Faheema Farooque (cropped) |
+| aamir-shaikh/portrait*.jpg | Unsplash QSNCO2oLtHY | Doctor in a white coat with a stethoscope (cropped; the red wall recoloured blue). From [Unsplash](https://unsplash.com/photos/QSNCO2oLtHY) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| aamir-shaikh/clinic-1.jpg | 7526073 | Glass vials and a dropper bottle on a yellow table, by n-voitkevich (name from the download file; cropped) |
+| aamir-shaikh/clinic-2.jpg | 6694216 | Amber glass bottles with chamomile on a table, by tara-winstead (name from the download file; cropped) |
+| aamir-shaikh/clinic-3.jpg | 7526066 | Frosted and amber bottles with corked vials on yellow, by n-voitkevich (name from the download file; cropped) |
+| aamir-shaikh/clinic-4.jpg | 7526059 | An amber dropper bottle among flowers and pills on yellow, by n-voitkevich (name from the download file; cropped) |
+| aamir-shaikh/beyond.jpg | 9420724 | A cricket bat and a red ball on the grass (cropped) |

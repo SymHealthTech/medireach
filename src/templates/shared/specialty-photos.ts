@@ -35,6 +35,7 @@ export type PhotoGroup =
   | "eye"
   | "ent"
   | "ayurveda"
+  | "homeo"
   | "mind"
   | "neuro"
   | "uro"
@@ -56,6 +57,7 @@ export const PHOTO_GROUP_LABEL: Record<PhotoGroup, string> = {
   eye: "Eye care",
   ent: "Ear, nose and throat",
   ayurveda: "Ayurveda and natural care",
+  homeo: "Homoeopathy",
   mind: "Mental health",
   neuro: "Brain and nerves",
   uro: "Kidney and urology",
@@ -167,6 +169,19 @@ export const PHOTO_SETS: Record<PhotoGroup, SpecialtyPhotos> = {
     "Herbal remedy ingredients",
     "Herbal remedies and balms on a table",
   ),
+  homeo: set(
+    "homeo",
+    ["Remedies", "Prescriptions", "Arnica", "Consultations"],
+    [
+      "A wooden mortar, a dropper bottle and small corked vials with yellow flowers",
+      "Hands holding droppers over three amber remedy bottles",
+      "A yellow arnica flower in bloom",
+      "A doctor writing a prescription at her desk",
+    ],
+    "White globules, close up",
+    "Orange calendula flowers in a garden",
+    "A hand holding small corked vials of dried flowers",
+  ),
   mind: set(
     "mind",
     ["Listening", "Talking it through", "Calm", "Support"],
@@ -277,7 +292,7 @@ const SLUG_GROUP: Record<string, PhotoGroup> = {
   optometrist: "eye",
   "ent-specialist": "ent",
   "ayurvedic-doctor": "ayurveda",
-  "homoeopathic-doctor": "ayurveda",
+  "homoeopathic-doctor": "homeo",
   "unani-doctor": "ayurveda",
   "siddha-doctor": "ayurveda",
   psychiatrist: "mind",
@@ -321,7 +336,8 @@ const KEYWORD_GROUP: readonly [RegExp, PhotoGroup][] = [
   [/pulmo|lung|respirat|asthma|tubercul|sleep-med/, "pulmo"],
   [/endocrin|diabet|thyroid|hormone|metabol|obesity/, "endo"],
   [/psychiat|psycholog|counsel|mental/, "mind"],
-  [/ayurved|homoeo|homeo|unani|siddha|naturo/, "ayurveda"],
+  [/homoeo|homeo/, "homeo"],
+  [/ayurved|unani|siddha|naturo/, "ayurveda"],
   [/surg|laparoscop/, "surgery"],
 ];
 
@@ -348,7 +364,7 @@ const HOSPITAL_GROUP: Record<string, PhotoGroup> = {
 export const hospitalPhotoGroup = (categorySlug: string | undefined): PhotoGroup | undefined => (categorySlug ? HOSPITAL_GROUP[categorySlug] : undefined);
 
 /** Systems of medicine with their own photos (when no specialty matched). */
-const SYSTEM_GROUP: Record<string, PhotoGroup> = { ayurveda: "ayurveda", homoeopathy: "ayurveda", homeopathy: "ayurveda", unani: "ayurveda", siddha: "ayurveda" };
+const SYSTEM_GROUP: Record<string, PhotoGroup> = { ayurveda: "ayurveda", homoeopathy: "homeo", homeopathy: "homeo", unani: "ayurveda", siddha: "ayurveda" };
 
 type DoctorBits = Pick<PublicDoctor, "primarySpecialty" | "secondarySpecialties"> & Partial<Pick<PublicDoctor, "systemOfMedicine">>;
 

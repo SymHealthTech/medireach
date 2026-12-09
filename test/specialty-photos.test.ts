@@ -26,6 +26,9 @@ describe("photos by specialty", () => {
     expect(photoGroupFor(doc("ent-specialist"))).toBe("ent");
     expect(photoGroupFor(doc("psychiatrist"))).toBe("mind");
     expect(photoGroupFor(doc("general-physician", [], "ayurveda"))).toBe("ayurveda");
+    expect(photoGroupFor(doc("general-physician", [], "homeopathy"))).toBe("homeo");
+    expect(photoGroupFor(doc("homoeopathic-doctor"))).toBe("homeo");
+    expect(photoGroupFor(doc("consultant-homeopath"))).toBe("homeo");
     expect(photoGroupFor(doc("general-physician"))).toBeUndefined();
   });
 

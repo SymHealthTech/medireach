@@ -80,7 +80,7 @@ describe("doctor design categories", () => {
       if (c.value === GENERAL_DOCTOR_CATEGORY) expect(categoryPhotoGroup(c)).toBeUndefined();
       else expect(PHOTO_SETS[categoryPhotoGroup(c)!], c.value).toBeTruthy();
     }
-    expect(categoryPhotoGroup(doctorCategory("homeopathy"))).toBe("ayurveda");
+    expect(categoryPhotoGroup(doctorCategory("homeopathy"))).toBe("homeo");
   });
 
   it("general designs take the specialty's photos; a design made for a category keeps its own", () => {

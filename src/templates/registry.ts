@@ -13,6 +13,7 @@ import CardT11, * as t11Card from "@/templates/card/t11";
 import CardT12, * as t12Card from "@/templates/card/t12";
 import CardT13, * as t13Card from "@/templates/card/t13";
 import CardT14, * as t14Card from "@/templates/card/t14";
+import CardT15, * as t15Card from "@/templates/card/t15";
 import type { CardDocks } from "@/templates/card/actions";
 import ClassicPortfolio from "@/templates/portfolio/classic";
 import PortfolioT2 from "@/templates/portfolio/t2";
@@ -28,6 +29,7 @@ import PortfolioT11 from "@/templates/portfolio/t11";
 import PortfolioT12 from "@/templates/portfolio/t12";
 import PortfolioT13 from "@/templates/portfolio/t13";
 import PortfolioT14 from "@/templates/portfolio/t14";
+import PortfolioT15 from "@/templates/portfolio/t15";
 import ClinicClassic from "@/templates/clinic/classic";
 import ClinicT2 from "@/templates/clinic/t2";
 import ClinicT3 from "@/templates/clinic/t3";
@@ -71,10 +73,10 @@ export const registry: {
   clinic: Record<TemplateKey, ComponentType<SiteTemplateProps>>;
   hospital: Record<BaseTemplateKey, ComponentType<SiteTemplateProps>>;
 } = {
-  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5, t6: PortfolioT6, t7: PortfolioT7, t8: PortfolioT8, t9: PortfolioT9, t10: PortfolioT10, t11: PortfolioT11, t12: PortfolioT12, t13: PortfolioT13, t14: PortfolioT14 },
+  portfolio: { classic: ClassicPortfolio, t2: PortfolioT2, t3: PortfolioT3, t4: PortfolioT4, t5: PortfolioT5, t6: PortfolioT6, t7: PortfolioT7, t8: PortfolioT8, t9: PortfolioT9, t10: PortfolioT10, t11: PortfolioT11, t12: PortfolioT12, t13: PortfolioT13, t14: PortfolioT14, t15: PortfolioT15 },
   clinic: { classic: ClinicClassic, t2: ClinicT2, t3: ClinicT3, t4: ClinicT4, t5: ClinicT5, t6: ClinicT6, t7: ClinicT7, t8: ClinicT8, t9: ClinicT9, t10: ClinicT10, t11: ClinicT11, t12: ClinicT12, t13: ClinicT13, t14: ClinicT14, t15: ClinicT15, t16: ClinicT16 },
   hospital: { classic: HospitalClassic, t2: HospitalT2, t3: HospitalT3, t4: HospitalT4, t5: HospitalT5 },
-  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5, t6: CardT6, t7: CardT7, t8: CardT8, t9: CardT9, t10: CardT10, t11: CardT11, t12: CardT12, t13: CardT13, t14: CardT14 },
+  card: { classic: CardClassic, t2: CardT2, t3: CardT3, t4: CardT4, t5: CardT5, t6: CardT6, t7: CardT7, t8: CardT8, t9: CardT9, t10: CardT10, t11: CardT11, t12: CardT12, t13: CardT13, t14: CardT14, t15: CardT15 },
 };
 
 const docks = (m: { PHONE_DOCK: CardDocks["phone"]; PRINT_DOCK: CardDocks["print"] }): CardDocks => ({ phone: m.PHONE_DOCK, print: m.PRINT_DOCK });
@@ -95,6 +97,7 @@ export const cardDocks: Record<DoctorTemplateKey, CardDocks> = {
   t12: docks(t12Card),
   t13: docks(t13Card),
   t14: docks(t14Card),
+  t15: docks(t15Card),
 };
 
 /** Keys whose slot status is "ready", per type (see lib/public/templates.ts). */

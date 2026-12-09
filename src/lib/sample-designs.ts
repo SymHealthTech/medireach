@@ -38,6 +38,7 @@ export const SAMPLE_DESIGNS: SampleDesign[] = [
   { key: "t12", name: "Neem", ready: true, sample: "ketan-abhyankar", colours: "Deep forest green, antique gold and ivory", swatches: ["#0F2A1D", "#C9A45C", "#F6F3EA"], categories: ["ayurveda"] },
   { key: "t13", name: "Chandan", ready: true, sample: "mrunal-gadgil", colours: "Olive green, turmeric and sandalwood cream", swatches: ["#232B17", "#E2A82B", "#F5EDDF"], categories: ["ayurveda"] },
   { key: "t14", name: "Tamra", ready: true, sample: "nikhil-panicker", colours: "Madder maroon, copper and kasavu gold on cream", swatches: ["#5E1B22", "#C47A3F", "#F8F1E4"], categories: ["ayurveda"] },
+  { key: "t15", name: "Cobalt", ready: true, sample: "aamir-shaikh", colours: "Cobalt and navy, white globules and arnica yellow", swatches: ["#1D3561", "#2A55A0", "#F2B632"], categories: ["homeopathy"] },
 ];
 
 /** The designs made for the same doctor category as `d` (its picker group), in list order. */
