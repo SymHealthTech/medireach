@@ -55,7 +55,7 @@ describe("doctor slot t15: Cobalt (homoeopathic doctors' design 1)", () => {
     const cobalt = SAMPLE_DESIGNS.find((d) => d.key === "t15")!;
     expect(cobalt).toMatchObject({ name: "Cobalt", ready: true, sample: "aamir-shaikh", categories: ["homeopathy"] });
     expect(doctorDesignNumber(cobalt)).toBe(1);
-    expect(doctorDesignPeers(cobalt).map((d) => d.key)).toEqual(["t15"]);
+    expect(doctorDesignPeers(cobalt).map((d) => d.key)).toEqual(["t15", "t16"]);
     // A category design keeps the homoeopathy photos, whatever specialty is added.
     expect(doctorDesignPhotoGroup("t15", "heart")).toBe("homeo");
     const group = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "homeopathy")!;

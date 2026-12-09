@@ -19,6 +19,7 @@ import { KETAN_ABHYANKAR } from "./ketan-abhyankar";
 import { MRUNAL_GADGIL } from "./mrunal-gadgil";
 import { NIKHIL_PANICKER } from "./nikhil-panicker";
 import { AAMIR_SHAIKH } from "./aamir-shaikh";
+import { SHARMILA_PHADNIS } from "./sharmila-phadnis";
 import type { DemoDoctor } from "./types";
 
 export type { DemoDoctor } from "./types";
@@ -32,7 +33,7 @@ export type { DemoDoctor } from "./types";
  * at /sample/{key} (no database needed), and `npm run seed:demo` copies it
  * into a database for the doctor login demo.
  */
-export const DEMO_DOCTORS: readonly DemoDoctor[] = [ARNAV_DESHPANDE, RHEA_SARDESAI, SIDDHARTH_RANE, PRACHI_BHAVE, KUNAL_BHATIA, NEEL_KHANDEKAR, MAHEK_SIDDIQUI, REHAN_MIRZA, KABIR_SEQUEIRA, TANVI_KAMAT, ROHAN_MEHENDALE, KETAN_ABHYANKAR, MRUNAL_GADGIL, NIKHIL_PANICKER, AAMIR_SHAIKH];
+export const DEMO_DOCTORS: readonly DemoDoctor[] = [ARNAV_DESHPANDE, RHEA_SARDESAI, SIDDHARTH_RANE, PRACHI_BHAVE, KUNAL_BHATIA, NEEL_KHANDEKAR, MAHEK_SIDDIQUI, REHAN_MIRZA, KABIR_SEQUEIRA, TANVI_KAMAT, ROHAN_MEHENDALE, KETAN_ABHYANKAR, MRUNAL_GADGIL, NIKHIL_PANICKER, AAMIR_SHAIKH, SHARMILA_PHADNIS];
 
 export const demoFullName = (d: DemoDoctor) => ["Dr.", d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ");
 

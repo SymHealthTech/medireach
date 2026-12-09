@@ -325,3 +325,9 @@ surgical, eye, ENT).
 | aamir-shaikh/clinic-3.jpg | 7526066 | Frosted and amber bottles with corked vials on yellow, by n-voitkevich (name from the download file; cropped) |
 | aamir-shaikh/clinic-4.jpg | 7526059 | An amber dropper bottle among flowers and pills on yellow, by n-voitkevich (name from the download file; cropped) |
 | aamir-shaikh/beyond.jpg | 9420724 | A cricket bat and a red ball on the grass (cropped) |
+| sharmila-phadnis/portrait*.jpg | 7580822 | A woman in a navy blazer against a white wall (cropped) |
+| sharmila-phadnis/clinic-1.jpg | 7526062 | A wooden mortar and pestle with glass bottles and yellow flowers (cropped) |
+| sharmila-phadnis/clinic-2.jpg | 7526032 | An amber dropper bottle behind a corked vial (cropped) |
+| sharmila-phadnis/clinic-3.jpg | 7526053 | Glass vials, white pills and flowers on a yellow table (cropped) |
+| sharmila-phadnis/clinic-4.jpg | 6694180 | An amber bottle among dried herbs (cropped) |
+| sharmila-phadnis/beyond.jpg | 14477056 | A hand on the keys of a wooden harmonium, by Rahul Pandit (cropped) |
