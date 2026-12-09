@@ -44,7 +44,7 @@ describe("doctor slot t13: Chandan (Ayurveda doctors' design 2)", () => {
     const chandan = SAMPLE_DESIGNS.find((d) => d.key === "t13")!;
     expect(chandan).toMatchObject({ name: "Chandan", ready: true, sample: "mrunal-gadgil", categories: ["ayurveda"] });
     expect(doctorDesignNumber(chandan)).toBe(2);
-    expect(doctorDesignPeers(chandan).map((d) => d.key)).toEqual(["t12", "t13"]);
+    expect(doctorDesignPeers(chandan).map((d) => d.key)).toEqual(["t12", "t13", "t14"]);
     expect(doctorDesignPhotoGroup("t13", "heart")).toBe("ayurveda");
     const group = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "ayurveda")!;
     expect(group.designs[1]).toMatchObject({ value: "t13", label: "Design 2", sub: "Chandan", ready: true, sampleHref: "/sample/mrunal-gadgil?design=t13" });

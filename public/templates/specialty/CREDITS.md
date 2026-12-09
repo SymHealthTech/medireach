@@ -301,3 +301,9 @@ surgical, eye, ENT).
 | mrunal-gadgil/clinic-3.jpg | 20689436 | Ghee, honey, herbs and turmeric on a table, by Galiya Tenisheva |
 | mrunal-gadgil/clinic-4.jpg | 5480193 | Hands mixing dried herbs in a stone mortar, by Yan Krukau |
 | mrunal-gadgil/beyond.jpg | 38564485 | A woman gardening in Himachal Pradesh, by Vala Vatsal (cropped) |
+| nikhil-panicker/portrait*.jpg | 9870336 | A bearded man in a white kurta against a studio backdrop, by justadnanphotographer (name from the download file; cropped, colour warmed) |
+| nikhil-panicker/clinic-1.jpg | 20419194 | Glass bottles of herbal oil on a wooden table, by Gabby K (cropped) |
+| nikhil-panicker/clinic-2.jpg | 34580504 | A copper water vessel on a stone wall (cropped) |
+| nikhil-panicker/clinic-3.jpg | 5480054 | Hands grinding dried herbs in a stone mortar, by Yan Krukau |
+| nikhil-panicker/clinic-4.jpg | 23512149 | Jars of dried herbs on a small table among green plants, by Nora Brody (cropped) |
+| nikhil-panicker/beyond.jpg | 37384515 | The Kerala backwaters through the window of a wooden boat, by Faheema Farooque (cropped) |

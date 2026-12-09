@@ -173,7 +173,7 @@ export const AYURVEDA_GROUP_ORDER: AyurvedaGroup[] = ["consult", "panchakarma", 
 /** The kind of an Ayurvedic service, from its name. External therapies (kati basti, pinda sweda…) are checked before Panchakarma's basti. */
 export function ayurvedaGroup(name: string): AyurvedaGroup {
   const n = name.toLowerCase();
-  if (/abhyanga|shirodhara|swedan|sweda|kati|janu|greeva|pinda|potli|udvartan|tarpan|pichu|lepa|massage|steam/.test(n)) return "therapy";
+  if (/abhyanga|shirodhara|dhara|kizhi|pizhichil|pothichil|swedan|sweda|kati|janu|greeva|pinda|potli|udvartan|tarpan|pichu|lepa|massage|steam/.test(n)) return "therapy";
   if (/panchakarma|vamana|virechan|basti|vasti|nasya|raktamoksh|detox/.test(n)) return "panchakarma";
   if (/consult|follow|review|advice|diet|routine|prakriti|plan|assessment|nadi|check/.test(n)) return "consult";
   return "other";
@@ -330,4 +330,80 @@ export const PANCHAKARMA_PHASES: PanchakarmaPhase[] = [
     text: "A graded diet brings digestion back slowly, with advice on routine.",
     steps: ["Thin gruel first, then soft and then regular meals (samsarjana)", "Rest and an early night", "A review before the course ends"],
   },
+];
+
+/* ── Kerala therapies (Kamal clinic t16, Tamra doctor t14) ─────────────── */
+
+export type TherapyIcon = "hands" | "bundle" | "drops" | "stream" | "leaf";
+
+export interface KeralaTherapy {
+  /** Matches a service name that offers this therapy. */
+  re: RegExp;
+  name: string;
+  dev?: string;
+  meaning: string;
+  text: string;
+  time: string;
+  icon: TherapyIcon;
+}
+
+/** Kerala's therapies: a page shows only those the clinic or doctor lists (by name). */
+export const KERALA_THERAPIES: KeralaTherapy[] = [
+  { re: /abhyang/i, name: "Abhyanga", dev: "अभ्यंग", meaning: "Oil massage", text: "Full-body massage with warm medicated oil in long, even strokes, usually followed by steam.", time: "About 45–60 minutes", icon: "hands" },
+  { re: /ela ?kizhi|patra pinda/i, name: "Elakizhi", meaning: "Ela, leaf · Kizhi, bundle", text: "Bundles of herbal leaves, fried in medicated oil, are warmed again and again and pressed over the body.", time: "About 45 minutes", icon: "bundle" },
+  { re: /podi ?kizhi|churna pinda/i, name: "Podikizhi", meaning: "Podi, powder · Kizhi, bundle", text: "Bundles of herbal powders are warmed and pressed over the body, with little or no oil.", time: "About 45 minutes", icon: "bundle" },
+  { re: /n?java?ra ?kizhi|shashtika/i, name: "Njavarakizhi", meaning: "Njavara, a Kerala rice · Kizhi, bundle", text: "Bundles of njavara rice cooked in milk and a herbal decoction are rubbed over the body while warm, after an oil massage.", time: "About 60 minutes", icon: "bundle" },
+  { re: /pizhichil|sarvanga ?dhara/i, name: "Pizhichil", meaning: "Squeezing", text: "Warm medicated oil is squeezed from cloths over the body in a steady flow while it is gently massaged, usually by two therapists.", time: "About 60 minutes", icon: "drops" },
+  { re: /shiro ?dhara/i, name: "Shirodhara", dev: "शिरोधारा", meaning: "Shira, head · Dhara, stream", text: "A steady stream of warm oil, milk or buttermilk is poured over the forehead from a vessel that swings gently above.", time: "About 45 minutes", icon: "stream" },
+  { re: /takra ?dhara|thakra ?dhara/i, name: "Takradhara", meaning: "Takra, buttermilk · Dhara, stream", text: "Shirodhara given with medicated buttermilk.", time: "About 45 minutes", icon: "stream" },
+  { re: /thala ?pothichil|shiro ?lepa/i, name: "Thalapothichil", meaning: "Thala, head · Pothichil, wrapping", text: "A paste of herbs mixed with buttermilk is spread over the head and wrapped in a leaf, then left for a while.", time: "About 45 minutes", icon: "leaf" },
+];
+
+/* ── For Tamra (t14), Ayurveda doctors' design 3 ───────────────────────── */
+
+export type PillarKey = "ahara" | "vihara" | "aushadha" | "chikitsa";
+
+/** The four parts of an Ayurvedic plan. */
+export const CARE_PILLARS: { key: PillarKey; name: string; dev: string; english: string; text: string }[] = [
+  { key: "ahara", name: "Ahara", dev: "आहार", english: "Food", text: "What to eat, how much and when, for your constitution, your digestion and the season." },
+  { key: "vihara", name: "Vihara", dev: "विहार", english: "Routine", text: "Sleep, exercise, work and rest: small, steady changes to the day that you can keep up." },
+  { key: "aushadha", name: "Aushadha", dev: "औषध", english: "Medicines", text: "Classical Ayurvedic medicines from licensed makers, only when needed, for a set course and reviewed." },
+  { key: "chikitsa", name: "Chikitsa", dev: "चिकित्सा", english: "Therapies", text: "Oil therapies and Panchakarma at the clinic, if an examination shows they suit you." },
+];
+
+export interface Dhatu {
+  name: string;
+  dev: string;
+  english: string;
+  text: string;
+}
+
+/**
+ * Sapta dhatu: the seven tissues of the body as Ayurveda describes them, each
+ * said to be nourished in turn from the one before. General information.
+ */
+export const SAPTA_DHATU: Dhatu[] = [
+  { name: "Rasa", dev: "रस", english: "Plasma and lymph", text: "The first tissue formed from digested food; it carries nourishment through the body." },
+  { name: "Rakta", dev: "रक्त", english: "Blood", text: "Carries life and warmth to every part, and gives the skin its colour." },
+  { name: "Mamsa", dev: "मांस", english: "Muscle", text: "Covers and holds the body, and gives it strength to move." },
+  { name: "Meda", dev: "मेद", english: "Fat", text: "Keeps the body lubricated and insulated; too much or too little both upset the balance." },
+  { name: "Asthi", dev: "अस्थि", english: "Bone", text: "The frame of the body, along with the teeth, nails and hair." },
+  { name: "Majja", dev: "मज्जा", english: "Marrow and nerves", text: "Fills the bones, and is linked with the nerves and the brain." },
+  { name: "Shukra", dev: "शुक्र", english: "Reproductive tissue", text: "The last and most refined tissue, linked with fertility, vigour and immunity (ojas)." },
+];
+
+export interface AgniState {
+  name: string;
+  dev: string;
+  english: string;
+  dosha?: DoshaKey;
+  text: string;
+}
+
+/** The four states of agni, the digestive fire, as Ayurveda describes them. */
+export const AGNI_STATES: AgniState[] = [
+  { name: "Sama agni", dev: "समाग्नि", english: "Balanced", text: "Steady appetite at regular times, food digested without discomfort, and regular bowels." },
+  { name: "Vishama agni", dev: "विषमाग्नि", english: "Irregular", dosha: "vata", text: "Hungry one day and not the next, with gas, bloating or constipation. Linked with Vata." },
+  { name: "Tikshna agni", dev: "तीक्ष्णाग्नि", english: "Sharp", dosha: "pitta", text: "A strong, urgent hunger, with acidity, heartburn or loose stools. Linked with Pitta." },
+  { name: "Manda agni", dev: "मन्दाग्नि", english: "Slow", dosha: "kapha", text: "Little appetite, and a heavy, sleepy feeling after meals. Linked with Kapha." },
 ];

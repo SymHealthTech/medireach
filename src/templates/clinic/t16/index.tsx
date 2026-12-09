@@ -31,6 +31,7 @@ import { BackToTop, BookDoctor, OpenNow, WeekBoard } from "@/templates/clinic/t2
 import { SiteAppointmentForm } from "@/templates/clinic/t2/SiteAppointmentForm";
 import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
+import { KERALA_THERAPIES, type TherapyIcon } from "@/templates/shared/ayurveda";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { NatureQuiz, NotesReader, SeasonRibbon, TreatmentFinder } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
@@ -311,19 +312,6 @@ function DoctorCard({ d, i, offset }: { d: PublicSiteDoctor; i: number; offset?:
   );
 }
 
-/* Kerala's therapies: shown only for those the clinic lists (by name). */
-type TherapyIcon = "hands" | "bundle" | "drops" | "stream" | "leaf";
-const KERALA: { re: RegExp; name: string; dev?: string; meaning: string; text: string; time: string; icon: TherapyIcon }[] = [
-  { re: /abhyang/i, name: "Abhyanga", dev: "अभ्यंग", meaning: "Oil massage", text: "Full-body massage with warm medicated oil in long, even strokes, usually followed by steam.", time: "About 45–60 minutes", icon: "hands" },
-  { re: /ela ?kizhi|patra pinda/i, name: "Elakizhi", meaning: "Ela, leaf · Kizhi, bundle", text: "Bundles of herbal leaves, fried in medicated oil, are warmed again and again and pressed over the body.", time: "About 45 minutes", icon: "bundle" },
-  { re: /podi ?kizhi|churna pinda/i, name: "Podikizhi", meaning: "Podi, powder · Kizhi, bundle", text: "Bundles of herbal powders are warmed and pressed over the body, with little or no oil.", time: "About 45 minutes", icon: "bundle" },
-  { re: /n?java?ra ?kizhi|shashtika/i, name: "Njavarakizhi", meaning: "Njavara, a Kerala rice · Kizhi, bundle", text: "Bundles of njavara rice cooked in milk and a herbal decoction are rubbed over the body while warm, after an oil massage.", time: "About 60 minutes", icon: "bundle" },
-  { re: /pizhichil|sarvanga ?dhara/i, name: "Pizhichil", meaning: "Squeezing", text: "Warm medicated oil is squeezed from cloths over the body in a steady flow while it is gently massaged, usually by two therapists.", time: "About 60 minutes", icon: "drops" },
-  { re: /shiro ?dhara/i, name: "Shirodhara", dev: "शिरोधारा", meaning: "Shira, head · Dhara, stream", text: "A steady stream of warm oil, milk or buttermilk is poured over the forehead from a vessel that swings gently above.", time: "About 45 minutes", icon: "stream" },
-  { re: /takra ?dhara|thakra ?dhara/i, name: "Takradhara", meaning: "Takra, buttermilk · Dhara, stream", text: "Shirodhara given with medicated buttermilk.", time: "About 45 minutes", icon: "stream" },
-  { re: /thala ?pothichil|shiro ?lepa/i, name: "Thalapothichil", meaning: "Thala, head · Pothichil, wrapping", text: "A paste of herbs mixed with buttermilk is spread over the head and wrapped in a leaf, then left for a while.", time: "About 45 minutes", icon: "leaf" },
-];
-
 function TherapySign({ k }: { k: TherapyIcon }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
@@ -391,7 +379,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
   // Kerala therapies and Panchakarma are shown only to clinics that list them.
   const serviceNames = s.services.map((x) => x.name);
-  const kerala = KERALA.filter((t) => serviceNames.some((n) => t.re.test(n)));
+  const kerala = KERALA_THERAPIES.filter((t) => serviceNames.some((n) => t.re.test(n)));
   const offered = [...s.services.flatMap((x) => [x.name, x.description ?? ""]), ...s.facilities.map((f) => f.name), ...s.equipment.map((e) => e.name)].join(" ");
   const panchakarma = /panchakarma|virechan|basti|vasti|nasya|vaman/i.test(offered);
   const therapies = kerala.length > 0 || panchakarma;

@@ -94,6 +94,8 @@ const DOCTOR_PHOTO_USE: Record<string, { fallback?: SpecialtyPhotos; extra: Part
   t12: { extra: { band: "Wide photo band", side: "Conditions photo", feature: "About section photo" } },
   // Chandan (Ayurveda doctors): the Ayurveda set; the hero photos wipe one into the next in the tall panel beside the name.
   t13: { extra: { band: "Medicines photo", side: "Conditions photo", feature: "About section photo" } },
+  // Tamra (Ayurveda doctors): the Ayurveda set; the hero photos open one over the next across the full width, behind the name.
+  t14: { extra: { band: "Medicines safety backdrop", side: "Conditions photo", feature: "About section photo" } },
 };
 
 const ASPECT = { hero: 16 / 10, band: 16 / 7, side: 4 / 5, feature: 4 / 3, about: 4 / 3, inset: 1 } as const;

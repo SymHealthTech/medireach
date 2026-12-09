@@ -2836,3 +2836,94 @@
   .cm-armed .cm-reveal .cd-mark { transition: none !important; background-size: 100% 100% !important; }
   .cd-bar, .cd-petal { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Tamra" (templates/portfolio/t14), Ayurveda doctors'
+   design 3. Kerala Ayurveda: deep madder maroon (manjishtha), copper (tamra),
+   kasavu-zari gold and banana-leaf green on unbleached-cotton cream. A
+   full-width hero of Ayurveda photos that open like a carved door (vertical
+   slats) under a maroon wash, with the doctor's profile card in front;
+   numbered portfolio sections whose key word is in copper italic over a
+   double kasavu line; a brass-lamp mark.
+   `tm-` prefix; `.tm-theme` re-colours the shared Clinic Modern widgets.
+   Gold and copper are accents on dark grounds: on light grounds text uses
+   `tm-madder`, `tm-copper-ink` or `tm-leaf` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-tm-deep: #2a1012;
+  --color-tm-deep-2: #3a161a;
+  --color-tm-maroon: #5e1b22;
+  --color-tm-madder: #8c2f2b;
+  --color-tm-copper: #c47a3f;
+  --color-tm-copper-2: #e0a26c;
+  --color-tm-copper-ink: #9a4f1d;
+  --color-tm-gold: #d8b15e;
+  --color-tm-gold-2: #ecd08e;
+  --color-tm-gold-soft: #f5e7c6;
+  --color-tm-leaf: #2f5d3a;
+  --color-tm-leaf-soft: #e2ebda;
+  --color-tm-cream: #f8f1e4;
+  --color-tm-paper: #fffcf5;
+  --color-tm-text: #2b1a17;
+  --color-tm-muted: #6d5650;
+  --color-tm-line: #ebdcc8;
+  --shadow-tm: 0 1px 2px rgb(42 16 18 / 0.05), 0 18px 40px -22px rgb(42 16 18 / 0.35);
+  --shadow-tm-lg: 0 2px 6px rgb(42 16 18 / 0.06), 0 48px 96px -44px rgb(42 16 18 / 0.6);
+}
+.tm-theme {
+  --color-cm-navy: #2a1012;
+  --color-cm-navy-2: #3a161a;
+  --color-cm-blue: #8c2f2b;
+  --color-cm-blue-soft: #f5e7c6;
+  --color-cm-teal: #8c2f2b;
+  --color-cm-teal-2: #5e1b22;
+  --color-cm-mint: #f5e7c6;
+  --color-cm-sky: #f8f1e4;
+  --color-cm-text: #2b1a17;
+  --color-cm-muted: #6d5650;
+  --color-cm-line: #ebdcc8;
+  --color-cm-gold: #9a4f1d;
+  --shadow-cm: 0 1px 2px rgb(42 16 18 / 0.05), 0 18px 40px -22px rgb(42 16 18 / 0.35);
+  --shadow-cm-lg: 0 2px 6px rgb(42 16 18 / 0.06), 0 48px 96px -44px rgb(42 16 18 / 0.6);
+}
+/* Hero photos: the new photo opens over the last in five vertical slats (alternately from the top and the bottom, like a carved door), drifting slowly closer. */
+.tm-slide { z-index: 0; visibility: hidden; }
+.tm-slide[data-state="on"] { z-index: 2; visibility: visible; }
+.tm-slide[data-state="was"] { z-index: 1; visibility: visible; }
+.tm-slat { position: absolute; inset: 0; clip-path: inset(var(--t0, 0%) calc(100% - var(--r)) var(--b0, 100%) var(--l)); transition: clip-path 1100ms cubic-bezier(.65,0,.25,1) var(--d, 0ms); }
+.tm-slide[data-state="on"] .tm-slat, .tm-slide[data-state="was"] .tm-slat { clip-path: inset(0 calc(100% - var(--r)) 0 var(--l)); }
+.tm-slide[data-state="was"] .tm-slat { transition: none; }
+.tm-slide .tm-zoom { position: absolute; inset: 0; transform: scale(1.03); transition: transform 9000ms linear; }
+.tm-slide[data-state="on"] .tm-zoom { transform: scale(1.12); }
+/* A slide's caption tab fills as it shows. */
+@keyframes tm-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tm-progress { transform-origin: left; animation: tm-progress var(--tm-interval, 7500ms) linear both; }
+/* The kasavu border: a broad and a thin zari line, as on a Kerala mundu. */
+.tm-kasavu { background: linear-gradient(var(--color-tm-gold), var(--color-tm-gold)) 0 0 / 100% 5px no-repeat, linear-gradient(var(--color-tm-gold), var(--color-tm-gold)) 0 9px / 100% 1.5px no-repeat; height: 11px; }
+/* The key word of a heading: copper italic over a double kasavu line drawn as it comes into view. */
+.tm-key { font-style: italic; background: linear-gradient(currentColor, currentColor) 0 92% / 100% 2px no-repeat, linear-gradient(var(--color-tm-gold), var(--color-tm-gold)) 0 100% / 100% 1px no-repeat; padding-bottom: .06em; }
+.cm-armed .cm-reveal .tm-key { background-size: 0% 2px, 0% 1px; transition: background-size 1000ms cubic-bezier(.65,0,.25,1) 350ms; }
+.cm-armed .cm-reveal[data-shown] .tm-key { background-size: 100% 2px, 100% 1px; }
+/* The lamp's flame. */
+@keyframes tm-flicker { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 30% { transform: scale(0.94, 1.06) rotate(-2deg); } 60% { transform: scale(1.04, 0.96) rotate(2deg); } }
+.tm-flame { animation: tm-flicker 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+/* The profile card rising into place. */
+@keyframes tm-card { from { opacity: 0; transform: translateY(40px) rotate(1.5deg); } to { opacity: 1; transform: none; } }
+.tm-card { animation: tm-card 1100ms cubic-bezier(.2,.7,.2,1) 350ms both; }
+@keyframes tm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.tm-in { animation: tm-in 460ms cubic-bezier(.2,.7,.2,1) both; }
+.tm-open[open] > div { animation: tm-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes tm-pulse { 0% { box-shadow: 0 0 0 0 rgb(216 177 94 / 0.6); } 100% { box-shadow: 0 0 0 9px rgb(216 177 94 / 0); } }
+.tm-pulse { animation: tm-pulse 1.8s ease-out infinite; }
+/* The dhatu ladder's fill, the agni gauge and the season marker. */
+.tm-fill { transition: height 800ms cubic-bezier(.65,0,.25,1), width 800ms cubic-bezier(.65,0,.25,1); }
+.tm-move { transition: left 800ms cubic-bezier(.65,0,.25,1), transform 600ms cubic-bezier(.2,.7,.2,1), background-color 300ms ease, color 300ms ease; }
+.tm-scroll { scrollbar-width: none; }
+.tm-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-slat, .tm-slide .tm-zoom { transition: none !important; transform: none !important; }
+  .tm-progress, .tm-flame, .tm-card, .tm-in, .tm-open[open] > div, .tm-pulse { animation: none !important; }
+  .cm-armed .cm-reveal .tm-key { transition: none !important; background-size: 100% 2px, 100% 1px !important; }
+  .tm-fill, .tm-move { transition: none !important; }
+}

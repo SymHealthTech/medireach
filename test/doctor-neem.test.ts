@@ -46,7 +46,7 @@ describe("doctor slot t12: Neem (Ayurveda doctors' design 1)", () => {
     const neem = SAMPLE_DESIGNS.find((d) => d.key === "t12")!;
     expect(neem).toMatchObject({ name: "Neem", ready: true, sample: "ketan-abhyankar", categories: ["ayurveda"] });
     expect(doctorDesignNumber(neem)).toBe(1);
-    expect(doctorDesignPeers(neem).map((d) => d.key)).toEqual(["t12", "t13"]);
+    expect(doctorDesignPeers(neem).map((d) => d.key)).toEqual(["t12", "t13", "t14"]);
     expect(doctorDesignPhotoGroup("t12", "heart")).toBe("ayurveda");
     const group = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "ayurveda")!;
     expect(group.designs[0]).toMatchObject({ value: "t12", label: "Design 1", sub: "Neem", ready: true, sampleHref: "/sample/ketan-abhyankar?design=t12" });
