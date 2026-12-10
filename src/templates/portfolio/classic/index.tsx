@@ -57,6 +57,7 @@ import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
 import { ClinicTabs } from "./serene/ClinicTabs";
 import { HeroSlides } from "./serene/HeroSlides";
 import { Nav, type NavLink } from "./serene/Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Portfolio design 1 — "Serene Care". A soft, elegant one-page website in
@@ -265,14 +266,16 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
     `${d.fullName.slice(0, 44)} · `;
   const hasRecognition = d.awards.length > 0 || d.memberships.length > 0 || d.publications.length > 0;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(d.services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Journey", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const stats = [
     years && years > 0 ? { value: years, suffix: "+", label: "Years in practice" } : null,
@@ -523,6 +526,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20">
             <div className="mx-auto w-full max-w-[520px] min-w-0">
@@ -626,9 +630,10 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Services ── */}
-        {services.length > 0 && (
+        {shown("services") && services.length > 0 && (
           <Section id="services" className="bg-white">
             <div aria-hidden className="absolute -right-40 top-20 size-[420px] rounded-full bg-sc-blush blur-3xl" />
             <Heading id="services" eyebrow="Services" title="How I can help" lead={`The care ${firstName} offers in the clinic, explained simply.`} />
@@ -715,7 +720,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Conditions ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("conditions") && d.conditionsTreated.length > 0 && (
           <Section id="conditions">
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
               <div className="cm-reveal cm-left relative mx-auto hidden w-full max-w-[420px] lg:block">
@@ -749,7 +754,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Education: horizontal timeline ── */}
-        {d.qualifications.length > 0 && (
+        {shown("education") && d.qualifications.length > 0 && (
           <Section id="education" className="bg-sc-sand/60">
             <Heading
               id="education"
@@ -874,7 +879,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         </section>
 
         {/* ── Recognition ── */}
-        {hasRecognition && (
+        {shown("recognition") && hasRecognition && (
           <Section id="recognition">
             <Heading id="recognition" eyebrow="Recognition" title="Awards and memberships" center />
             {d.awards.length > 0 && (
@@ -949,7 +954,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28">
@@ -1017,7 +1022,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" eyebrow="Photos" title="Gallery" center />
             <div className="cm-reveal mt-12 [&_img]:rounded-[24px]">
@@ -1027,7 +1032,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <Heading id="faq" eyebrow="Questions" title="Before your visit" center />
             <div className="mx-auto mt-12 max-w-3xl space-y-3">

@@ -36,6 +36,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { BlobSlides, GuideStack } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Dental clinic design 3 — "Sorbet" (clinic slot t10; Design 3 in the Dental
@@ -177,7 +178,9 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Guides", href: "#guides" }] : []),
@@ -185,12 +188,12 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years of smiles" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dentist" : "Dentists" }] : []),
@@ -270,7 +273,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
                 <ul className="cm-rise mt-6 hidden flex-wrap gap-2 sm:flex short:hidden" style={{ ["--cm-delay" as string]: "320ms" }}>
                   {chips.map((c, i) => (
                     <li key={c}>
-                      <a href="#treatments" className={cn("block rounded-full px-4 py-1.5 text-sm font-bold text-sb-plum transition hover:-translate-y-0.5", SOFT[i % SOFT.length])}>
+                      <a href={shown("treatments") ? "#treatments" : undefined} className={cn("block rounded-full px-4 py-1.5 text-sm font-bold text-sb-plum transition hover:-translate-y-0.5", SOFT[i % SOFT.length])}>
                         {c}
                       </a>
                     </li>
@@ -293,7 +296,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
                     <span className="mt-0.5 text-[11px] font-extrabold uppercase tracking-wide">years</span>
                   </span>
                 )}
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <a
                     href="#doctors"
                     className="sb-sticker absolute -right-2 bottom-10 z-10 flex items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-sm font-extrabold text-sb-plum shadow-sb-lg sm:-right-8"
@@ -333,7 +336,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
                 </span>
               )}
             </li>
-            {s.doctors.length > 0 && (
+            {shown("doctors") && s.doctors.length > 0 && (
               <li>
                 <a href="#doctors" className="block h-full rounded-[26px] bg-sb-mint-soft p-5 transition hover:-translate-y-0.5">
                   <p className="flex items-center gap-2 text-sm font-extrabold text-sb-plum/70">
@@ -367,6 +370,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
 
         {/* ----------------------------------------------------------- About */}
         <Wave className="text-sb-lilac-soft" />
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-sb-lilac-soft px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20">
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px]">
@@ -424,10 +428,11 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
         <Wave className="text-sb-lilac-soft" flip />
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[980px]">
               <SectionHead
@@ -476,7 +481,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------ Treatment guides */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 px-4 pb-20 pt-8 sm:px-6 sm:pb-28">
             <div className="mx-auto max-w-[1100px]">
               <SectionHead
@@ -493,7 +498,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="doctors-title" sticker={s.doctors.length === 1 ? "Your dentist" : "Our dentists"} tone="bg-sb-sky" title="Say hello to" word={s.doctors.length === 1 ? "your dentist" : "your dentists"} />
@@ -542,7 +547,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-24">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -714,7 +719,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-24">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" sticker="Gallery" tone="bg-sb-peach" title="Take a" word="peek inside" />
@@ -821,6 +826,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-24">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" sticker="Quick facts" tone="bg-sb-mint" title="Good to" word="know" />
@@ -829,6 +835,7 @@ export default function ClinicSorbet({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

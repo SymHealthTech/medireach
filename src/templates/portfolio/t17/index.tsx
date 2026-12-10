@@ -47,6 +47,7 @@ import { Darkroom } from "./Darkroom";
 import { CaseNotebook, DoseChecklist, LabelReader } from "./Interactive";
 import { Eyebrow, Flourish, initials, Key, Nib } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Sepia" (slot t17), homoeopathic doctors' design 3. A
@@ -186,7 +187,9 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.languages.length ? [{ key: "lang", label: "Speaks", value: d.languages.slice(0, 3).join(", ") }] : []),
   ].slice(0, 3);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Consultation", href: "#case" },
     { label: "Medicines", href: "#medicines" },
@@ -195,7 +198,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="se-top" className="se-theme se-book overflow-x-clip bg-se-vellum font-sans text-se-text">
@@ -283,6 +286,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Preface ── */}
+        {shown("about") && (
         <Section id="about" className="bg-se-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
             <div className="mx-auto w-full max-w-[420px] lg:sticky lg:top-28">
@@ -324,8 +328,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── The case history, as a notebook ── */}
+        {shown("case") && (
         <Section id="case" className="se-grain bg-se-parchment">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="case" tag="Your first consultation" title="Your case," mark="written down" after="in full" long lead="A homoeopathic case history goes well beyond the complaint. It has eight parts; turn to each to see what it covers and what you may be asked." />
@@ -340,8 +346,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             <CaseNotebook />
           </div>
         </Section>
+        )}
 
         {/* ── Recent or long-standing, side by side; the course of follow-ups as chapters ── */}
+        {shown("course") && (
         <Section id="course" className="bg-se-paper">
           <Heading id="course" tag="The course of care" title="A recent illness, or a" mark="long-standing" after="one" long lead="The two are seen differently: how long the visit takes, and how soon you come back." className="!max-w-3xl" />
           <div className="relative mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 md:gap-10">
@@ -373,8 +381,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </ol>
           </div>
         </Section>
+        )}
 
         {/* ── Reading a medicine's label ── */}
+        {shown("medicines") && (
         <Section id="medicines" className="se-grain bg-se-parchment">
           <Heading id="medicines" tag="Your medicine" title="What the label" mark="tells you" long lead="A homoeopathic medicine is labelled with its name, its potency and its form. Press each part of this example label, and try a different potency or form on it." className="!max-w-3xl" />
           <div className="cm-reveal mt-12">
@@ -382,6 +392,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
           </div>
           <p className="cm-reveal mt-8 max-w-3xl text-[14px] leading-relaxed text-se-muted">The doctor chooses the medicine, its potency and its form for you. Medicines are made in licensed pharmacies to the standards of the Homoeopathic Pharmacopoeia of India.</p>
         </Section>
+        )}
 
         {/* ── Homoeopathy in India, in numbers ── */}
         <section aria-labelledby="india-title" className="bg-se-ink px-4 py-16 text-white sm:px-6 lg:py-20">
@@ -409,7 +420,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── The care on offer, as index cards ── */}
-        {services.length > 0 && (
+        {shown("care") && services.length > 0 && (
           <Section id="care" className="bg-se-vellum">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="care" tag="Care" title="What the clinic" mark="offers" />
@@ -431,7 +442,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── What patients come for, as a book's index ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-se-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,330px)] lg:items-end lg:gap-16">
               <Heading id="conditions" tag="Index" title="What patients" mark="come for" lead="Seen at the clinic, often alongside the care of your other doctors. Bring their reports and prescriptions." />
@@ -463,6 +474,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Before each dose: a checklist, beside a photo ── */}
+        {shown("taking") && (
         <Section id="taking" className="se-grain bg-se-parchment">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-16">
             <div className="min-w-0">
@@ -474,6 +486,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── N.B.: alongside other care, and when it is urgent ── */}
         <Section id="alongside" className="bg-se-paper">
@@ -511,7 +524,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </Section>
 
         {/* ── Credentials, as a certificate ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="se-grain bg-se-parchment">
             <Heading id="credentials" tag="Credentials" title="Training and" mark="registration" center lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             <div className="cm-reveal mx-auto mt-12 max-w-4xl rounded-[6px] bg-se-paper p-2.5 shadow-se-lg sm:p-3.5">
@@ -677,7 +690,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-se-paper">
             <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-20")}>
               <div className="min-w-0">
@@ -722,7 +735,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-se-paper">
             <Heading id="gallery" tag="Photos" title="At the" mark="clinic" />
             <div className="cm-reveal mt-10">
@@ -732,7 +745,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="se-grain bg-se-parchment">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.38fr)_minmax(0,0.62fr)] lg:gap-16">
               <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">

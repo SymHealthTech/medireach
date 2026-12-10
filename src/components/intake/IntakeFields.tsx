@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ClipboardPaste, HelpCircle, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { cleanPastedText, emptyItem, fieldId, isRepeatValue, isRequired, isShown, type DoctorEntry, type FieldDef, type FieldValue, type IntakeData, type RepeatItem, type SectionDef } from "@/lib/intake/form";
+import { cleanPastedText, emptyItem, fieldId, splitLines, isRepeatValue, isRequired, isShown, type DoctorEntry, type FieldDef, type FieldValue, type IntakeData, type RepeatItem, type SectionDef } from "@/lib/intake/form";
 import { ChoiceCards, DesignPicker } from "./DesignPickers";
 import { DoctorPickField, DoctorsField } from "./DoctorsField";
 import { LocationField } from "./LocationField";
@@ -12,6 +12,7 @@ import { ROWS } from "@/lib/intake/rows";
 import { SelectOtherInput, SuggestionChips, SuggestionDatalist, datalistId, suggestMode, useFieldSuggestions } from "./Suggestions";
 import { TimingsField } from "./TimingsField";
 import { useOptionalIntakeContext } from "./IntakeContext";
+import { DesignSectionsPanel } from "@/components/design/DesignSections";
 
 import { inputClass } from "./input-class";
 
@@ -67,6 +68,16 @@ export function IntakeField({
   }
 
   const describedBy = error ? `${id}-error` : f.help ? `${id}-help` : undefined;
+
+  if (f.type === "sections") {
+    // The chosen design's sections, each with a switch (stored one "design:section" per line).
+    const design = typeof context.websiteDesign === "string" ? context.websiteDesign : "";
+    return (
+      <div id={id} className="min-w-0 sm:col-span-2">
+        <DesignSectionsPanel kind={f.kind ?? "doctor"} design={design} hidden={splitLines(value)} onChange={(next) => onChange(next.join("\n"))} />
+      </div>
+    );
+  }
 
   if (f.type === "checkbox") {
     return (

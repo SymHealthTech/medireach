@@ -74,6 +74,7 @@ export function docToForm(d: EstablishmentDoc): EstablishmentForm {
     yearStarted: d.yearStarted ?? undefined,
     siteTemplateId: d.siteTemplateId ?? "classic",
     designPhotos: (d.designPhotos ?? []).map((p) => ({ design: p.design, slot: p.slot, publicId: p.publicId, url: p.url })),
+    hiddenSections: [...(d.hiddenSections ?? [])],
     address: {
       line1: s(d.address?.line1),
       line2: s(d.address?.line2),
@@ -196,7 +197,7 @@ export async function applySection<K extends StepKey>(doc: EstablishmentDocument
       const d = input as SectionData<"design">;
       await assertTemplateReady(doc.kind, d.siteTemplateId);
       // The visiting card follows the design (theme colours): nothing to choose for it.
-      doc.set({ themeKey: d.themeKey, siteTemplateId: d.siteTemplateId, designPhotos: d.designPhotos });
+      doc.set({ themeKey: d.themeKey, siteTemplateId: d.siteTemplateId, designPhotos: d.designPhotos, hiddenSections: d.hiddenSections });
       break;
     }
     case "location": {

@@ -38,6 +38,7 @@ import { THEME_ICONS } from "@/themes/icons";
 import { getTheme } from "@/themes/specialty";
 import { DoctorSlider, ServiceSidebar, WeekStrip } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Clinic design — "Fresh Wellness" (clinic slot t3; first in the General and
@@ -140,7 +141,9 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
   const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
   const ticker = s.services.map((x) => x.name).slice(0, 16);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(site.hiddenSections);
+  const nav: NavLink[] = visibleLinks(site.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
@@ -148,11 +151,11 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(site.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
 
   return (
     <div id="top" className="fw-theme overflow-x-clip bg-white font-sans text-fw-text">
@@ -241,9 +244,11 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
                       </li>
                     ))}
                   </ul>
+                  {shown("doctors") && (
                   <a href="#doctors" className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-fw-lav py-3 text-sm font-bold text-fw-indigo transition hover:bg-fw-lav-2">
                     Meet the team <ArrowRight aria-hidden className="size-4" />
                   </a>
+                  )}
                 </div>
                 <span aria-hidden className="fw-drift absolute -right-3 -top-4 flex size-12 items-center justify-center rounded-2xl bg-fw-mint text-white shadow-lg">
                   <Sparkles className="size-6" strokeWidth={2} />
@@ -316,6 +321,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-16">
           <div className="mx-auto max-w-[1220px]">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
@@ -335,7 +341,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
                   <a href="#appointment" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-fw-violet px-6 font-bold text-white transition hover:-translate-y-0.5 hover:bg-fw-violet-2">
                     Book a visit <ArrowRight aria-hidden className="size-4" />
                   </a>
-                  {s.doctors.length > 0 && (
+                  {shown("doctors") && s.doctors.length > 0 && (
                     <a href="#doctors" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-fw-lav px-6 font-bold text-fw-indigo transition hover:bg-fw-lav-2">
                       Meet our doctors
                     </a>
@@ -407,9 +413,10 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className="scroll-mt-24 bg-fw-lav px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1220px]">
               <SectionHead id="services-title" eyebrow="Services" title="How we can help" intro={`Consultations, tests and treatment at ${s.name}. Not listed? Ask the front desk.`} />
@@ -419,7 +426,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1220px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Your doctor" : "The doctors who look after you"} intro={specialties.length > 1 ? specialties.join(" · ") : undefined} />
@@ -508,7 +515,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-fw-lav px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1220px]">
               <SectionHead id="facilities-title" eyebrow="Facilities" title={s.facilities.length && s.equipment.length ? "Facilities and equipment" : s.facilities.length ? "At the clinic" : "Equipment"} />
@@ -609,7 +616,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-fw-lav px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1220px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look inside" />
@@ -722,12 +729,14 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-fw-lav px-4 py-20 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" center eyebrow="Quick facts" title="Good to know" />
             <div className="cm-reveal [&_dd]:!text-fw-muted [&_dl>div]:!rounded-[24px] [&_dl>div]:!shadow-none [&_dl>div]:!ring-fw-line [&_dt]:!font-bold [&_dt]:!text-fw-ink">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

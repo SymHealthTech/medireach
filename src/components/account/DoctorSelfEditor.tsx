@@ -19,7 +19,7 @@ import type { EditorOptions } from "@/lib/doctors/options";
 import type { DoctorSelfStep } from "@/lib/self-edit";
 
 const DOCTOR_SELF_TABS = [
-  { key: "templates", title: "Website design", Step: TemplatesStep },
+  { key: "templates", title: "Design, photos and sections", Step: TemplatesStep },
   { key: "basics", title: "Personal details", Step: BasicsStep },
   { key: "registration", title: "Registration and education", Step: RegistrationStep },
   { key: "practice", title: "Specialty and services", Step: PracticeStep },

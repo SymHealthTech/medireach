@@ -52,6 +52,7 @@ import { ConcernIndex } from "./ConcernIndex";
 import { HeroSlides } from "./HeroSlides";
 import { initials, Monogram, Seal, Sparkle, Stroke } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Blush" (slot t7), dermatologists' design 2. Warm and
@@ -232,7 +233,9 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
   // The ribbon under the hero: the doctor's concerns, else their treatments.
   const ribbon = (d.conditionsTreated.length ? d.conditionsTreated : services.map((s) => s.name)).slice(0, 14);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(d.conditionsTreated.length ? [{ label: "Concerns", href: "#concerns" }] : []),
     ...(services.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -240,7 +243,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const facts = [
     reg ? { label: "Registration", value: reg, more: regMore } : null,
@@ -386,6 +389,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about" className="bg-white">
           <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px] pb-16 pr-10 sm:pr-16">
@@ -441,9 +445,10 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Concerns (conditions), as an A–Z index ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("concerns") && d.conditionsTreated.length > 0 && (
           <Section id="concerns" className="bg-bs-blush/45">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-16">
               <div>
@@ -460,7 +465,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Treatments ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" eyebrow="Treatments" title="Care for skin," accent="hair and nails" />
@@ -522,7 +527,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Credentials: a framed certificate ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <div className="cm-reveal relative rounded-[36px] bg-white p-3 shadow-bs-lg sm:p-4">
               <div className="rounded-[28px] border border-bs-gold/60 px-6 py-10 outline outline-1 outline-offset-[6px] outline-bs-gold/30 sm:px-12 sm:py-14">
@@ -681,7 +686,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16")}>
               {d.interestsPhoto && (
@@ -732,7 +737,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -742,7 +747,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
               <div className="lg:sticky lg:top-28 lg:self-start">

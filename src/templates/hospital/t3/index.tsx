@@ -39,6 +39,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { SiteTemplateProps } from "@/templates/types";
 import { BookingBar, DoctorSlider, InfoTabs, SpecialityGrid, TreatmentStories, type InfoTab } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Hospital design 2 — "Grace Care" (hospital slot t3). Warm and caring:
@@ -122,21 +123,23 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
   const specialities = departments.length ? departments.length : new Set(s.doctors.map((d) => d.specialty).filter(Boolean)).size;
 
   const tabsShown = hasOpd || s.is24x7 || Boolean(s.visitingHours) || showBeds || Boolean(s.insurance);
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(departments.length ? [{ label: "Specialities", href: "#specialities" }] : groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.procedures.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(tabsShown ? [{ label: "Patient info", href: "#patient-info" }] : []),
     ...(departments.length && groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years of care" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Doctor" : "Doctors" }] : []),
@@ -414,6 +417,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px]">
@@ -476,9 +480,10 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ---------------------------------------------------- Specialities */}
-        {departments.length > 0 && (
+        {shown("specialities") && departments.length > 0 && (
           <section id="specialities" aria-labelledby="specialities-title" className="scroll-mt-24 bg-gc-cream px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="specialities-title" eyebrow="Specialities" title="Care for every stage" intro="Choose a speciality to see what it looks after and who your doctors are." />
@@ -488,7 +493,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------- Treatments and procedures */}
-        {s.procedures.length > 0 && (
+        {shown("treatments") && s.procedures.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1180px]">
               <SectionHead id="treatments-title" eyebrow="Treatments and procedures" title="What we do, and what to expect" />
@@ -498,7 +503,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className="scroll-mt-24 bg-gc-blush px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1100px]">
               <SectionHead id="services-title" eyebrow="Services" title="Care we provide" />
@@ -547,7 +552,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Your doctor" : "Meet our doctors"} center={false} />
@@ -596,7 +601,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------- Patient information */}
-        {tabs.length > 0 && (
+        {shown("patient-info") && tabs.length > 0 && (
           <section id="patient-info" aria-labelledby="info-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1180px]">
               <SectionHead id="info-title" eyebrow="Patient and visitor information" title="Before you visit" />
@@ -608,7 +613,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-gc-cream px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -653,7 +658,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title={`Inside the ${noun}`} />

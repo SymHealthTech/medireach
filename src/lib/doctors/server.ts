@@ -166,6 +166,7 @@ export function docToForm(d: DoctorProfileDoc): DoctorForm {
     portfolioTemplateId: d.portfolioTemplateId,
     showHealthTips: d.showHealthTips !== false,
     designPhotos: (d.designPhotos ?? []).map((p) => ({ design: p.design, slot: p.slot, publicId: p.publicId, url: p.url })),
+    hiddenSections: [...(d.hiddenSections ?? [])],
     healthTipSlugs: [...(d.healthTipSlugs ?? [])],
     approval: {
       doctorApprovedAt: d.compliance?.doctorApprovedAt ? toDateInput(d.compliance.doctorApprovedAt) : "",
@@ -345,7 +346,7 @@ export async function applySection<K extends StepKey>(
       const ok = (type: string, key: string) => ready.some((r) => r.type === type && r.key === key);
       if (!ok("portfolio", d.portfolioTemplateId)) throw new ActionError("That portfolio design isn't ready yet.");
       // The visiting card follows the website design: nothing to choose for it.
-      doc.set({ portfolioTemplateId: d.portfolioTemplateId, showHealthTips: d.showHealthTips, designPhotos: d.designPhotos });
+      doc.set({ portfolioTemplateId: d.portfolioTemplateId, showHealthTips: d.showHealthTips, designPhotos: d.designPhotos, hiddenSections: d.hiddenSections });
       break;
     }
     case "review":

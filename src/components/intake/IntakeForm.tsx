@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, CheckCircle2, Home, Info, Loader2, Lock, Pencil, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, CheckCircle2, Home, Info, Loader2, Lock, Palette, Pencil, Send } from "lucide-react";
 import { WhatsAppIcon } from "@/components/marketing/WhatsAppLink";
 import { ORDER } from "@/content/marketing";
 import { saveIntakeAction, signIntakeUploadAction, type VerifyIntakeResult } from "@/app/(marketing)/get-started/actions";
@@ -42,7 +42,9 @@ import { photosHaveDetails } from "@/lib/procedures";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
 import { designHiddenFields, designShowsTreatments } from "@/templates/design-photos";
-import { DESIGN_STEP_KEYS, DOCTOR_SPECIALTY_KEYS, IntakeDesignStep, IntakeDesignSummary } from "./IntakeDesignStep";
+import { DESIGN_STEP_KEYS, DOCTOR_SPECIALTY_KEYS, IntakeDesignStep, IntakeDesignSummary, SECTION_STEP_KEYS, intakePhotoGroup } from "./IntakeDesignStep";
+import { DesignPhotoGrid, designInfo } from "@/components/design/DesignStudio";
+import { DesignSectionsPanel } from "@/components/design/DesignSections";
 
 const INTRO: Record<IntakeKind, string> = {
   doctor: "Tell us about yourself and your practice. We use this to write and design your website and visiting card.",
@@ -51,6 +53,26 @@ const INTRO: Record<IntakeKind, string> = {
 };
 
 const AUTOSAVE_MS = 4000;
+
+/** Get started's steps: the design first (its photos and sections follow it), then the details, the photos and the sections. */
+type FormStep = "design" | "details" | "photos" | "sections";
+const FORM_STEPS: readonly { key: FormStep; label: string }[] = [
+  { key: "design", label: "Design" },
+  { key: "details", label: "Details" },
+  { key: "photos", label: "Photos" },
+  { key: "sections", label: "Sections" },
+];
+const stepTitle = (kind: IntakeKind, k: FormStep) =>
+  k === "design" ? (kind === "doctor" ? "Design and specialty" : "Design") : k === "details" ? "Your details" : k === "photos" ? "Photos" : "Sections";
+/** The step that asks a field (the "what's missing" links open it). */
+const stepOf = (key: string): FormStep =>
+  (DESIGN_STEP_KEYS as readonly string[]).includes(key)
+    ? "design"
+    : (SECTION_STEP_KEYS as readonly string[]).includes(key)
+      ? "sections"
+      : key === "photos" || key.startsWith("photos.")
+        ? "photos"
+        : "details";
 
 const adminSign: UploadSigner = () => signUploadAction({ purpose: "intake" });
 const publicSign: UploadSigner = () => signIntakeUploadAction();
@@ -109,8 +131,10 @@ export function IntakeForm({
   const [justSent, setJustSent] = useState(false);
   // A new public form opens once its email is confirmed (IntakeStart).
   const [started, setStarted] = useState(admin || initial !== null);
-  // Then the website design comes first (step 1): its photos and its fields shape the rest of the form.
-  const [choosingDesign, setChoosingDesign] = useState(!admin && !str(initial?.data.websiteDesign) && !str(initial?.data.designDecision));
+  // Then the website design comes first (step 1): its photos, sections and fields shape the rest of the form.
+  const [step, setStep] = useState<FormStep>(!str(initial?.data.websiteDesign) && !str(initial?.data.designDecision) ? "design" : "details");
+  const [dir, setDir] = useState<"next" | "back">("next");
+  const [visited, setVisited] = useState<Set<FormStep>>(() => new Set([step]));
 
   const editable = admin || INTAKE_EDITABLE_STATUSES.includes(status);
 
@@ -227,16 +251,41 @@ export function IntakeForm({
     const up = await uploadImage(file, "intake", admin ? adminSign : publicSign, { maxSide: 2000 });
     return { publicId: up.publicId, url: up.url };
   };
-  /** Open a section or field; design answers live on step 1. */
+  /** Open a step: it slides in from the side it comes from; the form saves on the way. */
+  const goTo = (to: FormStep) => {
+    if (to === step) return;
+    setDir(FORM_STEPS.findIndex((s) => s.key === to) < FORM_STEPS.findIndex((s) => s.key === step) ? "back" : "next");
+    setStep(to);
+    setVisited((v) => new Set(v).add(step).add(to));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (dirtyRef.current && latest.current.id) void save("auto");
+  };
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  /** Open a section or field, on the step that asks it. */
   const goToField = (key: string) => {
-    if ((DESIGN_STEP_KEYS as readonly string[]).includes(key) && !admin) {
-      setChoosingDesign(true);
-      window.scrollTo({ top: 0 });
-      setTimeout(() => focusField(key), 350);
+    const on = stepOf(key);
+    if (!admin && on !== step) {
+      goTo(on);
+      setTimeout(() => focusField(key), 450);
       return;
     }
     focusField(key);
   };
+  // A refresh reopens the step they were on (same form, same tab).
+  useEffect(() => {
+    if (admin || !id) return;
+    const kept = sessionStorage.getItem(`mr-intake-step:${id}`) as FormStep | null;
+    if (kept && kept !== step && FORM_STEPS.some((s) => s.key === kept)) {
+      setStep(kept);
+      setVisited((v) => new Set(v).add(kept));
+    }
+    // Only when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  useEffect(() => {
+    if (!admin && id) sessionStorage.setItem(`mr-intake-step:${id}`, step);
+  }, [admin, id, step]);
 
   /** Photos need a saved form (the upload is tied to it). */
   const ensureSaved = useCallback(async () => {
@@ -411,258 +460,429 @@ export function IntakeForm({
     </Dialog>
   );
 
-  // Step 1: the website design, before the rest of the form.
-  if (choosingDesign && editable) {
-    return (
-      <div className="pb-24">
-        <header className="mb-6 space-y-4">
-          {back}
-          <div>
-            <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
-            <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
-          </div>
-        </header>
-        {banner && (
-          <p role={banner.tone === "error" ? "alert" : "status"} className={cn("mb-4 rounded-xl p-3 text-sm", banner.tone === "error" ? "bg-clay/10 text-clay-text" : "bg-leaf/10 text-leaf-text")}>
-            {banner.text}
+  const ctxValue = { ensureSaved, sign: admin ? adminSign : publicSign, errors, kind, data, places, siteTypes };
+  const statusNote = !admin && status !== "draft" && (
+    <div role="status" className="mb-6 flex gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-body">
+      {editable ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden /> : <Lock className="mt-0.5 size-5 shrink-0 text-lagoon" aria-hidden />}
+      <p>
+        {editable
+          ? `Sent for review on ${dateOf(submittedAt)}. You can still change anything; our team sees the update.`
+          : "Our team has started your website from this form, so it can't be changed here. Message us on WhatsApp for any changes."}
+      </p>
+    </div>
+  );
+  const bannerNote = banner && (
+    <p role={banner.tone === "error" ? "alert" : "status"} className={cn("mt-4 rounded-xl p-3 text-sm", banner.tone === "error" ? "bg-clay/10 text-clay-text" : "bg-leaf/10 text-leaf-text")}>
+      {banner.text}
+    </p>
+  );
+
+  const emailCard = (
+    <SectionCard id="section-email" title={admin ? "Applicant email" : "Your email"}>
+      <div className="space-y-1.5">
+        <label htmlFor={fieldId("email")} className="block text-sm font-medium text-body">
+          Email <span className="text-clay-text">*</span>
+        </label>
+        <div className="relative sm:max-w-md">
+          <input
+            id={fieldId("email")}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            value={email}
+            readOnly={!admin}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              touch();
+            }}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={`${fieldId("email")}-help`}
+            className={cn(inputClass, "h-11", !admin && "bg-paper pr-28 text-body/85")}
+          />
+          {!admin && (
+            <span className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 text-xs font-semibold text-leaf-text">
+              <BadgeCheck className="size-4" aria-hidden /> Confirmed
+            </span>
+          )}
+        </div>
+        <p id={`${fieldId("email")}-help`} className={cn("text-sm", errors.email ? "text-clay-text" : "text-body/70")}>
+          {errors.email ?? (admin ? "The applicant logs in with this email." : "Use this email next time to log in and complete or change the form.")}
+        </p>
+        {!admin && id && (
+          <p className="text-xs text-body/70">
+            Form ref <strong className="whitespace-nowrap">{ref}</strong>. Filling for someone else?{" "}
+            <a href={`/get-started/${kind}`} className="underline underline-offset-2">
+              Start a new form
+            </a>
           </p>
         )}
-        <IntakeContextProvider value={{ ensureSaved, sign: admin ? adminSign : publicSign, errors, kind, data, places, siteTypes }}>
-          <div className="animate-in fade-in-0 duration-500">
-            <IntakeDesignStep
-              kind={kind}
-              data={data}
-              onChange={changeData}
-              photos={photos.design ?? []}
-              onPhotosChange={changeDesignPhotos}
-              upload={uploadDesignPhoto}
-              errors={errors}
-              onContinue={() => {
-                setChoosingDesign(false);
-                window.scrollTo({ top: 0 });
-                if (dirty) void save("auto");
-              }}
+      </div>
+    </SectionCard>
+  );
+
+  const detailSections = sections
+    .filter((s) => !(LATE_SECTIONS as readonly string[]).includes(s.key))
+    .map((s) => (
+      <IntakeSection
+        key={s.key}
+        section={forDesign(s)}
+        data={data}
+        onChange={changeData}
+        errors={errors}
+        extra={
+          kind === "doctor" && s.key === "beyond" ? (
+            <SectionPhoto
+              photoKey="beyond"
+              label="Photo for your story"
+              help="Optional. You running the marathon, on a trek, playing music or at a social-work camp. A wide (landscape) photo works best. No patient photos."
+              photos={photos}
+              onChange={changePhotos}
+              ensureSaved={ensureSaved}
+              sign={admin ? adminSign : publicSign}
+              disabled={!editable}
             />
+          ) : kind === "doctor" && s.key === "practice" ? (
+            <AwardPhotos
+              titles={[...new Set(splitLines(data.awards).map((l) => ROWS.awards.parse(l).title ?? "").filter(Boolean))]}
+              photos={photos}
+              onChange={changePhotos}
+              ensureSaved={ensureSaved}
+              sign={admin ? adminSign : publicSign}
+              disabled={!editable}
+            />
+          ) : undefined
+        }
+      />
+    ));
+  const ownPhotos = (
+    <IntakePhotosSection
+      config={photoCfg}
+      photos={photos}
+      onChange={changePhotos}
+      ensureSaved={ensureSaved}
+      sign={admin ? adminSign : publicSign}
+      waNumber={waNumber}
+      formRef={ref}
+      email={email}
+      name={name}
+      disabled={!editable}
+      error={errors.photos}
+      // Treatments and procedures: shown by the chosen design (specialty clinic designs, hospitals), else by the clinic type.
+      details={kind !== "doctor" && (designShowsTreatments(kind, design) ?? photosHaveDetails(kind, kind === "clinic" ? String(data.clinicType ?? "") : undefined))}
+    />
+  );
+  const lateSections = (only?: (key: string) => boolean) =>
+    sections
+      .filter((s) => (LATE_SECTIONS as readonly string[]).includes(s.key) && (!only || only(s.key)))
+      .map((s) => <IntakeSection key={s.key} section={forDesign(s)} data={data} onChange={changeData} errors={errors} />);
+
+  const sendCard = !admin && editable && (
+    <SectionCard id="section-send" title="Check and send">
+      {missing.length ? (
+        <>
+          <p className="text-sm text-body">
+            {missing.length === 1 ? "1 required item is" : `${missing.length} required items are`} still empty. You can save now and add them later, or fill them and send:
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {missing.map((m) => (
+              // Several awards can point at the same field, so the label is part of the key.
+              <li key={`${m.key}:${m.label}`}>
+                <button type="button" onClick={() => goToField(m.key)} className="rounded-full border border-marigold/40 bg-marigold/10 px-3 py-1 text-sm text-ink hover:bg-marigold/20">
+                  {m.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="text-sm text-body">Everything required is filled. Send it to our team for review. You can still make changes after sending.</p>
+      )}
+    </SectionCard>
+  );
+
+  const actionBar = editable && (
+    <div className={cn(admin ? "sticky bottom-0 z-20 -mx-4 mt-6 border-t border-line bg-card/95 px-4 py-3 backdrop-blur" : "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 shadow-[0_-2px_8px_rgba(10,63,63,.06)] backdrop-blur")}>
+      <div className={cn("mx-auto flex items-center gap-3", !admin && "max-w-3xl px-4 py-3")}>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2 text-xs text-body/80">
+            <span>
+              Required: <strong className="text-ink">{progress.done}</strong>/{progress.total}
+            </span>
+            <span aria-live="polite" className="truncate">
+              {saving ? "Saving…" : dirty ? (id ? "Unsaved changes" : "Not saved yet") : savedAt && id ? `Saved ${timeOf(savedAt)}` : ""}
+            </span>
           </div>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+            <div className="h-full rounded-full bg-lagoon transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => void save("save")}
+          disabled={saving !== null}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] border border-ink/20 bg-surface px-4 font-semibold text-ink hover:bg-paper disabled:opacity-60"
+        >
+          {saving === "save" && <Loader2 className="size-4 animate-spin" aria-hidden />} {admin ? "Save changes" : "Save"}
+        </button>
+        {!admin && (
+          <button
+            type="button"
+            onClick={() => void save("submit")}
+            disabled={saving !== null}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-marigold px-4 font-semibold text-white hover:bg-marigold-700 disabled:opacity-60"
+          >
+            {saving === "submit" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
+            <span className="hidden sm:inline">{status === "draft" ? "Send for review" : "Send update"}</span>
+            <span className="sm:hidden">Send</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  // The team's view: the whole form on one page.
+  if (admin) {
+    return (
+      <div>
+        <IntakeContextProvider value={ctxValue}>
+          <form onSubmit={(e) => e.preventDefault()} noValidate>
+            <fieldset disabled={!editable} className="min-w-0 space-y-5">
+              {emailCard}
+              {detailSections}
+              {ownPhotos}
+              {lateSections()}
+            </fieldset>
+          </form>
         </IntakeContextProvider>
-        <p className="mt-3 text-right text-xs text-body/70" aria-live="polite">
-          {saving ? "Saving…" : dirty ? (id ? "Unsaved changes" : "Not saved yet") : savedAt && id ? `Saved ${timeOf(savedAt)}` : ""}
-        </p>
+        {bannerNote}
+        {actionBar}
         {codeDialog}
       </div>
     );
   }
 
+  // Get started: four steps. The design (and a doctor's specialty) comes first; the rest follows it.
+  const stepIndex = FORM_STEPS.findIndex((s) => s.key === step);
+  const missingOn = (k: FormStep) => missing.filter((m) => stepOf(m.key) === k).length;
+  const next = FORM_STEPS[stepIndex + 1];
+  const prev = FORM_STEPS[stepIndex - 1];
+  const designChosen = Boolean(design && designInfo(kind, design));
+
   return (
-    <div className={cn(!admin && "pb-32 animate-in fade-in-0 duration-500")}>
-      {!admin && (
-        <header className="mb-6 space-y-4">
-          {back}
-          <div>
-            <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
-            <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
-          </div>
-          <div className="flex gap-3 rounded-2xl border border-lagoon/25 bg-lagoon/5 p-4 text-sm text-body">
+    <div className="pb-32">
+      <header className="mb-6 space-y-4">
+        {back}
+        <div>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.015em] text-ink sm:text-4xl">{INTAKE_KIND_LABEL[kind]} form</h1>
+          <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
+        </div>
+        <FormStepper steps={FORM_STEPS} current={step} visited={visited} missingOn={missingOn} onGo={goTo} labelFor={(k) => FORM_STEPS.find((x) => x.key === k)!.label} />
+        {step === "details" && (
+          <div className="flex gap-3 rounded-2xl border border-lagoon/25 bg-lagoon/5 p-4 text-sm text-body animate-in fade-in-0 duration-500">
             <Info className="mt-0.5 size-5 shrink-0 text-lagoon" aria-hidden />
             <p>
               <strong className="text-ink">Busy? You don&apos;t have to finish now.</strong> Fill what you can and press <strong>Save</strong>. Next time, open{" "}
               <strong>Get started → Continue with your email</strong> and log in with the <strong>same email</strong> to add or change anything. Photos can be uploaded here or sent on WhatsApp.
             </p>
           </div>
-        </header>
-      )}
+        )}
+      </header>
 
-      {!admin && status !== "draft" && (
-        <div role="status" className="mb-6 flex gap-3 rounded-2xl border border-line bg-surface p-4 text-sm text-body">
-          {editable ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-leaf" aria-hidden /> : <Lock className="mt-0.5 size-5 shrink-0 text-lagoon" aria-hidden />}
-          <p>
-            {editable
-              ? `Sent for review on ${dateOf(submittedAt)}. You can still change anything; our team sees the update.`
-              : "Our team has started your website from this form, so it can't be changed here. Message us on WhatsApp for any changes."}
-          </p>
-        </div>
-      )}
+      {statusNote}
 
-      <IntakeContextProvider value={{ ensureSaved, sign: admin ? adminSign : publicSign, errors, kind, data, places, siteTypes }}>
+      <IntakeContextProvider value={ctxValue}>
         <form onSubmit={(e) => e.preventDefault()} noValidate>
-          <fieldset disabled={!editable} className="min-w-0 space-y-5">
-            <SectionCard id="section-email" title={admin ? "Applicant email" : "Your email"}>
-              <div className="space-y-1.5">
-                <label htmlFor={fieldId("email")} className="block text-sm font-medium text-body">
-                  Email <span className="text-clay-text">*</span>
-                </label>
-                <div className="relative sm:max-w-md">
-                  <input
-                    id={fieldId("email")}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={email}
-                    readOnly={!admin}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      touch();
-                    }}
-                    aria-invalid={errors.email ? true : undefined}
-                    aria-describedby={`${fieldId("email")}-help`}
-                    className={cn(inputClass, "h-11", !admin && "bg-paper pr-28 text-body/85")}
-                  />
-                  {!admin && (
-                    <span className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 text-xs font-semibold text-leaf-text">
-                      <BadgeCheck className="size-4" aria-hidden /> Confirmed
-                    </span>
-                  )}
-                </div>
-                <p id={`${fieldId("email")}-help`} className={cn("text-sm", errors.email ? "text-clay-text" : "text-body/70")}>
-                  {errors.email ?? (admin ? "The applicant logs in with this email." : "Use this email next time to log in and complete or change the form.")}
-                </p>
-                {!admin && id && (
-                  <p className="text-xs text-body/70">
-                    Form ref <strong className="whitespace-nowrap">{ref}</strong>. Filling for someone else?{" "}
-                    <a href={`/get-started/${kind}`} className="underline underline-offset-2">
-                      Start a new form
-                    </a>
-                  </p>
-                )}
-              </div>
-            </SectionCard>
-
-            {!admin && <IntakeDesignSummary kind={kind} data={data} photos={photos.design ?? []} onChangeDesign={() => goToField("websiteDesign")} />}
-
-            {sections
-              .filter((s) => !(LATE_SECTIONS as readonly string[]).includes(s.key))
-              .map((s) => (
-                <IntakeSection
-                  key={s.key}
-                  section={forDesign(s)}
-                  data={data}
-                  onChange={changeData}
-                  errors={errors}
-                  extra={
-                    kind === "doctor" && s.key === "beyond" ? (
-                      <SectionPhoto
-                        photoKey="beyond"
-                        label="Photo for your story"
-                        help="Optional. You running the marathon, on a trek, playing music or at a social-work camp. A wide (landscape) photo works best. No patient photos."
-                        photos={photos}
-                        onChange={changePhotos}
-                        ensureSaved={ensureSaved}
-                        sign={admin ? adminSign : publicSign}
-                        disabled={!editable}
-                      />
-                    ) : kind === "doctor" && s.key === "practice" ? (
-                      <AwardPhotos
-                        titles={[...new Set(splitLines(data.awards).map((l) => ROWS.awards.parse(l).title ?? "").filter(Boolean))]}
-                        photos={photos}
-                        onChange={changePhotos}
-                        ensureSaved={ensureSaved}
-                        sign={admin ? adminSign : publicSign}
-                        disabled={!editable}
-                      />
-                    ) : undefined
-                  }
-                />
-              ))}
-
-            <IntakePhotosSection
-              config={photoCfg}
-              photos={photos}
-              onChange={changePhotos}
-              ensureSaved={ensureSaved}
-              sign={admin ? adminSign : publicSign}
-              waNumber={waNumber}
-              formRef={ref}
-              email={email}
-              name={name}
-              disabled={!editable}
-              error={errors.photos}
-              // Treatments and procedures: shown by the chosen design (specialty clinic designs, hospitals), else by the clinic type.
-              details={kind !== "doctor" && (designShowsTreatments(kind, design) ?? photosHaveDetails(kind, kind === "clinic" ? String(data.clinicType ?? "") : undefined))}
-            />
-
-            {sections
-              // The design section is step 1 (the team's view keeps it here).
-              .filter((s) => (LATE_SECTIONS as readonly string[]).includes(s.key) && (admin || s.key !== "design"))
-              .map((s) => (
-                <IntakeSection key={s.key} section={forDesign(s)} data={data} onChange={changeData} errors={errors} />
-              ))}
-
-            {!admin && editable && (
-              <SectionCard id="section-send" title="Check and send">
-                {missing.length ? (
-                  <>
-                    <p className="text-sm text-body">
-                      {missing.length === 1 ? "1 required item is" : `${missing.length} required items are`} still empty. You can save now and add them later, or fill them and send:
-                    </p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
-                      {missing.map((m) => (
-                        // Several awards can point at the same field, so the label is part of the key.
-                        <li key={`${m.key}:${m.label}`}>
-                          <button type="button" onClick={() => goToField(m.key)} className="rounded-full border border-marigold/40 bg-marigold/10 px-3 py-1 text-sm text-ink hover:bg-marigold/20">
-                            {m.label}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : (
-                  <p className="text-sm text-body">Everything required is filled. Send it to our team for review. You can still make changes after sending.</p>
-                )}
-              </SectionCard>
+          {/* Keyed by the step: each step slides in from the side it comes from. */}
+          <fieldset
+            key={step}
+            disabled={!editable}
+            className={cn("min-w-0 space-y-5 animate-in fade-in-0 duration-500 ease-out", dir === "back" ? "slide-in-from-left-6" : "slide-in-from-right-6")}
+          >
+            {step === "design" && (
+              <IntakeDesignStep
+                kind={kind}
+                data={data}
+                onChange={changeData}
+                photos={photos.design ?? []}
+                onPhotosChange={changeDesignPhotos}
+                upload={uploadDesignPhoto}
+                errors={errors}
+                disabled={!editable}
+                onEditPhotos={() => goTo("photos")}
+              />
             )}
+
+            {step === "details" && (
+              <>
+                {emailCard}
+                <IntakeDesignSummary kind={kind} data={data} photos={photos.design ?? []} onChangeDesign={() => goTo("design")} />
+                {detailSections}
+                {lateSections((k) => k !== "design")}
+              </>
+            )}
+
+            {step === "photos" && (
+              <>
+                <SectionCard
+                  id="section-design-photos"
+                  title="Photos in your design"
+                  description={
+                    kind === "doctor"
+                      ? "The design comes with photos chosen for your specialty. Keep them, or replace any with your own."
+                      : kind === "hospital"
+                        ? "The design comes with photos chosen for your type of hospital. Keep them, or replace any with your own."
+                        : "The design comes with its own photos. Keep them, or replace any with your own."
+                  }
+                >
+                  {designChosen ? (
+                    <DesignPhotoGrid
+                      heading={false}
+                      kind={kind}
+                      value={design}
+                      photos={photos.design ?? []}
+                      onPhotosChange={changeDesignPhotos}
+                      upload={uploadDesignPhoto}
+                      group={intakePhotoGroup(kind, data)}
+                      unmatchedHint={kind === "doctor" ? (str(data.specialty) ? "Your specialty doesn't have its own photos yet: replace any of them with yours." : "Choose your specialty in step 1 to see photos that suit it.") : undefined}
+                      disabled={!editable}
+                    />
+                  ) : (
+                    <ChooseDesignFirst what="its photos" onGo={() => goTo("design")} />
+                  )}
+                </SectionCard>
+                {ownPhotos}
+              </>
+            )}
+
+            {step === "sections" && (
+              <>
+                <SectionCard
+                  id="section-hiddenSections"
+                  title="Sections on your website"
+                  description={`Your ${designInfo(kind, design)?.name ?? ""} design, top to bottom. Keep the sections you want and switch off the rest: a hidden section and its menu link are left off your website. You can change this later from your dashboard.`.replace("Your  design", "Your design")}
+                >
+                  {designChosen ? (
+                    <DesignSectionsPanel
+                      heading={false}
+                      kind={kind}
+                      design={design}
+                      hidden={splitLines(data.hiddenSections)}
+                      onChange={(next) => changeData({ ...data, hiddenSections: next.join("\n") })}
+                      tips={kind === "doctor" ? { shown: str(data.healthTips) !== "no", onChange: (on) => changeData({ ...data, healthTips: on ? "yes" : "no" }) } : undefined}
+                      disabled={!editable}
+                    />
+                  ) : (
+                    <ChooseDesignFirst what="its sections" onGo={() => goTo("design")} />
+                  )}
+                </SectionCard>
+                {sendCard}
+              </>
+            )}
+
+            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+              {prev ? (
+                <button
+                  type="button"
+                  onClick={() => goTo(prev.key)}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-ink/20 bg-surface px-5 font-semibold text-ink transition hover:bg-paper active:scale-[.98]"
+                >
+                  <ArrowLeft className="size-4" aria-hidden /> {stepTitle(kind, prev.key)}
+                </button>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <button
+                  type="button"
+                  onClick={() => goTo(next.key)}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-ink px-6 font-semibold text-white transition hover:bg-ink/85 active:scale-[.98]"
+                >
+                  {step === "design" && !design ? "Continue without choosing" : `Next: ${stepTitle(kind, next.key)}`} <ArrowRight className="size-4" aria-hidden />
+                </button>
+              )}
+            </div>
           </fieldset>
         </form>
       </IntakeContextProvider>
 
-      {banner && (
-        <p role={banner.tone === "error" ? "alert" : "status"} className={cn("mt-4 rounded-xl p-3 text-sm", banner.tone === "error" ? "bg-clay/10 text-clay-text" : "bg-leaf/10 text-leaf-text")}>
-          {banner.text}
-        </p>
-      )}
-
-      {/* Action bar */}
-      {editable && (
-        <div className={cn(admin ? "sticky bottom-0 z-20 -mx-4 mt-6 border-t border-line bg-card/95 px-4 py-3 backdrop-blur" : "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 shadow-[0_-2px_8px_rgba(10,63,63,.06)] backdrop-blur")}>
-          <div className={cn("mx-auto flex items-center gap-3", !admin && "max-w-3xl px-4 py-3")}>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-2 text-xs text-body/80">
-                <span>
-                  Required: <strong className="text-ink">{progress.done}</strong>/{progress.total}
-                </span>
-                <span aria-live="polite" className="truncate">
-                  {saving ? "Saving…" : dirty ? (id ? "Unsaved changes" : "Not saved yet") : savedAt && id ? `Saved ${timeOf(savedAt)}` : ""}
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
-                <div className="h-full rounded-full bg-lagoon transition-[width]" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => void save("save")}
-              disabled={saving !== null}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] border border-ink/20 bg-surface px-4 font-semibold text-ink hover:bg-paper disabled:opacity-60"
-            >
-              {saving === "save" && <Loader2 className="size-4 animate-spin" aria-hidden />} {admin ? "Save changes" : "Save"}
-            </button>
-            {!admin && (
-              <button
-                type="button"
-                onClick={() => void save("submit")}
-                disabled={saving !== null}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-marigold px-4 font-semibold text-white hover:bg-marigold-700 disabled:opacity-60"
-              >
-                {saving === "submit" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-                <span className="hidden sm:inline">{status === "draft" ? "Send for review" : "Send update"}</span>
-                <span className="sm:hidden">Send</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
+      {bannerNote}
+      {actionBar}
       {codeDialog}
     </div>
+  );
+}
+
+/** "Choose a design first", with a button back to step 1. */
+function ChooseDesignFirst({ what, onGo }: { what: string; onGo: () => void }) {
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-xl bg-mist p-4 text-sm text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>Each design has {what}. Choose your design first, or leave it to us: we&apos;ll set this up with you.</p>
+      <button type="button" onClick={onGo} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-lagoon/40 bg-surface px-3 font-semibold text-lagoon hover:bg-lagoon/5">
+        <Palette className="size-4" aria-hidden /> Choose a design
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The form's steps as a row of numbered stops joined by a line that fills as
+ * you go. Any step can be opened; a dot counts what is still needed there.
+ */
+function FormStepper({
+  steps,
+  current,
+  visited,
+  missingOn,
+  onGo,
+  labelFor,
+}: {
+  steps: readonly { key: FormStep }[];
+  current: FormStep;
+  visited: ReadonlySet<FormStep>;
+  missingOn: (k: FormStep) => number;
+  onGo: (k: FormStep) => void;
+  labelFor: (k: FormStep) => string;
+}) {
+  const at = steps.findIndex((s) => s.key === current);
+  return (
+    <nav aria-label="Form steps" className="rounded-2xl border border-line bg-surface p-3 shadow-sm sm:p-4">
+      <ol className="relative grid grid-cols-4">
+        {/* The line behind the stops, filled up to the current one. */}
+        <span aria-hidden className="absolute left-[12.5%] right-[12.5%] top-[18px] h-0.5 rounded-full bg-line" />
+        <span aria-hidden className="absolute left-[12.5%] top-[18px] h-0.5 rounded-full bg-lagoon transition-[width] duration-500 ease-out" style={{ width: `${(at / (steps.length - 1)) * 75}%` }} />
+        {steps.map((s, i) => {
+          const isCurrent = s.key === current;
+          const missing = missingOn(s.key);
+          const done = !isCurrent && visited.has(s.key) && missing === 0;
+          return (
+            <li key={s.key} className="relative flex min-w-0 justify-center">
+              <button
+                type="button"
+                onClick={() => onGo(s.key)}
+                aria-current={isCurrent ? "step" : undefined}
+                className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 pb-1 text-center"
+              >
+                <span
+                  className={cn(
+                    "relative flex size-9 items-center justify-center rounded-full text-sm font-bold ring-4 ring-surface transition-all duration-300",
+                    // Solid fills: the line runs behind the stops.
+                    isCurrent ? "scale-110 bg-ink text-white shadow-md" : done ? "bg-lagoon text-white" : i < at ? "border-2 border-lagoon/50 bg-surface text-lagoon" : "border-2 border-line bg-surface text-body/70 group-hover:border-lagoon/40",
+                  )}
+                >
+                  {done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : i + 1}
+                  {missing > 0 && !isCurrent && (
+                    <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-marigold text-[10px] font-bold text-white" aria-label={`${missing} required`}>
+                      {missing > 9 ? "9+" : missing}
+                    </span>
+                  )}
+                </span>
+                <span className={cn("max-w-full truncate text-xs font-semibold sm:text-sm", isCurrent ? "text-ink" : "text-body/70 group-hover:text-ink")}>{labelFor(s.key)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 

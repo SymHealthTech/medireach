@@ -18,6 +18,7 @@ import {
 import { htmlToText } from "@/lib/compliance/scan";
 import { SLUG_RE, SUBDOMAIN_RE } from "@/lib/slug";
 import { DESIGN_PHOTOS_MAX, isDesignSlot, type DesignKind, type DesignPhoto } from "@/templates/design-photos";
+import { HIDDEN_SECTIONS_MAX, cleanHiddenSections, type SectionKind } from "@/templates/design-sections";
 
 /**
  * The doctor editor's data model, shared by the browser (form state, live
@@ -147,6 +148,8 @@ export interface DoctorForm {
   showHealthTips: boolean;
   /** Own photos in place of the designs' stock photos (all designs; the website uses the current one's). */
   designPhotos: DesignPhoto[];
+  /** Sections left off the website, per design ("t17:faq"; the website uses the current design's). */
+  hiddenSections: string[];
   /** Health tips the doctor picked (read-only here: set on the Health tips page); for the tip photos. */
   healthTipSlugs: string[];
 
@@ -238,6 +241,7 @@ export function emptyDoctorForm(): DoctorForm {
     portfolioTemplateId: "classic",
     showHealthTips: true,
     designPhotos: [],
+    hiddenSections: [],
     healthTipSlugs: [],
     approval: { doctorApprovedAt: "", approvedVia: "" },
   };
@@ -253,7 +257,7 @@ export function randomKey(): string {
 
 /** The website design comes first: its photos and sections shape the rest of the form. */
 export const STEPS = [
-  { key: "templates", title: "Website design" },
+  { key: "templates", title: "Design, photos and sections" },
   { key: "basics", title: "Basics" },
   { key: "registration", title: "Registration and qualifications" },
   { key: "practice", title: "Practice and services" },
@@ -392,6 +396,13 @@ export const optOid = z
   .string()
   .refine((s) => s === "" || /^[a-f0-9]{24}$/i.test(s), "Choose an option.")
   .transform((s) => s || undefined);
+/** Sections left off the website: only real, hideable sections of real designs survive. */
+export const hiddenSectionsSchema = (...kinds: SectionKind[]) =>
+  z
+    .array(z.string().max(80))
+    .max(HIDDEN_SECTIONS_MAX)
+    .default([])
+    .transform((list) => cleanHiddenSections(kinds, list));
 /** Own photos in place of design stock photos: only real slots of real designs, uploaded to Cloudinary. */
 export const designPhotosSchema = (...kinds: DesignKind[]) =>
   z
@@ -639,6 +650,7 @@ export const sectionSchemas = {
     portfolioTemplateId: z.enum(DOCTOR_TEMPLATE_KEYS),
     showHealthTips: z.boolean().default(true),
     designPhotos: designPhotosSchema("doctor"),
+    hiddenSections: hiddenSectionsSchema("doctor"),
   }),
   review: approvalSchema,
   publish: approvalSchema,
@@ -664,7 +676,7 @@ export function sectionPayload(step: StepKey, f: DoctorForm): unknown {
     case "business":
       return { plan: f.plan, founding: f.founding, setupPaidAt: f.setupPaidAt, renewalPrice: f.renewalPrice, renewalDueDate: f.renewalDueDate, freeUpdateUsed: f.freeUpdateUsed, ownDomain: f.ownDomain, establishmentIds: f.establishmentIds, salesExecutive: f.salesExecutive, salesExecutiveId: f.salesExecutiveId, source: f.source, internalNotes: f.internalNotes };
     case "templates":
-      return { portfolioTemplateId: f.portfolioTemplateId, showHealthTips: f.showHealthTips, designPhotos: f.designPhotos };
+      return { portfolioTemplateId: f.portfolioTemplateId, showHealthTips: f.showHealthTips, designPhotos: f.designPhotos, hiddenSections: f.hiddenSections };
     case "review":
     case "publish":
       return { approval: f.approval };

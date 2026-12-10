@@ -31,6 +31,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { GuideCarousel, HeroFrames, TreatmentFilter } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Dental clinic design 2 — "Frost" (clinic slot t9; Design 2 in the Dental
@@ -158,7 +159,9 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
   let count = 0;
   const next = () => pad(++count);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Guides", href: "#guides" }] : []),
@@ -166,12 +169,12 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Technology", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dentist" : "Dentists" }] : []),
@@ -276,7 +279,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
                   </span>
                 )}
               </div>
-              {s.doctors.length > 0 && (
+              {shown("doctors") && s.doctors.length > 0 && (
                 <a href="#doctors" className="group bg-white p-4 transition hover:bg-fr-frost lg:bg-white/80">
                   <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-fr-muted">
                     <Stethoscope aria-hidden className="size-3.5 text-fr-mint-2" /> {s.doctors.length === 1 ? "Dentist" : "Dentists"}
@@ -307,6 +310,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 border-t border-fr-line bg-white px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1260px] items-center gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
             <div className="min-w-0">
@@ -367,9 +371,10 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
               <SectionHead
@@ -388,7 +393,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------ Treatment guides */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 border-y border-fr-line bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
               <SectionHead
@@ -405,7 +410,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
               <SectionHead n={next()} id="doctors-title" label={s.doctors.length === 1 ? "Your dentist" : "Our dentists"} title="The people behind" bar="your care" />
@@ -419,7 +424,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------ Technology and hygiene */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-fr-ink px-4 py-20 text-white sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
               <SectionHead
@@ -602,7 +607,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 border-t border-fr-line bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
               <SectionHead n={next()} id="gallery-title" label="Gallery" title="Inside the" bar="studio" />
@@ -698,6 +703,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 border-t border-fr-line bg-white px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1260px]">
             <SectionHead n={next()} id="faq-title" label="Quick facts" title="Good to" bar="know" />
@@ -706,6 +712,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

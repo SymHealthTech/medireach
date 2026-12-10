@@ -65,6 +65,7 @@ import { ClinicCards } from "./ClinicCards";
 import { CareSwitch, CaseWheel, PotencySlider } from "./Interactive";
 import { Eyebrow, Flower, initials, Key, Mortar } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Iris" (slot t16), homoeopathic doctors' design 2. A quiet
@@ -220,7 +221,9 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.languages.length ? [{ key: "lang", label: "Speaks", value: d.languages.slice(0, 3).join(", ") }] : []),
   ].slice(0, 3);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Consultation", href: "#case" },
     { label: "Medicines", href: "#medicines" },
@@ -229,7 +232,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="ir-top" className="ir-theme overflow-x-clip bg-ir-cream font-sans text-ir-text">
@@ -319,6 +322,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about" className="bg-ir-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-20">
             <div className="min-w-0">
@@ -362,8 +366,10 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── The case history, as a flower ── */}
+        {shown("case") && (
         <Section id="case" className="bg-ir-mist">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="case" tag="Your first consultation" title="Every part of you," mark="one petal" after="at a time" long lead="A homoeopathic case history goes well beyond the complaint. These are its eight parts; choose a petal to see what you may be asked." />
@@ -378,8 +384,10 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             <CaseWheel />
           </div>
         </Section>
+        )}
 
         {/* ── Recent or long-standing; the course of follow-ups ── */}
+        {shown("course") && (
         <Section id="course">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
             <div className="min-w-0">
@@ -403,8 +411,10 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </ol>
           </div>
         </Section>
+        )}
 
         {/* ── The potency slider; the forms medicines come in ── */}
+        {shown("medicines") && (
         <section id="medicines" aria-labelledby="medicines-title" className="relative scroll-mt-20 overflow-hidden bg-ir-ink px-4 py-20 text-white sm:px-6 lg:py-28">
           <Flower className="pointer-events-none absolute -right-24 -top-24 size-[420px] text-white/[0.03]" />
           <div className="relative mx-auto max-w-[1200px]">
@@ -440,6 +450,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </ul>
           </div>
         </section>
+        )}
 
         {/* ── Homoeopathy in India, as a line of dates ── */}
         <section aria-labelledby="india-title" className="bg-ir-calendula-soft px-4 py-16 sm:px-6 lg:py-20">
@@ -465,7 +476,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── The care on offer, as an index ── */}
-        {services.length > 0 && (
+        {shown("care") && services.length > 0 && (
           <Section id="care" className="bg-ir-paper">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="care" tag="Care" title="What the clinic" mark="offers" />
@@ -502,7 +513,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── What patients come for, by area ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-ir-mist">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-end lg:gap-16">
               <Heading id="conditions" tag="Conditions" title="What patients" mark="come for" lead="Seen at the clinic, often alongside the care of your other doctors. Bring their reports and prescriptions." />
@@ -538,6 +549,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Taking the medicine, beside a photo of globules ── */}
+        {shown("taking") && (
         <Section id="taking">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-16">
             <div className="min-w-0">
@@ -567,6 +579,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </ol>
           </div>
         </Section>
+        )}
 
         {/* ── Alongside other care, and when it is urgent ── */}
         <Section id="alongside" className="bg-ir-lilac/60">
@@ -599,7 +612,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </Section>
 
         {/* ── Credentials, as one line of years ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="bg-ir-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-16">
               <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
@@ -723,7 +736,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond">
             <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-20")}>
               <div className="min-w-0">
@@ -771,7 +784,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
             <Heading id="gallery" tag="Photos" title="At the" mark="clinic" />
             <div className="cm-reveal mt-10">
@@ -781,7 +794,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-ir-paper">
             <Heading id="faq" tag="Questions" title="Before" mark="you come" center lead="Not answered here? Call or message the clinic." />
             <div className="mx-auto mt-10 max-w-3xl divide-y divide-ir-line border-y border-ir-line">

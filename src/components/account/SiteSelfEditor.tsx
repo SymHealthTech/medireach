@@ -15,7 +15,7 @@ import { complianceTextFields, sectionPayload, stepForField, stepTitle, type Est
 import type { EstablishmentEditorOptions } from "@/lib/establishments/options";
 
 const TABS = [
-  { key: "design", title: "Website design", Step: DesignStep },
+  { key: "design", title: "Design, photos and sections", Step: DesignStep },
   { key: "basics", title: "Name, logo and about", Step: BasicsStep },
   { key: "location", title: "Address and contact", Step: LocationStep },
   { key: "timings", title: "Timings", Step: TimingsStep },

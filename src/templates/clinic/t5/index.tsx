@@ -31,6 +31,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { ConcernTabs, FrameSlides, TreatmentJournal } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Skin clinic design — "Radiance" (clinic slot t5; Design 1 in the Skin
@@ -159,7 +160,9 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
   // Short enough to go once round the ring (it is fitted to the circle).
   const badge = `${typeName} · ${s.yearStarted ? `Since ${s.yearStarted}` : area} · `;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Journal", href: "#journal" }] : []),
@@ -167,12 +170,12 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dermatologist" : "Doctors" }] : []),
@@ -266,7 +269,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
                   </div>
                 </div>
               )}
-              {withPhotos.length > 0 && (
+              {shown("doctors") && withPhotos.length > 0 && (
                 <a href="#doctors" className="rd-float-2 absolute -right-1 top-20 z-10 hidden items-center gap-3 rounded-full bg-white/95 py-2 pl-2 pr-4 shadow-rd-lg ring-1 ring-rd-line backdrop-blur sm:-right-8 sm:flex">
                   <span className="flex -space-x-3">
                     {withPhotos.map((d) => (
@@ -339,6 +342,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1240px] items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px] pb-10 pr-10">
@@ -401,9 +405,10 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------- Treatments by concern */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="treatments-title" eyebrow="What we treat" title="Treatments by" accent="concern" intro={`Skin, hair and nail care at ${s.name}. Choose a concern to see what the clinic offers.`} />
@@ -415,7 +420,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------ Treatment journal */}
-        {s.procedures.length > 0 && (
+        {shown("journal") && s.procedures.length > 0 && (
           <section id="journal" aria-labelledby="journal-title" className="scroll-mt-24 bg-gradient-to-b from-rd-sand to-rd-ivory px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead
@@ -431,7 +436,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Meet your" : "Meet the"} accent={s.doctors.length === 1 ? "doctor" : "doctors"} />
@@ -549,7 +554,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="relative isolate scroll-mt-24 overflow-hidden bg-rd-cocoa px-4 py-20 text-white sm:px-6 sm:py-28">
             <svg aria-hidden viewBox="0 0 600 600" className="absolute -left-48 -top-48 -z-10 size-[560px] text-rd-rose/20">
               <circle cx="300" cy="300" r="280" fill="none" stroke="currentColor" />
@@ -638,7 +643,7 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28", s.awards.length > 0 || insurance ? "bg-white" : "")}>
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the" accent="clinic" />
@@ -735,12 +740,14 @@ export default function ClinicRadiance({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" accent="know" />
             <div className="cm-reveal [&_dd]:!text-rd-muted [&_dl>div]:!rounded-[20px] [&_dl>div]:!bg-rd-ivory [&_dl>div]:!shadow-none [&_dl>div]:!ring-rd-line [&_dt]:!font-display [&_dt]:!text-lg [&_dt]:!text-rd-cocoa">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

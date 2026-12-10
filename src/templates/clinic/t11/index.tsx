@@ -38,6 +38,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { Notebook } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Homoeopathy clinic design 1 — "Arnica" (clinic slot t11; Design 1 in the
@@ -280,7 +281,9 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
   const sealText = `Homoeopathy · ${(area.split(",")[0] ?? area).slice(0, 18)}${s.yearStarted ? ` · since ${s.yearStarted}` : ""} · `.toUpperCase();
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Homoeopathy", href: "#homoeopathy" },
     ...(groups.length ? [{ label: "We help with", href: "#treatments" }] : []),
@@ -289,13 +292,13 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     { label: "Your consultation", href: "#consultation" },
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Homoeopath" : "Homoeopaths" }] : []),
@@ -421,7 +424,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
                         </span>
                       )}
                     </li>
-                    {s.doctors.length > 0 && (
+                    {shown("doctors") && s.doctors.length > 0 && (
                       <li className="bg-ar-linen">
                         <a href="#doctors" className="block h-full p-4 transition hover:bg-ar-paper">
                           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ar-moss">
@@ -451,6 +454,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px]">
@@ -508,8 +512,10 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* --------------------------------------------- Understanding homoeopathy */}
+        {shown("homoeopathy") && (
         <section id="homoeopathy" aria-labelledby="homoeopathy-title" className="relative scroll-mt-24 overflow-hidden bg-ar-sage-soft px-4 py-20 sm:px-6 sm:py-28">
           <Sprig className="absolute -right-10 top-10 hidden size-64 text-ar-moss/15 md:block" />
           <Sprig className="absolute -left-16 bottom-0 hidden size-72 -scale-x-100 text-ar-moss/10 lg:block" />
@@ -570,9 +576,10 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
             </p>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <div className="mb-12 grid gap-5 sm:mb-14 lg:grid-cols-2 lg:items-end lg:gap-16">
@@ -617,6 +624,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Consultation */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="scroll-mt-24 bg-ar-paper px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -658,9 +666,10 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
             </ol>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------ Notes (guides) */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -676,7 +685,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 bg-ar-mist px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               {one ? (
@@ -736,7 +745,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -878,7 +887,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
@@ -985,6 +994,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" word="know" />
@@ -993,6 +1003,7 @@ export default function ClinicArnica({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

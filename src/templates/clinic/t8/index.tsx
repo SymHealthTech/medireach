@@ -33,6 +33,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { ToothSlides, TreatmentGuides, TreatmentTabs } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Dental clinic design 1 — "Pearl" (clinic slot t8; Design 1 in the Dental
@@ -193,7 +194,9 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
   const withPhotos = s.doctors.filter((d) => d.photo).slice(0, 3);
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Guides", href: "#guides" }] : []),
@@ -201,12 +204,12 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dentist" : "Dentists" }] : []),
@@ -302,7 +305,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
                 <ul className="cm-rise mt-5 hidden flex-wrap gap-2 sm:flex short:hidden" style={{ ["--cm-delay" as string]: "320ms" }}>
                   {chips.map((c) => (
                     <li key={c}>
-                      <a href="#treatments" className="block rounded-full bg-pl-foam px-3.5 py-1.5 text-sm font-semibold text-pl-ink/75 transition hover:bg-pl-mint hover:text-pl-ink">
+                      <a href={shown("treatments") ? "#treatments" : undefined} className="block rounded-full bg-pl-foam px-3.5 py-1.5 text-sm font-semibold text-pl-ink/75 transition hover:bg-pl-mint hover:text-pl-ink">
                         {c}
                       </a>
                     </li>
@@ -326,7 +329,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
                     </span>
                   )}
                 </li>
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <li>
                     <a href="#doctors" className="block h-full rounded-[22px] bg-white p-4 shadow-pl ring-1 ring-pl-line transition hover:ring-pl-aqua">
                       <p className="flex items-center gap-2 text-xs font-bold text-pl-aqua-2">
@@ -381,7 +384,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
                     </span>
                   </span>
                 )}
-                {s.services.length > 0 && (
+                {shown("treatments") && s.services.length > 0 && (
                   <a
                     href="#treatments"
                     className="pl-float-2 absolute -right-2 bottom-[34%] hidden items-center gap-2 rounded-2xl bg-pl-ink px-4 py-3 text-sm font-bold text-white shadow-pl-lg transition hover:bg-pl-aqua-2 sm:inline-flex sm:-right-8"
@@ -395,6 +398,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[430px]">
@@ -457,9 +461,10 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 bg-pl-foam px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -477,7 +482,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------ Treatment guides */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -493,7 +498,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 bg-pl-foam px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="doctors-title" eyebrow={s.doctors.length === 1 ? "Your dentist" : "Our dentists"} title="Meet the" mark={s.doctors.length === 1 ? "dentist" : "team"} />
@@ -514,7 +519,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------ Clean and safe, on blue */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="relative isolate scroll-mt-24 overflow-hidden bg-pl-ink px-4 py-20 text-white sm:px-6 sm:py-28">
             <Sparkle className="absolute left-[8%] top-16 -z-10 size-10 text-pl-butter/70" />
             <Sparkle className="absolute right-[10%] top-1/3 -z-10 size-6 text-pl-aqua" style={{ animationDelay: "1.4s" }} />
@@ -722,7 +727,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28", s.awards.length > 0 || insurance ? "bg-pl-foam" : "bg-white")}>
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the" mark="clinic" />
@@ -827,6 +832,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-pl-foam px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" mark="know" />
@@ -835,6 +841,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

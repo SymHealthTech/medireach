@@ -39,6 +39,7 @@ import { BackToTop, BookDoctor, OpenNow, ServiceTabs, WeekBoard } from "./Intera
 import { facilityIcon, initials, LINK_LABELS, serviceGroups } from "@/templates/clinic/helpers";
 import { Nav, type NavLink } from "./Nav";
 import { SiteAppointmentForm } from "./SiteAppointmentForm";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Clinic design 1 — "Bright Care" (clinic slot t2). A bright, photo-led
@@ -142,7 +143,9 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
   const hourLines = s.is24x7 || !hasTimings ? [] : openDaysSummary(s.timings).split(" | ").map((line) => ({ days: line.split(" · ")[0]!, hours: line.split(" · ")[1] ?? "" }));
   const firstHours = hourLines[0];
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(site.hiddenSections);
+  const nav: NavLink[] = visibleLinks(site.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
@@ -150,12 +153,12 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
+  ]);
   // The footer lists every section, the nav only the main ones.
-  const footerLinks: NavLink[] = [
+  const footerLinks: NavLink[] = visibleLinks(site.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
 
   const stats = [
     ...(years ? [{ value: years, suffix: "+", label: "Years of care" }] : []),
@@ -351,6 +354,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-20 px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="mx-auto max-w-[1240px]">
             <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
@@ -407,7 +411,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
                   <a href="#appointment" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-bc-blue px-6 font-bold text-white transition hover:-translate-y-0.5 hover:bg-bc-blue-2">
                     Book a visit <ArrowRight aria-hidden className="size-4" />
                   </a>
-                  {s.doctors.length > 0 && (
+                  {shown("doctors") && s.doctors.length > 0 && (
                     <a href="#doctors" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-bold text-bc-navy ring-2 ring-bc-line transition hover:ring-bc-blue">
                       Meet our doctors
                     </a>
@@ -417,6 +421,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------- Numbers */}
         {stats.length >= 2 && (
@@ -444,7 +449,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className="scroll-mt-20 bg-bc-ice px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="services-title" eyebrow="Our services" title="What we can help you with" intro={`Consultations, tests and treatment at ${s.name}. Ask the front desk if you don't see what you need.`} />
@@ -476,7 +481,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-20 bg-bc-ice px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead
@@ -594,7 +599,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-20 bg-bc-ice px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="facilities-title" eyebrow="Facilities" title={s.equipment.length && s.facilities.length ? "Facilities and equipment" : s.facilities.length ? "Facilities at the clinic" : "Equipment at the clinic"} />
@@ -696,7 +701,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-20 px-4 py-20 sm:px-6 sm:py-24", (s.awards.length > 0 || s.insurance) && "bg-bc-ice")}>
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the clinic" />
@@ -803,12 +808,14 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-20 bg-bc-ice px-4 py-20 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Questions patients ask" />
             <div className="cm-reveal [&_dd]:!text-bc-muted [&_dl>div]:!rounded-2xl [&_dl>div]:!shadow-bc [&_dl>div]:!ring-bc-line [&_dt]:!font-bold [&_dt]:!text-bc-navy">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

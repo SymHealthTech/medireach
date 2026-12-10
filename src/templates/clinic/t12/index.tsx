@@ -40,6 +40,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { Notes } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Homoeopathy clinic design 2 — "Pulsatilla" (clinic slot t12; Design 2 in
@@ -243,7 +244,9 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
   const ribbon = s.services.length >= 6 ? s.services.map((sv) => sv.name) : [];
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Homoeopathy", href: "#homoeopathy" },
     ...(groups.length ? [{ label: "We help with", href: "#treatments" }] : []),
@@ -252,13 +255,13 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     { label: "Your first visit", href: "#consultation" },
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Homoeopath" : "Homoeopaths" }] : []),
@@ -388,7 +391,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
                     </span>
                   )}
                 </li>
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <li className="min-w-0">
                     <a href="#doctors" className="group block">
                       <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-pu-violet">
@@ -470,6 +473,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
             <div className="min-w-0">
@@ -526,8 +530,10 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* --------------------------------------------- Understanding homoeopathy */}
+        {shown("homoeopathy") && (
         <section id="homoeopathy" aria-labelledby="homoeopathy-title" className="relative scroll-mt-24 overflow-hidden bg-pu-mist px-4 py-20 sm:px-6 sm:py-28">
           <span aria-hidden className="absolute -right-56 -top-56 size-[560px] rounded-full border border-pu-lilac/60" />
           <span aria-hidden className="absolute -right-40 -top-40 size-[400px] rounded-full border border-pu-lilac/50" />
@@ -597,9 +603,10 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <div className="mb-12 grid gap-5 sm:mb-14 lg:grid-cols-2 lg:items-end lg:gap-16">
@@ -645,6 +652,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Consultation */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="scroll-mt-24 bg-pu-lilac-soft/60 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -678,9 +686,10 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------ Notes (guides) */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -696,7 +705,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 bg-pu-mist px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               {one ? (
@@ -763,7 +772,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -885,7 +894,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
@@ -992,6 +1001,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" word="know" />
@@ -1000,6 +1010,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

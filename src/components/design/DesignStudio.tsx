@@ -156,25 +156,8 @@ export function setDesignPhoto(list: readonly DesignPhoto[], design: string, slo
   return photo ? [...rest, { design, slot, publicId: photo.publicId, url: photo.url }] : rest;
 }
 
-/**
- * Everything about the chosen design, shown right under the design picker in
- * every form (Get started, the team's editor, the owner's dashboard): its
- * visiting card (cross-fades when the design changes), its stock photos with
- * Keep / Replace, and any design options (`children`). Switching designs
- * slides the new design's panel in; photos chosen for a design stay with it.
- */
-export function ChosenDesignPanel({
-  kind,
-  value,
-  photos,
-  onPhotosChange,
-  upload,
-  group,
-  before,
-  unmatchedHint,
-  disabled,
-  children,
-}: {
+
+interface PhotoProps {
   kind: DesignKind;
   value: string;
   /** Own photos for every design (only `value`'s are shown). */
@@ -183,30 +166,161 @@ export function ChosenDesignPanel({
   upload: DesignPhotoUpload;
   /** Doctors: the specialty photo set the design starts from; hospitals: their type's (maternity…). */
   group?: PhotoGroup;
-  /** Shown above the photos (Get started asks the specialty here, so the photos can follow it). */
-  before?: ReactNode;
   /** Doctors without a matched specialty: how to get specialty photos ("Add your specialty above"). */
   unmatchedHint?: ReactNode;
   disabled?: boolean;
-  children?: ReactNode;
-}) {
-  const info = designInfo(kind, value);
+}
+
+/**
+ * The chosen design's stock photos, grouped as on the page (top slideshow,
+ * bands…), each with Replace / Design photo. Keyed by the photo set, so a
+ * new specialty fades its photos in.
+ */
+export function DesignPhotoGrid({ kind, value, photos, onPhotosChange, upload, group, unmatchedHint, disabled, heading = true }: PhotoProps & { /** Its own "Photos in this design" heading (off where the page has one). */ heading?: boolean }) {
   // Concurrent uploads each add to the latest list, not the one they started with.
   const latest = useRef(photos);
   latest.current = photos;
-
-  if (!info) {
-    return children ? <div className="space-y-4">{children}</div> : null;
-  }
   const slots = designPhotoSlots(kind, value, group);
+  if (!slots.length) return null;
   const source = designPhotoSource(kind, value, group);
   const groups = [...new Set(slots.map((s) => s.group))];
   const ownCount = slots.filter((s) => photos.some((p) => p.design === value && p.slot === s.key)).length;
-
   const replace = async (slot: string, file: File) => {
     const up = await upload(file);
     onPhotosChange(setDesignPhoto(latest.current, value, slot, up));
   };
+
+  return (
+    <div>
+      <div className={cn("flex flex-wrap items-baseline gap-2", heading ? "justify-between" : "justify-end")}>
+        {heading && <h4 className="font-display text-lg font-semibold text-ink">Photos in this design</h4>}
+        <span aria-live="polite" className="text-xs text-body/70">
+          {ownCount ? `${ownCount} of ${slots.length} replaced` : "All design photos"}
+        </span>
+      </div>
+      {source && (
+        // Keyed by the set: a new specialty fades the line in with the new photos.
+        <p
+          key={source.label}
+          aria-live="polite"
+          className={cn("mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-sm animate-in fade-in-0 duration-500", source.matched ? "bg-leaf/10 text-leaf-text" : "bg-mist text-body")}
+        >
+          {source.matched ? <Stethoscope className="mt-0.5 size-4 shrink-0" aria-hidden /> : <Info className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />}
+          <span>
+            {source.matched ? (
+              <>
+                Photos chosen for {kind === "hospital" ? "your hospital type" : "your specialty"}: <strong>{source.label}</strong>
+                {kind === "doctor" ? ". They change with your specialty." : "."}
+              </>
+            ) : (
+              <>General clinic photos. {unmatchedHint ?? "Photos that suit your specialty are shown once it is added."}</>
+            )}
+          </span>
+        </p>
+      )}
+      <p className="mt-2 text-sm text-body/80">
+        These photos come with the design. Keep them, or replace any with your own (your clinic, your team). Photos are resized and compressed for you. No patient photos.
+      </p>
+      <div key={`${value}-${source?.label ?? ""}`} className="mt-3 space-y-4 animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
+        {groups.map((g) => (
+          <div key={g} className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-body/70">
+              {g}
+              {g === "Top slideshow" && kind !== "doctor" ? <span className="font-normal normal-case tracking-normal"> · your main photo, if you add one, shows first</span> : null}
+            </p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {slots
+                .filter((s) => s.group === g)
+                .map((s) => (
+                  <DesignPhotoTile
+                    key={s.key}
+                    slot={s}
+                    own={photos.find((p) => p.design === value && p.slot === s.key)}
+                    disabled={disabled}
+                    onReplace={(file) => replace(s.key, file)}
+                    onReset={() => onPhotosChange(setDesignPhoto(latest.current, value, s.key))}
+                  />
+                ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A glance at the design's photos (read-only): a strip of thumbnails that follows the specialty, with a link to change them. */
+export function DesignPhotoStrip({ kind, value, photos, group, onEdit }: { kind: DesignKind; value: string; photos: readonly DesignPhoto[]; group?: PhotoGroup; onEdit?: () => void }) {
+  const slots = designPhotoSlots(kind, value, group);
+  if (!slots.length) return null;
+  const source = designPhotoSource(kind, value, group);
+  const ownCount = slots.filter((s) => photos.some((p) => p.design === value && p.slot === s.key)).length;
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h4 className="font-display text-lg font-semibold text-ink">Photos in this design</h4>
+        <span className="text-xs text-body/70">{ownCount ? `${ownCount} of ${slots.length} replaced` : `${slots.length} photos`}</span>
+      </div>
+      {source && (
+        <p key={source.label} aria-live="polite" className={cn("mt-1 text-sm animate-in fade-in-0 duration-500", source.matched ? "text-leaf-text" : "text-body/75")}>
+          {source.matched ? (
+            <>
+              Chosen for {kind === "hospital" ? "your hospital type" : "your specialty"}: <strong>{source.label}</strong>
+            </>
+          ) : (
+            "General clinic photos until your specialty is chosen."
+          )}
+        </p>
+      )}
+      <ul key={`${value}-${source?.label ?? ""}`} className="mt-3 grid grid-cols-4 gap-2 animate-in fade-in-0 duration-500 sm:grid-cols-6">
+        {slots.slice(0, 12).map((s, i) => {
+          const own = photos.find((p) => p.design === value && p.slot === s.key);
+          return (
+            <li key={s.key} className="relative aspect-square overflow-hidden rounded-lg bg-mist ring-1 ring-ink/5 animate-in fade-in-0 zoom-in-95 duration-500" style={{ animationDelay: `${i * 40}ms`, animationFillMode: "both" }}>
+              <Image src={own?.url ?? s.src} alt="" fill sizes="80px" className="object-cover" />
+              {own && <span aria-label="Your photo" className="absolute right-1 top-1 size-2.5 rounded-full bg-leaf ring-2 ring-white" />}
+            </li>
+          );
+        })}
+      </ul>
+      {onEdit && (
+        <button type="button" onClick={onEdit} className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-lagoon hover:bg-lagoon/5">
+          <ImagePlus className="size-4" aria-hidden /> Keep or replace them in the Photos step
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Everything about the chosen design, shown right under the design picker in
+ * every form (Get started, the team's editor, the owner's dashboard): its
+ * visiting card (cross-fades when the design changes), its stock photos with
+ * Keep / Replace, and any design options (`children`). Switching designs
+ * slides the new design's panel in; photos chosen for a design stay with it.
+ * Get started's first step shows the photos as a strip (`photosView="strip"`):
+ * they are kept or replaced on its Photos step.
+ */
+export function ChosenDesignPanel({
+  before,
+  children,
+  photosView = "edit",
+  onEditPhotos,
+  ...photo
+}: PhotoProps & {
+  /** Shown above the photos (Get started asks the specialty here, so the photos can follow it). */
+  before?: ReactNode;
+  children?: ReactNode;
+  photosView?: "edit" | "strip";
+  /** With the strip: opens the step where photos are changed. */
+  onEditPhotos?: () => void;
+}) {
+  const { kind, value } = photo;
+  const info = designInfo(kind, value);
+  if (!info) {
+    return children ? <div className="space-y-4">{children}</div> : null;
+  }
+  const hasPhotos = designPhotoSlots(kind, value, photo.group).length > 0;
 
   return (
     <section aria-label={`Your design: ${info.name}`} className="overflow-hidden rounded-2xl border border-lagoon/25 bg-gradient-to-b from-lagoon/[0.06] to-transparent">
@@ -241,68 +355,9 @@ export function ChosenDesignPanel({
         </div>
 
         <div key={`photos-${value}`} className="min-w-0 animate-in fade-in-0 slide-in-from-bottom-3 duration-500">
-          {before && <div className="mb-5 border-b border-line pb-5">{before}</div>}
-          {slots.length > 0 && (
-            <>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="font-display text-lg font-semibold text-ink">Photos in this design</h4>
-                <span className="text-xs text-body/70">
-                  {ownCount ? `${ownCount} of ${slots.length} replaced` : "All design photos"}
-                </span>
-              </div>
-              {source && (
-                // Keyed by the set: a new specialty fades the line in with the new photos.
-                <p
-                  key={source.label}
-                  aria-live="polite"
-                  className={cn(
-                    "mt-2 flex items-start gap-2 rounded-lg px-3 py-2 text-sm animate-in fade-in-0 duration-500",
-                    source.matched ? "bg-leaf/10 text-leaf-text" : "bg-mist text-body",
-                  )}
-                >
-                  {source.matched ? <Stethoscope className="mt-0.5 size-4 shrink-0" aria-hidden /> : <Info className="mt-0.5 size-4 shrink-0 text-lagoon" aria-hidden />}
-                  <span>
-                    {source.matched ? (
-                      <>
-                        Photos chosen for {kind === "hospital" ? "your hospital type" : "your specialty"}: <strong>{source.label}</strong>
-                        {kind === "doctor" ? ". They change with your specialty." : "."}
-                      </>
-                    ) : (
-                      <>General clinic photos. {unmatchedHint ?? "Photos that suit your specialty are shown once it is added."}</>
-                    )}
-                  </span>
-                </p>
-              )}
-              <p className="mt-2 text-sm text-body/80">
-                These photos come with the design. Keep them, or replace any with your own (your clinic, your team). Photos are resized and compressed for you. No patient photos.
-              </p>
-              <div className="mt-3 space-y-4">
-                {groups.map((g) => (
-                  <div key={g} className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-body/70">
-                      {g}
-                      {g === "Top slideshow" && kind !== "doctor" ? <span className="font-normal normal-case tracking-normal"> · your main photo, if you add one, shows first</span> : null}
-                    </p>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {slots
-                        .filter((s) => s.group === g)
-                        .map((s) => (
-                          <DesignPhotoTile
-                            key={s.key}
-                            slot={s}
-                            own={photos.find((p) => p.design === value && p.slot === s.key)}
-                            disabled={disabled}
-                            onReplace={(file) => replace(s.key, file)}
-                            onReset={() => onPhotosChange(setDesignPhoto(latest.current, value, s.key))}
-                          />
-                        ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-          {children && <div className={cn("space-y-4", slots.length > 0 && "mt-5 border-t border-line pt-5")}>{children}</div>}
+          {before && <div className={cn(hasPhotos && "mb-5 border-b border-line pb-5")}>{before}</div>}
+          {photosView === "strip" ? <DesignPhotoStrip kind={kind} value={value} photos={photo.photos} group={photo.group} onEdit={onEditPhotos} /> : <DesignPhotoGrid {...photo} />}
+          {children && <div className={cn("space-y-4", (hasPhotos || before) && "mt-5 border-t border-line pt-5")}>{children}</div>}
         </div>
       </div>
     </section>

@@ -16,12 +16,16 @@ import type { PublicEstablishment, PublicSiteDoctor, SiteCardData } from "@/temp
 import { getTheme } from "@/themes/specialty";
 import { siteTypeName } from "@/lib/seo/establishment";
 import { designPhotoMap } from "@/templates/design-photos";
+import { hiddenFor } from "@/templates/design-sections";
 import { siteDesignValue } from "@/templates/site-designs";
 
 /** The site's own photos for the design it is in now (the picker value of its layout). */
-function siteDesignPhotosOf(e: Pick<EstablishmentDoc, "kind" | "siteTemplateId" | "themeKey" | "designPhotos">): { designPhotos?: Record<string, string> } {
-  const own = designPhotoMap(e.designPhotos, siteDesignValue(e.kind, e.siteTemplateId ?? "classic", e.themeKey));
-  return Object.keys(own).length ? { designPhotos: own } : {};
+function siteDesignPhotosOf(e: Pick<EstablishmentDoc, "kind" | "siteTemplateId" | "themeKey" | "designPhotos" | "hiddenSections">): { designPhotos?: Record<string, string>; hiddenSections?: string[] } {
+  const design = siteDesignValue(e.kind, e.siteTemplateId ?? "classic", e.themeKey);
+  const own = designPhotoMap(e.designPhotos, design);
+  // Sections the owner hid in this design.
+  const hidden = hiddenFor(e.hiddenSections, design);
+  return { ...(Object.keys(own).length ? { designPhotos: own } : {}), ...(hidden.length ? { hiddenSections: hidden } : {}) };
 }
 
 /**

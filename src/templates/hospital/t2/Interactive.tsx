@@ -28,7 +28,7 @@ const pick = (name: string) => window.dispatchEvent(new CustomEvent("bc:pick-doc
 // ------------------------------------------------------------ Find a doctor
 
 /** Hero card: choose a department (or speciality), then a doctor, then book. */
-export function FindDoctor({ departments, doctors }: { departments: Department[]; doctors: PublicSiteDoctor[] }) {
+export function FindDoctor({ departments, doctors, doctorsShown = true }: { departments: Department[]; doctors: PublicSiteDoctor[]; /** The doctors section is on the page (the owner may hide it). */ doctorsShown?: boolean }) {
   // Departments when the hospital lists them, else the doctors' specialities.
   const groups = useMemo<Department[]>(() => {
     if (departments.length) return departments.filter((d) => d.doctors.length);
@@ -72,9 +72,11 @@ export function FindDoctor({ departments, doctors }: { departments: Department[]
       >
         <CalendarCheck aria-hidden className="size-5" /> {chosen ? `Book with ${chosen.name}` : "Book appointment"}
       </a>
-      <a href="#doctors" className="mt-2.5 flex items-center justify-center gap-1 text-sm font-bold text-pc-blue hover:text-pc-navy short:hidden">
-        See all {doctors.length} doctors <ArrowRight aria-hidden className="size-4" />
-      </a>
+      {doctorsShown && (
+        <a href="#doctors" className="mt-2.5 flex items-center justify-center gap-1 text-sm font-bold text-pc-blue hover:text-pc-navy short:hidden">
+          See all {doctors.length} doctors <ArrowRight aria-hidden className="size-4" />
+        </a>
+      )}
     </div>
   );
 }
@@ -90,7 +92,7 @@ const showDoctors = (department: string) => window.dispatchEvent(new CustomEvent
  * the department). A navy card at the end helps visitors who aren't sure
  * which department they need.
  */
-export function DepartmentGrid({ departments, phone }: { departments: Department[]; phone?: string }) {
+export function DepartmentGrid({ departments, phone, doctorsShown = true }: { departments: Department[]; phone?: string; /** The doctors section is on the page (the owner may hide it). */ doctorsShown?: boolean }) {
   const cells = departments.length + 1;
   return (
     <ul className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", cells % 4 === 0 && cells % 3 !== 0 && "xl:grid-cols-4")}>
@@ -129,7 +131,7 @@ export function DepartmentGrid({ departments, phone }: { departments: Department
                 >
                   <CalendarCheck aria-hidden className="size-4" /> Book appointment
                 </a>
-                {d.doctors.length > 0 && (
+                {doctorsShown && d.doctors.length > 0 && (
                   <a href="#doctors" onClick={() => showDoctors(d.name)} className="inline-flex items-center gap-1 text-sm font-bold text-pc-navy hover:text-pc-blue">
                     Meet the {d.doctors.length === 1 ? "doctor" : "doctors"} <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
                   </a>

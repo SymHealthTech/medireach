@@ -40,6 +40,7 @@ import type { SiteTemplateProps } from "@/templates/types";
 import { DoctorDirectory, TreatmentReader } from "./Interactive";
 import { bentoLayout } from "./layout";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Hospital design 3 — "Serene Care" (hospital slot t4). Fresh and modern:
@@ -117,34 +118,37 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
   const accredited = s.awards.find((a) => /nabh|jci|nabl|iso/i.test(`${a.title} ${a.awardingBody ?? ""}`));
   const specialities = departments.length || new Set(s.doctors.map((d) => d.specialty).filter(Boolean)).size;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(departments.length ? [{ label: "Departments", href: "#departments" }] : groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.procedures.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(departments.length && groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(hasOpd || s.is24x7 || showBeds || s.visitingHours ? [{ label: "Hours and beds", href: "#hours" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
-  ];
+  ]);
   const highlights = [
     ...(years ? [{ value: years, suffix: "+", label: "Years of care", icon: Award }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Specialist" : "Specialists", icon: Stethoscope }] : []),
     ...(specialities > 1 ? [{ value: specialities, suffix: "", label: departments.length ? "Departments" : "Specialities", icon: Users }] : []),
     ...(s.beds?.total ? [{ value: s.beds.total, suffix: "", label: "Beds", icon: BedDouble }] : []),
   ].slice(0, 4);
-  const quick = [
+  // Quick links skip sections the owner hid.
+  const quick = visibleLinks(s.hiddenSections, [
     ...(s.doctors.length ? [{ label: "Find a doctor", text: `${s.doctors.length} specialist${s.doctors.length === 1 ? "" : "s"}`, href: "#doctors", icon: Stethoscope }] : []),
     ...(hasOpd || s.is24x7
       ? [{ label: s.is24x7 ? "Open 24×7" : "OPD hours", text: hourLines[0] ? `${hourLines[0].days} · ${hourLines[0].hours}` : "Emergency and admissions", href: "#hours", icon: Clock }]
       : []),
     { label: "Directions", text: `${area}, ${city}`, href: s.directionsUrl, icon: MapPin },
-  ];
+  ]);
   // Bento: a layout (columns on large screens, first card 2×2 or not) that leaves no empty cells.
   const layout = bentoLayout(departments.length);
   const bento = departments.map((d, i) => ({ ...d, Icon: departmentIcon(d.name), big: i === 0 && layout.big, mint: i === (layout.big ? 3 : 2) }));
@@ -272,6 +276,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
           <div className="mx-auto grid max-w-[1280px] items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative pb-16 pr-10 sm:pr-24">
@@ -309,7 +314,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
                 <a href="#appointment" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-tc-teal px-6 font-bold text-white transition hover:-translate-y-0.5 hover:bg-tc-teal-2">
                   <CalendarCheck aria-hidden className="size-5" /> Book appointment
                 </a>
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <a href="#doctors" className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-bold text-tc-deep ring-1 ring-tc-line transition hover:ring-tc-teal">
                     Meet our doctors <ArrowRight aria-hidden className="size-4" />
                   </a>
@@ -322,9 +327,10 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
             </div>
           </div>
         </section>
+        )}
 
         {/* ----------------------------------------------------- Departments */}
-        {departments.length > 0 && (
+        {shown("departments") && departments.length > 0 && (
           <section id="departments" aria-labelledby="departments-title" className="scroll-mt-24 bg-tc-foam px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -379,7 +385,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* ------------------------------------------- Treatments and procedures */}
-        {s.procedures.length > 0 && (
+        {shown("treatments") && s.procedures.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -396,7 +402,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className="scroll-mt-24 bg-tc-mint/60 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="services-title" eyebrow="Services" title="Care we provide" center />
@@ -429,7 +435,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Your doctor" : "Meet our specialists"} />
@@ -473,7 +479,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* ------------------------------------- OPD, visiting hours and beds */}
-        {(hasOpd || s.is24x7 || s.visitingHours || showBeds) && (
+        {shown("hours") && ((hasOpd || s.is24x7 || s.visitingHours || showBeds)) && (
           <section id="hours" aria-labelledby="hours-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="hours-title" eyebrow="Hours and beds" title="When to visit" center />
@@ -534,7 +540,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="relative isolate scroll-mt-24 overflow-hidden bg-tc-deep px-4 py-20 text-white sm:px-6 sm:py-24">
             <span aria-hidden className="absolute -right-32 top-10 -z-10 size-96 rounded-full bg-tc-aqua/20 blur-3xl" />
             <div className="mx-auto max-w-[1280px]">
@@ -583,7 +589,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* ------------------------------------- Accreditations and insurance */}
-        {(s.awards.length > 0 || s.insurance) && (
+        {shown("insurance") && ((s.awards.length > 0 || s.insurance)) && (
           <section id="insurance" aria-labelledby="trust-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -631,7 +637,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-tc-foam px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title={`Inside the ${noun}`} />
@@ -753,6 +759,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to know" center />
@@ -761,6 +768,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

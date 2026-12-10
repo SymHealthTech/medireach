@@ -16,6 +16,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { FillLine, Myths, Notes, Wheel } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Homoeopathy clinic design 3 — "Calendula" (clinic slot t13; Design 3 in
@@ -231,7 +232,9 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Your visit", href: "#consultation" },
     { label: "Homoeopathy", href: "#homoeopathy" },
@@ -241,13 +244,13 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     { label: "After the first visit", href: "#journey" },
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Homoeopath" : "Homoeopaths" }] : []),
@@ -401,7 +404,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
                   </span>
                 )}
               </li>
-              {s.doctors.length > 0 && (
+              {shown("doctors") && s.doctors.length > 0 && (
                 <li className="min-w-0 rounded-[28px] bg-ca-peach p-6">
                   <a href="#doctors" className="group flex h-full flex-col">
                     <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.16em] text-ca-amber">
@@ -444,6 +447,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px]">
@@ -501,8 +505,10 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ---------------------------------------- The whole-person consultation */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="scroll-mt-24 bg-ca-sand px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -515,8 +521,10 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
             <Wheel />
           </div>
         </section>
+        )}
 
         {/* --------------------------------------------- Understanding homoeopathy */}
+        {shown("homoeopathy") && (
         <section id="homoeopathy" aria-labelledby="homoeopathy-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -561,9 +569,10 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 bg-ca-sand px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -604,6 +613,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Care journey */}
+        {shown("journey") && (
         <section id="journey" aria-labelledby="journey-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -640,9 +650,10 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
             </ol>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------ Notes (guides) */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 bg-ca-sand px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -658,7 +669,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               {one ? (
@@ -728,7 +739,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -854,7 +865,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
@@ -958,6 +969,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" word="know" />
@@ -966,6 +978,7 @@ export default function ClinicCalendula({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

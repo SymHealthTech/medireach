@@ -67,6 +67,7 @@ import { HeroSlides } from "./HeroSlides";
 import { CaseSheet, ConditionFilter, PotencyScale } from "./Interactive";
 import { Bottle, Eyebrow, Globules, initials, Key } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Cobalt" (slot t15), homoeopathic doctors' design 1. A
@@ -195,7 +196,9 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
     ...(clinic && typeof clinic.fee === "number" ? [{ key: "fee", icon: CalendarCheck, label: "Consultation", value: `₹${clinic.fee.toLocaleString("en-IN")}` }] : []),
   ];
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Consultation", href: "#case" },
     { label: "Medicines", href: "#medicines" },
@@ -204,7 +207,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="cb-top" className="cb-theme overflow-x-clip bg-cb-porcelain font-sans text-cb-text">
@@ -310,6 +313,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
             <div className="cm-reveal relative mx-auto w-full max-w-[420px] lg:sticky lg:top-28">
@@ -362,8 +366,10 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── How the case is taken ── */}
+        {shown("case") && (
         <Section id="case" className="bg-cb-ice">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="case" tag="Your first consultation" title="Your whole story," mark="written down" long lead="A homoeopathic case history goes well beyond the complaint. These are the parts of it; choose one to see what you may be asked." />
@@ -378,8 +384,10 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
             <CaseSheet />
           </div>
         </Section>
+        )}
 
         {/* ── Recent and long-standing problems; the course of follow-ups ── */}
+        {shown("course") && (
         <Section id="course">
           <Heading id="course" tag="The course of care" title="Recent illness, or a" mark="long-standing" after="problem" long lead="The two are seen differently: how long the visit takes, and how soon you come back." />
           <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
@@ -409,8 +417,10 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
             ))}
           </ol>
         </Section>
+        )}
 
         {/* ── How a medicine is made and labelled; the forms it comes in ── */}
+        {shown("medicines") && (
         <section id="medicines" aria-labelledby="medicines-title" className="relative scroll-mt-20 overflow-hidden bg-cb-ink px-4 py-20 text-white sm:px-6 lg:py-28">
           <Bottle className="pointer-events-none absolute -right-20 -top-6 size-[420px] text-white/[0.03]" />
           <div className="relative mx-auto max-w-[1200px]">
@@ -440,6 +450,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
             </ul>
           </div>
         </section>
+        )}
 
         {/* ── Homoeopathy in India ── */}
         <section aria-labelledby="india-title" className="bg-cb-arnica-soft px-4 py-16 sm:px-6 lg:py-20">
@@ -463,7 +474,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         </section>
 
         {/* ── The care on offer, as remedy labels ── */}
-        {services.length > 0 && (
+        {shown("care") && services.length > 0 && (
           <Section id="care">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="care" tag="Care" title="What the clinic" mark="offers" />
@@ -495,7 +506,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         )}
 
         {/* ── What patients come for ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-cb-ice">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-end lg:gap-16">
               <Heading id="conditions" tag="Conditions" title="What patients" mark="come for" lead="Seen at the clinic, often alongside the care of your other doctors. Bring their reports and prescriptions. Choose an area to narrow the list." />
@@ -510,6 +521,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         )}
 
         {/* ── Taking the medicines ── */}
+        {shown("taking") && (
         <Section id="taking">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-16">
             <div className="min-w-0">
@@ -534,6 +546,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
             </ul>
           </div>
         </Section>
+        )}
 
         {/* ── Alongside other care, over a full-width photo of globules ── */}
         <section id="alongside" aria-labelledby="alongside-title" className="relative isolate scroll-mt-20 overflow-hidden px-4 py-20 text-white sm:px-6 lg:py-28">
@@ -556,7 +569,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         </section>
 
         {/* ── Credentials ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="bg-cb-paper">
             <Heading id="credentials" tag="Credentials" title="Training and" mark="registration" lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
@@ -721,7 +734,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond">
             <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -769,7 +782,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
             <Heading id="gallery" tag="Photos" title="At the" mark="clinic" />
             <div className="cm-reveal mt-10">
@@ -779,7 +792,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-cb-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
               <div className="min-w-0">

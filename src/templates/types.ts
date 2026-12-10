@@ -138,6 +138,8 @@ export interface PublicDoctor {
   portfolioTemplateId: string;
   /** The doctor's own photos in place of this design's stock photos (slot → URL, templates/design-photos.ts). */
   designPhotos?: Record<string, string>;
+  /** Section ids of this design left off the page (templates/design-sections.ts). */
+  hiddenSections?: string[];
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
   /** Renewal not paid after the grace period: the page shows a "temporarily unavailable" notice instead. */
   lapsed?: boolean;
@@ -324,6 +326,8 @@ export interface PublicEstablishment {
   siteTemplateId: string;
   /** The site's own photos in place of its design's stock photos (slot → URL, templates/design-photos.ts). */
   designPhotos?: Record<string, string>;
+  /** Section ids of this design left off the page (templates/design-sections.ts). */
+  hiddenSections?: string[];
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
   /** Renewal not paid after the grace period: the page shows a "temporarily unavailable" notice instead. */
   lapsed?: boolean;

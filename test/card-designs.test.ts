@@ -56,9 +56,9 @@ describe("the visiting card follows the website design", () => {
 
   it("has no card choice in the editors: old card fields are dropped", () => {
     const doc = doctorSchemas.templates.parse({ portfolioTemplateId: "t3", cardTemplateId: "t2", cardStyle: "DOC-AMBER", showHealthTips: true });
-    expect(doc).toEqual({ portfolioTemplateId: "t3", showHealthTips: true, designPhotos: [] });
+    expect(doc).toEqual({ portfolioTemplateId: "t3", showHealthTips: true, designPhotos: [], hiddenSections: [] });
     const site = siteSchemas.design.parse({ themeKey: "dental", siteTemplateId: "classic", cardTemplateId: "t2", cardStyle: "CLN-BERRY" });
-    expect(site).toEqual({ themeKey: "dental", siteTemplateId: "classic", designPhotos: [] });
+    expect(site).toEqual({ themeKey: "dental", siteTemplateId: "classic", designPhotos: [], hiddenSections: [] });
   });
 });
 

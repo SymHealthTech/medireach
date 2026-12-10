@@ -53,6 +53,7 @@ import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
 import { ClinicCards } from "./ClinicCards";
 import { Nav, type NavLink } from "./Nav";
 import { Divider, Mandala, Rosette } from "./Ornaments";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Portfolio design 4 — "Warm Heritage". A warm, traditional one-page website:
@@ -202,14 +203,16 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
   const formClinics = d.clinics.map((c) => ({ id: c.id, name: c.name, area: c.area.name }));
   const aboutPhoto = d.photo ?? (d.gallery[0] ? { url: d.gallery[0].url, alt: d.gallery[0].alt } : { url: photos.feature.src, alt: photos.feature.alt });
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Education", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const stats = [
     years && years > 0 ? { value: years, suffix: "+", label: "Years in practice" } : null,
@@ -357,6 +360,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
             <div className="cm-reveal cm-left mx-auto w-full max-w-[440px]">
@@ -414,9 +418,10 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Services ── */}
-        {services.length > 0 && (
+        {shown("services") && services.length > 0 && (
           <Section id="services" className="bg-wh-paper">
             <Mandala className="pointer-events-none absolute -right-48 top-10 size-[520px] text-wh-terra/[0.07]" />
             <Heading
@@ -468,7 +473,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Conditions ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("conditions") && d.conditionsTreated.length > 0 && (
           <Section id="conditions">
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">
               <div>
@@ -497,7 +502,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Education: centred path ── */}
-        {d.qualifications.length > 0 && (
+        {shown("education") && d.qualifications.length > 0 && (
           <Section id="education" className="bg-wh-paper">
             <Heading
               id="education"
@@ -622,7 +627,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         </section>
 
         {/* ── Recognition ── */}
-        {hasRecognition && (
+        {shown("recognition") && hasRecognition && (
           <Section id="recognition">
             <Heading id="recognition" eyebrow="Recognition" title="Awards and memberships" />
             {d.awards.length > 0 && (
@@ -697,7 +702,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-wh-paper">
             <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28">
@@ -753,7 +758,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-wh-paper">
             <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-12">
@@ -763,7 +768,7 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <Heading id="faq" eyebrow="Questions" title="Before your visit" />
             <div className="mx-auto mt-12 max-w-3xl divide-y divide-wh-line border-y border-wh-line">

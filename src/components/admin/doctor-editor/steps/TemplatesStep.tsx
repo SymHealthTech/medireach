@@ -3,8 +3,8 @@
 import { ClipboardList, Pencil } from "lucide-react";
 import { DesignPicker } from "@/components/intake/DesignPickers";
 import { ChosenDesignPanel, DesignPhotoTile, setDesignPhoto } from "@/components/design/DesignStudio";
+import { DesignSectionsPanel } from "@/components/design/DesignSections";
 import { useUploadSigner } from "@/components/admin/form/upload-signer";
-import { SwitchField } from "@/components/admin/form/fields";
 import { useMasterOptions } from "@/components/admin/form/MasterSelect";
 import { uploadImage } from "@/lib/client/upload-image";
 import { slugify } from "@/lib/slug";
@@ -100,7 +100,7 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
       )}
       <Group
         title="Website design"
-        description="Choose the specialty, then a design made for it: its photos and sections shape the rest. View opens the full sample site; every design has the same SEO."
+        description="Choose the specialty, then a design made for it. Below: keep or replace its photos, and choose which of its sections the website shows. View opens the full sample site; every design has the same SEO."
       >
         <DesignPicker
           id="portfolioTemplateId"
@@ -158,12 +158,6 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
             This design doesn&apos;t show: <strong className="text-ink">{hidden.map((k) => HIDDEN_FIELD_LABEL[k] ?? k).join(", ")}</strong>. Those details are kept and come back with another design.
           </p>
         )}
-        <SwitchField
-          label="Health tips section"
-          description="Two short, general health articles chosen for the specialty (not written by or credited to the doctor)."
-          checked={f.showHealthTips}
-          onCheckedChange={(showHealthTips) => set({ showHealthTips })}
-        />
         {tips.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-body/70">Health tips photos</p>
@@ -189,6 +183,16 @@ export function TemplatesStep({ form: f, set, readOnly, hints, options, audience
           </div>
         )}
       </ChosenDesignPanel>
+
+      {/* Which of the design's sections the website shows (kept per design, like the photos). */}
+      <DesignSectionsPanel
+        kind="doctor"
+        design={f.portfolioTemplateId}
+        hidden={f.hiddenSections}
+        onChange={(hiddenSections) => set({ hiddenSections })}
+        tips={{ shown: f.showHealthTips, onChange: (showHealthTips) => set({ showHealthTips }) }}
+        disabled={readOnly}
+      />
     </fieldset>
   );
 }

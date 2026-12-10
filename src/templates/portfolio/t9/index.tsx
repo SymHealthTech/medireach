@@ -25,6 +25,7 @@ import { Eyebrow, initials, Smile, ToothGlyph } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
 import { PhotoDeck } from "./PhotoDeck";
 import { SmileMap } from "./SmileMap";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Zest" (slot t9), dentists' design 1. Fresh and confident,
@@ -137,7 +138,9 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     .filter((a) => a.items.length);
   const care: CarePanel[] = CARE_ORDER.map((g) => ({ key: g, label: CARE_LABEL[g], items: services.filter((s) => careGroup(s.name) === g) })).filter((g) => g.items.length);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Your teeth", href: "#teeth" },
     ...(areas.length ? [{ label: "Concerns", href: "#concerns" }] : []),
@@ -145,7 +148,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const facts = [
     specialties.length ? { label: "Specialty", value: specialties.join(", ") } : null,
@@ -287,6 +290,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </div>
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px] lg:sticky lg:top-24">
@@ -339,8 +343,10 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Your teeth: a clickable chart ── */}
+        {shown("teeth") && (
         <Section id="teeth" className="bg-white">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="teeth" eyebrow="Your teeth" title="Know your" accent="teeth" />
@@ -350,9 +356,10 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             <SmileMap />
           </div>
         </Section>
+        )}
 
         {/* ── Concerns: a tooth cut in half, and the concerns by where they sit ── */}
-        {areas.length > 0 && (
+        {shown("concerns") && areas.length > 0 && (
           <Section id="concerns" className="zs-concerns">
             <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
               <div className="cm-reveal rounded-[32px] bg-white p-5 ring-1 ring-zs-line sm:p-8 lg:sticky lg:top-24">
@@ -386,7 +393,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Treatments: tabs by kind ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments" className="bg-white">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" eyebrow="Treatments" title="Treatments," accent="explained" />
@@ -431,6 +438,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── Daily care: the brushing timer ── */}
+        {shown("care") && (
         <Section id="care">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
             <div className="min-w-0">
@@ -459,9 +467,10 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Credentials ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="bg-white">
             <Heading id="credentials" eyebrow="Credentials" title="Training and" accent="memberships" />
             <div className="mt-12 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -643,7 +652,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -691,7 +700,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -701,7 +710,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
               <div className="lg:sticky lg:top-24 lg:self-start">

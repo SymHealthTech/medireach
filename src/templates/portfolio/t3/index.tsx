@@ -38,6 +38,7 @@ import { ClinicList } from "./ClinicList";
 import { HeroWipe } from "./HeroWipe";
 import { Nav, type NavLink } from "./Nav";
 import { ServicesRail } from "./ServicesRail";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Portfolio design 3 — "Modern Edge". A bold, editorial one-page website:
@@ -197,14 +198,16 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Training", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const ticker = (className: string) =>
     services.length > 0 && (
@@ -390,6 +393,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         {ticker("mt-20 hidden lg:block")}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px] lg:sticky lg:top-24">
@@ -485,9 +489,10 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Services ── */}
-        {services.length > 0 && (
+        {shown("services") && services.length > 0 && (
           <Section id="services" className="bg-me-steel">
             <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading
@@ -509,7 +514,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Conditions ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("conditions") && d.conditionsTreated.length > 0 && (
           <section id="conditions" aria-labelledby="conditions-title" className="relative overflow-hidden bg-me-ink px-4 py-20 text-white sm:px-6 lg:py-28">
             <div aria-hidden className="me-grid-bg absolute inset-0" />
             <p
@@ -537,7 +542,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Training: stacking cards ── */}
-        {d.qualifications.length > 0 && (
+        {shown("education") && d.qualifications.length > 0 && (
           <Section id="education">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -663,7 +668,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         </section>
 
         {/* ── Recognition ── */}
-        {hasRecognition && (
+        {shown("recognition") && hasRecognition && (
           <Section id="recognition">
             <Heading id="recognition" num={num()} eyebrow="Recognition" title="Awards and memberships" />
             {awards.length > 0 && (
@@ -725,7 +730,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Beyond medicine: split screen ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <section id="beyond" aria-labelledby="beyond-title" className="grid scroll-mt-16 bg-white lg:grid-cols-2">
             {d.interestsPhoto && (
               <figure className="relative min-h-[380px] min-w-0 lg:sticky lg:top-0 lg:h-screen">
@@ -786,7 +791,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
             <Heading id="gallery" num={num()} eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-12">
@@ -796,7 +801,7 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-white">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
               <Heading id="faq" num={num()} eyebrow="FAQ" title="Before you visit" />

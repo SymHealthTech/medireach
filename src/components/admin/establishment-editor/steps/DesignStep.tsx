@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, NativeSelect } from "@/components/admin/form/fields";
 import { DesignPicker } from "@/components/intake/DesignPickers";
 import { ChosenDesignPanel } from "@/components/design/DesignStudio";
+import { DesignSectionsPanel } from "@/components/design/DesignSections";
 import { useUploadSigner } from "@/components/admin/form/upload-signer";
 import { uploadImage } from "@/lib/client/upload-image";
 import { Group } from "@/components/admin/doctor-editor/shared";
@@ -19,8 +20,8 @@ const websiteField = (kind: "clinic" | "hospital") => INTAKE_SECTIONS[kind].find
 
 /**
  * Website design, the first step: the picker, then the chosen design's card
- * and its stock photos (keep or replace). The visiting card follows the
- * design: nothing to choose for the card.
+ * and its stock photos (keep or replace), then which of its sections the
+ * website shows. The visiting card follows the design: nothing to choose for the card.
  */
 export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProps) {
   const kind = f.kind;
@@ -122,6 +123,9 @@ export function DesignStep({ form: f, set, options, readOnly, hints }: EStepProp
         group={kind === "hospital" ? hospitalPhotoGroup(category?.slug) : undefined}
         disabled={readOnly}
       />
+
+      {/* Which of the design's sections the website shows (kept per design, like the photos). */}
+      {chosenDesign && <DesignSectionsPanel kind={kind} design={current} hidden={f.hiddenSections} onChange={(hiddenSections) => set({ hiddenSections })} disabled={readOnly} />}
 
       {!chosenDesign && (
         <p className="rounded-lg bg-mist px-3 py-2 text-sm text-body">

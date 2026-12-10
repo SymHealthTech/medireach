@@ -34,6 +34,7 @@ import { ClinicWeek, OpenNow } from "./ClinicWeek";
 import { HeroCarousel } from "./HeroCarousel";
 import { Accent, Eyebrow, initials, LeafGlyph, Ornament } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Neem" (slot t12), Ayurveda doctors' design 1. Calm and
@@ -154,7 +155,9 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.languages.length ? [{ key: "lang", value: d.languages.slice(0, 3).join(", "), label: "Speaks" }] : []),
   ];
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Ayurveda", href: "#ayurveda" },
     { label: "Consultation", href: "#consultation" },
@@ -162,7 +165,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="nm-top" className="nm-theme overflow-x-clip bg-nm-ivory font-sans text-nm-text">
@@ -258,6 +261,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
             <div className="cm-reveal relative mx-auto w-full max-w-[440px]">
@@ -304,8 +308,10 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Understanding Ayurveda: the three doshas ── */}
+        {shown("ayurveda") && (
         <Section id="ayurveda" className="bg-nm-sage-soft">
           <LeafGlyph className="pointer-events-none absolute -right-10 -top-10 size-64 text-nm-moss/[0.07]" />
           <Heading
@@ -319,8 +325,10 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             <Doshas />
           </div>
         </Section>
+        )}
 
         {/* ── The first consultation, and the eight-fold examination ── */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="relative scroll-mt-20 overflow-hidden bg-nm-forest px-4 py-20 text-white sm:px-6 lg:py-28">
           <span aria-hidden className="pointer-events-none absolute -left-40 top-20 size-[520px] rounded-full bg-nm-moss/30 blur-[90px]" />
           <div className="relative mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-2 lg:gap-20">
@@ -344,9 +352,10 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </section>
+        )}
 
         {/* ── Treatments by kind, and Panchakarma ── */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" tag="Treatments" title="Care," accent="by kind" />
@@ -385,7 +394,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── What patients come for ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-nm-paper">
             <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:gap-14">
               <Heading id="conditions" tag="Conditions" title="What patients" accent="come for" lead="Seen at the clinic, often alongside the care of your other doctors. Bring their reports and prescriptions." />
@@ -414,6 +423,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── The day and the seasons ── */}
+        {shown("rhythm") && (
         <Section id="rhythm">
           <Heading id="rhythm" tag="Dinacharya and Ritucharya" title="By the day," accent="by the season" long lead="Ayurveda's general advice for the shape of the day, and for food and routine through the six Indian seasons. Your own plan may differ." />
           <div className="mt-12 grid gap-6">
@@ -435,6 +445,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Taking medicines safely ── */}
         <Section id="safety" className="bg-nm-paper">
@@ -468,7 +479,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </figure>
 
         {/* ── Credentials ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <Heading id="credentials" tag="Credentials" title="Training and" accent="registration" lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -612,7 +623,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-nm-paper">
             <div className={cn("grid items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -663,7 +674,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-nm-paper">
             <Heading id="gallery" tag="Photos" title="At the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -673,7 +684,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <Heading id="faq" tag="Questions" title="Before" accent="you come" lead="Not answered here? Call or message the clinic." center />
             <div className="mx-auto mt-12 max-w-[860px] divide-y divide-nm-line border-y border-nm-line">

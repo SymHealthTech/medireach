@@ -32,6 +32,7 @@ import { ShowAfter } from "@/templates/portfolio/classic/ShowAfter";
 import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Clinic design — "Emerald Care" (clinic slot t4; Design 3 in the General and
@@ -134,7 +135,9 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
   const slides = [...(s.coverPhoto ? [{ src: s.coverPhoto.url, alt: s.coverPhoto.alt }] : []), ...stockHero(STOCK.hero, s.designPhotos)].slice(0, 4);
   const aboutPhoto = pickAboutPhoto("about", s.designPhotos, s.gallery[0], STOCK.about!);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(site.hiddenSections);
+  const nav: NavLink[] = visibleLinks(site.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
@@ -142,11 +145,11 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(site.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Doctor" : "Doctors" }] : []),
@@ -241,6 +244,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1240px]">
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
@@ -294,9 +298,10 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1040px]">
               <SectionHead id="services-title" eyebrow="Our services" title="Care we offer" intro={`Consultations, tests and treatment at ${s.name}. Tap a category to see its services.`} />
@@ -337,7 +342,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="doctors-title" eyebrow="Our doctors" title={s.doctors.length === 1 ? "Your doctor" : "Meet our doctors"} intro={specialties.length > 1 ? specialties.join(" · ") : undefined} />
@@ -428,7 +433,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-ec-forest px-4 py-20 text-white sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="facilities-title" light eyebrow="Facilities" title={s.facilities.length && s.equipment.length ? "Facilities and equipment" : s.facilities.length ? "At the clinic" : "Equipment"} />
@@ -505,7 +510,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the clinic" />
@@ -603,12 +608,14 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to know" />
             <div className="cm-reveal [&_dd]:!text-ec-muted [&_dl>div]:!rounded-[4px] [&_dl>div]:!bg-ec-cream [&_dl>div]:!shadow-none [&_dl>div]:!ring-ec-line [&_dt]:!font-display [&_dt]:!text-lg [&_dt]:!text-ec-forest">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

@@ -8,6 +8,7 @@ import type { RowsKind } from "./rows";
 import { DEFAULT_HOSPITAL_THEME, SPECIALTY_THEMES, type ThemeIconKey } from "@/themes/specialty";
 import { CLINIC_DESIGNS, DESIGNS_PER_TYPE, HOSPITAL_DESIGNS, SITE_DESIGNS } from "@/templates/site-designs";
 import { DESIGN_PHOTOS_MAX, isDesignSlot } from "@/templates/design-photos";
+import { cleanHiddenSections } from "@/templates/design-sections";
 import { DOCTOR_CATEGORIES, doctorCategory, type DoctorCategoryIcon } from "@/templates/doctor-categories";
 
 /**
@@ -55,7 +56,9 @@ export type FieldType =
   /** Weekly timings picked day by day (presets, copy Monday), stored as text like "Mon–Sat: 10 am – 1 pm". */
   | "timings"
   /** Tick doctors from the form's own doctor list (a hospital department's doctors), stored one name per line. */
-  | "doctorPick";
+  | "doctorPick"
+  /** The chosen design's sections to hide, stored one "design:section" per line (templates/design-sections.ts). */
+  | "sections";
 
 export interface FieldDef {
   key: string;
@@ -343,6 +346,8 @@ const designSection = (kind: IntakeKind): SectionDef => ({
         ]
       : []),
     { key: "designDecision", label: "Is this your final choice?", type: "choice", required: true, wide: true, options: DESIGN_DECISIONS },
+    // Asked on its own step ("Sections"), after the photos.
+    { key: "hiddenSections", label: "Sections on your website", type: "sections", kind, wide: true },
   ],
 });
 
@@ -1104,6 +1109,7 @@ const MAX: Record<FieldType, number> = {
   pincode: 6,
   select: 40,
   checkbox: 0,
+  sections: 8000,
 };
 
 /** "instagram.com/drx" → "https://instagram.com/drx". */
@@ -1217,6 +1223,9 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
       );
     case "choice":
       return base.refine((v) => v === "" || (f.options ?? []).some((o) => o.value === v), "Choose an option.");
+    case "sections":
+      // Only real, hideable sections of real designs are kept.
+      return base.transform((v) => cleanHiddenSections(f.kind ?? "doctor", splitLines(v)).join("\n"));
     default:
       return cap(base);
   }

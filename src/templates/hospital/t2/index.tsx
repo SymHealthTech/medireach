@@ -38,6 +38,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { SiteTemplateProps } from "@/templates/types";
 import { DepartmentGrid, DoctorDirectory, FindDoctor, TreatmentArticles } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Hospital design 1 — "Prime Care" (hospital slot t2). Calm and trustworthy:
@@ -114,22 +115,24 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
   const showBeds = Boolean(s.beds && (s.beds.total || s.beds.types.length));
   const nabh = s.awards.find((a) => /nabh|jci|nabl|iso/i.test(`${a.title} ${a.awardingBody ?? ""}`));
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(departments.length ? [{ label: "Departments", href: "#departments" }] : groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(s.procedures.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.doctors.length ? [{ label: "Doctors", href: "#doctors" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(departments.length && groups.length ? [{ label: "Services", href: "#services" }] : []),
     ...(showBeds || hasOpd || s.visitingHours ? [{ label: "Beds and hours", href: "#hours" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
     ...(s.awards.length || s.insurance ? [{ label: "Insurance", href: "#insurance" }] : []),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years of care" }] : []),
     ...(s.doctors.length
@@ -145,7 +148,8 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
     ...(s.beds?.total ? [{ value: s.beds.total, suffix: "", label: "Beds" }] : []),
     ...(icuBeds ? [{ value: icuBeds, suffix: "", label: "ICU beds" }] : []),
   ].slice(0, 4);
-  const tiles = [
+  // Quick links skip sections the owner hid.
+  const tiles = visibleLinks(s.hiddenSections, [
     ...(emergency
       ? [
           {
@@ -204,7 +208,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
               tone: "blue" as const,
             },
           ]),
-  ].slice(0, 4);
+  ]).slice(0, 4);
   const toneCls = {
     red: "bg-pc-red text-white",
     green: "bg-pc-green text-white",
@@ -343,7 +347,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
             </div>
             {s.doctors.length > 0 && (
               <div className="cm-rise hidden lg:block" style={{ ["--cm-delay" as string]: "260ms" }}>
-                <FindDoctor departments={departments} doctors={s.doctors} />
+                <FindDoctor departments={departments} doctors={s.doctors} doctorsShown={shown("doctors")} />
               </div>
             )}
           </div>
@@ -399,6 +403,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1280px]">
             <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
@@ -458,7 +463,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
                   <a href="#appointment" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-pc-navy px-6 font-bold text-white transition hover:-translate-y-0.5 hover:bg-pc-blue">
                     <CalendarCheck aria-hidden className="size-5" /> Book appointment
                   </a>
-                  {s.doctors.length > 0 && (
+                  {shown("doctors") && s.doctors.length > 0 && (
                     <a href="#doctors" className="inline-flex min-h-12 items-center gap-2 rounded-lg px-6 font-bold text-pc-navy ring-1 ring-pc-line transition hover:ring-pc-blue">
                       Meet our doctors <ArrowRight aria-hidden className="size-4" />
                     </a>
@@ -468,9 +473,10 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ----------------------------------------------------- Departments */}
-        {departments.length > 0 && (
+        {shown("departments") && departments.length > 0 && (
           <section id="departments" aria-labelledby="departments-title" className="scroll-mt-24 bg-pc-ice px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -480,14 +486,14 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
                 intro={`${departments.length} departments working as one team, with specialists for every stage of care.`}
               />
               <div className="cm-reveal">
-                <DepartmentGrid departments={departments} phone={phone} />
+                <DepartmentGrid departments={departments} phone={phone} doctorsShown={shown("doctors")} />
               </div>
             </div>
           </section>
         )}
 
         {/* ------------------------------------------- Treatments and procedures */}
-        {s.procedures.length > 0 && (
+        {shown("treatments") && s.procedures.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -504,7 +510,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* -------------------------------------------------------- Services */}
-        {groups.length > 0 && (
+        {shown("services") && groups.length > 0 && (
           <section id="services" aria-labelledby="services-title" className={cn("scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28", s.procedures.length ? "bg-pc-ice" : "bg-white")}>
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="services-title" eyebrow="Services" title="Care we provide" />
@@ -542,7 +548,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -599,7 +605,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------- Beds, OPD and visiting hours */}
-        {(showBeds || hasOpd || s.is24x7 || s.visitingHours) && (
+        {shown("hours") && ((showBeds || hasOpd || s.is24x7 || s.visitingHours)) && (
           <section id="hours" aria-labelledby="hours-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="hours-title" eyebrow="Beds and hours" title="Admission, OPD and visiting hours" />
@@ -679,7 +685,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-pc-ice px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -731,7 +737,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------- Accreditations and insurance */}
-        {(s.awards.length > 0 || s.insurance) && (
+        {shown("insurance") && ((s.awards.length > 0 || s.insurance)) && (
           <section id="insurance" aria-labelledby="trust-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead
@@ -807,7 +813,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-pc-ice px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title={`Inside the ${noun}`} />
@@ -940,6 +946,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-pc-ice px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to know" />
@@ -948,6 +955,7 @@ export default function HospitalPrimeCare({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

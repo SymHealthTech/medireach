@@ -24,6 +24,7 @@ import { initials, Kicker, ToothGlyph, Waves, Wavy } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
 import { RoundSlides } from "./RoundSlides";
 import { TreatmentGuide } from "./TreatmentGuide";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Coral" (slot t10), dentists' design 2. Calm and light, like
@@ -160,7 +161,9 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
   ].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
   const hasCredentials = milestones.length > 0 || d.publications.length > 0;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Every age", href: "#ages" },
     ...(services.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -168,7 +171,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const facts = [
     specialties.length ? { label: "Specialty", value: specialties.join(", ") } : null,
@@ -283,6 +286,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20">
             <div className="min-w-0">
@@ -335,8 +339,10 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Care at every age ── */}
+        {shown("ages") && (
         <Section id="ages" className="bg-white">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="ages" kicker="Every age" title="Care at every" accent="age" />
@@ -346,9 +352,10 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             <AgeJourney />
           </div>
         </Section>
+        )}
 
         {/* ── Concerns, by where they sit ── */}
-        {areas.length > 0 && (
+        {shown("concerns") && areas.length > 0 && (
           <Section id="concerns" className="bg-cr-sky/60">
             <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
               <div className="min-w-0 lg:sticky lg:top-28">
@@ -381,7 +388,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Treatment guide ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" kicker="Treatments" title="A guide to" accent="treatment" />
@@ -394,6 +401,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── If it happens tonight: dental first aid ── */}
+        {shown("first-aid") && (
         <section id="first-aid" aria-labelledby="first-aid-title" className="relative scroll-mt-20 overflow-hidden bg-cr-deep px-4 pb-32 pt-20 text-white sm:px-6 lg:pb-36 lg:pt-28">
           <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full border border-white/[0.07]" />
           <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-[360px] rounded-full border border-white/[0.07]" />
@@ -408,6 +416,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
           </div>
           <Waves front="#fbf7f2" back="#173e57" />
         </section>
+        )}
 
         {/* ── A wide photo band ── */}
         <div className="px-4 pt-20 sm:px-6 lg:pt-24">
@@ -421,7 +430,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </div>
 
         {/* ── Credentials, as one timeline ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -554,7 +563,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -603,7 +612,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" kicker="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -613,7 +622,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-cr-sky/60">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">

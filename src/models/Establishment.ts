@@ -130,6 +130,8 @@ export interface EstablishmentDoc {
   siteTemplateId: TemplateKey;
   /** Own photos in place of design stock photos, per design (kept when switching designs). */
   designPhotos: DesignPhotoRef[];
+  /** Sections left off the website, per design ("t17:faq"; templates/design-sections.ts). */
+  hiddenSections: string[];
   seo: { titleOverride?: string; descriptionOverride?: string; noindex: boolean };
 
   // Business (never exposed publicly)
@@ -284,6 +286,7 @@ const establishmentSchema = new Schema<EstablishmentDoc>(
 
     siteTemplateId: { type: String, enum: TEMPLATE_KEYS, default: DEFAULT_TEMPLATE_KEY },
     designPhotos: { type: [designPhotoSchema], default: [] },
+    hiddenSections: { type: [String], default: [] },
     seo: {
       titleOverride: str,
       descriptionOverride: str,

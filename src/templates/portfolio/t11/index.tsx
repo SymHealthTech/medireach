@@ -23,6 +23,7 @@ import { Fade } from "./Fade";
 import { initials, Marker, Tag, ToothGlyph } from "./Marks";
 import { MythCards } from "./MythCards";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Mint" (slot t11), dentists' design 3. Fresh and airy: bottle
@@ -131,7 +132,9 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     .filter((a) => a.items.length);
   const hasCredentials = d.qualifications.length > 0 || !!d.registration.council || d.memberships.length > 0 || d.awards.length > 0 || d.publications.length > 0;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "First visit", href: "#first-visit" },
     ...(services.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -139,7 +142,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="mn-top" className="mn-theme overflow-x-clip bg-mn-ice font-sans text-mn-text">
@@ -258,6 +261,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── About, as a bento of tiles ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="cm-reveal rounded-[32px] bg-white p-7 shadow-mn ring-1 ring-mn-line sm:p-10 lg:col-span-7 lg:row-span-2">
@@ -348,8 +352,10 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             )}
           </div>
         </Section>
+        )}
 
         {/* ── The first visit, step by step ── */}
+        {shown("first-visit") && (
         <Section id="first-visit" className="bg-white">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <Heading id="first-visit" tag="First visit" title="Your first visit," accent="step by step" />
@@ -371,9 +377,10 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </ol>
           </div>
         </Section>
+        )}
 
         {/* ── Concerns: search and filter ── */}
-        {areas.length > 0 && (
+        {shown("concerns") && areas.length > 0 && (
           <Section id="concerns">
             <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-14">
               <Heading id="concerns" tag="Concerns" title="What brings" accent="people in?" lead="Problems seen at the clinic. Search for yours, or filter by where it is." />
@@ -388,7 +395,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Treatments: cards that open, and the ways to replace a tooth ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments" className="bg-white">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" tag="Treatments" title="Care," accent="explained" />
@@ -475,6 +482,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Myth or fact ── */}
+        {shown("myths") && (
         <section id="myths" aria-labelledby="myths-title" className="relative scroll-mt-24 overflow-hidden bg-mn-ink px-4 py-20 text-white sm:px-6 lg:py-28">
           <span aria-hidden className="mn-blob pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-mn-mint/10 blur-[60px]" />
           <div className="relative mx-auto max-w-[1180px]">
@@ -487,6 +495,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
           </div>
         </section>
+        )}
 
         {/* ── A wide photo band ── */}
         <div className="px-4 pt-20 sm:px-6 lg:pt-24">
@@ -500,7 +509,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </div>
 
         {/* ── Credentials, as cards ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <Heading id="credentials" tag="Credentials" title="Training and" accent="registration" lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -645,7 +654,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         </section>
 
         {/* ── Beyond dentistry ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -693,7 +702,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" tag="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -703,7 +712,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <Heading id="faq" tag="Questions" title="Before" accent="you come" lead="Not answered here? Call or message the clinic." center />
             <div className="mx-auto mt-12 grid max-w-[1000px] items-start gap-3 md:grid-cols-2">

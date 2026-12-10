@@ -20,6 +20,7 @@ import { ClinicWeek } from "./ClinicWeek";
 import { Eyebrow, initials } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
 import { Shelf } from "./Shelf";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Terra" (slot t8), dermatologists' design 3. Calm and
@@ -159,7 +160,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
   const label = d.primarySpecialty?.name === "Dermatologist" || !d.primarySpecialty ? "Dermatology" : d.primarySpecialty.name;
 
   // Sections are numbered in the order they appear.
-  const shown = [
+  const numbered = [
     "about",
     d.conditionsTreated.length ? "concerns" : "",
     services.length ? "treatments" : "",
@@ -171,10 +172,14 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     tips.length ? "health-tips" : "",
     d.gallery.length ? "gallery" : "",
     faq.length ? "faq" : "",
-  ].filter(Boolean);
-  const n = (id: string) => shown.indexOf(id) + 1;
+  ]
+    .filter(Boolean)
+    .filter((id) => !d.hiddenSections?.includes(id));
+  const n = (id: string) => numbered.indexOf(id) + 1;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(d.conditionsTreated.length ? [{ label: "Concerns", href: "#concerns" }] : []),
     ...(services.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -182,7 +187,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const facts = [
     specialties.length ? { label: "Specialty", value: specialties.join(", ") } : null,
@@ -316,6 +321,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px] pb-14 lg:sticky lg:top-24">
@@ -362,9 +368,10 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Concerns: skin, hair and nails ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("concerns") && d.conditionsTreated.length > 0 && (
           <Section id="concerns" className="bg-white">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="concerns" n={n("concerns")} eyebrow="Concerns" title="Skin, hair" accent="and nails" />
@@ -382,7 +389,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Treatments: a sliding shelf ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" n={n("treatments")} eyebrow="Treatments" title="What the clinic" accent="offers" />
@@ -424,7 +431,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Credentials: a timeline and the registration card ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <div className="grid gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
               <div>
@@ -608,7 +615,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -661,7 +668,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" n={n("gallery")} eyebrow="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -671,7 +678,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
               <div className="lg:sticky lg:top-24 lg:self-start">

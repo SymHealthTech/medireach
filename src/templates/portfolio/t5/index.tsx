@@ -36,6 +36,7 @@ import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
 import { ClinicPanels } from "./ClinicPanels";
 import { ConditionsFilter, ServiceTabs } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Portfolio design 5 — "Specialist Pro". A crisp, clinical one-page website
@@ -184,7 +185,9 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
   const formClinics = d.clinics.map((c) => ({ id: c.id, name: c.name, area: c.area.name }));
   const hasCredentials = d.qualifications.length > 0 || d.awards.length > 0 || d.memberships.length > 0 || d.publications.length > 0;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.conditionsTreated.length ? [{ label: "Conditions", href: "#conditions" }] : []),
@@ -192,7 +195,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const kpis = [
     years && years > 0 ? { value: years, suffix: "+", label: "Years in practice" } : null,
@@ -365,6 +368,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         </section>
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
             <div className="cm-reveal cm-left mx-auto w-full max-w-[440px]">
@@ -415,9 +419,10 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Services: tabs ── */}
-        {services.length > 0 && (
+        {shown("services") && services.length > 0 && (
           <Section id="services" className="bg-white">
             <Heading
               id="services"
@@ -432,7 +437,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         )}
 
         {/* ── Conditions ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("conditions") && d.conditionsTreated.length > 0 && (
           <Section id="conditions">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
               <div>
@@ -447,7 +452,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         )}
 
         {/* ── Credentials ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="bg-sp-slate text-white">
             <div
               aria-hidden
@@ -602,7 +607,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         </section>
 
         {/* ── Beyond medicine: magazine layout ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond">
             <Heading id="beyond" eyebrow="Beyond medicine" title={story?.title ?? "Away from the clinic"} long={(story?.title.length ?? 0) > 40} lead={`What keeps ${firstName} going outside clinic hours.`} />
             {d.interestsPhoto && (
@@ -659,7 +664,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
             <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
@@ -669,7 +674,7 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-white">
             <Heading id="faq" eyebrow="FAQ" title="Before your consultation" />
             <div className="mt-10 grid gap-4 md:grid-cols-2">

@@ -38,6 +38,7 @@ import { Nav, type NavLink } from "./Nav";
 import { PrakritiCheck } from "./Prakriti";
 import { SeasonNow, SixTastes } from "./Rasa";
 import { TreatmentIndex } from "./TreatmentIndex";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Chandan" (slot t13), Ayurveda doctors' design 2. Warm and
@@ -204,7 +205,9 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
   ].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
   const hasCredentials = milestones.length > 0 || d.publications.length > 0;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Prakriti", href: "#prakriti" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -212,7 +215,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   return (
     <div id="cd-top" className="cd-theme overflow-x-clip bg-cd-sand font-sans text-cd-text">
@@ -333,6 +336,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         </div>
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about" className="bg-cd-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20">
             <div className="min-w-0">
@@ -383,8 +387,10 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Prakriti: the three doshas and a self-check ── */}
+        {shown("prakriti") && (
         <Section id="prakriti">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
             <div className="min-w-0">
@@ -417,8 +423,10 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── The first consultation and the eight-fold examination ── */}
+        {shown("consultation") && (
         <Section id="consultation" className="bg-cd-paper">
           <Heading id="consultation" dev="परामर्श" tag="Your first consultation" title="Unhurried, and" mark="written down" long lead="The first visit takes longer than a follow-up, and you leave with the plan on paper." />
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -456,9 +464,10 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
             </ol>
           </div>
         </Section>
+        )}
 
         {/* ── Treatments ── */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" dev="चिकित्सा" tag="Treatments" title="The care" mark="on offer" />
@@ -471,7 +480,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         )}
 
         {/* ── Panchakarma in three phases ── */}
-        {panchakarma && (
+        {shown("panchakarma") && panchakarma && (
           <section id="panchakarma" aria-labelledby="panchakarma-title" className="relative scroll-mt-20 overflow-hidden bg-cd-deep px-4 py-20 text-white sm:px-6 lg:py-28">
             <Sprig className="pointer-events-none absolute -right-20 -top-16 size-[420px] text-white/[0.04]" />
             <div className="relative mx-auto max-w-[1200px]">
@@ -517,7 +526,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         )}
 
         {/* ── What patients come for ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-cd-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
               <div className="min-w-0">
@@ -548,6 +557,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         )}
 
         {/* ── Food: the six tastes, and this season ── */}
+        {shown("food") && (
         <Section id="food">
           <Heading id="food" dev="आहार" tag="Food and the seasons" title="Six tastes," mark="every meal" long lead="Ayurveda suggests all six tastes at each main meal, in a balance that suits you and the season. General information; your own plan may differ." />
           <div className="cm-reveal mt-12">
@@ -568,6 +578,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Taking medicines safely, beside a tall photo ── */}
         <Section id="safety" className="bg-cd-paper">
@@ -603,7 +614,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         </Section>
 
         {/* ── Credentials, as a timeline ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <Heading id="credentials" dev="शिक्षा" tag="Credentials" title="Training and" mark="registration" lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             {milestones.length > 0 && (
@@ -722,7 +733,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-cd-paper">
             <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-20")}>
               <div className="min-w-0">
@@ -773,7 +784,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-cd-paper">
             <Heading id="gallery" dev="चित्र" tag="Photos" title="At the" mark="clinic" />
             <div className="cm-reveal mt-10">
@@ -783,7 +794,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
               <div className="min-w-0">

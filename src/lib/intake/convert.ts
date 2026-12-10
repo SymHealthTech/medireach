@@ -45,6 +45,7 @@ import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
 import type { IntakeDoc } from "@/models/Intake";
 import { Specialty } from "@/models/Specialty";
+import { cleanHiddenSections } from "@/templates/design-sections";
 
 /**
  * Turn a reviewed website form into a DRAFT doctor page or clinic/hospital
@@ -360,6 +361,7 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
     ...((DOCTOR_TEMPLATE_KEYS as readonly string[]).includes(str(d.websiteDesign)) ? { portfolioTemplateId: str(d.websiteDesign) as TemplateKey } : {}),
     showHealthTips: str(d.healthTips) !== "no",
     designPhotos: designPhotos(intake.photos),
+    hiddenSections: cleanHiddenSections("doctor", splitLines(d.hiddenSections)),
     plan: "doctor",
     source: "inbound",
     ...(ownerFree ? { ownerEmail: intake.email } : {}),
@@ -527,6 +529,7 @@ async function createEstablishment(intake: Pick<IntakeDoc, "_id" | "ref" | "kind
     logo: image(intake.photos?.logo, `${name} logo`),
     coverPhoto: image(intake.photos?.cover, name),
     designPhotos: designPhotos(intake.photos),
+    hiddenSections: cleanHiddenSections(kind, splitLines(d.hiddenSections)),
     tagline: str(d.tagline).slice(0, 200) || undefined,
     shortDescription: str(d.shortDescription).slice(0, LIMITS.shortBio) || undefined,
     about: paragraphs(d.about),

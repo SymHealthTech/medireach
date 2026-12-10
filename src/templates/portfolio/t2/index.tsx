@@ -58,6 +58,7 @@ import { HealthTipsSection } from "./HealthTipsSection";
 import { HeroCarousel } from "./HeroCarousel";
 import { CountUp, RevealObserver } from "./Motion";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Portfolio design 2 — "Clinic Modern". A photo-led, animated one-page website
@@ -209,14 +210,16 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
   const faq = faqs(d);
   const place = clinic ? `${clinic.area.name}, ${clinic.city.name}` : "";
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(d.services.length ? [{ label: "Services", href: "#services" }] : []),
     ...(d.qualifications.length ? [{ label: "Education", href: "#education" }] : []),
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const stats = [
     years && years > 0 ? { value: years, suffix: "+", label: "Years in practice", icon: Stethoscope } : null,
@@ -410,6 +413,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid items-start gap-14 lg:grid-cols-2 lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[560px] pb-10 pr-10 lg:sticky lg:top-28 lg:mt-6">
@@ -492,6 +496,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Numbers band (photo background) ── */}
         {stats.length > 0 && (
@@ -514,7 +519,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Services: one photo beside a calm, numbered list ── */}
-        {services.length > 0 && (
+        {shown("services") && services.length > 0 && (
           <Section id="services" className="bg-cm-sky">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -594,7 +599,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Education ── */}
-        {d.qualifications.length > 0 && (
+        {shown("education") && d.qualifications.length > 0 && (
           <Section id="education">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
               <div className="lg:self-center">
@@ -726,7 +731,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         </section>
 
         {/* ── Recognition ── */}
-        {hasRecognition && (
+        {shown("recognition") && hasRecognition && (
           <Section id="recognition">
             <Heading id="recognition" eyebrow="Recognition" title="Awards and memberships" center />
             <div className={cn("mx-auto mt-12 grid max-w-5xl gap-6", d.awards.length > 0 && d.memberships.length > 0 && "lg:grid-cols-2")}>
@@ -778,7 +783,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-cm-mint/60">
             <div className="grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
               <div className="lg:sticky lg:top-28">
@@ -840,7 +845,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-cm-sky">
             <Heading id="gallery" eyebrow="Photos" title="Gallery" center />
             <div className="cm-reveal mt-12">
@@ -850,7 +855,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
               <div>

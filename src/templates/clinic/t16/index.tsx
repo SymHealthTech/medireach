@@ -35,6 +35,7 @@ import { KERALA_THERAPIES, type TherapyIcon } from "@/templates/shared/ayurveda"
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { NatureQuiz, NotesReader, SeasonRibbon, TreatmentFinder } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Ayurveda clinic design 3 — "Kamal" (clinic slot t16; Design 3 in the
@@ -384,7 +385,9 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
   const panchakarma = /panchakarma|virechan|basti|vasti|nasya|vaman/i.test(offered);
   const therapies = kerala.length > 0 || panchakarma;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Your nature", href: "#nature" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -394,15 +397,15 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     { label: "What Ayurveda is", href: "#ayurveda" },
     { label: "Your first visit", href: "#consultation" },
     { label: "Seasons", href: "#seasons" },
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Physician" : "Physicians" }] : []),
@@ -558,7 +561,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
                     </span>
                   )}
                 </li>
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <li>
                     <a href="#doctors" className="block h-full p-4 transition hover:bg-km-blush/60 sm:p-5">
                       <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-km-lotus-2">
@@ -586,6 +589,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-km-paper px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[470px]">
@@ -641,8 +645,10 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------ What Ayurveda is, isn't */}
+        {shown("ayurveda") && (
         <section id="ayurveda" aria-labelledby="ayurveda-title" className="relative isolate scroll-mt-24 overflow-hidden px-4 py-20 sm:px-6 sm:py-28">
           <Ripples className="absolute -right-40 top-10 -z-10 w-[720px] opacity-60" />
           <div className="mx-auto max-w-[1200px]">
@@ -699,8 +705,10 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
             </p>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Your nature */}
+        {shown("nature") && (
         <section id="nature" aria-labelledby="nature-title" className="scroll-mt-24 bg-km-blush px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -716,9 +724,10 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -738,7 +747,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------- Kerala therapies, Panchakarma */}
-        {therapies && (
+        {shown("therapies") && therapies && (
           <section id="therapies" aria-labelledby="therapies-title" className="relative isolate scroll-mt-24 overflow-hidden bg-km-leaf-2 px-4 py-20 text-white sm:px-6 sm:py-28">
             <Ripples light className="absolute -left-40 bottom-0 -z-10 w-[820px]" />
             <LotusLine light className="absolute -right-6 top-14 -z-10 hidden w-56 opacity-50 lg:block" />
@@ -836,6 +845,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Consultation */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -914,8 +924,10 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* --------------------------------------------------------- Seasons */}
+        {shown("seasons") && (
         <section id="seasons" aria-labelledby="seasons-title" className="scroll-mt-24 bg-km-paper px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -932,9 +944,10 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
             <p className="cm-reveal mt-6 text-center text-[14px] text-km-muted">General advice: your physician will adjust it for you, and diet advice from your other doctors comes first.</p>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------ Notes (guides) */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -952,7 +965,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="relative isolate scroll-mt-24 overflow-hidden bg-km-blush px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               {one ? (
@@ -1010,7 +1023,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -1152,7 +1165,7 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
@@ -1263,12 +1276,14 @@ export default function ClinicKamal({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" word="know" />
             <div className="cm-reveal [&_dd]:!text-km-muted [&_dl>div]:!rounded-[24px] [&_dl>div]:!bg-km-paper [&_dl>div]:!shadow-none [&_dl>div]:!ring-km-line [&_dt]:!text-lg [&_dt]:!font-bold [&_dt]:!text-km-plum">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

@@ -33,6 +33,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { DayClock, Elements, NotesShelf, Tastes, TreatmentTabs, type DayStep } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Ayurveda clinic design 2 — "Kesar" (clinic slot t15; Design 2 in the
@@ -309,7 +310,9 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
   const offered = [...s.services.flatMap((x) => [x.name, x.description ?? ""]), ...s.facilities.map((f) => f.name), ...s.equipment.map((e) => e.name)].join(" ");
   const panchakarma = /panchakarma|virechan|basti|vasti|nasya|vaman/i.test(offered);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Ayurveda", href: "#ayurveda" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -318,8 +321,8 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     { label: "Six tastes", href: "#tastes" },
     { label: "Your first visit", href: "#consultation" },
@@ -328,7 +331,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
     { label: "Questions", href: "#faq" },
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Physician" : "Physicians" }] : []),
@@ -512,7 +515,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
                     </span>
                   )}
                 </li>
-                {s.doctors.length > 0 && (
+                {shown("doctors") && s.doctors.length > 0 && (
                   <li>
                     <a href="#doctors" className="block h-full rounded-[22px] bg-ks-paper p-4 ring-1 ring-ks-line transition hover:ring-ks-ink/40">
                       <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ks-saffron-2">
@@ -557,6 +560,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         </div>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
             <div className="min-w-0 lg:order-1">
@@ -611,8 +615,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------- Elements and doshas */}
+        {shown("ayurveda") && (
         <section id="ayurveda" aria-labelledby="ayurveda-title" className="relative isolate scroll-mt-24 overflow-hidden bg-ks-sand px-4 py-20 sm:px-6 sm:py-28">
           <div aria-hidden className="ks-grid absolute inset-0 -z-10 opacity-70" />
           <div className="mx-auto max-w-[1200px]">
@@ -663,8 +669,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </p>
           </div>
         </section>
+        )}
 
         {/* ----------------------------------------------------- Six tastes */}
+        {shown("tastes") && (
         <section id="tastes" aria-labelledby="tastes-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -680,9 +688,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Treatments */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 bg-ks-paper px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -702,6 +711,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Consultation */}
+        {shown("consultation") && (
         <section id="consultation" aria-labelledby="consultation-title" className="scroll-mt-24 bg-ks-crocus-soft px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -777,9 +787,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ----------------------------------------------------- Panchakarma */}
-        {panchakarma && (
+        {shown("panchakarma") && panchakarma && (
           <section id="panchakarma" aria-labelledby="panchakarma-title" className="relative isolate scroll-mt-24 overflow-hidden bg-ks-ink px-4 py-20 text-white sm:px-6 sm:py-28">
             <div aria-hidden className="ks-grid-light absolute inset-0 -z-10" />
             <div aria-hidden className="absolute -right-40 top-20 -z-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(232_115_28/0.2),transparent_65%)]" />
@@ -831,6 +842,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ---------------------------------------------------- Day (rhythm) */}
+        {shown("rhythm") && (
         <section id="rhythm" aria-labelledby="rhythm-title" className="scroll-mt-24 bg-ks-sand px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1200px]">
             <SectionHead
@@ -846,9 +858,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------ Notes (guides) */}
-        {s.procedures.length > 0 && (
+        {shown("guides") && s.procedures.length > 0 && (
           <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -865,7 +878,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="relative isolate scroll-mt-24 overflow-hidden bg-ks-paper px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               {one ? (
@@ -923,6 +936,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------------ FAQ */}
+        {shown("faq") && (
         <section id="faq" aria-labelledby="ask-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -947,9 +961,10 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
             </ul>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-ks-paper px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -1091,7 +1106,7 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
@@ -1203,12 +1218,14 @@ export default function ClinicKesar({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" word="know" />
             <div className="cm-reveal [&_dd]:!text-ks-muted [&_dl>div]:!rounded-[24px] [&_dl>div]:!bg-ks-paper [&_dl>div]:!shadow-none [&_dl>div]:!ring-ks-line [&_dt]:!text-lg [&_dt]:!font-extrabold [&_dt]:!text-ks-ink">{seo.quickFacts}</div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

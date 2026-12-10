@@ -37,6 +37,7 @@ import { HeroSlides } from "./HeroSlides";
 import { DhatuLadder, DoshaBalance, Eightfold, PanchakarmaStar, RituCalendar } from "./Interactive";
 import { initials, Kasavu, Key, Label, Lamp } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Tamra" (slot t14), Ayurveda doctors' design 3. Kerala
@@ -171,7 +172,9 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(clinic && typeof clinic.fee === "number" ? [{ key: "fee", icon: CalendarCheck, label: "Consultation", value: `₹${clinic.fee.toLocaleString("en-IN")}` }] : []),
   ];
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     { label: "Ayurveda", href: "#doshas" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -180,7 +183,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   // Section numbers close up when a section is hidden (JSX below is evaluated in page order).
   let count = 0;
@@ -290,6 +293,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
             <div className="cm-reveal relative mx-auto w-full max-w-[420px] lg:sticky lg:top-28">
@@ -341,8 +345,10 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── The four parts of a plan ── */}
+        {shown("approach") && (
         <section id="approach" aria-labelledby="approach-title" className="relative scroll-mt-20 overflow-hidden bg-tm-maroon px-4 py-20 text-white sm:px-6 lg:py-24">
           <Lamp className="pointer-events-none absolute -right-16 -top-10 size-[380px] text-white/[0.04]" />
           <div className="relative mx-auto max-w-[1200px]">
@@ -366,8 +372,10 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </ol>
           </div>
         </section>
+        )}
 
         {/* ── The doshas, in and out of balance ── */}
+        {shown("doshas") && (
         <Section id="doshas">
           <Heading
             id="doshas"
@@ -382,8 +390,10 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             <DoshaBalance />
           </div>
         </Section>
+        )}
 
         {/* ── The body as Ayurveda reads it: the seven dhatus and agni ── */}
+        {shown("body") && (
         <section id="body" aria-labelledby="body-title" className="relative scroll-mt-20 bg-tm-deep px-4 py-20 text-white sm:px-6 lg:py-28">
           <div className="relative mx-auto max-w-[1200px]">
             <Heading id="body" n={num()} dev="सप्त धातु" tag="The body" title="Seven tissues, and the" mark="fire" after="that feeds them" light long lead="Ayurveda describes the body as seven tissues (dhatus) built one from the next, all fed by agni, the digestive fire. Choose a tissue to read about it." />
@@ -409,8 +419,10 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </section>
+        )}
 
         {/* ── The first consultation and the eight-fold examination ── */}
+        {shown("consultation") && (
         <Section id="consultation" className="bg-tm-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
             <div className="min-w-0">
@@ -440,9 +452,10 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Treatments, as a menu ── */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <Section id="treatments">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="treatments" n={num()} dev="चिकित्सा" tag="Treatments" title="The care" mark="on offer" />
@@ -511,7 +524,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Panchakarma ── */}
-        {panchakarma && (
+        {shown("panchakarma") && panchakarma && (
           <section id="panchakarma" aria-labelledby="panchakarma-title" className="relative scroll-mt-20 overflow-hidden bg-tm-deep px-4 py-20 text-white sm:px-6 lg:py-28">
             <div className="relative mx-auto max-w-[1200px]">
               <Heading id="panchakarma" n={num()} dev="पंचकर्म" tag="Panchakarma" title="The five" mark="actions" light lead="Planned only after an examination, and only if it suits you. Choose an action to read it." />
@@ -547,7 +560,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── What patients come for ── */}
-        {areas.length > 0 && (
+        {shown("conditions") && areas.length > 0 && (
           <Section id="conditions" className="bg-tm-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
               <div className="min-w-0">
@@ -582,12 +595,14 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── The six seasons ── */}
+        {shown("seasons") && (
         <Section id="seasons">
           <Heading id="seasons" n={num()} dev="ऋतुचर्या" tag="Ritucharya" title="Living with the" mark="seasons" lead="Ayurveda divides the year into six seasons, each with its own food and routine. General information; your own plan may differ." />
           <div className="cm-reveal mt-10">
             <RituCalendar />
           </div>
         </Section>
+        )}
 
         {/* ── Taking medicines safely, over a full-width photo ── */}
         <section id="safety" aria-labelledby="safety-title" className="relative isolate scroll-mt-20 overflow-hidden px-4 py-20 text-white sm:px-6 lg:py-28">
@@ -613,7 +628,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Credentials, as a CV ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials" className="bg-tm-paper">
             <Heading id="credentials" n={num()} dev="शिक्षा" tag="Credentials" title="Training and" mark="registration" lead={`Where ${drFirst} studied, the council that registers the practice, and the societies ${drFirst} belongs to.`} />
             <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
@@ -777,7 +792,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond the clinic ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond">
             <div className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-14", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20")}>
               {d.interestsPhoto && (
@@ -828,7 +843,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
             <Heading id="gallery" n={num()} dev="चित्र" tag="Photos" title="At the" mark="clinic" />
             <div className="cm-reveal mt-10">
@@ -838,7 +853,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq" className="bg-tm-paper">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
               <div className="min-w-0">

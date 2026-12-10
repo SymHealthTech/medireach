@@ -30,6 +30,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { ConcernIndex, JournalRail, PanelSlides, RotatingWord } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Skin clinic design 2 — "Velvet" (clinic slot t6; Design 2 in the Skin
@@ -217,7 +218,9 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
   const insurance = s.insurance && (s.insurance.cashless || s.insurance.providers.length > 0) ? s.insurance : undefined;
   const one = s.doctors.length === 1 ? s.doctors[0] : undefined;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Journal", href: "#journal" }] : []),
@@ -225,12 +228,12 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years in practice" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dermatologist" : "Doctors" }] : []),
@@ -363,6 +366,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
           <div className="mx-auto grid max-w-[1320px] items-center gap-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-24">
             <div className="min-w-0">
@@ -422,9 +426,10 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------------- Concern index */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 bg-white px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
             <div className="mx-auto grid max-w-[1320px] gap-14 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
               <div className="lg:sticky lg:top-28 lg:self-start">
@@ -452,7 +457,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------ Treatment journal */}
-        {s.procedures.length > 0 && (
+        {shown("journal") && s.procedures.length > 0 && (
           <section id="journal" aria-labelledby="journal-title" className="relative isolate scroll-mt-24 overflow-hidden bg-vv-ink px-4 py-24 text-white sm:px-6 sm:py-32 lg:px-10">
             <div className="mx-auto max-w-[1320px]">
               <div className="mb-14 grid items-end gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
@@ -472,7 +477,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
             <div className="mx-auto max-w-[1320px]">
               {one ? (
@@ -599,7 +604,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-vv-linen px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
             <div className="mx-auto max-w-[1320px]">
               <SectionHead
@@ -681,7 +686,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section
             id="gallery"
             aria-labelledby="gallery-title"
@@ -797,6 +802,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" lines={["Good to"]} accent="know" />
@@ -805,6 +811,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}

@@ -52,6 +52,7 @@ import { ClinicCards } from "./ClinicCards";
 import { ConcernFinder } from "./ConcernFinder";
 import { Lens } from "./Lens";
 import { LensMark, Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Doctor design "Lumen" (slot t6), dermatologists' design 1. A closer look
@@ -250,7 +251,9 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
   const hasCredentials = d.qualifications.length > 0 || d.awards.length > 0 || d.memberships.length > 0 || d.publications.length > 0;
   const specialties = [d.primarySpecialty, ...d.secondarySpecialties].filter(Boolean).map((s) => s!.name);
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(d.hiddenSections);
+  const nav: NavLink[] = visibleLinks(d.hiddenSections, [
     { label: "About", href: "#about" },
     ...(d.conditionsTreated.length ? [{ label: "Concerns", href: "#concerns" }] : []),
     ...(services.length ? [{ label: "Treatments", href: "#treatments" }] : []),
@@ -258,7 +261,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
     ...(d.clinics.length ? [{ label: "Clinics", href: "#clinics" }] : []),
     { label: "Visiting card", href: cardHref },
     { label: "Contact", href: "#appointment" },
-  ];
+  ]);
 
   const facts = [
     reg ? { icon: BadgeCheck, label: "Registration", value: reg, more: regMore } : null,
@@ -392,6 +395,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         <SkinLayers />
 
         {/* ── About ── */}
+        {shown("about") && (
         <Section id="about" className="bg-lm-lilac pt-12 lg:pt-16">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div className="cm-reveal cm-left mx-auto w-full max-w-[420px]">
@@ -447,9 +451,10 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
           </div>
         </Section>
+        )}
 
         {/* ── Concerns (conditions) ── */}
-        {d.conditionsTreated.length > 0 && (
+        {shown("concerns") && d.conditionsTreated.length > 0 && (
           <Section id="concerns">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16">
               <div>
@@ -469,7 +474,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Treatments ── */}
-        {services.length > 0 && (
+        {shown("treatments") && services.length > 0 && (
           <Section id="treatments" className="bg-lm-ink text-white">
             <div aria-hidden className="absolute -right-32 top-10 size-[420px] rounded-full bg-lm-iris/25 blur-3xl" />
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
@@ -524,7 +529,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Credentials ── */}
-        {hasCredentials && (
+        {shown("credentials") && hasCredentials && (
           <Section id="credentials">
             <Heading
               id="credentials"
@@ -671,7 +676,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </section>
 
         {/* ── Beyond medicine ── */}
-        {(d.interests.length > 0 || d.interestsPhoto || story) && (
+        {shown("beyond") && ((d.interests.length > 0 || d.interestsPhoto || story)) && (
           <Section id="beyond" className="bg-white">
             <div className={cn("grid gap-12", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16")}>
               {d.interestsPhoto && (
@@ -719,7 +724,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── Gallery ── */}
-        {d.gallery.length > 0 && (
+        {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
             <div className="cm-reveal mt-10">
@@ -729,7 +734,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         )}
 
         {/* ── FAQ ── */}
-        {faq.length > 0 && (
+        {shown("faq") && faq.length > 0 && (
           <Section id="faq">
             <Heading id="faq" eyebrow="FAQ" title="Before your" accent="visit" center />
             <div className="mx-auto mt-10 max-w-3xl space-y-3">

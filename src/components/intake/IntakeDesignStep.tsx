@@ -24,7 +24,10 @@ const designFields = (kind: IntakeKind) => INTAKE_SECTIONS[kind].find((s) => s.k
 export const DOCTOR_SPECIALTY_KEYS = ["specialty", "otherSpecialties", "systemOfMedicine", "systemOther"] as const;
 
 /** Keys answered on the design step (the "what's missing" links open it). The specialty keys are doctors' only. */
-export const DESIGN_STEP_KEYS = ["websiteDesign", "designCategory", "healthTips", "designDecision", ...DOCTOR_SPECIALTY_KEYS] as const;
+export const DESIGN_STEP_KEYS = ["websiteDesign", "designCategory", "designDecision", ...DOCTOR_SPECIALTY_KEYS] as const;
+
+/** Keys answered on the Sections step (which sections the website shows; doctors' health tips). */
+export const SECTION_STEP_KEYS = ["hiddenSections", "healthTips"] as const;
 
 const DOCTOR_SPECIALTY_FIELDS = INTAKE_SECTIONS.doctor.flatMap((s) => s.fields).filter((f) => (DOCTOR_SPECIALTY_KEYS as readonly string[]).includes(f.key));
 
@@ -55,6 +58,7 @@ export function IntakeDesignStep({
   errors,
   disabled,
   onContinue,
+  onEditPhotos,
 }: {
   kind: IntakeKind;
   data: IntakeData;
@@ -64,12 +68,15 @@ export function IntakeDesignStep({
   upload: DesignPhotoUpload;
   errors: Record<string, string>;
   disabled?: boolean;
-  onContinue: () => void;
+  /** A "Continue" button under the step (Get started draws its own step buttons). */
+  onContinue?: () => void;
+  /** Opens the Photos step (the photos are kept or replaced there). */
+  onEditPhotos?: () => void;
 }) {
   const fields = designFields(kind);
   const website = fields.find((f) => f.key === "websiteDesign")!;
-  // The category is set by the picker's chips, not typed.
-  const others = fields.filter((f) => f.key !== "websiteDesign" && f.key !== "designCategory");
+  // The category is set by the picker's chips, not typed; sections and health tips have their own step.
+  const others = fields.filter((f) => f.key !== "websiteDesign" && f.key !== "designCategory" && !(SECTION_STEP_KEYS as readonly string[]).includes(f.key));
   const value = str(data.websiteDesign);
 
   const pick = (v: string, type?: string) => {
@@ -174,11 +181,11 @@ export function IntakeDesignStep({
     <div className="space-y-5">
       <SectionCard
         id="section-design"
-        title={kind === "doctor" ? "Step 1 · Your website design and specialty" : "Step 1 · Choose your website design"}
+        title={kind === "doctor" ? "Your website design and specialty" : "Choose your website design"}
         description={
           kind === "doctor"
-            ? "Choose the design category and a design, then your specialty: the design's photos follow it, and you can keep or replace each one. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
-            : "Start with the look. Each design has its own photos, which you can keep or replace below, and your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+            ? "Choose the design category and a design, then your specialty: the rest of the form follows them. The design's photos change with your specialty (keep or replace them in the Photos step), and you choose its sections at the end. Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
+            : "Start with the look: the rest of the form follows it. Each design has its own photos (keep or replace them in the Photos step) and its own sections (choose them at the end). Your visiting card comes in the same design. Not sure? Choose “Not decided” and we'll help you."
         }
       >
         <fieldset disabled={disabled} className="min-w-0 space-y-5">
@@ -192,6 +199,8 @@ export function IntakeDesignStep({
               upload={upload}
               group={group}
               before={specialty}
+              photosView="strip"
+              onEditPhotos={onEditPhotos}
               unmatchedHint={str(data.specialty) ? "Your specialty doesn't have its own photos yet: replace any of them with yours." : "Add your specialty above to see photos that suit it."}
               disabled={disabled}
             >
@@ -205,15 +214,17 @@ export function IntakeDesignStep({
           )}
         </fieldset>
       </SectionCard>
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onContinue}
-          className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-ink px-6 font-semibold text-white transition hover:bg-ink/85 active:scale-[.98]"
-        >
-          {value ? "Continue to your details" : "Continue without choosing"} <ArrowRight className="size-4" aria-hidden />
-        </button>
-      </div>
+      {onContinue && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onContinue}
+            className="inline-flex min-h-12 items-center gap-2 rounded-[10px] bg-ink px-6 font-semibold text-white transition hover:bg-ink/85 active:scale-[.98]"
+          >
+            {value ? "Continue to your details" : "Continue without choosing"} <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

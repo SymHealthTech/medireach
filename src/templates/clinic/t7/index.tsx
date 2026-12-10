@@ -32,6 +32,7 @@ import { CountUp, RevealObserver } from "@/templates/portfolio/t2/Motion";
 import type { PublicSiteDoctor, SiteTemplateProps } from "@/templates/types";
 import { TreatmentNotes } from "./Interactive";
 import { Nav, type NavLink } from "./Nav";
+import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
 /**
  * Skin clinic design 3 — "Aura" (clinic slot t7; Design 3 in the Skin clinic
@@ -219,7 +220,9 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
   // Bento: with 4+ groups the first is tall, and an odd one out at the end spans two columns.
   const bento = groups.length >= 4;
 
-  const nav: NavLink[] = [
+  // Sections the owner chose to hide are left out, with their menu links.
+  const shown = sectionShown(s.hiddenSections);
+  const nav: NavLink[] = visibleLinks(s.hiddenSections, [
     { label: "About", href: "#about" },
     ...(groups.length ? [{ label: "Treatments", href: "#treatments" }] : []),
     ...(s.procedures.length ? [{ label: "Notes", href: "#journal" }] : []),
@@ -227,12 +230,12 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
     ...(hasTimings ? [{ label: "Timings", href: "#timings" }] : []),
     { label: "Contact", href: "#contact" },
     ...(s.cardUrl ? [{ label: "Visiting card", href: s.cardUrl }] : []),
-  ];
-  const footerLinks: NavLink[] = [
+  ]);
+  const footerLinks: NavLink[] = visibleLinks(s.hiddenSections, [
     ...nav.filter((l) => l.href.startsWith("#")),
     ...(s.gallery.length ? [{ label: "Gallery", href: "#gallery" }] : []),
     ...(s.facilities.length || s.equipment.length ? [{ label: "Facilities", href: "#facilities" }] : []),
-  ];
+  ]);
   const figures = [
     ...(years ? [{ value: years, suffix: "+", label: "Years caring for skin" }] : []),
     ...(s.doctors.length ? [{ value: s.doctors.length, suffix: "", label: s.doctors.length === 1 ? "Dermatologist" : "Doctors" }] : []),
@@ -322,7 +325,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
                 {chips.map((c) => (
                   <li key={c}>
                     <a
-                      href="#treatments"
+                      href={shown("treatments") ? "#treatments" : undefined}
                       className="block rounded-full bg-au-sand px-3.5 py-1.5 text-sm font-semibold text-au-olive/80 transition hover:bg-au-peach hover:text-au-olive"
                     >
                       {c}
@@ -372,7 +375,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
                 </span>
               )}
             </li>
-            {s.doctors.length > 0 && (
+            {shown("doctors") && s.doctors.length > 0 && (
               <li>
                 <a href="#doctors" className="flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 shadow-au ring-1 ring-au-line transition hover:ring-au-clay">
                   {withPhotos.length ? (
@@ -411,6 +414,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ----------------------------------------------------------- About */}
+        {shown("about") && (
         <section id="about" aria-labelledby="about-title" className="scroll-mt-24 bg-au-sand px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto grid max-w-[1200px] items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
             <div className="cm-reveal cm-left relative mx-auto w-full max-w-[440px]">
@@ -476,9 +480,10 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
 
         {/* ------------------------------------------- Treatments as colour blocks */}
-        {groups.length > 0 && (
+        {shown("treatments") && groups.length > 0 && (
           <section id="treatments" aria-labelledby="treatments-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -539,7 +544,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------- Treatment notes */}
-        {s.procedures.length > 0 && (
+        {shown("journal") && s.procedures.length > 0 && (
           <section id="journal" aria-labelledby="journal-title" className="scroll-mt-24 bg-au-sand px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -555,7 +560,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Doctors */}
-        {s.doctors.length > 0 && (
+        {shown("doctors") && s.doctors.length > 0 && (
           <section id="doctors" aria-labelledby="doctors-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -674,7 +679,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* ------------------------------------------------------ Facilities */}
-        {(s.facilities.length > 0 || s.equipment.length > 0) && (
+        {shown("facilities") && ((s.facilities.length > 0 || s.equipment.length > 0)) && (
           <section id="facilities" aria-labelledby="facilities-title" className="scroll-mt-24 bg-au-sand px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1200px]">
               <SectionHead
@@ -768,7 +773,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         )}
 
         {/* --------------------------------------------------------- Gallery */}
-        {s.gallery.length > 0 && (
+        {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28", s.awards.length > 0 || insurance ? "bg-au-sand" : "")}>
             <div className="mx-auto max-w-[1200px]">
               <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the" accent="clinic" />
@@ -898,6 +903,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
         </section>
 
         {/* ------------------------------------------------------ Quick facts */}
+        {shown("quick-facts") && (
         <section id="quick-facts" aria-labelledby="faq-title" className="scroll-mt-24 bg-au-sand px-4 py-20 sm:px-6 sm:py-28">
           <div className="mx-auto max-w-[1040px]">
             <SectionHead id="faq-title" eyebrow="Quick facts" title="Good to" accent="know" />
@@ -906,6 +912,7 @@ export default function ClinicAura({ site: s, seo }: SiteTemplateProps) {
             </div>
           </div>
         </section>
+        )}
       </main>
 
       {/* --------------------------------------------------------- Footer */}
