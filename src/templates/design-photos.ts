@@ -100,6 +100,8 @@ const DOCTOR_PHOTO_USE: Record<string, { fallback?: SpecialtyPhotos; extra: Part
   t15: { extra: { band: "Safety backdrop", side: "Conditions photo", feature: "About section photo" } },
   // Iris (homoeopathic doctors): the homoeopathy set; the hero photos glide past the portrait arch.
   t16: { extra: { band: "Taking your medicine photo", side: "Conditions photo", feature: "About section photo" } },
+  // Sepia (homoeopathic doctors): the homoeopathy set; the hero photos take turns in the two prints beside the portrait, developing from sepia.
+  t17: { extra: { band: "Before each dose photo", side: "Conditions photo", feature: "About section photo" } },
 };
 
 const ASPECT = { hero: 16 / 10, band: 16 / 7, side: 4 / 5, feature: 4 / 3, about: 4 / 3, inset: 1 } as const;

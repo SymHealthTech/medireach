@@ -3109,3 +3109,92 @@
   .cm-armed .cm-reveal .ir-key { transition: none !important; background-size: 100% .32em !important; }
   .ir-petal, .ir-fill { transition: none !important; }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Doctor design "Sepia" (templates/portfolio/t17), homoeopathic doctors'
+   design 3. A physician's casebook: sepia-ink browns on parchment, with a
+   sea teal for what you can press. Serif headings (Fraunces) whose key word
+   is a teal italic with a pen line drawn under it; sections marked § I,
+   § II… by a CSS counter, so the numbers close up when a section hides; a
+   pen-nib mark. The hero is a contact sheet: the portrait and remedy photos
+   that develop from sepia into colour, like prints in a darkroom.
+   `se-` prefix; `.se-theme` re-colours the shared Clinic Modern widgets.
+   Light sepia and light teal are accents on dark grounds: on light grounds
+   text uses `se-sepia` or `se-teal` (contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-se-ink: #2a1d15;
+  --color-se-umber: #46301f;
+  --color-se-sepia: #8a5634;
+  --color-se-sepia-2: #dcb68a;
+  --color-se-teal: #1b6163;
+  --color-se-teal-2: #8ccbc4;
+  --color-se-teal-soft: #dcebe6;
+  --color-se-parchment: #f3eadb;
+  --color-se-vellum: #f9f4ea;
+  --color-se-paper: #fffdf8;
+  --color-se-text: #2b2119;
+  --color-se-muted: #6b5c4e;
+  --color-se-line: #e2d5c1;
+  --shadow-se: 0 1px 2px rgb(42 29 21 / 0.06), 0 16px 36px -22px rgb(42 29 21 / 0.32);
+  --shadow-se-lg: 0 2px 6px rgb(42 29 21 / 0.07), 0 44px 90px -44px rgb(42 29 21 / 0.55);
+}
+.se-theme {
+  --color-cm-navy: #2a1d15;
+  --color-cm-navy-2: #46301f;
+  --color-cm-blue: #1b6163;
+  --color-cm-blue-soft: #dcebe6;
+  --color-cm-teal: #1b6163;
+  --color-cm-teal-2: #46301f;
+  --color-cm-mint: #dcebe6;
+  --color-cm-sky: #f9f4ea;
+  --color-cm-text: #2b2119;
+  --color-cm-muted: #6b5c4e;
+  --color-cm-line: #e2d5c1;
+  --color-cm-gold: #8a5634;
+  --shadow-cm: 0 1px 2px rgb(42 29 21 / 0.06), 0 16px 36px -22px rgb(42 29 21 / 0.32);
+  --shadow-cm-lg: 0 2px 6px rgb(42 29 21 / 0.07), 0 44px 90px -44px rgb(42 29 21 / 0.55);
+}
+/* Paper grain, very faint, over parchment grounds. */
+.se-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* The key word of a heading: a teal italic with a pen line drawn under it as it comes into view. */
+.se-key { font-style: italic; font-weight: 500; color: var(--se-key, var(--color-se-teal)); padding-bottom: .12em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5 C 40 2.5 90 6.5 130 4 S 180 2.8 198 4.6' fill='none' stroke='%238a5634' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 100% / 100% .28em no-repeat; }
+.se-key-light { --se-key: var(--color-se-teal-2); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5 C 40 2.5 90 6.5 130 4 S 180 2.8 198 4.6' fill='none' stroke='%23dcb68a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.cm-armed .cm-reveal .se-key { background-size: 0 .28em; transition: background-size 900ms cubic-bezier(.2,.7,.2,1) 300ms; }
+.cm-armed .cm-reveal[data-shown] .se-key { background-size: 100% .28em; }
+/* § I, § II…: sections count themselves, so the numbers close up when one hides. */
+.se-book { counter-reset: se-sec; }
+.se-sec { counter-increment: se-sec; }
+.se-num::before { content: "§ " counter(se-sec, upper-roman); }
+/* Drop cap for the preface. */
+.se-dropcap > p:first-child::first-letter { float: left; font-family: var(--font-fraunces); font-weight: 600; font-size: 3.7em; line-height: .8; padding: .06em .12em 0 0; color: var(--color-se-sepia); }
+/* The hero's prints, developing from sepia into colour; and drifting slowly while they show. */
+@keyframes se-develop { 0% { opacity: 0; filter: sepia(1) contrast(.55) brightness(1.4) blur(8px); } 25% { opacity: 1; } 100% { opacity: 1; filter: sepia(.08) contrast(1) brightness(1) blur(0); } }
+.se-develop { animation: se-develop 2400ms cubic-bezier(.4,0,.2,1) both; }
+@keyframes se-drift { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+.se-drift { animation: se-drift 14s ease-out both; }
+/* Ruled notebook paper, with a margin line. */
+.se-ruled { background-image: linear-gradient(90deg, transparent 47px, rgb(138 86 52 / 0.35) 47px, rgb(138 86 52 / 0.35) 48px, transparent 48px), repeating-linear-gradient(transparent 0 35px, rgb(27 97 99 / 0.13) 35px 36px); }
+@media (max-width: 39.99rem) { .se-ruled { background-image: repeating-linear-gradient(transparent 0 35px, rgb(27 97 99 / 0.13) 35px 36px); } }
+/* A page turning to the next part. */
+@keyframes se-turn { from { opacity: 0; transform: perspective(1400px) rotateY(-9deg) translateX(14px); } to { opacity: 1; transform: none; } }
+.se-turn { transform-origin: 0 50%; animation: se-turn 520ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes se-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.se-in { animation: se-in 420ms cubic-bezier(.2,.7,.2,1) both; }
+.se-open[open] > div { animation: se-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+/* Photo corners holding a print on the page. */
+.se-corners { position: relative; }
+.se-corners::before, .se-corners::after { content: ""; position: absolute; z-index: 2; width: 34px; height: 34px; background: var(--se-corner, var(--color-se-umber)); pointer-events: none; }
+.se-corners::before { left: -7px; top: -7px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.se-corners::after { right: -7px; bottom: -7px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+/* The dose list's vial filling; the label's fields. */
+.se-fill { transition: height 600ms cubic-bezier(.65,0,.25,1), background-color 300ms ease, opacity 300ms ease, transform 400ms cubic-bezier(.2,.7,.2,1); }
+.se-leader { background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 100% / 7px 4px repeat-x; }
+.se-scroll { scrollbar-width: none; }
+.se-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .se-develop, .se-drift, .se-turn, .se-in, .se-open[open] > div { animation: none !important; }
+  .cm-armed .cm-reveal .se-key { transition: none !important; background-size: 100% .28em !important; }
+  .se-fill { transition: none !important; }
+}

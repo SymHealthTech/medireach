@@ -7,7 +7,7 @@ import {
   ESTABLISHMENT_KINDS,
   ESTABLISHMENT_SOURCES,
   LIMITS,
-  TEMPLATE_KEYS,
+  CLINIC_TEMPLATE_KEYS,
   type DoctorStatus,
   type EstablishmentKind,
   type RenewalStatus,
@@ -414,7 +414,7 @@ export const sectionSchemas = {
   }),
   design: z.object({
     themeKey: z.enum(THEME_KEYS as [ThemeKey, ...ThemeKey[]]),
-    siteTemplateId: z.enum(TEMPLATE_KEYS),
+    siteTemplateId: z.enum(CLINIC_TEMPLATE_KEYS),
     designPhotos: designPhotosSchema("clinic", "hospital"),
   }),
   location: z

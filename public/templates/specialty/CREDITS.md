@@ -331,3 +331,9 @@ surgical, eye, ENT).
 | sharmila-phadnis/clinic-3.jpg | 7526053 | Glass vials, white pills and flowers on a yellow table (cropped) |
 | sharmila-phadnis/clinic-4.jpg | 6694180 | An amber bottle among dried herbs (cropped) |
 | sharmila-phadnis/beyond.jpg | 14477056 | A hand on the keys of a wooden harmonium, by Rahul Pandit (cropped) |
+| pranav-shenoy/portrait*.jpg | 8134707 | A bearded man in glasses and a teal shirt, arms folded, against a pale wall (cropped) |
+| pranav-shenoy/clinic-1.jpg | 7526070 | Glass bottles, dropper bottles and white pills on a yellow table (cropped) |
+| pranav-shenoy/clinic-2.jpg | 7526045 | A wooden mortar with corked vials and yellow flowers on yellow (cropped) |
+| pranav-shenoy/clinic-3.jpg | 4371873 | White tablets in a clear glass jar, from above (cropped) |
+| pranav-shenoy/clinic-4.jpg | 7526050 | Corked vials of dried herbs and yellow flowers on yellow (cropped) |
+| pranav-shenoy/beyond.jpg | 6114952 | Wooden chess pieces on a board (cropped) |
