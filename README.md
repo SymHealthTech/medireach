@@ -89,7 +89,33 @@ All scripts read `.env.local`; variables already set in your shell win, so
 | Dashboard | `src/app/admin/(dash)`, `src/components/admin` |
 | Renewals (status rules, daily job, emails) | `src/lib/renewals.ts`, `src/lib/renewals-job.ts`, `src/lib/renewals-email.ts`, `src/app/api/cron/renewals` |
 | Logins and `/account` | `src/lib/auth/*`, `src/app/account` |
+| Appointments, patients, fees (dashboard app) | `src/lib/appointments/*`, `src/components/practice`, `src/components/dashboard`, `src/app/practice-actions.ts`, `src/app/desk`, `src/app/app` |
 | v2 data migration | `src/lib/migrations/v2.ts`, `scripts/migrate-v2.ts` |
+
+## Appointments dashboard
+
+Doctors, clinics and hospitals log in at `/app` (or `/login`) with their email
+and a password (or a 6-digit email code) and get a dashboard that runs as an
+installable app. Only the dashboard is installable: it links
+`public/dashboard.webmanifest` and registers `public/sw.js`; the website's
+`public/manifest.webmanifest` is display "browser".
+
+- **Queue:** tokens per day, old patients found by name, mobile or P-number,
+  website appointment requests added to the requested day as "Online". The
+  owner marks visits checked and records fees, payments and balances.
+- **Kept per patient:** name, age, gender, short area, mobile, and what the
+  visit is for (owner-editable type names, starting from the specialty or
+  clinic type). No medical details.
+- **Receptionists** (Receptionists page, up to 10): own login name, password
+  different from the owner's and the other receptionists'; they log in at
+  `/app?as=desk` and see only Appointments and Patients (fees only if the owner
+  allows it). Changing a password logs that receptionist out everywhere.
+- **Transactions:** day, month, year and all time; income counts on the day the
+  money was received. Excel download from Transactions and Settings.
+- **Daily job** (`vercel.json`, 02:30 IST → `/api/cron/patient-data`, secured
+  by `CRON_SECRET`, `?dryRun=1` to preview): emails each owner last month's
+  Excel file, a full copy every January, and deletes visits older than 3 years
+  after emailing a final copy (logged in `patientdatareports`, each sent once).
 
 ## Renewals
 

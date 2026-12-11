@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0E7C7B" />
+    <title>You're offline – MediReach</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f7f9fa; color: #1f2933; }
+      @media (prefers-color-scheme: dark) { body { background: #121417; color: #e8eaed; } .card { background: #1e2328 !important; border-color: #2d3748 !important; } p { color: #9ca3af !important; } }
+      .card { max-width: 360px; margin: 24px; padding: 32px 28px; text-align: center; background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; }
+      img { width: 56px; height: 56px; }
+      h1 { font-size: 22px; margin: 18px 0 8px; }
+      p { margin: 0 0 22px; color: #5b6573; line-height: 1.5; }
+      button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #f2994a; color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/icon-192.png" alt="" />
+      <h1>You're offline</h1>
+      <p>Your dashboard needs the internet to show today's appointments. Check your connection and try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </div>
+  </body>
+</html>

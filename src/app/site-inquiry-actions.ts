@@ -12,6 +12,8 @@ import { PUBLISHED_ROUTABLE } from "@/lib/public/data";
 import { absUrl } from "@/lib/site";
 import { Establishment } from "@/models/Establishment";
 import { Inquiry } from "@/models/Inquiry";
+import { addOnlineBooking } from "@/lib/appointments/service";
+import { practiceKey } from "@/lib/appointments/practice";
 
 /**
  * Appointment form on clinic / hospital sites. Same rules as the doctor form
@@ -68,6 +70,17 @@ export async function sendSiteInquiryAction(_prev: InquiryFormState, formData: F
     ...(input.message ? { message: input.message } : {}),
     status: "new",
     via: "site",
+  });
+
+  // Straight into the clinic's/hospital's appointment queue for that day.
+  await addOnlineBooking({
+    practice: practiceKey("site", site._id),
+    inquiryId: inquiry._id,
+    name: input.name,
+    phone: input.phone,
+    ...(input.preferredDate ? { preferredDate: input.preferredDate } : {}),
+    ...(input.preferredTime ? { preferredTime: input.preferredTime } : {}),
+    ...(input.doctorName ? { doctorName: input.doctorName } : {}),
   });
 
   const to = site.ownerEmail || site.contact?.email;

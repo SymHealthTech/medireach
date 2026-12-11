@@ -13,7 +13,7 @@ export default async function HealthTipsPage() {
   const specialties = await Specialty.find({ _id: { $in: ids } }).select({ slug: 1 }).lean();
   const { options, autoPicks } = healthTipOptions(String(d._id), specialties.map((s) => s.slug));
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Health tips</h1>
         <p className="mt-1 text-body">Two short, general health articles your patients can read on your website. Keep them, choose different ones, or hide the section.</p>

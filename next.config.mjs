@@ -48,6 +48,12 @@ const nextConfig = {
       { source: "/:path*", missing: [{ type: "host", value: OUR_HOSTS }], headers: hstsOwnDomain },
       { source: "/admin/:path*", headers: privateArea },
       { source: "/account/:path*", headers: privateArea },
+      { source: "/desk/:path*", headers: privateArea },
+      { source: "/app", headers: privateArea },
+      // The dashboard's service worker and manifest must update promptly.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      { source: "/manifest.webmanifest", headers: [{ key: "Content-Type", value: "application/manifest+json" }] },
+      { source: "/dashboard.webmanifest", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Content-Type", value: "application/manifest+json" }] },
       { source: "/api/:path*", headers: privateArea },
     ];
   },

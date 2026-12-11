@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Types } from "mongoose";
-import { DoctorLoginForm } from "@/components/account/DoctorLoginForm";
+import { OwnerLogin } from "@/components/account/PasswordLoginForm";
 import { DoctorLoginShell } from "@/components/account/DoctorLoginShell";
 import { getCurrentAccount } from "@/lib/auth/doctor";
 import { connectToDatabase } from "@/lib/db";
@@ -47,7 +47,7 @@ export default async function DoctorLoginPage({ searchParams }: { searchParams: 
             siteUrl: websiteUrl({ kind: site.kind, citySlug: site.citySlug!, slug: site.slug!, subdomain: site.subdomain, ownDomain: site.ownDomain }),
           }}
         >
-          <DoctorLoginForm linkError={message} eyebrow={site.kind === "hospital" ? "Hospital website dashboard" : "Clinic website dashboard"} />
+          <OwnerLogin linkError={message} eyebrow={site.kind === "hospital" ? "Hospital website dashboard" : "Clinic website dashboard"} />
         </DoctorLoginShell>
       );
     }
@@ -70,7 +70,7 @@ export default async function DoctorLoginPage({ searchParams }: { searchParams: 
   const message = error ? (ERRORS[error] ?? "Something went wrong. Please request a new login code.") : undefined;
   return (
     <DoctorLoginShell doctor={doctor}>
-      <DoctorLoginForm linkError={message} eyebrow="Website dashboard" />
+      <OwnerLogin linkError={message} eyebrow="Website dashboard" />
     </DoctorLoginShell>
   );
 }

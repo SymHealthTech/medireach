@@ -22,8 +22,11 @@ export const normalizeAdminRole = (role: string | undefined): AdminRole | null =
 export const STAFF_ID_PREFIX = "MRS";
 export const STAFF_ID_RE = /^MRS-\d{4,}$/;
 
-/** "owner" = a clinic or hospital owner using /account (self-edit login). */
-export const ROLES = [...ADMIN_ROLES, "doctor", "owner"] as const;
+/**
+ * "owner" = a clinic or hospital owner using /account (self-edit login);
+ * "reception" = a receptionist login made by a doctor or owner (appointment desk only, lib/auth/desk.ts).
+ */
+export const ROLES = [...ADMIN_ROLES, "doctor", "owner", "reception"] as const;
 export type Role = (typeof ROLES)[number];
 
 // --- DoctorProfile ---

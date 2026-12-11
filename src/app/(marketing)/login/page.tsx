@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CalendarCheck, Clock, MessageSquareText, QrCode } from "lucide-react";
-import { DoctorLoginForm } from "@/components/account/DoctorLoginForm";
+import { OwnerLogin } from "@/components/account/PasswordLoginForm";
 import { LogoBadge } from "@/components/brand/Logo";
 import { getCurrentAccount } from "@/lib/auth/doctor";
 
@@ -56,7 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
         <div className="p-6 sm:p-10">
           <LogoBadge className="mb-6 size-11 lg:hidden" />
-          <DoctorLoginForm linkError={message} />
+          <OwnerLogin linkError={message} />
         </div>
       </div>
     </main>

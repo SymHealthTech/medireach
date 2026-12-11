@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { SiteOverview } from "@/components/account/SiteOverview";
+import { TodayPanel } from "@/components/practice/pages";
+import { practiceKey } from "@/lib/appointments/practice";
 import type { InquiryRow } from "@/components/account/InquiryList";
 import { requireAccountPage } from "@/lib/auth/doctor";
 import { websiteUrl } from "@/lib/site";
@@ -41,7 +43,9 @@ export default async function SiteDashboardPage({ params }: { params: Promise<{ 
   }));
   const gallery = site.gallery ?? [];
   return (
-    <SiteOverview
+    <div className="space-y-6">
+      <TodayPanel practice={practiceKey("site", site._id)} base={`/account/site/${id}`} />
+      <SiteOverview
       kind={site.kind === "hospital" ? "hospital" : "clinic"}
       name={site.name}
       type={category?.name}
@@ -64,5 +68,6 @@ export default async function SiteDashboardPage({ params }: { params: Promise<{ 
       editorHref={`/account/site/${id}/website`}
       cardHref={live ? `/account/site/${id}/card` : undefined}
     />
+    </div>
   );
 }

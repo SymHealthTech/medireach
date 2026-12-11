@@ -13,6 +13,8 @@ import { absUrl } from "@/lib/site";
 import { DEMO_DOCTORS } from "@/fixtures/demo-doctors";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Inquiry } from "@/models/Inquiry";
+import { addOnlineBooking } from "@/lib/appointments/service";
+import { practiceKey } from "@/lib/appointments/practice";
 
 /**
  * Contact / appointment form on doctor pages (portfolio design 2 and any
@@ -81,6 +83,18 @@ export async function sendInquiryAction(_prev: InquiryFormState, formData: FormD
     status: "new",
     via: demo ? "demo" : "page",
   });
+
+  // Straight into the doctor's appointment queue for that day (not from demo pages).
+  if (!demo) {
+    await addOnlineBooking({
+      practice: practiceKey("doctor", doctor._id),
+      inquiryId: inquiry._id,
+      name: input.name,
+      phone: input.phone,
+      ...(input.preferredDate ? { preferredDate: input.preferredDate } : {}),
+      ...(input.preferredTime ? { preferredTime: input.preferredTime } : {}),
+    });
+  }
 
   const to = doctor.ownerEmail || doctor.email;
   if (to) {

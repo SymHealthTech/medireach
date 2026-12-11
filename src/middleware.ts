@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { DESK_COOKIE } from "@/lib/auth/desk-cookie";
 import { RESERVED_SUBDOMAINS, SAMPLE_SUBDOMAINS } from "@/config/reserved";
 import { STORED_ADMIN_ROLES } from "@/lib/constants";
 import { DOMAIN_PING_PATH, hostKind, OWN_DOMAIN_HEADER } from "@/lib/domains/shared";
@@ -30,6 +31,7 @@ import { subdomainError } from "@/lib/slug";
  * 3. www → apex.
  * 4. /admin/** session gate (defense-in-depth; server actions re-check roles).
  * 5. /account/** needs a doctor session cookie (the page re-verifies it).
+ * 6. /desk/** (receptionists) needs the desk session cookie (re-verified by the page).
  *
  * `clinicapp.medireach.co.in` belongs to the clinic software (separate repo and
  * Vercel project), so it
@@ -37,7 +39,7 @@ import { subdomainError } from "@/lib/slug";
  */
 
 const NOT_FOUND_PATH = "/__not-found"; // fails slug validation in /[city] → notFound()
-const BLOCKED_ON_SUBDOMAIN = ["/admin", "/account", "/api", "/login", "/go"];
+const BLOCKED_ON_SUBDOMAIN = ["/admin", "/account", "/api", "/login", "/go", "/desk", "/app"];
 /** Internal pages only ever served on a subdomain (see handleSubdomain). */
 const WEBSITE_ONLY = /^\/[^/]+\/(doctor|clinic|hospital)\/[^/]+\/website\/?$/;
 const WEBSITE_SITEMAP_PATH = "/website-sitemap";
@@ -251,6 +253,9 @@ export async function middleware(req: NextRequest) {
   if (path === "/account" || path.startsWith("/account/")) {
     const hasSession = req.cookies.has("next-auth.session-token") || req.cookies.has("__Secure-next-auth.session-token");
     if (!hasSession) return NextResponse.redirect(new URL("/login", req.url));
+  }
+  if ((path === "/desk" || path.startsWith("/desk/")) && !req.cookies.has(DESK_COOKIE)) {
+    return NextResponse.redirect(new URL("/app?as=desk", req.url));
   }
   return NextResponse.next();
 }

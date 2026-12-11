@@ -57,7 +57,7 @@ clinic can be given it. A domain added to a specific project
 | `RESEND_FROM` | yes | Verified sender, e.g. `MediReach <hello@medireach.co.in>`. |
 | `LEAD_NOTIFY_EMAIL` | optional | Where website leads and doctors' change requests go. |
 | `RENEWAL_NOTIFY_EMAIL` | optional | The team's daily renewals digest. Falls back to `LEAD_NOTIFY_EMAIL`, then `ADMIN_EMAIL`. |
-| `CRON_SECRET` | yes | Any long random string. Vercel sends it to `/api/cron/renewals` (see `vercel.json`); without it the route refuses to run and no renewal reminders go out. |
+| `CRON_SECRET` | yes | Any long random string. Vercel sends it to `/api/cron/renewals` and `/api/cron/patient-data` (see `vercel.json`); without it both routes refuse to run, so no renewal reminders and no monthly patient Excel emails go out. |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | yes | International format without `+`: `919890626581`. Used until a number is saved in Settings (the code falls back to the same number). (The spec calls this `WHATSAPP_NUMBER`.) |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | yes | Shown on Contact, Terms and Privacy. |
 | `GOOGLE_SITE_VERIFICATION` | optional | Only for the HTML-tag method in Search Console (see §5). |
@@ -142,6 +142,9 @@ the old Hospitals list). Do this once, in this order, when the v2 code goes live
    `curl -H "Authorization: Bearer $CRON_SECRET" "https://medireach.co.in/api/cron/renewals?dryRun=1"`
    (or `npm run renewals` locally against production, which is also a dry run
    by default).
+   The appointments job `/api/cron/patient-data` runs daily at 21:00 UTC
+   (02:30 IST); dry run:
+   `curl -H "Authorization: Bearer $CRON_SECRET" "https://medireach.co.in/api/cron/patient-data?dryRun=1"`
 10. **A week or so later**, once everything looks right, remove the old fields:
     `npm run migrate:v2 -- --apply --drop-legacy`. The legacy `hospitals`
     collection is left in place; drop it by hand when you're happy.

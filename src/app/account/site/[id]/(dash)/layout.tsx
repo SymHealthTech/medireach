@@ -1,17 +1,20 @@
-import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { LayoutGrid } from "lucide-react";
-import { AccountNav } from "@/components/account/AccountNav";
-import { DoctorDashboardHeader } from "@/components/account/DoctorDashboardHeader";
 import { LogoutButton } from "@/components/account/LogoutButton";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { ownerNav } from "@/components/dashboard/nav";
+import { DASH_THEME_COOKIE, LOGOUT_CLASS } from "@/components/dashboard/prefs";
+import { practiceKey } from "@/lib/appointments/practice";
+import { dayStats } from "@/lib/appointments/service";
 import { logoutUrl, requireAccountPage } from "@/lib/auth/doctor";
 import { websiteUrl } from "@/lib/site";
+import { ClinicCategory } from "@/models/ClinicCategory";
 import { Inquiry } from "@/models/Inquiry";
 
 /**
- * A clinic's or hospital's own website dashboard (the owner after logging
- * in): its logo and name in the header, a sidebar (overview, appointment
- * requests, edit website, visiting card) and "All my sites" when the login
+ * A clinic's or hospital's login dashboard (the owner after logging in): the
+ * appointment system and the website tools in one app-like frame, with its
+ * logo and name, and links to the owner's other dashboards when the login
  * owns more than this one.
  */
 export default async function SiteDashboardLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
@@ -19,31 +22,27 @@ export default async function SiteDashboardLayout({ children, params }: { childr
   const { id } = await params;
   const site = me.sites.find((s) => String(s._id) === id);
   if (!site) notFound();
-  const newCount = await Inquiry.countDocuments({ siteId: site._id, status: "new" });
+  const [newCount, stats, category, store] = await Promise.all([
+    Inquiry.countDocuments({ siteId: site._id, status: "new" }),
+    dayStats(practiceKey("site", site._id)),
+    site.categoryId ? ClinicCategory.findById(site.categoryId).select({ name: 1 }).lean() : null,
+    cookies(),
+  ]);
   const live = site.status === "published" && site.citySlug && site.slug;
   const pageUrl = live ? websiteUrl({ kind: site.kind, citySlug: site.citySlug!, slug: site.slug!, subdomain: site.subdomain, ownDomain: site.ownDomain }) : undefined;
-  const more = me.sites.length > 1 || Boolean(me.doctor);
+  const others = [
+    ...(me.doctor ? [{ href: "/account", label: `${me.name} (doctor)` }] : []),
+    ...me.sites.filter((s) => String(s._id) !== id).map((s) => ({ href: `/account/site/${s._id}`, label: s.name })),
+  ];
   return (
-    <div className="min-h-dvh bg-paper">
-      <DoctorDashboardHeader
-        name={site.name}
-        subtitle={`${site.kind === "hospital" ? "Hospital" : "Clinic"} · Website dashboard`}
-        logoUrl={site.logo?.url}
-        actions={
-          <div className="flex items-center gap-1">
-            {more && (
-              <Link href="/account" className="hidden min-h-10 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-ink hover:bg-mist sm:inline-flex">
-                <LayoutGrid className="size-4" /> All my sites
-              </Link>
-            )}
-            <LogoutButton to={logoutUrl(me, site)} />
-          </div>
-        }
-      />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
-        <AccountNav variant="site" newCount={newCount} pageUrl={pageUrl} base={`/account/site/${id}`} cardHref={`/account/site/${id}/card`} />
-        <div className="min-w-0">{children}</div>
-      </div>
-    </div>
+    <DashboardShell
+      brand={{ name: site.name, subtitle: category?.name ?? (site.kind === "hospital" ? "Hospital dashboard" : "Clinic dashboard"), ...(site.logo?.url ? { logoUrl: site.logo.url } : {}) }}
+      nav={ownerNav({ base: `/account/site/${id}`, kind: "site", newRequests: newCount, waiting: stats.waiting, cardHref: `/account/site/${id}/card`, others })}
+      initialDark={store.get(DASH_THEME_COOKIE)?.value === "dark"}
+      {...(pageUrl ? { websiteUrl: pageUrl } : {})}
+      logout={<LogoutButton to={logoutUrl(me, site)} className={LOGOUT_CLASS} />}
+    >
+      {children}
+    </DashboardShell>
   );
 }

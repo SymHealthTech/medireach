@@ -23,8 +23,8 @@ export default async function SiteCardPage({ params }: { params: Promise<{ id: s
   const kind = doc.kind === "hospital" ? "hospital" : "clinic";
   const s = doc.status === "published" && doc.citySlug && doc.slug ? await getLiveEstablishment(kind, doc.citySlug, doc.slug) : null;
   const back = (
-    <Link href="/account" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:text-lagoon">
-      <ArrowLeft className="size-4" strokeWidth={2} /> My account
+    <Link href={`/account/site/${id}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink hover:text-lagoon">
+      <ArrowLeft className="size-4" strokeWidth={2} /> Dashboard
     </Link>
   );
   if (!s) {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageIntro, Prose } from "@/components/marketing/PageIntro";
 import { INQUIRY_NOTE_MAX, INQUIRY_RETENTION_DAYS } from "@/lib/inquiries";
+import { RETENTION_YEARS as APPOINTMENT_RETENTION_YEARS } from "@/lib/appointments/constants";
 import { absUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,7 +18,9 @@ const RETENTION_MONTHS = Math.round(INQUIRY_RETENTION_DAYS / 30.4);
  * Privacy policy. Must match what the code does: appointment requests
  * (models/Inquiry.ts: fields, TTL retention), who can read them (the owner's
  * dashboard; super admins via /admin/requests, audit-logged; never sales
- * executives), payments by UPI outside the site, backups (BACKUP.md).
+ * executives), the appointment system (models/Patient.ts, Appointment.ts:
+ * no medical data, RETENTION_YEARS, emailed copies in lib/appointments/job.ts),
+ * payments by UPI outside the site, backups (BACKUP.md).
  */
 export default function PrivacyPage() {
   const email = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@medireach.co.in";
@@ -111,6 +114,34 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2>Appointment system for doctors, clinics and hospitals</h2>
+          <p>
+            Doctors, clinics and hospitals on MediReach can run their daily appointment queue in their logged-in dashboard. MediReach stores
+            these records for them, as their data processor. When you visit one of them:
+          </p>
+          <ul>
+            <li>
+              <strong>What is kept:</strong> your name, age, gender, a short address (area or village), mobile number, the day and what the
+              visit was for (for example consultation or follow-up), and the fee paid. No medical information is ever kept: no symptoms,
+              diagnoses, prescriptions or reports.
+            </li>
+            <li>
+              <strong>Website requests:</strong> an appointment request from the clinic&apos;s website is added to their queue for the day you
+              asked for, with your name and mobile number only.
+            </li>
+            <li>
+              <strong>Who can see it:</strong> the doctor, clinic or hospital, and receptionist logins they create (who see only the queue and
+              patient search). MediReach staff and sales staff do not use it.
+            </li>
+            <li>
+              <strong>How long:</strong> {APPOINTMENT_RETENTION_YEARS} years from the visit, then deleted automatically. Each month, each
+              January and before any deletion, the doctor, clinic or hospital is emailed a copy of their own records so they can keep them
+              in their clinic files.
+            </li>
+          </ul>
+        </section>
+
+        <section>
           <h2>Why we use your data</h2>
           <ul>
             <li>To build, publish and host websites and visiting cards, which are public by design.</li>
@@ -167,6 +198,7 @@ export default function PrivacyPage() {
           <ul>
             <li>Website details: while your website is live, and up to 30 days after you ask us to remove it.</li>
             <li>Appointment requests: {RETENTION_MONTHS} months after they are sent, then deleted automatically.</li>
+            <li>Appointment-system records (queue, patients and fees): {APPOINTMENT_RETENTION_YEARS} years from the visit, then deleted automatically after a final copy is emailed to the doctor or clinic.</li>
             <li>Enquiries sent to MediReach: up to 2 years, or less if you ask us to delete them.</li>
             <li>Invoices and payment records: as long as tax law requires.</li>
             <li>Security logs: up to 90 days for IP addresses; records of who opened appointment requests are kept for as long as needed to show how they were accessed.</li>

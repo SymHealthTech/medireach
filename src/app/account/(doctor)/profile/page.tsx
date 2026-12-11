@@ -16,7 +16,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const [options, uid] = await Promise.all([getDoctorSelfEditOptions(), ensureUid(DoctorProfile as never, me.doctor, "doctor")]);
   const initialTab: DoctorSelfStep = (DOCTOR_SELF_STEPS as readonly string[]).includes(tab ?? "") ? (tab as DoctorSelfStep) : DOCTOR_SELF_STEPS[0];
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Your website</h1>

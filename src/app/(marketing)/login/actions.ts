@@ -6,6 +6,7 @@ import { z } from "zod";
 import { clientIpFrom, hitRateLimit } from "@/lib/api/rate-limit";
 import { checkLoginCode, hitLoginCodeIpLimit, isLoginCode, sendLoginCode, sessionUrlAfterCode } from "@/lib/auth/login-code";
 import { hitLoginLinkLimit, normalizeEmail } from "@/lib/auth/login-link";
+import { checkOwnerPassword } from "@/lib/auth/owner-password";
 
 export interface LoginCodeState {
   sent?: string; // the address the code was (maybe) sent to
@@ -76,4 +77,37 @@ export async function verifyLoginCodeAction(_prev: VerifyCodeState, formData: Fo
   if (!(await checkLoginCode(email, code))) return { error: WRONG };
   const redirectTo = await sessionUrlAfterCode(email);
   return redirectTo ? { redirectTo } : { error: WRONG };
+}
+
+export interface PasswordLoginState {
+  error?: string;
+  redirectTo?: string;
+  values?: { email: string };
+}
+
+const WRONG_PASSWORD = "That email and password don't match. Try again, or log in with an email code.";
+
+/**
+ * Email + password login (for owners who set a password in their
+ * dashboard). Same answer for unknown emails, wrong passwords and emails
+ * without a password. Limits: 5 tries per email and 20 per IP per 15 minutes.
+ * On success, returns the NextAuth callback URL that starts the session.
+ */
+export async function passwordLoginAction(_prev: PasswordLoginState, formData: FormData): Promise<PasswordLoginState> {
+  const raw = String(formData.get("email") ?? "").slice(0, 300);
+  const password = String(formData.get("password") ?? "").slice(0, 200);
+  const parsed = schema.safeParse({ email: raw });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address.", values: { email: raw } };
+  const email = normalizeEmail(parsed.data.email);
+  if (!password) return { error: "Enter your password.", values: { email } };
+
+  const ip = clientIpFrom(await headers());
+  const [byEmail, byIp] = await Promise.all([hitRateLimit(`login-pw:${email}`, 5, 15 * 60_000), hitRateLimit(`login-pw:ip:${ip}`, 20, 15 * 60_000)]);
+  if (!byEmail.allowed || !byIp.allowed) {
+    const minutes = Math.max(1, Math.ceil(Math.max(byEmail.allowed ? 0 : byEmail.retryAfterSeconds, byIp.allowed ? 0 : byIp.retryAfterSeconds) / 60));
+    return { error: `Too many tries. Please wait ${minutes} minute${minutes === 1 ? "" : "s"}, or log in with an email code.`, values: { email } };
+  }
+  if (!(await checkOwnerPassword(email, password))) return { error: WRONG_PASSWORD, values: { email } };
+  const redirectTo = await sessionUrlAfterCode(email);
+  return redirectTo ? { redirectTo } : { error: WRONG_PASSWORD, values: { email } };
 }

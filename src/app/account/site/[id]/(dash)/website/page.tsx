@@ -17,7 +17,7 @@ export default async function SiteEditPage({ params, searchParams }: { params: P
   if (!site) notFound();
   const [options, uid] = await Promise.all([getSiteSelfEditOptions(), ensureUid(Establishment as never, site, site.kind === "hospital" ? "hospital" : "clinic")]);
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Your website</h1>

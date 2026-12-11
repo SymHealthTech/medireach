@@ -32,6 +32,8 @@ import { ensureUid } from "@/lib/uid";
 import { Lead } from "@/models/Lead";
 import { Establishment } from "@/models/Establishment";
 import { Inquiry } from "@/models/Inquiry";
+import { deletePracticeData } from "@/lib/appointments/service";
+import { practiceKey } from "@/lib/appointments/practice";
 import { UpdateRequest } from "@/models/UpdateRequest";
 import { syncEstablishmentDoctors } from "@/lib/establishments/links";
 import { releaseOwnDomain } from "@/lib/domains/server";
@@ -256,6 +258,7 @@ export const deleteDoctorAction = adminAction(
     if (doc.ownDomain?.name) await releaseOwnDomain(doc.ownDomain.name);
     const [inquiries] = await Promise.all([
       Inquiry.deleteMany({ doctorId: doc._id }),
+      deletePracticeData(practiceKey("doctor", doc._id)),
       UpdateRequest.deleteMany({ doctorId: doc._id }),
       syncEstablishmentDoctors(doc._id, linked, []),
       // Links made from the other side only (older data) go too.

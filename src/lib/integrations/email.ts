@@ -25,12 +25,15 @@ export async function sendEmail(opts: {
   subject: string;
   html: string;
   text?: string;
+  /** Files to attach (e.g. the patient-data Excel). */
+  attachments?: { filename: string; content: Buffer }[];
 }): Promise<{ ok: boolean }> {
   const resend = getClient();
 
   if (!resend) {
     if (process.env.NODE_ENV !== "production") {
-      console.info(`[email:dev] → ${opts.to}: ${opts.subject}\n${opts.text ?? opts.html}`);
+      const files = opts.attachments?.map((a) => `${a.filename} (${a.content.length} bytes)`).join(", ");
+      console.info(`[email:dev] → ${opts.to}: ${opts.subject}${files ? `\n[attached: ${files}]` : ""}\n${opts.text ?? opts.html}`);
       return { ok: true };
     }
     console.error("[email] RESEND_API_KEY not configured; cannot send email.");
@@ -44,6 +47,7 @@ export async function sendEmail(opts: {
       subject: opts.subject,
       html: opts.html,
       ...(opts.text ? { text: opts.text } : {}),
+      ...(opts.attachments?.length ? { attachments: opts.attachments.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
     });
     if (error) {
       console.error("[email] send failed:", error);

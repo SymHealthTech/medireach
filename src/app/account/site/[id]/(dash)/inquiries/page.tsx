@@ -37,7 +37,7 @@ export default async function SiteInquiriesPage({ params, searchParams }: { para
   }));
 
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Appointment requests</h1>
         <p className="mt-1 text-body">

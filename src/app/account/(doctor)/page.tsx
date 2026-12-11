@@ -4,6 +4,8 @@ import { ChangeRequestForm } from "@/components/account/ChangeRequestForm";
 import { LogoutButton } from "@/components/account/LogoutButton";
 import { LogoWordmark } from "@/components/brand/Logo";
 import { DoctorOverview } from "@/components/account/DoctorOverview";
+import { TodayPanel } from "@/components/practice/pages";
+import { practiceKey } from "@/lib/appointments/practice";
 import { UidBadge } from "@/components/account/UidBadge";
 import { logoutUrl, requireAccountPage, type CurrentAccount } from "@/lib/auth/doctor";
 import { displayRenewalStatus, listRenewalPrice, type RenewalProduct } from "@/lib/renewals";
@@ -64,7 +66,7 @@ export default async function AccountPage() {
   const what = [me.doctor ? "your website" : "", me.sites.length ? (me.sites.length === 1 ? "your site" : "your sites") : ""].filter(Boolean).join(" and ");
 
   const page = (
-    <main className={me.doctor ? "max-w-3xl space-y-6 pb-24 pt-6 lg:pt-0" : "mx-auto max-w-3xl space-y-6 px-4 pb-24 pt-8 sm:px-6 sm:pt-12"}>
+    <main className={me.doctor ? "max-w-4xl space-y-6" : "mx-auto max-w-3xl space-y-6 px-4 pb-24 pt-8 sm:px-6 sm:pt-12"}>
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Hello, {me.name}</h1>
         <p className="mt-2 text-body">You can update everything on {what} yourself. Changes show straight away.</p>
@@ -115,6 +117,7 @@ async function DoctorSections({ me, prices, updatePrice }: { me: CurrentAccount;
 
   return (
     <>
+      <TodayPanel practice={practiceKey("doctor", d._id)} base="/account" />
       <DoctorOverview
         counts={{ new: newCount, month: monthCount }}
         healthTipsOn={d.showHealthTips !== false}
