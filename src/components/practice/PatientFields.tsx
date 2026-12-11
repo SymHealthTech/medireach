@@ -1,6 +1,6 @@
 "use client";
 
-import { GENDER_LABEL, LIMITS, PATIENT_GENDERS, type PatientGender } from "@/lib/appointments/constants";
+import { GENDER_LABEL, LIMITS, PATIENT_GENDERS, PAYMENT_MODES, PAYMENT_MODE_LABEL, type PatientGender, type PaymentMode } from "@/lib/appointments/constants";
 import { dash } from "@/components/dashboard/prefs";
 import { cn } from "@/lib/cn";
 
@@ -59,4 +59,27 @@ export function PatientFields({ value, onChange, autoFocus }: { value: PatientDr
 
 export function patientPayload(v: PatientDraft) {
   return { name: v.name, age: v.age, gender: v.gender, address: v.address, phone: v.phone };
+}
+
+/** How the money came in: small buttons (Cash, UPI, Card, Other), one always picked. */
+export function PaymentModeButtons({ value, onChange, className }: { value: PaymentMode; onChange: (mode: PaymentMode) => void; className?: string }) {
+  return (
+    <div role="radiogroup" aria-label="Payment mode" className={cn("flex flex-wrap gap-1.5", className)}>
+      {PAYMENT_MODES.map((m) => (
+        <button
+          key={m}
+          type="button"
+          role="radio"
+          aria-checked={value === m}
+          onClick={() => onChange(m)}
+          className={cn(
+            "h-9 min-w-16 rounded-lg border px-3 text-sm font-semibold transition",
+            value === m ? "border-lagoon bg-lagoon text-white shadow-soft dark:text-paper" : "border-line bg-surface text-body/80 hover:border-lagoon/50 hover:bg-muted",
+          )}
+        >
+          {PAYMENT_MODE_LABEL[m]}
+        </button>
+      ))}
+    </div>
+  );
 }

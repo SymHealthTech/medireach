@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { addVisitAction, searchPatientsAction } from "@/app/practice-actions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dash } from "@/components/dashboard/prefs";
-import { PatientFields, emptyPatient, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
-import { GENDER_SHORT, PAYMENT_MODES, PAYMENT_MODE_LABEL, dayLabel, type PaymentMode } from "@/lib/appointments/constants";
+import { PatientFields, PaymentModeButtons, emptyPatient, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
+import { GENDER_SHORT, dayLabel, type PaymentMode } from "@/lib/appointments/constants";
 import type { PatientRow, QueueContext, QueueRow } from "@/lib/appointments/types";
 import { cn } from "@/lib/cn";
 
@@ -220,7 +220,7 @@ export function AddVisitDialog({
             </div>
 
             {ctx.permissions.canFees && (
-              <div className="grid gap-3 rounded-xl border border-line bg-paper p-3 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-paper p-3">
                 <label className="block space-y-1.5">
                   <span className={dash.label}>Fee (₹)</span>
                   <input value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={dash.input} placeholder="0" />
@@ -229,17 +229,11 @@ export function AddVisitDialog({
                   <span className={dash.label}>Paid now (₹)</span>
                   <input value={paidNow} onChange={(e) => setPaidNow(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={dash.input} placeholder="0" />
                 </label>
-                <label className="block space-y-1.5">
-                  <span className={dash.label}>Mode</span>
-                  <select value={mode} onChange={(e) => setMode(e.target.value as PaymentMode)} className={dash.input}>
-                    {PAYMENT_MODES.map((m) => (
-                      <option key={m} value={m}>
-                        {PAYMENT_MODE_LABEL[m]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="flex flex-wrap gap-2 sm:col-span-3">
+                <div className="col-span-2 space-y-1.5">
+                  <span className={dash.label}>Paid by</span>
+                  <PaymentModeButtons value={mode} onChange={setMode} />
+                </div>
+                <div className="col-span-2 flex flex-wrap gap-2">
                   <button type="button" onClick={() => setPaidNow(fee)} disabled={!fee} className="text-sm font-semibold text-lagoon hover:underline disabled:text-muted-foreground">
                     Paid in full
                   </button>

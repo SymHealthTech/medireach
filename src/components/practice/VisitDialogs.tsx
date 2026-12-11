@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { addPaymentAction, patientHistoryAction, removePaymentAction, updatePatientAction, updateVisitAction } from "@/app/practice-actions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dash } from "@/components/dashboard/prefs";
-import { PatientFields, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
-import { GENDER_LABEL, PAYMENT_MODES, PAYMENT_MODE_LABEL, STATUS_LABEL, dayLabel, rupees, type PaymentMode } from "@/lib/appointments/constants";
+import { PatientFields, PaymentModeButtons, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
+import { GENDER_LABEL, PAYMENT_MODE_LABEL, STATUS_LABEL, dayLabel, rupees, type PaymentMode } from "@/lib/appointments/constants";
 import type { PatientRow, QueueContext, QueueRow } from "@/lib/appointments/types";
 import { cn } from "@/lib/cn";
 
@@ -93,16 +93,8 @@ export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContex
         {row.balance > 0 && (
           <form onSubmit={receive} className="space-y-3 rounded-xl border border-line bg-paper p-3">
             <p className={dash.label}>Receive payment</p>
-            <div className="grid grid-cols-2 gap-2">
-              <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Amount received (₹)" placeholder="Amount ₹" className={dash.input} />
-              <select value={mode} onChange={(e) => setMode(e.target.value as PaymentMode)} aria-label="Payment mode" className={dash.input}>
-                {PAYMENT_MODES.map((m) => (
-                  <option key={m} value={m}>
-                    {PAYMENT_MODE_LABEL[m]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} inputMode="numeric" aria-label="Amount received (₹)" placeholder="Amount ₹" className={dash.input} />
+            <PaymentModeButtons value={mode} onChange={setMode} />
             <button type="submit" disabled={pending || !Number(amount)} className={cn(dash.primary, "w-full")}>
               {pending && <Loader2 className="size-4 animate-spin" />} Mark {amount ? rupees(Number(amount)) : ""} received
             </button>
