@@ -1,7 +1,7 @@
 import "server-only";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import { istDay, LIMITS, type AppointmentStatus, type PatientInput, type PaymentMode } from "@/lib/appointments/constants";
+import { CHECKED_CHANGE_DAYS, checkedChangeOpen, istDay, LIMITS, type AppointmentStatus, type PatientInput, type PaymentMode } from "@/lib/appointments/constants";
 import type { PatientRow, QueueRow } from "@/lib/appointments/types";
 import { Appointment, type AppointmentDoc } from "@/models/Appointment";
 import { Patient, type PatientDoc } from "@/models/Patient";
@@ -216,14 +216,27 @@ async function rowOf(doc: AppointmentDoc): Promise<QueueRow> {
   return toQueueRow(doc, p ? toPatientRow(p) : { id: String(doc.patientId), no: 0, name: "(removed)", visits: 0 });
 }
 
-export async function setStatus(practice: string, id: string, status: AppointmentStatus): Promise<QueueRow> {
+/** Who is changing a visit: the doctor/owner or a receptionist. */
+export type QueueRole = "owner" | "desk";
+
+/** A checked visit: receptionists never change it away from checked; the owner only for CHECKED_CHANGE_DAYS days. */
+function assertCheckedChangeable(cur: { status: AppointmentStatus; day: string }, role: QueueRole, what: string) {
+  if (cur.status !== "checked") return;
+  if (role !== "owner") throw new AppointmentError(`A checked patient can't be ${what} by the reception. Ask the doctor.`);
+  if (!checkedChangeOpen(cur.day)) throw new AppointmentError(`A checked patient can't be ${what} more than ${CHECKED_CHANGE_DAYS} days after the visit.`);
+}
+
+export async function setStatus(practice: string, id: string, status: AppointmentStatus, role: QueueRole): Promise<QueueRow> {
   await connectToDatabase();
+  const cur = await oneVisit(practice, id);
+  if (status !== "checked") assertCheckedChangeable(cur, role, status === "cancelled" ? "cancelled" : "marked not checked");
   const doc = await Appointment.findOneAndUpdate(
-    { _id: oid(id), practice },
+    // Same status as when we checked, so a change in between can't slip past the rule.
+    { _id: cur._id, practice, status: cur.status },
     status === "checked" ? { $set: { status, checkedAt: new Date() } } : { $set: { status }, $unset: { checkedAt: 1 } },
     { new: true },
   ).lean();
-  if (!doc) throw new AppointmentError("This entry was removed. Refresh the list.");
+  if (!doc) throw new AppointmentError("This entry was changed or removed. Refresh the list.");
   return rowOf(doc);
 }
 
@@ -278,12 +291,18 @@ export async function removePayment(practice: string, id: string, paymentId: str
   return rowOf(doc);
 }
 
-/** Take an entry out of the queue completely (a mistake). Not once money was taken: cancel it instead. */
-export async function removeVisit(practice: string, id: string): Promise<void> {
+/**
+ * Take an entry out of the queue completely (a mistake). Not once money was
+ * taken: cancel it instead. A checked entry only by the owner, and only for
+ * CHECKED_CHANGE_DAYS days after the visit.
+ */
+export async function removeVisit(practice: string, id: string, role: QueueRole): Promise<void> {
   await connectToDatabase();
   const cur = await oneVisit(practice, id);
+  assertCheckedChangeable(cur, role, "removed");
   if ((cur.paid ?? 0) > 0) throw new AppointmentError("A payment is recorded on this visit. Remove the payment first, or mark it cancelled.");
-  await Appointment.deleteOne({ _id: cur._id, practice });
+  const { deletedCount } = await Appointment.deleteOne({ _id: cur._id, practice, status: cur.status });
+  if (!deletedCount) throw new AppointmentError("This entry was changed or removed. Refresh the list.");
   const last = await Appointment.findOne({ practice, patientId: cur.patientId }).sort({ day: -1 }).select({ day: 1 }).lean();
   await Patient.updateOne({ _id: cur.patientId, practice }, { $inc: { visits: -1 }, ...(last ? { $set: { lastVisitDay: last.day } } : { $unset: { lastVisitDay: 1 } }) });
 }

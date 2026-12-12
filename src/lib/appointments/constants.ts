@@ -72,6 +72,18 @@ export function addDays(day: string, n: number): string {
   return istDay(new Date(dayStart(day).getTime() + n * 86_400_000 + 6 * 3_600_000));
 }
 
+/**
+ * A checked visit is the record of a consultation. Receptionists can never
+ * remove, cancel or un-check it; the doctor (owner) can, but only up to this
+ * many days after the visit day. After that it is locked for everyone.
+ */
+export const CHECKED_CHANGE_DAYS = 8;
+
+/** True while the doctor may still remove, cancel or un-check a checked visit of `day`. */
+export function checkedChangeOpen(day: string, today: string = istDay()): boolean {
+  return today <= addDays(day, CHECKED_CHANGE_DAYS);
+}
+
 /** "2026-12" → previous month "2026-11"; works across years. */
 export function addMonths(month: string, n: number): string {
   const [y, m] = month.split("-").map(Number) as [number, number];

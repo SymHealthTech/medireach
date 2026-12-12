@@ -10,6 +10,7 @@ import {
   Globe,
   History,
   IndianRupee,
+  Lock,
   MoreVertical,
   PencilLine,
   RefreshCw,
@@ -26,7 +27,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { dash } from "@/components/dashboard/prefs";
 import { AddVisitDialog } from "@/components/practice/AddVisitDialog";
 import { EditPatientDialog, EditVisitDialog, HistoryDialog, PaymentDialog } from "@/components/practice/VisitDialogs";
-import { GENDER_SHORT, addDays, dayLabel, rupees } from "@/lib/appointments/constants";
+import { CHECKED_CHANGE_DAYS, GENDER_SHORT, addDays, checkedChangeOpen, dayLabel, rupees } from "@/lib/appointments/constants";
 import type { PatientRow, QueueContext, QueueRow } from "@/lib/appointments/types";
 import { cn } from "@/lib/cn";
 
@@ -270,6 +271,8 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
             const p = r.patient;
             const checked = r.status === "checked";
             const cancelled = r.status === "cancelled";
+            // A checked visit: only the doctor may un-check, cancel or remove it, and only for CHECKED_CHANGE_DAYS days.
+            const locked = checked && (!canCheck || !checkedChangeOpen(r.day, today));
             return (
               <li
                 key={r.id}
@@ -344,15 +347,17 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                       type="button"
                       role="switch"
                       aria-checked={checked}
-                      disabled={busy === r.id}
+                      disabled={busy === r.id || locked}
+                      title={locked ? `Locked: checked visits can't be changed more than ${CHECKED_CHANGE_DAYS} days after the visit` : undefined}
                       onClick={() => act(r.id, () => setCheckedAction(ctx.practice, r.id, !checked), checked ? `Token ${r.token} marked not checked.` : `Token ${r.token} checked.`)}
                       className={cn(
                         "inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold transition",
-                        checked ? "bg-leaf text-white hover:bg-leaf/90" : "border border-line bg-surface text-ink hover:border-leaf/60 hover:text-leaf-text",
+                        checked ? cn("bg-leaf text-white", locked ? "cursor-not-allowed" : "hover:bg-leaf/90") : "border border-line bg-surface text-ink hover:border-leaf/60 hover:text-leaf-text",
                       )}
                     >
                       <span className={cn("flex size-5 items-center justify-center rounded-md border", checked ? "border-white/60 bg-white/20" : "border-line")}>{checked && <Check className="size-3.5" strokeWidth={3} />}</span>
                       {checked ? "Checked" : "Not checked"}
+                      {locked && <Lock className="size-3.5 opacity-80" aria-label="locked" />}
                     </button>
                   ) : (
                     <span className={cn(dash.chip, "px-3 py-1.5 text-sm", checked ? "bg-leaf/15 text-leaf-text" : "bg-marigold/15 text-ink")}>{checked ? "Checked" : "Waiting"}</span>
@@ -384,14 +389,21 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                         <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, false), "Back in the queue.")}>
                           <RotateCcw className="size-4" /> Put back in queue
                         </DropdownMenuItem>
+                      ) : locked ? (
+                        <p className="flex items-start gap-2 px-2 py-1.5 text-xs leading-snug text-muted-foreground">
+                          <Lock className="mt-0.5 size-3.5 shrink-0" />
+                          {canCheck ? `Checked visits can't be cancelled or removed after ${CHECKED_CHANGE_DAYS} days.` : "Checked patient: only the doctor can cancel or remove this visit."}
+                        </p>
                       ) : (
                         <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, true), "Marked cancelled.")}>
                           <Ban className="size-4" /> Cancel (didn&apos;t come)
                         </DropdownMenuItem>
                       )}
-                      <DropdownMenuItem variant="destructive" onSelect={() => remove(r)}>
-                        <Trash2 className="size-4" /> Remove (added by mistake)
-                      </DropdownMenuItem>
+                      {!locked && (
+                        <DropdownMenuItem variant="destructive" onSelect={() => remove(r)}>
+                          <Trash2 className="size-4" /> Remove (added by mistake)
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>

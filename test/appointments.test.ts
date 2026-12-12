@@ -194,7 +194,7 @@ describe("queue, patients and fees", () => {
     const row = await svc.addPayment(doctorKey, String(v._id), 300, "upi");
     expect(row).toMatchObject({ fee: 500, paid: 500, balance: 0 });
     await expect(svc.updateVisit(doctorKey, String(v._id), { fee: 100 })).rejects.toThrow("can't be less");
-    await expect(svc.removeVisit(doctorKey, String(v._id))).rejects.toThrow("payment is recorded");
+    await expect(svc.removeVisit(doctorKey, String(v._id), "owner")).rejects.toThrow("payment is recorded");
 
     const today = await transactions(doctorKey, "day", C.istDay());
     expect(today.totals).toMatchObject({ visits: 0, collected: 300 });
@@ -215,10 +215,36 @@ describe("queue, patients and fees", () => {
     const day = C.istDay();
     await svc.addToQueue(doctorKey, { patientId: String(p._id), day, fee: 300, payment: { amount: 100, mode: "cash" } });
     const b = await svc.addToQueue(doctorKey, { patientId: String(p._id), day, fee: 200 });
-    await svc.setStatus(doctorKey, b.id, "cancelled");
+    await svc.setStatus(doctorKey, b.id, "cancelled", "owner");
     const dues = await duesFor(doctorKey);
     expect(dues).toMatchObject({ total: 200, count: 1 });
     expect((await transactions(doctorKey, "day", day)).totals).toMatchObject({ visits: 1, fees: 300, balance: 200, collected: 100 });
+  });
+
+  it("locks checked patients: never the reception, the doctor only for 8 days", async () => {
+    const p = await svc.createPatient(doctorKey, { name: "Meena Patil" });
+    const today = C.istDay();
+    const at = (daysAgo: number, token: number) => Appointment.create({ practice: doctorKey, patientId: p._id, day: C.addDays(today, -daysAgo), token, status: "checked", checkedAt: new Date() });
+
+    const fresh = String((await at(0, 1))._id);
+    await expect(svc.removeVisit(doctorKey, fresh, "desk")).rejects.toThrow("Ask the doctor");
+    await expect(svc.setStatus(doctorKey, fresh, "cancelled", "desk")).rejects.toThrow("Ask the doctor");
+    await expect(svc.setStatus(doctorKey, fresh, "waiting", "desk")).rejects.toThrow("Ask the doctor");
+
+    const day8 = String((await at(8, 2))._id);
+    await svc.removeVisit(doctorKey, day8, "owner");
+    expect(await Appointment.exists({ _id: day8 })).toBeNull();
+
+    const day9 = String((await at(9, 3))._id);
+    await expect(svc.removeVisit(doctorKey, day9, "owner")).rejects.toThrow("more than 8 days");
+    await expect(svc.setStatus(doctorKey, day9, "cancelled", "owner")).rejects.toThrow("more than 8 days");
+    await expect(svc.setStatus(doctorKey, day9, "waiting", "owner")).rejects.toThrow("more than 8 days");
+
+    // Waiting (not checked) visits stay removable by the reception.
+    const waiting = await Appointment.create({ practice: doctorKey, patientId: p._id, day: today, token: 4 });
+    await svc.removeVisit(doctorKey, String(waiting._id), "desk");
+    expect(C.checkedChangeOpen(C.addDays(today, -8), today)).toBe(true);
+    expect(C.checkedChangeOpen(C.addDays(today, -9), today)).toBe(false);
   });
 
   it("puts website requests in the queue once, matched to old patients", async () => {

@@ -146,14 +146,14 @@ export async function patientHistoryAction(practice: string, patientId: string):
 export async function setCheckedAction(practice: string, id: string, checked: boolean): Promise<Result<QueueRow>> {
   return run(async () => {
     const a = await practiceActor(practice, { ownerOnly: true });
-    return setStatus(a.practice.key, id, checked ? "checked" : "waiting");
+    return setStatus(a.practice.key, id, checked ? "checked" : "waiting", a.role);
   });
 }
 
 export async function setCancelledAction(practice: string, id: string, cancelled: boolean): Promise<Result<QueueRow>> {
   return run(async () => {
     const a = await practiceActor(practice);
-    const row = await setStatus(a.practice.key, id, cancelled ? "cancelled" : "waiting");
+    const row = await setStatus(a.practice.key, id, cancelled ? "cancelled" : "waiting", a.role);
     return a.canFees ? row : hideMoney(row);
   });
 }
@@ -161,7 +161,7 @@ export async function setCancelledAction(practice: string, id: string, cancelled
 export async function removeVisitAction(practice: string, id: string): Promise<Result> {
   return run(async () => {
     const a = await practiceActor(practice);
-    await removeVisit(a.practice.key, id);
+    await removeVisit(a.practice.key, id, a.role);
     return undefined;
   });
 }
