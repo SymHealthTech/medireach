@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Siren } from "lucide-react";
 import { HeroShowcase } from "@/components/home/HeroShowcase";
+import { AppointmentsShowcase } from "@/components/home/Appointments";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { MultiDoctorDiagram } from "@/components/home/Sections";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/for-hospitals") },
 };
 
-const SHARED_FAQ = /order and pay|NMC|every year|own domain/i;
+const SHARED_FAQ = /order and pay|NMC|appointment|every year|own domain/i;
 
 export default async function ForHospitalsPage() {
   const site = await getPublicSiteData();
@@ -56,6 +57,8 @@ export default async function ForHospitalsPage() {
         <IncludedGrid title={FOR_HOSPITALS.includedTitle} items={FOR_HOSPITALS.included} />
 
         <PickDesignsSection kind="hospital" waNumber={site.whatsappNumber} />
+
+        <AppointmentsShowcase kind="hospital" formHref="/get-started/hospital" />
 
         <Reveal as="section" aria-labelledby="consultants-title" className="bg-sage px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-2">

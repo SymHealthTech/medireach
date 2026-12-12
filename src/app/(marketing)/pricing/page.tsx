@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/pricing") },
 };
 
-const PRICING_FAQ = /order and pay|every year|own domain|change timings|4 doctors/i;
+const PRICING_FAQ = /order and pay|appointment system|every year|own domain|change timings|4 doctors/i;
 
 /** /pricing: every price from Settings; nothing hard-coded. */
 export default async function PricingPage() {

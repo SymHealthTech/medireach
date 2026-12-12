@@ -42,6 +42,7 @@ export const LEAD_SOURCE_LABEL: Record<(typeof LEAD_SOURCES)[number], string> = 
   doctors: "For doctors page",
   clinics: "For clinics page",
   hospitals: "For hospitals page",
+  appointment_app: "Appointment app page",
 };
 
 export const PAYMENT_MODE_LABEL: Record<(typeof PAYMENT_MODES)[number], string> = {

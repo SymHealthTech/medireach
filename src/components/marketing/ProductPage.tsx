@@ -177,7 +177,7 @@ export function HowItWorksCta({ formHref = "/get-started", waHref, waPlacement =
   );
 }
 
-export function LeadPanel({ title, source }: { title: string; source: "pricing" | "doctors" | "clinics" | "hospitals" }) {
+export function LeadPanel({ title, source }: { title: string; source: "pricing" | "doctors" | "clinics" | "hospitals" | "appointment_app" }) {
   return (
     <section className="px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-6 shadow-soft sm:p-8">

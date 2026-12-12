@@ -7,6 +7,7 @@ import { HowItWorksCta, HowItWorksSteps } from "@/components/marketing/ProductPa
 import { Reveal } from "@/components/marketing/Reveal";
 import { Eyebrow, FaqList, PricingCards, SectionTitle } from "@/components/marketing/Sections";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
+import { AppointmentsShowcase } from "@/components/home/Appointments";
 import { CardSpotlight } from "@/components/home/CardSpotlight";
 import { DesignGallery } from "@/components/home/DesignGallery";
 import { DrawUnderline } from "@/components/home/Draw";
@@ -29,7 +30,8 @@ import { CARD_SIZE } from "@/templates/types";
 /**
  * Homepage (redesigned 2026-12): real screenshots of the demo websites
  * (lib/design-screens.ts, `npm run screens`) in the hero, the audience cards,
- * the design gallery, the phone features and the dashboard; then the visiting
+ * the design gallery, the phone features and the dashboard; the appointment
+ * app band (a drawn mock, components/home/Appointments.tsx); then the visiting
  * card, how it works, NMC, pricing, FAQ and the call-back form.
  * Static (ISR), with prices and contact numbers from the database.
  *
@@ -105,13 +107,21 @@ export default async function HomePage() {
           <span id="hospital" className="absolute top-0" />
           <div className="relative mx-auto grid w-full max-w-content items-center gap-12 lg:grid-cols-[1fr_1.08fr] lg:gap-12">
             <div>
-              <p className="mr-enter inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-[13px] font-semibold text-ink shadow-soft ring-1 ring-lagoon/15 backdrop-blur">
-                <span className="relative flex size-2">
-                  <span className="mr-ping absolute inset-0 rounded-full bg-marigold" />
-                  <span className="relative size-2 rounded-full bg-marigold" />
+              {/* Announcement pill: the appointment app section further down. */}
+              <Link
+                href="#appointments"
+                className="mr-enter group inline-flex max-w-full items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-[13px] font-semibold text-ink shadow-soft ring-1 ring-lagoon/15 backdrop-blur transition hover:ring-marigold/50"
+              >
+                <span className="relative inline-flex shrink-0 items-center gap-1.5 rounded-full bg-marigold px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <span className="relative flex size-1.5">
+                    <span className="mr-ping absolute inset-0 rounded-full bg-white" />
+                    <span className="relative size-1.5 rounded-full bg-white" />
+                  </span>
+                  {H.badgeNew}
                 </span>
-                {H.badge}
-              </p>
+                <span className="truncate">{H.badgeLink}</span>
+                <ArrowRight aria-hidden className="size-3.5 shrink-0 text-lagoon transition-transform group-hover:translate-x-0.5" />
+              </Link>
               <h1 id="hero-title" className="mt-5 font-display text-[38px] font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-[46px] lg:text-[42px] xl:text-[46px] short:mt-4 short:text-[38px]">
                 {BRAND.tagline.map((line, i) => (
                   <span key={line} className={i === BRAND.tagline.length - 1 ? "mr-text-gradient block pb-[0.14em]" : "block"}>
@@ -205,6 +215,9 @@ export default async function HomePage() {
             </div>
           </Reveal>
         )}
+
+        {/* Appointment app (highlighted: dark band) */}
+        <AppointmentsShowcase />
 
         {/* Get found on Google */}
         <Reveal as="section" aria-labelledby="found-title" className={`${section} bg-surface`}>

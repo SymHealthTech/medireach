@@ -15,6 +15,7 @@ export const RESERVED_SLUGS = [
   "pricing",
   "designs",
   "visiting-cards",
+  "appointment-app",
   "for-doctors",
   "for-clinics",
   "for-hospitals",

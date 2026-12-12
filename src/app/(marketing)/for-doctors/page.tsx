@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HeroShowcase } from "@/components/home/HeroShowcase";
+import { AppointmentsShowcase } from "@/components/home/Appointments";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { MultiDoctorDiagram } from "@/components/home/Sections";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/for-doctors") },
 };
 
-const DOCTOR_FAQ = /order and pay|NMC|every year|own domain|change timings|visiting card|owns my content/i;
+const DOCTOR_FAQ = /order and pay|NMC|appointment|every year|own domain|change timings|visiting card|owns my content/i;
 
 export default async function ForDoctorsPage() {
   const site = await getPublicSiteData();
@@ -46,6 +47,8 @@ export default async function ForDoctorsPage() {
         <IncludedGrid title={FOR_DOCTORS.includedTitle} items={FOR_DOCTORS.included} />
 
         <PickDesignsSection kind="doctor" waNumber={site.whatsappNumber} />
+
+        <AppointmentsShowcase kind="doctor" formHref="/get-started/doctor" />
 
         <Reveal as="section" aria-labelledby="linked-title" className="bg-sage px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-2">

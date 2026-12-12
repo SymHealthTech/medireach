@@ -65,9 +65,11 @@ export const ORDER = {
  */
 export const HOME = {
   hero: {
-    badge: "Websites for doctors, clinics and small hospitals across India",
+    /** The hero's top pill: a link to the appointment app section. */
+    badgeNew: "New",
+    badgeLink: "Appointment app for you and your receptionist",
     /** The H1 is BRAND.tagline, then BRAND.line, then this. */
-    sub: "A professional website with your timings, directions, one-tap call and appointment requests, plus a digital visiting card. Ready in 24 to 48 hours after we receive your complete details.",
+    sub: "A professional website and digital visiting card, plus an appointment app to run your daily queue with your receptionist. Ready in 24 to 48 hours after we receive your complete details.",
     /** `{price}` = lowest setup price. */
     price: "From {price} setup · no monthly fees",
     primary: "Get my website",
@@ -93,19 +95,19 @@ export const HOME = {
       doctor: {
         title: "Doctors",
         text: "A personal website that shows your qualifications, clinics, timings and services.",
-        points: ["Your own web address", "Appointment requests by email", "Visiting card in your design"],
+        points: ["Your own web address", "Visiting card in your design", "Appointment app with a token queue"],
         href: "/for-doctors",
       },
       clinic: {
         title: "Clinics",
         text: "A clinic website with all your doctors, services, facilities and opening hours.",
-        points: ["Single or multi-doctor", "Designs for your specialty", "Open now and directions"],
+        points: ["Single or multi-doctor", "Designs for your specialty", "Appointment app with receptionist logins"],
         href: "/for-clinics",
       },
       hospital: {
         title: "Small hospitals",
         text: "Departments, doctors, facilities and 24×7 contact, for hospitals up to 10 beds.",
-        points: ["Emergency bar on every page", "Find a doctor by department", "Insurance and TPA list"],
+        points: ["Emergency bar on every page", "Find a doctor by department", "OPD queue app for your front desk"],
         href: "/for-hospitals",
       },
     },
@@ -147,7 +149,7 @@ export const HOME = {
       { icon: "phone", title: "One-tap call and WhatsApp", text: "Patients reach your clinic without saving a number." },
       { icon: "clock", title: "Timings and “Open now”", text: "Clear hours for every clinic, with today's status." },
       { icon: "map", title: "Directions", text: "A map and a directions button for each place you practise." },
-      { icon: "calendar", title: "Appointment requests", text: "Requests come to your dashboard and your email." },
+      { icon: "calendar", title: "Appointment requests", text: "Requests join your appointment queue and come to your email." },
     ],
     right: [
       { icon: "users", title: "Doctors and services", text: "Qualifications, specialties and what you treat, in plain words." },
@@ -158,8 +160,8 @@ export const HOME = {
   },
   dashboard: {
     eyebrow: "Your own dashboard",
-    title: "Update everything yourself, from your phone",
-    text: "Log in with your email. No passwords to remember and no waiting for anyone.",
+    title: "Update your website yourself, from your phone",
+    text: "The same login as your appointment app. Change your website whenever you like, with no waiting for anyone.",
     points: [
       "See appointment requests and call or WhatsApp back in one tap",
       "Change timings, services, fees and photos, and it shows straight away",
@@ -191,6 +193,167 @@ export const FOUND = {
     { q: "skin clinic in indiranagar", kind: "Clinic", title: "Sample Skin & Hair Clinic – Skin Clinic in Indiranagar, Bengaluru", url: "sampleskin.medireach.co.in", text: "Dermatology consultations, timings, doctors and directions." },
     { q: "hospital in gomti nagar", kind: "Hospital", title: "Sample Care Hospital – 10-bed Hospital in Gomti Nagar, Lucknow", url: "samplecare.medireach.co.in", text: "Departments, doctors, facilities and 24×7 emergency contact." },
   ],
+};
+
+/**
+ * The appointment app (the owner dashboard's queue, patients, fees and
+ * receptionist logins; lib/appointments). Homepage band, the same band on the
+ * three product pages, and its own page /appointment-app. Must match what the
+ * app does: no medical data, up to LIMITS.deskUsers receptionists, website
+ * requests join the queue as Online, monthly Excel email, RETENTION_YEARS.
+ */
+export const APPOINTMENTS = {
+  path: "/appointment-app",
+  nav: "Appointment app",
+  badge: "Included with every website",
+  eyebrow: "Appointment app",
+  title: "Run your daily queue from your phone",
+  text: "Every MediReach website comes with an appointment app for you and your receptionist. Tokens, the day's queue, fees and returning patients, on the phone or computer you already use.",
+  /** One extra line per audience on the product pages. */
+  kindLine: {
+    doctor: "Appointment requests from your portfolio website land in the queue for the day the patient asked for.",
+    clinic: "For multi-doctor clinics, pick the doctor for each patient; the queue shows who is waiting for whom.",
+    hospital: "Your OPD front desk adds patients for each consultant, and the queue shows who is waiting for whom.",
+  },
+  roles: [
+    {
+      key: "doctor" as const,
+      title: "For the doctor",
+      points: [
+        "See who is next, with their token, age and visit type",
+        "Tap Checked after each patient; the desk's screen updates by itself",
+        "Fees, payments and income by day, month and year",
+        "Add receptionists and decide if they can enter fees",
+      ],
+    },
+    {
+      key: "desk" as const,
+      title: "For your receptionist",
+      points: [
+        "Own login name and password, on their own phone",
+        "Add walk-in patients and give tokens in seconds",
+        "Find returning patients by name, mobile or patient number",
+        "Sees only the queue and patient search",
+      ],
+    },
+  ],
+  /** Short feature tiles (homepage shows the first four; the page shows all). */
+  features: [
+    { icon: "ticket", title: "Token queue", text: "Tokens in order for each day, with the next patient always at the top." },
+    { icon: "globe", title: "Website bookings join in", text: "Requests from your website appear on the day the patient asked for, marked Online." },
+    { icon: "desk", title: "Receptionist logins", text: "Up to 10 receptionists, each with their own login, password and limited access." },
+    { icon: "rupee", title: "Fees and balances", text: "Record cash, UPI or card, see what is due, and your income for any day or month." },
+    { icon: "history", title: "Patient history", text: "Every past visit of a returning patient, found by name, mobile or patient number." },
+    { icon: "lock", title: "Checked visits are locked", text: "Once you mark a patient checked, the desk cannot change or remove it." },
+    { icon: "sheet", title: "Excel copy every month", text: "Your records are emailed to you each month, and you can download them anytime." },
+    { icon: "app", title: "Installs like an app", text: "Add it to your phone's home screen. Works on any phone, tablet or computer, in light or dark." },
+  ],
+  privacy: {
+    title: "No medical data, by design",
+    text: "The app keeps only name, age, gender, area, mobile number and what the visit is for, with the fees. No symptoms, diagnoses, prescriptions or reports, ever.",
+    /** `{years}` = retention in years. */
+    retention: "Records are kept for {years} years and then deleted, with a copy emailed to you first.",
+  },
+  cta: "See the appointment app",
+  getStarted: "Get my website with the app",
+  /** Decorative mock of the queue screen. Every name is made up; areas are generic (India-wide). */
+  mock: {
+    url: "medireach.co.in/app",
+    brand: "MediReach",
+    practice: "Dr. Kavya Rao",
+    nav: ["Overview", "Appointments", "Patients", "Transactions", "Receptionists", "Settings"],
+    today: "Today",
+    day: "Thursday, 12 December",
+    add: "Add patient",
+    stats: [
+      { label: "Patients", value: "14" },
+      { label: "Waiting", value: "5" },
+      { label: "Checked", value: "8" },
+      { label: "Online", value: "3" },
+    ],
+    money: [
+      { label: "Fees", value: "₹5,600" },
+      { label: "Paid", value: "₹5,200" },
+    ],
+    next: "Next in queue",
+    token: "Token",
+    markChecked: "Mark checked",
+    filters: ["All", "Waiting", "Checked", "Online"],
+    search: "Name, mobile or token",
+    rows: [
+      { token: 9, name: "Anita Sharma", meta: "34 · F · Shastri Nagar", type: "Consultation", online: false, checked: false, fee: "Add fee" },
+      { token: 10, name: "Ravi Kumar", meta: "52 · M · Civil Lines", type: "Follow-up", online: true, checked: false, fee: "Add fee" },
+      { token: 8, name: "Meera Iyer", meta: "27 · F · Gandhi Nagar", type: "Consultation", online: false, checked: true, fee: "₹400 paid" },
+      { token: 7, name: "Arjun Patel", meta: "8 · M · Model Town", type: "Vaccination", online: false, checked: true, fee: "₹600 paid" },
+    ],
+    onlineChip: "Online",
+    checked: "Checked",
+    waiting: "Waiting",
+    /** The receptionist's phone. */
+    desk: "Reception",
+    deskUser: "Logged in as reception",
+    deskAdd: "Add patient",
+    deskTokens: [
+      { token: 11, name: "Sunita Verma", type: "Consultation" },
+      { token: 12, name: "Imran Khan", type: "Follow-up" },
+      { token: 13, name: "Pooja Nair", type: "Check-up" },
+    ],
+    toast: { title: "Token 13 added", text: "By reception · just now" },
+  },
+};
+
+/** /appointment-app: the app's own page (hero and highlights come from APPOINTMENTS). */
+export const APPOINTMENT_PAGE = {
+  eyebrow: "Appointment app",
+  title: "An appointment app for your clinic, included with your website",
+  text: "Run the day's queue with tokens, let your receptionist add patients from their own login, and keep fees and returning patients in one place. Website bookings join the queue by themselves.",
+  price: "Included with every doctor, clinic and hospital website",
+  primaryCta: "Get my website with the app",
+  secondaryCta: "See what it does",
+  featuresTitle: "Everything your front desk needs, nothing it doesn't",
+  featuresText: "Made for Indian OPDs: walk-ins and bookings in one queue, tokens, cash and UPI, and a receptionist who should not see your income.",
+  rolesTitle: "One queue, two logins",
+  rolesText: "You and your receptionist work on the same queue from your own phones. Whatever one of you changes shows on the other's screen by itself.",
+  dayTitle: "A day with the app",
+  day: [
+    { title: "Patients book or walk in", text: "Website bookings are already in the day's queue, marked Online. Your receptionist adds walk-ins with name, age, area and mobile." },
+    { title: "Each patient gets a token", text: "Tokens are given in order. A returning patient is found in seconds, with their past visits." },
+    { title: "You see the next patient", text: "The next token is always at the top. Tap Checked when you are done, and the desk calls the next one." },
+    { title: "Fees add up by themselves", text: "Fees and payments are recorded as you go. Your income for the day, month and year is ready, with an Excel copy every month." },
+  ],
+  existingTitle: "Already have a MediReach website?",
+  existingText: "The appointment app is already in your dashboard. Log in with your email to start, then add your receptionists from the Receptionists page.",
+  existingCta: "Log in to my dashboard",
+  loginHref: "/app",
+  faqTitle: "Questions about the appointment app",
+  faq: [
+    {
+      q: "Does the appointment app cost extra?",
+      a: "No. It comes with every doctor, clinic and hospital website, at no extra cost. Your yearly renewal covers it from the second year, along with your website.",
+    },
+    {
+      q: "Does my receptionist need my password?",
+      a: "No. You create a separate login for each receptionist (up to 10), with their own password. They see only the queue and patient search, and fees only if you allow it. You can change or remove a login at any time.",
+    },
+    {
+      q: "Do I need to install anything?",
+      a: "No. It opens in the browser on any phone, tablet or computer. On a phone you can add it to the home screen, and it opens like an app.",
+    },
+    {
+      q: "Can it keep prescriptions or medical notes?",
+      a: "No, on purpose. It keeps only name, age, gender, area, mobile number, what the visit is for and the fees. No symptoms, diagnoses, prescriptions or reports.",
+    },
+    {
+      q: "What happens to old records?",
+      a: "Records are kept for 3 years from the visit and then deleted. Every month you get an Excel copy by email, a full copy every January, and a final copy before anything is deleted.",
+    },
+    {
+      q: "We are a clinic with several doctors. Does it work for us?",
+      a: "Yes. Pick the doctor for each patient when you add them. The queue shows which doctor each patient is waiting for.",
+    },
+  ],
+  formTitle: "Want us to show you the app?",
+  whatsapp: "Hi, I'd like to know more about the MediReach appointment app.",
 };
 
 /** Visiting card spotlight (§4.7). */
@@ -286,7 +449,7 @@ export const NMC = {
  */
 export const PRICING = {
   title: "Simple pricing: setup once, renewal from year 2",
-  sub: "No monthly fees. Every plan includes a digital visiting card.",
+  sub: "No monthly fees. Every plan includes a digital visiting card and the appointment app.",
   plans: [
     {
       key: "doctor" as const,
@@ -300,6 +463,7 @@ export const PRICING = {
         "Services and conditions you treat",
         "Up to 5 photos",
         "Digital visiting card with QR code",
+        "Appointment app with receptionist logins",
       ],
     },
     {
@@ -317,6 +481,7 @@ export const PRICING = {
         "Design made for your specialty",
         "Up to 8 photos",
         "Digital visiting card with QR code",
+        "Appointment app with receptionist logins",
       ],
     },
     {
@@ -331,6 +496,7 @@ export const PRICING = {
         "24×7 contact bar",
         "Up to 12 photos",
         "Digital visiting card with QR code",
+        "OPD appointment app with receptionist logins",
       ],
     },
   ],
@@ -356,6 +522,7 @@ export const PRICING_PAGE = {
     "Full update access: change everything on your website yourself after logging in, as often as you like",
     "Your listing on the city, area and specialty pages",
     "Your digital visiting card link and QR code",
+    "The appointment app for you and your receptionists, with a monthly Excel copy",
   ],
   extrasTitle: "Paid separately, only if you want them",
   /** `{update}` = done-for-you update price. */
@@ -547,6 +714,14 @@ export const FAQ = {
       a: "A phone version to share on WhatsApp and a print-ready version. Its QR code opens your site, where patients can save your contact, call, message or get directions. When your timings change, the card's link shows the new timings.",
     },
     {
+      q: "Is there an appointment system for my clinic?",
+      a: "Yes, in every plan, at no extra cost. Log in to your dashboard to run the day's token queue, add walk-in patients, mark them checked and record fees. Appointment requests from your website join the queue by themselves. Add up to 10 receptionist logins; they see only the queue and patient search.",
+    },
+    {
+      q: "What patient details does the appointment app keep?",
+      a: "Only name, age, gender, a short address, mobile number and what the visit is for, with the fees. No symptoms, diagnoses, prescriptions or reports. Records are kept for 3 years, and you get an Excel copy by email every month.",
+    },
+    {
       q: "Who owns my content?",
       a: "You do. Your text and photos stay yours, and you can ask us to remove your site at any time.",
     },
@@ -577,6 +752,7 @@ export const FOOTER = {
         { href: "/for-clinics", label: "Clinics" },
         { href: "/for-hospitals", label: "Hospitals" },
         { href: "/visiting-cards", label: "Visiting cards" },
+        { href: "/appointment-app", label: "Appointment app" },
         { href: "/designs", label: "Website designs" },
       ],
     },
@@ -603,6 +779,7 @@ export const NAV = [
   { href: "/for-clinics", label: "Clinics" },
   { href: "/for-hospitals", label: "Hospitals" },
   { href: "/visiting-cards", label: "Visiting cards" },
+  { href: "/appointment-app", label: "Appointment app" },
   { href: "/pricing", label: "Pricing" },
 ];
 
@@ -664,6 +841,6 @@ export function allMarketingCopy(): string[] {
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
-  walk([BRAND, ORDER, HOME, FOUND, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
+  walk([BRAND, ORDER, HOME, FOUND, APPOINTMENTS, APPOINTMENT_PAGE, CARD_SPOTLIGHT, HOW_IT_WORKS, NMC, PRICING, PRICING_PAGE, FOR_DOCTORS, FOR_CLINICS, FOR_HOSPITALS, MULTI_DOCTOR, FAQ, FINAL_CTA, FOOTER, NAV, GET_STARTED, GET_STARTED_DIALOG, WHATSAPP_TEXT, DESIGNS, VISITING_CARDS]);
   return out;
 }
