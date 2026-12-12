@@ -3,14 +3,8 @@
 import { useState, useTransition } from "react";
 import { Eye, EyeOff, KeyRound, Loader2, Plus, Trash2, UserRoundPlus, X } from "lucide-react";
 import { toast } from "sonner";
-import {
-  changeDeskPasswordAction,
-  createDeskUserAction,
-  deleteDeskUserAction,
-  saveVisitTypesAction,
-  setDeskFeesAction,
-  type DeskUserRow,
-} from "@/app/practice-actions";
+import { type DeskUserRow } from "@/app/practice-actions";
+import { usePracticeApi } from "@/components/practice/practice-api";
 import { Switch } from "@/components/ui/switch";
 import { dash } from "@/components/dashboard/prefs";
 import { LIMITS, type VisitType } from "@/lib/appointments/constants";
@@ -21,6 +15,7 @@ import { cn } from "@/lib/cn";
 // ---------------------------------------------------------------------------
 
 export function VisitTypesEditor({ practice, initial }: { practice: string; initial: VisitType[] }) {
+  const api = usePracticeApi();
   const [list, setList] = useState(initial.map((t) => ({ name: t.name, fee: t.fee !== undefined ? String(t.fee) : "" })));
   const [saved, setSaved] = useState(JSON.stringify(list));
   const [newName, setNewName] = useState("");
@@ -41,7 +36,7 @@ export function VisitTypesEditor({ practice, initial }: { practice: string; init
   function save() {
     setError("");
     start(async () => {
-      const res = await saveVisitTypesAction(
+      const res = await api.saveVisitTypesAction(
         practice,
         list.map((t) => ({ name: t.name, fee: t.fee })),
       );
@@ -143,6 +138,7 @@ const suggestLogin = (name: string, practiceName: string) => {
 };
 
 export function DeskUsersManager({ practice, practiceName, initial }: { practice: string; practiceName: string; initial: DeskUserRow[] }) {
+  const api = usePracticeApi();
   const [users, setUsers] = useState(initial);
   const [adding, setAdding] = useState(initial.length === 0);
   const [name, setName] = useState("");
@@ -158,7 +154,7 @@ export function DeskUsersManager({ practice, practiceName, initial }: { practice
     e.preventDefault();
     setError("");
     start(async () => {
-      const res = await createDeskUserAction(practice, { name, loginName, password });
+      const res = await api.createDeskUserAction(practice, { name, loginName, password });
       if (!res.ok) return setError(res.error);
       setUsers([...users, res.data]);
       toast.success(`Login made for ${res.data.name}. Give them the login name "${res.data.loginName}" and the password.`);
@@ -173,7 +169,7 @@ export function DeskUsersManager({ practice, practiceName, initial }: { practice
   function changePw(id: string) {
     setError("");
     start(async () => {
-      const res = await changeDeskPasswordAction(practice, id, newPw);
+      const res = await api.changeDeskPasswordAction(practice, id, newPw);
       if (!res.ok) return setError(res.error);
       toast.success("Password changed. They are logged out everywhere and must use the new password.");
       setPwFor(null);
@@ -184,7 +180,7 @@ export function DeskUsersManager({ practice, practiceName, initial }: { practice
   function remove(u: DeskUserRow) {
     if (!window.confirm(`Delete the login of ${u.name} (${u.loginName})? They are logged out at once.`)) return;
     start(async () => {
-      const res = await deleteDeskUserAction(practice, u.id);
+      const res = await api.deleteDeskUserAction(practice, u.id);
       if (!res.ok) return void toast.error(res.error);
       setUsers(users.filter((x) => x.id !== u.id));
       toast.success("Login deleted.");
@@ -298,6 +294,7 @@ export function DeskUsersManager({ practice, practiceName, initial }: { practice
 }
 
 export function DeskFeesToggle({ practice, initial }: { practice: string; initial: boolean }) {
+  const api = usePracticeApi();
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
   return (
@@ -307,7 +304,7 @@ export function DeskFeesToggle({ practice, initial }: { practice: string; initia
         disabled={pending}
         onCheckedChange={(v) =>
           start(async () => {
-            const res = await setDeskFeesAction(practice, v);
+            const res = await api.setDeskFeesAction(practice, v);
             if (!res.ok) return void toast.error(res.error);
             setOn(v);
             toast.success(v ? "Receptionists can now enter fees and payments." : "Only you enter fees now.");

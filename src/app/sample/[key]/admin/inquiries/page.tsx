@@ -18,7 +18,7 @@ export default async function DemoInquiriesPage({ params, searchParams }: { para
   const base = `/sample/${key}/admin/inquiries`;
   const tabs: { key?: InquiryStatus; label: string }[] = [{ label: "All" }, ...INQUIRY_STATUSES.map((s) => ({ key: s, label: INQUIRY_STATUS_LABEL[s] }))];
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Appointment requests</h1>
         <p className="mt-1 text-body">Sent from the form on your website. Each one is also emailed to you. Call or WhatsApp the patient, then mark the request so your staff know where it stands.</p>

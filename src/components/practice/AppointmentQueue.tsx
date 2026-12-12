@@ -22,7 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { queueAction, removeVisitAction, setCancelledAction, setCheckedAction } from "@/app/practice-actions";
+import { usePracticeApi } from "@/components/practice/practice-api";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { dash } from "@/components/dashboard/prefs";
 import { AddVisitDialog } from "@/components/practice/AddVisitDialog";
@@ -49,6 +49,7 @@ const REFRESH_MS = 20_000;
  * the doctor's screen shows patients the desk adds.
  */
 export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx: QueueContext; day: string; today: string; initial: QueueRow[] }) {
+  const api = usePracticeApi();
   const [day, setDay] = useState(initialDay);
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState<Filter>("all");
@@ -66,12 +67,12 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
   const load = useCallback(
     (d: string, quiet = false) => {
       startLoading(async () => {
-        const res = await queueAction(ctx.practice, d);
+        const res = await api.queueAction(ctx.practice, d);
         if (res.ok) setRows(res.data);
         else if (!quiet) toast.error(res.error);
       });
     },
-    [ctx.practice],
+    [ctx.practice, api],
   );
 
   function goTo(d: string) {
@@ -112,7 +113,7 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
   async function remove(r: QueueRow) {
     if (!window.confirm(`Remove token ${r.token} (${r.patient.name}) from the queue?`)) return;
     setBusy(r.id);
-    const res = await removeVisitAction(ctx.practice, r.id);
+    const res = await api.removeVisitAction(ctx.practice, r.id);
     setBusy(null);
     if (!res.ok) return void toast.error(res.error);
     setRows((list) => list.filter((x) => x.id !== r.id));
@@ -218,7 +219,7 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
           {canCheck && (
             <button
               type="button"
-              onClick={() => act(nextWaiting.id, () => setCheckedAction(ctx.practice, nextWaiting.id, true), `Token ${nextWaiting.token} checked.`)}
+              onClick={() => act(nextWaiting.id, () => api.setCheckedAction(ctx.practice, nextWaiting.id, true), `Token ${nextWaiting.token} checked.`)}
               disabled={busy === nextWaiting.id}
               aria-label={`Mark token ${nextWaiting.token} checked`}
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[10px] bg-white px-3 text-sm font-semibold text-ink-900 hover:bg-white/90 sm:px-4"
@@ -344,7 +345,7 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                         aria-checked={checked}
                         disabled={busy === r.id || locked}
                         title={locked ? `Locked: checked visits can't be changed more than ${CHECKED_CHANGE_DAYS} days after the visit` : undefined}
-                        onClick={() => act(r.id, () => setCheckedAction(ctx.practice, r.id, !checked), checked ? `Token ${r.token} marked not checked.` : `Token ${r.token} checked.`)}
+                        onClick={() => act(r.id, () => api.setCheckedAction(ctx.practice, r.id, !checked), checked ? `Token ${r.token} marked not checked.` : `Token ${r.token} checked.`)}
                         className={cn(
                           "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-sm font-semibold transition sm:gap-2 sm:px-3.5",
                           checked ? cn("bg-leaf text-white", locked ? "cursor-not-allowed" : "hover:bg-leaf/90") : "border border-line bg-surface text-ink hover:border-leaf/60 hover:text-leaf-text",
@@ -381,7 +382,7 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                         )}
                         <DropdownMenuSeparator />
                         {cancelled ? (
-                          <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, false), "Back in the queue.")}>
+                          <DropdownMenuItem onSelect={() => act(r.id, () => api.setCancelledAction(ctx.practice, r.id, false), "Back in the queue.")}>
                             <RotateCcw className="size-4" /> Put back in queue
                           </DropdownMenuItem>
                         ) : locked ? (
@@ -390,7 +391,7 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                             {canCheck ? `Checked visits can't be cancelled or removed after ${CHECKED_CHANGE_DAYS} days.` : "Checked patient: only the doctor can cancel or remove this visit."}
                           </p>
                         ) : (
-                          <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, true), "Marked cancelled.")}>
+                          <DropdownMenuItem onSelect={() => act(r.id, () => api.setCancelledAction(ctx.practice, r.id, true), "Marked cancelled.")}>
                             <Ban className="size-4" /> Cancel (didn&apos;t come)
                           </DropdownMenuItem>
                         )}

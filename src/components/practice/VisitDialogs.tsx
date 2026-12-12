@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { addPaymentAction, patientHistoryAction, removePaymentAction, updatePatientAction, updateVisitAction } from "@/app/practice-actions";
+import { usePracticeApi } from "@/components/practice/practice-api";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dash } from "@/components/dashboard/prefs";
 import { PatientFields, PaymentModeButtons, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
@@ -15,6 +15,7 @@ const frame = "max-h-[92dvh] overflow-y-auto border-line bg-surface sm:max-w-lg"
 
 /** Fee, payments and "received now" for one visit. */
 export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContext; row: QueueRow | null; onClose: () => void; onSaved: (r: QueueRow) => void }) {
+  const api = usePracticeApi();
   const [fee, setFee] = useState("");
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState<PaymentMode>("cash");
@@ -32,7 +33,7 @@ export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContex
 
   function saveFee() {
     start(async () => {
-      const res = await updateVisitAction(ctx.practice, row!.id, { fee });
+      const res = await api.updateVisitAction(ctx.practice, row!.id, { fee });
       if (!res.ok) return setError(res.error);
       onSaved(res.data);
       setAmount(res.data.balance ? String(res.data.balance) : "");
@@ -42,7 +43,7 @@ export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContex
   function receive(e: React.FormEvent) {
     e.preventDefault();
     start(async () => {
-      const res = await addPaymentAction(ctx.practice, row!.id, Number(amount), mode);
+      const res = await api.addPaymentAction(ctx.practice, row!.id, Number(amount), mode);
       if (!res.ok) return setError(res.error);
       onSaved(res.data);
       toast.success(`${rupees(Number(amount))} received.`);
@@ -51,7 +52,7 @@ export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContex
   }
   function undo(paymentId: string) {
     start(async () => {
-      const res = await removePaymentAction(ctx.practice, row!.id, paymentId);
+      const res = await api.removePaymentAction(ctx.practice, row!.id, paymentId);
       if (!res.ok) return setError(res.error);
       onSaved(res.data);
       toast.success("Payment removed.");
@@ -134,6 +135,7 @@ export function PaymentDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContex
 
 /** Change what a visit is for, or the doctor. */
 export function EditVisitDialog({ ctx, row, onClose, onSaved }: { ctx: QueueContext; row: QueueRow | null; onClose: () => void; onSaved: (r: QueueRow) => void }) {
+  const api = usePracticeApi();
   const [type, setType] = useState("");
   const [doctorName, setDoctorName] = useState("");
   const [error, setError] = useState("");
@@ -157,7 +159,7 @@ export function EditVisitDialog({ ctx, row, onClose, onSaved }: { ctx: QueueCont
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
-              const res = await updateVisitAction(ctx.practice, row.id, { type, ...(ctx.doctors.length ? { doctorName } : {}) });
+              const res = await api.updateVisitAction(ctx.practice, row.id, { type, ...(ctx.doctors.length ? { doctorName } : {}) });
               if (!res.ok) return setError(res.error);
               onSaved(res.data);
               toast.success("Visit updated.");
@@ -206,6 +208,7 @@ export function EditVisitDialog({ ctx, row, onClose, onSaved }: { ctx: QueueCont
 
 /** Correct a patient's name, mobile, age, gender or address. */
 export function EditPatientDialog({ practice, patient, onClose, onSaved }: { practice: string; patient: PatientRow | null; onClose: () => void; onSaved: (p: PatientRow) => void }) {
+  const api = usePracticeApi();
   const [draft, setDraft] = useState<PatientDraft>({ name: "", age: "", gender: "", address: "", phone: "" });
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -225,7 +228,7 @@ export function EditPatientDialog({ practice, patient, onClose, onSaved }: { pra
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
-              const res = await updatePatientAction(practice, patient.id, patientPayload(draft));
+              const res = await api.updatePatientAction(practice, patient.id, patientPayload(draft));
               if (!res.ok) return setError(res.error);
               onSaved(res.data);
               toast.success("Patient details saved.");
@@ -251,14 +254,15 @@ export function EditPatientDialog({ practice, patient, onClose, onSaved }: { pra
 
 /** A patient's visits, newest first. */
 export function HistoryDialog({ ctx, patientId, onClose }: { ctx: QueueContext; patientId: string | null; onClose: () => void }) {
+  const api = usePracticeApi();
   const [data, setData] = useState<{ patient: PatientRow; visits: QueueRow[] } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     if (!patientId) return;
     setData(null);
     setError("");
-    patientHistoryAction(ctx.practice, patientId).then((res) => (res.ok ? setData(res.data) : setError(res.error)));
-  }, [patientId, ctx.practice]);
+    api.patientHistoryAction(ctx.practice, patientId).then((res) => (res.ok ? setData(res.data) : setError(res.error)));
+  }, [patientId, ctx.practice, api]);
   if (!patientId) return null;
   const p = data?.patient;
   const fees = ctx.permissions.canFees;

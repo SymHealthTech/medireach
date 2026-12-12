@@ -10,7 +10,7 @@ export default async function DemoProfilePage({ params }: { params: Promise<{ ke
   if (!d) notFound();
   const form = demoDoctorForm(d);
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Your website</h1>

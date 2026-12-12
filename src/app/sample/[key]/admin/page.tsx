@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink, IdCard } from "lucide-react";
 import Link from "next/link";
 import { DoctorOverview } from "@/components/account/DoctorOverview";
+import { DemoTodayPanel } from "@/components/practice/DemoPractice";
 import { UidBadge } from "@/components/account/UidBadge";
 import { demoDoctorForm } from "@/fixtures/demo-doctors/dashboard";
 import { demoDoctor, demoInquiries, demoName } from "@/fixtures/demo-doctors/dashboard";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 const btn = "inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-sm font-semibold text-ink hover:border-ink/40";
 
-/** Demo dashboard overview: request counts, latest requests, the website address. */
+/** Demo dashboard overview: today's queue, request counts, latest requests, the website address. */
 export default async function DemoOverviewPage({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
   const d = demoDoctor(key);
@@ -19,11 +20,12 @@ export default async function DemoOverviewPage({ params }: { params: Promise<{ k
   const rows = demoInquiries(d);
   const monthAgo = Date.now() - 30 * 86_400_000;
   return (
-    <main className="max-w-3xl space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="max-w-4xl space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">Hello, {demoName(d)}</h1>
-        <p className="mt-2 text-body">Keep your website up to date. Changes show straight away.</p>
+        <p className="mt-2 text-body">Run today&apos;s queue and keep your website up to date. Changes show straight away.</p>
       </div>
+      <DemoTodayPanel />
       <DoctorOverview
         base={`/sample/${key}/admin`}
         counts={{ new: rows.filter((r) => r.status === "new").length, month: rows.filter((r) => Date.parse(r.createdAt) >= monthAgo).length }}

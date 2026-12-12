@@ -12,6 +12,7 @@ import {
   IndianRupee,
   LayoutGrid,
   Lock,
+  Play,
   Search,
   Settings,
   ShieldCheck,
@@ -343,7 +344,7 @@ export function PrivacyNote({ tone = "dark", className }: { tone?: "dark" | "lig
  * The highlighted band on the homepage and the product pages (#appointments):
  * dark panel, the mock, the two roles, four features, the privacy note and links.
  */
-export function AppointmentsShowcase({ kind, formHref = "/get-started" }: { kind?: Audience; formHref?: string }) {
+export function AppointmentsShowcase({ kind }: { kind?: Audience }) {
   return (
     <section aria-labelledby="appointments-title" className="mr-ink-bg relative overflow-hidden px-4 py-20 text-paper sm:px-6 lg:py-28">
       <div aria-hidden className="mr-spin-slow pointer-events-none absolute -right-32 -top-32 size-96 rounded-full border border-dashed border-white/10" />
@@ -379,19 +380,23 @@ export function AppointmentsShowcase({ kind, formHref = "/get-started" }: { kind
 
         <div data-reveal-item className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
-            href={A.path}
+            href={A.demo.href[kind ?? "doctor"]}
             className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white transition-colors hover:bg-marigold-700 active:scale-[.98]"
+          >
+            <Play aria-hidden className="size-4 fill-current" />
+            {A.demo.cta}
+          </Link>
+          <Link
+            href={A.path}
+            className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-paper/25 px-6 font-semibold text-paper transition-colors hover:bg-paper/10 active:scale-[.98]"
           >
             {A.cta}
             <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          <Link
-            href={formHref}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-paper/25 px-6 font-semibold text-paper transition-colors hover:bg-paper/10 active:scale-[.98]"
-          >
-            {A.getStarted}
-          </Link>
         </div>
+        <p data-reveal-item className="mt-3 text-center text-sm text-paper/60">
+          {A.demo.note}
+        </p>
       </Reveal>
     </section>
   );

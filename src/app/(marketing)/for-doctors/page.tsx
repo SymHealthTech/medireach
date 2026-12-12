@@ -48,7 +48,7 @@ export default async function ForDoctorsPage() {
 
         <PickDesignsSection kind="doctor" waNumber={site.whatsappNumber} />
 
-        <AppointmentsShowcase kind="doctor" formHref="/get-started/doctor" />
+        <AppointmentsShowcase kind="doctor" />
 
         <Reveal as="section" aria-labelledby="linked-title" className="bg-sage px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto grid max-w-content items-center gap-12 lg:grid-cols-2">

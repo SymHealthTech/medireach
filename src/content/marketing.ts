@@ -255,7 +255,16 @@ export const APPOINTMENTS = {
     retention: "Records are kept for {years} years and then deleted, with a copy emailed to you first.",
   },
   cta: "See the appointment app",
-  getStarted: "Get my website with the app",
+  /** The demo dashboards open on the queue; fictional data, nothing saved, no login. */
+  demo: {
+    cta: "Try the demo app",
+    note: "No login needed. The patients are fictional and nothing is saved.",
+    href: {
+      doctor: "/sample/arnav-deshpande/admin/appointments",
+      clinic: "/sample/clinic/swasthya-clinic/admin/appointments",
+      hospital: "/sample/hospital/jeevandeep-hospital/admin/appointments",
+    },
+  },
   /** Decorative mock of the queue screen. Every name is made up; areas are generic (India-wide). */
   mock: {
     url: "medireach.co.in/app",
@@ -309,7 +318,11 @@ export const APPOINTMENT_PAGE = {
   text: "Run the day's queue with tokens, let your receptionist add patients from their own login, and keep fees and returning patients in one place. Website bookings join the queue by themselves.",
   price: "Included with every doctor, clinic and hospital website",
   primaryCta: "Get my website with the app",
-  secondaryCta: "See what it does",
+  secondaryCta: "Try the demo app",
+  /** Under "A day with the app": the doctor, clinic and hospital demos. */
+  demoTitle: "Try it yourself",
+  demoText: "Open a demo dashboard and run a pretend day: add patients, mark them checked, record fees, and switch to the receptionist's view.",
+  demoLinks: { doctor: "Doctor demo", clinic: "Clinic demo", hospital: "Hospital demo" },
   featuresTitle: "Everything your front desk needs, nothing it doesn't",
   featuresText: "Made for Indian OPDs: walk-ins and bookings in one queue, tokens, cash and UPI, and a receptionist who should not see your income.",
   rolesTitle: "One queue, two logins",

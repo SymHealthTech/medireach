@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, LogIn } from "lucide-react";
+import { LogIn, Play } from "lucide-react";
 import { AppFeatureGrid, AppMock, PrivacyNote, RoleCards } from "@/components/home/Appointments";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
@@ -50,7 +50,7 @@ export default async function AppointmentAppPage() {
           waPlacement="appointment_app_hero"
           formHref="/get-started"
           primaryCta={P.primaryCta}
-          secondary={{ href: "#features", label: P.secondaryCta }}
+          secondary={{ href: APPOINTMENTS.demo.href.doctor, label: P.secondaryCta }}
           visual={<AppMock className="pb-6" />}
         />
 
@@ -93,14 +93,26 @@ export default async function AppointmentAppPage() {
                 </li>
               ))}
             </ol>
-            <div data-reveal-item className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/get-started"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white transition-colors hover:bg-marigold-700 active:scale-[.98]"
-              >
-                {P.primaryCta}
-                <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+            <div data-reveal-item className="mt-10 rounded-2xl border border-marigold/40 bg-marigold/10 p-6 sm:p-8">
+              <h3 className="font-display text-2xl font-semibold">{P.demoTitle}</h3>
+              <p className="mt-2 max-w-2xl text-paper/75">{P.demoText}</p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                {(["doctor", "clinic", "hospital"] as const).map((k, i) => (
+                  <Link
+                    key={k}
+                    href={APPOINTMENTS.demo.href[k]}
+                    className={
+                      i === 0
+                        ? "inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-marigold px-6 font-semibold text-white transition-colors hover:bg-marigold-700 active:scale-[.98]"
+                        : "inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-paper/25 px-6 font-semibold text-paper transition-colors hover:bg-paper/10 active:scale-[.98]"
+                    }
+                  >
+                    <Play aria-hidden className="size-4 fill-current" />
+                    {P.demoLinks[k]}
+                  </Link>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-paper/60">{APPOINTMENTS.demo.note}</p>
             </div>
           </Reveal>
         </section>

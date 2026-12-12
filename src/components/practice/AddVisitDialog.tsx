@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Loader2, Search, UserPlus, UserRoundCheck, X } from "lucide-react";
 import { toast } from "sonner";
-import { addVisitAction, searchPatientsAction } from "@/app/practice-actions";
+import { usePracticeApi } from "@/components/practice/practice-api";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dash } from "@/components/dashboard/prefs";
 import { PatientFields, PaymentModeButtons, emptyPatient, patientPayload, type PatientDraft } from "@/components/practice/PatientFields";
@@ -35,6 +35,7 @@ export function AddVisitDialog({
   /** Open with this old patient picked (from the Patients page). */
   preset?: PatientRow;
 }) {
+  const api = usePracticeApi();
   const [picked, setPicked] = useState<PatientRow | null>(preset ?? null);
   const [patient, setPatient] = useState<PatientDraft>(preset ? draftOf(preset) : emptyPatient);
   const [q, setQ] = useState("");
@@ -75,13 +76,13 @@ export function AddVisitDialog({
     const n = ++seq.current;
     setSearching(true);
     const t = setTimeout(async () => {
-      const res = await searchPatientsAction(ctx.practice, text);
+      const res = await api.searchPatientsAction(ctx.practice, text);
       if (n !== seq.current) return;
       setSearching(false);
       setResults(res.ok ? res.data.slice(0, 8) : []);
     }, 250);
     return () => clearTimeout(t);
-  }, [q, ctx.practice]);
+  }, [q, ctx.practice, api]);
 
   function pick(p: PatientRow) {
     setPicked(p);
@@ -94,7 +95,7 @@ export function AddVisitDialog({
     e.preventDefault();
     setError("");
     start(async () => {
-      const res = await addVisitAction(ctx.practice, {
+      const res = await api.addVisitAction(ctx.practice, {
         ...(picked ? { patientId: picked.id } : {}),
         patient: patientPayload(patient),
         day: date,

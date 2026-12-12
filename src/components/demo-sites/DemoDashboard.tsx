@@ -1,12 +1,9 @@
 import "server-only";
-import Link from "next/link";
-import { LogOut } from "lucide-react";
-import { AccountNav } from "@/components/account/AccountNav";
-import { DoctorDashboardHeader } from "@/components/account/DoctorDashboardHeader";
 import { InquiryList } from "@/components/account/InquiryList";
 import { InquiryStatusTabs, statusFilter } from "@/components/account/InquiryStatusTabs";
 import { SiteOverview } from "@/components/account/SiteOverview";
-import { Toaster } from "@/components/ui/sonner";
+import { DemoPracticeFrame } from "@/components/demo-sites/DemoPracticeFrame";
+import { DemoTodayPanel } from "@/components/practice/DemoPractice";
 import type { InquiryStatus } from "@/lib/inquiries";
 import { subdomainUrl } from "@/lib/site";
 import { DEMO_PUBLIC_CLINICS, demoBase, demoClinicInquiries, demoClinicUid } from "@/fixtures/demo-clinics";
@@ -18,25 +15,18 @@ export async function DemoAdminLayout({ kind, params, children }: { kind: DemoKi
   const c = await loadDemo(kind, params);
   const base = demoBase(c);
   return (
-    <div className="min-h-dvh bg-paper">
-      <Toaster position="top-center" />
-      <div data-demo-chrome className="bg-marigold px-4 py-2 text-center text-sm font-semibold text-white">Demo dashboard — the {kind}, patients and requests are fictional. Changes are not saved.</div>
-      <DoctorDashboardHeader
-        name={c.name}
-        subtitle={`${c.category.name} · Website dashboard`}
-        badge="Demo"
-        logoUrl={c.logo.url}
-        actions={
-          <Link href={`${base}/login`} className="inline-flex min-h-10 items-center gap-2 rounded-[10px] px-3 text-sm font-semibold text-ink hover:bg-mist">
-            <LogOut className="size-4" /> Log out
-          </Link>
-        }
-      />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:pt-8">
-        <AccountNav variant="site" newCount={c.inquiries.filter((q) => q.status === "new").length} pageUrl={base} base={`${base}/admin`} cardHref={`${base}/card/${kind}`} />
-        <div className="min-w-0">{children}</div>
-      </div>
-    </div>
+    <DemoPracticeFrame
+      kind="site"
+      base={`${base}/admin`}
+      brand={{ name: c.name, subtitle: c.category.name, logoUrl: c.logo.url }}
+      practice={{ practice: `demo:${kind}:${c.key}`, name: c.name, slug: c.category.slug, hospital: kind === "hospital", doctors: [...new Set(c.doctors.map((d) => d.name))] }}
+      newRequests={c.inquiries.filter((q) => q.status === "new").length}
+      cardHref={`${base}/card/${kind}`}
+      websiteHref={base}
+      loginHref={`${base}/login`}
+    >
+      {children}
+    </DemoPracticeFrame>
   );
 }
 
@@ -47,7 +37,9 @@ export async function DemoOverviewPage({ kind, params }: { kind: DemoKind; param
   const monthAgo = Date.now() - 30 * 86_400_000;
   const base = demoBase(c);
   return (
-    <SiteOverview
+    <div className="space-y-6">
+      <DemoTodayPanel />
+      <SiteOverview
       demo
       kind={kind}
       name={s.name}
@@ -70,7 +62,8 @@ export async function DemoOverviewPage({ kind, params }: { kind: DemoKind; param
       base={`${base}/admin`}
       editorHref={`${base}/admin/website`}
       cardHref={`${base}/card/${kind}`}
-    />
+      />
+    </div>
   );
 }
 
@@ -81,7 +74,7 @@ export async function DemoInquiriesPage({ kind, params, searchParams }: { kind: 
   const rows = filter ? all.filter((r) => r.status === filter) : all;
   const count = (st?: InquiryStatus) => (st ? all.filter((r) => r.status === st).length : all.length);
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Appointment requests</h1>
         <p className="mt-1 text-body">

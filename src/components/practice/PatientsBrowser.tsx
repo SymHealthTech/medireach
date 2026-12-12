@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CalendarPlus, History, Loader2, Search, UserPen } from "lucide-react";
-import { searchPatientsAction } from "@/app/practice-actions";
+import { usePracticeApi } from "@/components/practice/practice-api";
 import { dash } from "@/components/dashboard/prefs";
 import { AddVisitDialog } from "@/components/practice/AddVisitDialog";
 import { EditPatientDialog, HistoryDialog } from "@/components/practice/VisitDialogs";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 
 /** Search old patients (name, mobile, P-number), open their history, fix details, add to the queue. */
 export function PatientsBrowser({ ctx, today, initialQuery, initial }: { ctx: QueueContext; today: string; initialQuery: string; initial: PatientRow[] }) {
+  const api = usePracticeApi();
   const [q, setQ] = useState(initialQuery);
   const [rows, setRows] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -29,7 +30,7 @@ export function PatientsBrowser({ ctx, today, initialQuery, initial }: { ctx: Qu
     const n = ++seq.current;
     setLoading(true);
     const t = setTimeout(async () => {
-      const res = await searchPatientsAction(ctx.practice, q);
+      const res = await api.searchPatientsAction(ctx.practice, q);
       if (n !== seq.current) return;
       setLoading(false);
       if (res.ok) setRows(res.data);
@@ -39,7 +40,7 @@ export function PatientsBrowser({ ctx, today, initialQuery, initial }: { ctx: Qu
       window.history.replaceState(window.history.state, "", url);
     }, 250);
     return () => clearTimeout(t);
-  }, [q, ctx.practice]);
+  }, [q, ctx.practice, api]);
 
   return (
     <div className="space-y-4">

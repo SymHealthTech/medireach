@@ -8,7 +8,7 @@ export async function DemoWebsitePage({ kind, params, searchParams }: { kind: De
   const [c, { tab }] = await Promise.all([loadDemo(kind, params), searchParams]);
   const form = demoClinicForm(c);
   return (
-    <main className="space-y-6 pb-24 pt-6 lg:pt-0">
+    <main className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Your website</h1>
