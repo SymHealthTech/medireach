@@ -1,7 +1,7 @@
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
 import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { designScreens, type DesignScreens } from "@/lib/design-screens";
-import { DESIGN_GROUPS, DOCTOR_DESIGN_GROUPS } from "@/lib/intake/form";
+import { DESIGN_GROUPS, DOCTOR_DESIGN_GROUPS, type DesignGroup } from "@/lib/intake/form";
 import type { DoctorCategoryIcon } from "@/templates/doctor-categories";
 import { SAMPLE_DESIGNS, doctorDesignAudience, doctorDesignNumber } from "@/lib/sample-designs";
 import { PRODUCTION_HOSTNAME } from "@/lib/site";
@@ -87,6 +87,35 @@ function siteDesigns(kind: "clinic" | "hospital"): GalleryDesign[] {
 export function homeGallery(): Record<GalleryKind, GalleryDesign[]> {
   const tidy = (list: GalleryDesign[]) => list.map((d) => (ready(d) ? d : { ...d, demoHref: undefined, startHref: undefined, screens: null }));
   return { doctor: tidy(doctorDesigns()), clinic: tidy(siteDesigns("clinic")), hospital: tidy(siteDesigns("hospital")) };
+}
+
+/** A specialty chip of the gallery: a doctor category or a clinic / hospital type, and its designs (gallery values, picker order). */
+export interface GalleryGroup {
+  value: string;
+  label: string;
+  /** DoctorCategoryIcon for doctors, ThemeIconKey for clinics and hospitals. */
+  icon: string;
+  designs: string[];
+}
+
+/**
+ * The gallery's specialty chips, per audience: the same categories / types as
+ * the design pickers on the product pages and forms (lib/intake/form.ts), each
+ * with its built designs. Ones with nothing to show are left out (they are in
+ * the "coming soon" card).
+ */
+export function galleryGroups(): Record<GalleryKind, GalleryGroup[]> {
+  const g = homeGallery();
+  const pick = (kind: GalleryKind, groups: readonly DesignGroup<string>[]): GalleryGroup[] =>
+    groups
+      .map(({ value, label, icon, designs }) => ({
+        value,
+        label,
+        icon,
+        designs: designs.filter((d) => d.ready && g[kind].some((x) => x.value === d.value)).map((d) => d.value),
+      }))
+      .filter((x) => x.designs.length > 0);
+  return { doctor: pick("doctor", DOCTOR_DESIGN_GROUPS), clinic: pick("clinic", DESIGN_GROUPS.clinic), hospital: pick("hospital", DESIGN_GROUPS.hospital) };
 }
 
 /** Clinic types still waiting for their own designs ("coming soon"); each drops off when a design for it is built. */

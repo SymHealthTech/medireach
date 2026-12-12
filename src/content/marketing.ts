@@ -118,6 +118,7 @@ export const HOME = {
     text: "These are real, working demo websites. Yours gets your own name, photos, doctors, timings and colours of the design you choose.",
     tabsLabel: "Show designs for",
     tabs: { doctor: "Doctors", clinic: "Clinics", hospital: "Hospitals" },
+    specialtyLabel: { doctor: "Design category", clinic: "Type of clinic", hospital: "Type of hospital" },
     design: "Design {n}",
     demo: "Live demo",
     choose: "Choose this design",

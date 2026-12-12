@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Hourglass, MessagesSquare, MousePointer2, Sparkles, type LucideIcon } from "lucide-react";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { HOME } from "@/content/marketing";
 import { cn } from "@/lib/cn";
-import type { GalleryDesign, GalleryKind } from "@/lib/home-gallery";
+import type { GalleryDesign, GalleryGroup, GalleryKind } from "@/lib/home-gallery";
 import { DOCTOR_CATEGORY_ICONS, THEME_ICONS } from "@/themes/icons";
 import type { DoctorCategoryIcon } from "@/templates/doctor-categories";
 import type { ThemeIconKey } from "@/themes/specialty";
@@ -18,20 +18,25 @@ const CELL = "w-[85%] shrink-0 snap-center md:w-[calc(50%-14px)] lg:w-[calc(33.3
 const KINDS: GalleryKind[] = ["doctor", "clinic", "hospital"];
 
 /**
- * "Live demo websites": Doctors / Clinics / Hospitals tabs, then a card per
- * design with its real screenshot (the whole page scrolls past while you
- * point at it), colours, demo site, "Live demo" and "Choose this design".
- * Designs without a screenshot show as "coming soon". Doctors and clinics
- * end with a "coming soon" tile for the specialties / clinic types that have
- * no design yet.
+ * "Live demo websites": Doctors / Clinics / Hospitals tabs, then the
+ * specialty (doctor category, clinic or hospital type) chips, as in the
+ * pickers on the product pages, then a card per design of that specialty
+ * with its real screenshot (the whole page scrolls past while you point at
+ * it), colours, demo site, "Live demo" and "Choose this design". Designs
+ * without a screenshot show as "coming soon". The general doctor and clinic
+ * designs end with a "coming soon" tile for the specialties / clinic types
+ * that have no design yet.
  */
 export function DesignGallery({
   designs,
+  groups,
   soon,
   doctorSoon = [],
   helpHref,
 }: {
   designs: Record<GalleryKind, GalleryDesign[]>;
+  /** Specialty chips per audience (lib/home-gallery.ts galleryGroups). */
+  groups: Record<GalleryKind, GalleryGroup[]>;
   /** Clinic types with no design yet. */
   soon: { value: string; label: string; icon: ThemeIconKey }[];
   /** Doctor categories with no design yet. */
@@ -40,7 +45,23 @@ export function DesignGallery({
   helpHref: string;
 }) {
   const [kind, setKind] = useState<GalleryKind>("doctor");
-  const list = designs[kind];
+  // The specialty open on each tab (its first one until another is picked).
+  const [picked, setPicked] = useState<Partial<Record<GalleryKind, string>>>({});
+  const chips = groups[kind];
+  const group = chips.find((g) => g.value === picked[kind]) ?? chips[0];
+  const list = group ? group.designs.flatMap((v) => designs[kind].filter((d) => d.value === v)) : designs[kind];
+  // The "coming soon" specialties card points to the general designs, so it shows with them (the first chip).
+  const general = !group || group === chips[0];
+  const iconOf = (g: GalleryGroup) => (kind === "doctor" ? DOCTOR_CATEGORY_ICONS[g.icon as DoctorCategoryIcon] : THEME_ICONS[g.icon as ThemeIconKey]);
+
+  // Keep the open chip in view in the sideways-scrolling row (phones), without scrolling the page.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row.current && el && row.current.scrollWidth > row.current.clientWidth) {
+      row.current.scrollLeft = el.offsetLeft - row.current.clientWidth / 2 + el.offsetWidth / 2;
+    }
+  }, [kind, group?.value]);
 
   return (
     <div>
@@ -69,6 +90,34 @@ export function DesignGallery({
             );
           })}
         </div>
+        {chips.length > 1 && (
+          <div
+            ref={row}
+            role="group"
+            aria-label={G.specialtyLabel[kind]}
+            className="-mx-4 flex max-w-[calc(100%+2rem)] snap-x gap-2 overflow-x-auto px-4 pb-1 pt-2 md:mx-0 md:max-w-4xl md:flex-wrap md:justify-center md:overflow-visible md:px-0"
+          >
+            {chips.map((g) => {
+              const Icon = iconOf(g);
+              const on = g.value === group?.value;
+              return (
+                <button
+                  key={g.value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setPicked((p) => ({ ...p, [kind]: g.value }))}
+                  className={cn(
+                    "inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition-colors",
+                    on ? "bg-lagoon text-white ring-lagoon" : "bg-white/80 text-body ring-ink/10 hover:text-ink hover:ring-lagoon/40",
+                  )}
+                >
+                  <Icon aria-hidden className="size-4" strokeWidth={2} />
+                  {g.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <p className="hidden items-center gap-1.5 text-sm text-muted-foreground md:flex">
           <MousePointer2 aria-hidden className="size-3.5" /> {G.hover}
         </p>
@@ -81,7 +130,7 @@ export function DesignGallery({
         id="gallery-panel"
         role="tabpanel"
         aria-labelledby={`gallery-tab-${kind}`}
-        key={kind}
+        key={`${kind}:${group?.value ?? ""}`}
         className="mr-fade-up -mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 md:mx-0 md:flex-wrap md:justify-center md:gap-7 md:overflow-visible md:px-0"
       >
         {list.map((d, i) => (
@@ -89,12 +138,12 @@ export function DesignGallery({
             {d.screens ? <DesignCard d={d} /> : <ComingSoonCard d={d} />}
           </div>
         ))}
-        {kind === "clinic" && soon.length > 0 && (
+        {kind === "clinic" && general && soon.length > 0 && (
           <div className={CELL}>
             <SpecialtySoonCard title={G.specialty.title} text={G.specialty.text} types={soon.map((t) => ({ ...t, Icon: THEME_ICONS[t.icon] }))} />
           </div>
         )}
-        {kind === "doctor" && doctorSoon.length > 0 && (
+        {kind === "doctor" && general && doctorSoon.length > 0 && (
           <div className={CELL}>
             <SpecialtySoonCard title={G.specialtyDoctor.title} text={G.specialtyDoctor.text} types={doctorSoon.map((t) => ({ ...t, Icon: DOCTOR_CATEGORY_ICONS[t.icon] }))} />
           </div>
@@ -134,7 +183,6 @@ function DesignCard({ d }: { d: GalleryDesign }) {
           <ScrollShot src={s.full} height={s.fullHeight} sizes="(min-width: 1024px) 380px, (min-width: 768px) 46vw, 85vw" />
         </BrowserFrame>
         <span className="absolute left-3 top-11 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur">
-          {d.audience ? `${d.audience} · ` : ""}
           {G.design.replace("{n}", String(d.n))}
         </span>
       </div>

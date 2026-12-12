@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DASHBOARD_SCREENS, designScreens, pickerScreens } from "@/lib/design-screens";
-import { comingSoonClinicTypes, homeGallery } from "@/lib/home-gallery";
+import { comingSoonClinicTypes, galleryGroups, homeGallery } from "@/lib/home-gallery";
 import { DESIGN_GROUPS, DESIGN_OPTIONS } from "@/lib/intake/form";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { SITE_DESIGNS } from "@/templates/site-designs";
@@ -50,5 +50,23 @@ describe("design screenshots", () => {
     expect(soon).not.toContain("skin");
     expect(soon).not.toContain("general-opd");
     expect(soon).not.toContain("multispecialty");
+  });
+
+  it("groups the homepage gallery by specialty, as the design pickers do", () => {
+    const groups = galleryGroups();
+    const gallery = homeGallery();
+    // Doctors open on the general designs; each specialty shows only its own.
+    expect(groups.doctor[0]).toMatchObject({ value: "general", designs: ["classic", "t2", "t3", "t4", "t5"] });
+    expect(groups.doctor.find((g) => g.value === "dermatologist")?.designs).toEqual(["t6", "t7", "t8"]);
+    expect(groups.doctor.map((g) => g.value)).not.toContain("cardiologist");
+    expect(groups.clinic.find((g) => g.value === "skin")?.designs).toEqual(["radiance", "velvet", "aura"]);
+    expect(groups.clinic.map((g) => g.value)).not.toContain("eye");
+    expect(groups.hospital.length).toBeGreaterThan(0);
+    // Every built design is under at least one chip, and every chip design is in the gallery.
+    for (const kind of ["doctor", "clinic", "hospital"] as const) {
+      const shown = new Set(groups[kind].flatMap((g) => g.designs));
+      for (const d of gallery[kind].filter((x) => x.screens)) expect(shown.has(d.value), `${kind} ${d.value}`).toBe(true);
+      for (const v of shown) expect(gallery[kind].some((d) => d.value === v), `${kind} ${v}`).toBe(true);
+    }
   });
 });
