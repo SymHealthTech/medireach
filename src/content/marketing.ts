@@ -265,49 +265,11 @@ export const APPOINTMENTS = {
       hospital: "/sample/hospital/jeevandeep-hospital/admin/appointments",
     },
   },
-  /** Decorative mock of the queue screen. Every name is made up; areas are generic (India-wide). */
-  mock: {
+  /** Real screenshots of the demo queue (npm run screens: dashboard/queue, dashboard/queue-desk). */
+  shots: {
     url: "medireach.co.in/app",
-    brand: "MediReach",
-    practice: "Dr. Kavya Rao",
-    nav: ["Overview", "Appointments", "Patients", "Transactions", "Receptionists", "Settings"],
-    today: "Today",
-    day: "Thursday, 12 December",
-    add: "Add patient",
-    stats: [
-      { label: "Patients", value: "14" },
-      { label: "Waiting", value: "5" },
-      { label: "Checked", value: "8" },
-      { label: "Online", value: "3" },
-    ],
-    money: [
-      { label: "Fees", value: "₹5,600" },
-      { label: "Paid", value: "₹5,200" },
-    ],
-    next: "Next in queue",
-    token: "Token",
-    markChecked: "Mark checked",
-    filters: ["All", "Waiting", "Checked", "Online"],
-    search: "Name, mobile or token",
-    rows: [
-      { token: 9, name: "Anita Sharma", meta: "34 · F · Shastri Nagar", type: "Consultation", online: false, checked: false, fee: "Add fee" },
-      { token: 10, name: "Ravi Kumar", meta: "52 · M · Civil Lines", type: "Follow-up", online: true, checked: false, fee: "Add fee" },
-      { token: 8, name: "Meera Iyer", meta: "27 · F · Gandhi Nagar", type: "Consultation", online: false, checked: true, fee: "₹400 paid" },
-      { token: 7, name: "Arjun Patel", meta: "8 · M · Model Town", type: "Vaccination", online: false, checked: true, fee: "₹600 paid" },
-    ],
-    onlineChip: "Online",
-    checked: "Checked",
-    waiting: "Waiting",
-    /** The receptionist's phone. */
-    desk: "Reception",
-    deskUser: "Logged in as reception",
-    deskAdd: "Add patient",
-    deskTokens: [
-      { token: 11, name: "Sunita Verma", type: "Consultation" },
-      { token: 12, name: "Imran Khan", type: "Follow-up" },
-      { token: 13, name: "Pooja Nair", type: "Check-up" },
-    ],
-    toast: { title: "Token 13 added", text: "By reception · just now" },
+    doctor: "Doctor's screen",
+    desk: "Receptionist's phone",
   },
 };
 

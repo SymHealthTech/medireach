@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LogIn, Play } from "lucide-react";
-import { AppFeatureGrid, AppMock, PrivacyNote, RoleCards } from "@/components/home/Appointments";
+import { AppFeatureGrid, AppShots, PrivacyNote, RoleCards } from "@/components/home/Appointments";
 import { MotionRoot } from "@/components/home/MotionRoot";
 import { FloatingWhatsApp } from "@/components/marketing/FloatingWhatsApp";
 import { LeadPanel, ProductHero } from "@/components/marketing/ProductPage";
@@ -14,7 +14,7 @@ import { absUrl } from "@/lib/site";
 /**
  * /appointment-app: the appointment app that comes with every website (the
  * owner dashboard's queue, patients, fees and receptionist logins). Copy in
- * content/marketing.ts (APPOINTMENTS, APPOINTMENT_PAGE); the mock and tiles
+ * content/marketing.ts (APPOINTMENTS, APPOINTMENT_PAGE); the screenshots and tiles
  * are shared with the homepage band (components/home/Appointments.tsx).
  */
 
@@ -51,7 +51,7 @@ export default async function AppointmentAppPage() {
           formHref="/get-started"
           primaryCta={P.primaryCta}
           secondary={{ href: APPOINTMENTS.demo.href.doctor, label: P.secondaryCta }}
-          visual={<AppMock className="pb-6" />}
+          visual={<AppShots priority />}
         />
 
         {/* What it does */}

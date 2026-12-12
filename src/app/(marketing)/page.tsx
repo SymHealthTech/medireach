@@ -31,7 +31,7 @@ import { CARD_SIZE } from "@/templates/types";
  * Homepage (redesigned 2026-12): real screenshots of the demo websites
  * (lib/design-screens.ts, `npm run screens`) in the hero, the audience cards,
  * the design gallery, the phone features and the dashboard; the appointment
- * app band (a drawn mock, components/home/Appointments.tsx); then the visiting
+ * app band (demo queue screenshots, components/home/Appointments.tsx); then the visiting
  * card, how it works, NMC, pricing, FAQ and the call-back form.
  * Static (ISR), with prices and contact numbers from the database.
  *

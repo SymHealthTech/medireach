@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { designScreens, pickerScreens } from "@/lib/design-screens";
+import { DASHBOARD_SCREENS, designScreens, pickerScreens } from "@/lib/design-screens";
 import { comingSoonClinicTypes, homeGallery } from "@/lib/home-gallery";
 import { DESIGN_GROUPS, DESIGN_OPTIONS } from "@/lib/intake/form";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
@@ -18,6 +18,8 @@ describe("design screenshots", () => {
     };
     for (const d of SAMPLE_DESIGNS.filter((x) => x.ready)) check(`doctor/${d.key}`, designScreens("doctor", d.key));
     for (const kind of ["clinic", "hospital"] as const) for (const d of SITE_DESIGNS[kind].filter((x) => x.ready)) check(`${kind}/${d.value}`, designScreens(kind, d.value));
+    // Demo dashboard and appointment queue (homepage, product pages, /appointment-app).
+    for (const d of DASHBOARD_SCREENS) check(`dashboard/${d.value}`, designScreens("dashboard", d.value));
     expect(missing).toEqual([]);
   });
 

@@ -47,6 +47,12 @@
   "dashboard/doctor": {
     "fullHeight": 1197
   },
+  "dashboard/queue": {
+    "fullHeight": 1634
+  },
+  "dashboard/queue-desk": {
+    "fullHeight": 1634
+  },
   "doctor/classic": {
     "fullHeight": 5400
   },

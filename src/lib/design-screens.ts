@@ -15,8 +15,16 @@ export const SCREEN_DIR = "/templates/screens";
 /** doctor = portfolio slot key (classic, t2…); clinic/hospital = design value. */
 export type ScreenKind = "doctor" | "clinic" | "hospital" | "dashboard";
 
-/** Demo dashboards shown on the homepage ("update it yourself"). */
-export const DASHBOARD_SCREENS = [{ value: "doctor", url: "/sample/arnav-deshpande/admin" }] as const;
+/**
+ * Demo dashboards shown on the marketing pages: the overview ("update it
+ * yourself") and the appointment queue, as the doctor (desktop) and as the
+ * receptionist (phone, ?as=desk opens the demo in her view).
+ */
+export const DASHBOARD_SCREENS = [
+  { value: "doctor", url: "/sample/arnav-deshpande/admin" },
+  { value: "queue", url: "/sample/arnav-deshpande/admin/appointments" },
+  { value: "queue-desk", url: "/sample/arnav-deshpande/admin/appointments?as=desk" },
+] as const;
 
 export interface DesignScreens {
   desktop: string;

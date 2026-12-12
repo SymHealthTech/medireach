@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Headset, Info, Stethoscope } from "lucide-react";
 import { z } from "zod";
+import { DashboardShell, type DashNavGroup } from "@/components/dashboard/DashboardShell";
 import { dash } from "@/components/dashboard/prefs";
 import { AppointmentQueue } from "@/components/practice/AppointmentQueue";
 import { PatientsBrowser } from "@/components/practice/PatientsBrowser";
@@ -235,6 +236,51 @@ export function DemoPracticeProvider({ input, base, children }: { input: DemoPra
   );
 }
 
+/**
+ * The demo's app frame: the owner's menu, or in the receptionist's view the
+ * desk app's (Appointments and Patients only, "Reception" under the name, no
+ * website link), as at /desk.
+ */
+export function DemoShell({
+  brand,
+  ownerNav,
+  initialDark,
+  websiteUrl,
+  logout,
+  children,
+}: {
+  brand: { name: string; subtitle: string; logoUrl?: string };
+  ownerNav: DashNavGroup[];
+  initialDark: boolean;
+  websiteUrl: string;
+  logout: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const s = useDemo();
+  if (s.role !== "desk") {
+    return (
+      <DashboardShell brand={brand} nav={ownerNav} initialDark={initialDark} websiteUrl={websiteUrl} logout={logout}>
+        {children}
+      </DashboardShell>
+    );
+  }
+  const waiting = demoDayStats(s.data, s.today).waiting;
+  const deskNav: DashNavGroup[] = [
+    {
+      label: "Reception",
+      items: [
+        { href: `${s.base}/appointments`, label: "Appointments", short: "Queue", icon: "queue", tab: true, ...(waiting ? { badge: waiting } : {}) },
+        { href: `${s.base}/patients`, label: "Patients", icon: "patients", tab: true },
+      ],
+    },
+  ];
+  return (
+    <DashboardShell brand={{ ...brand, subtitle: "Reception" }} roleLabel={`Reception · ${DESK_NAME}`} nav={deskNav} initialDark={initialDark} logout={logout}>
+      {children}
+    </DashboardShell>
+  );
+}
+
 function queueCtx(s: DemoState): QueueContext {
   const owner = s.role === "owner";
   return {
@@ -282,8 +328,13 @@ function ViewAs() {
   );
 }
 
-export function DemoAppointments({ day: rawDay }: { day?: string }) {
+export function DemoAppointments({ day: rawDay, as }: { day?: string; as?: string }) {
   const s = useDemo();
+  const { setRole } = s;
+  // ?as=desk opens in the receptionist's view (links and the marketing screenshots).
+  useEffect(() => {
+    if (as === "desk") setRole("desk");
+  }, [as, setRole]);
   const day = rawDay && /^\d{4}-\d{2}-\d{2}$/.test(rawDay) ? rawDay : s.today;
   const ctx = queueCtx(s);
   // Rows from the moment this view opens; the queue keeps its own copy after that (as with the server).
