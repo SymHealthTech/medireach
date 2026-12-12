@@ -311,19 +311,101 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {r.type && <span className={cn(dash.chip, "bg-lagoon/10 text-lagoon")}>{r.type}</span>}
-                  {site && r.doctorName && <span className={cn(dash.chip, "bg-muted text-body")}>{r.doctorName}</span>}
-                  {r.source === "online" && (
-                    <span className={cn(dash.chip, "bg-marigold/15 text-ink")} title="Booked from the website">
-                      <Globe className="size-3" /> Online{r.preferredTime ? ` · ${r.preferredTime}` : ""}
-                    </span>
-                  )}
-                  {p.visits > 1 && <span className={cn(dash.chip, "bg-muted text-muted-foreground")}>Visit {p.visits}</span>}
+                {/* Phones: visit chips and the checked button share one row that never wraps (long chips shorten instead). sm+: they join the card's own row. */}
+                <div className="flex w-full min-w-0 items-center gap-1.5 sm:contents">
+                  <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden whitespace-nowrap max-sm:[&>span]:px-1.5 max-sm:[&>span]:text-[11px] sm:order-3 sm:flex-initial sm:flex-wrap sm:gap-1.5 sm:overflow-visible">
+                    {r.type && (
+                      <span className={cn(dash.chip, "min-w-0 bg-lagoon/10 text-lagoon")} title={r.type}>
+                        <span className="truncate">{r.type}</span>
+                      </span>
+                    )}
+                    {site && r.doctorName && (
+                      <span className={cn(dash.chip, "min-w-0 bg-muted text-body")} title={r.doctorName}>
+                        <span className="truncate">{r.doctorName}</span>
+                      </span>
+                    )}
+                    {r.source === "online" && (
+                      <span className={cn(dash.chip, "min-w-0 bg-marigold/15 text-ink")} title="Booked from the website">
+                        <Globe className="size-3 shrink-0" />
+                        <span className="truncate">Online{r.preferredTime ? ` · ${r.preferredTime}` : ""}</span>
+                      </span>
+                    )}
+                    {p.visits > 1 && <span className={cn(dash.chip, "shrink-0 bg-muted text-muted-foreground")}>Visit {p.visits}</span>}
+                  </div>
+
+
+                  <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:order-5 sm:gap-1.5">
+                    {cancelled ? (
+                      <span className={cn(dash.chip, "bg-muted text-muted-foreground")}>Cancelled</span>
+                    ) : canCheck ? (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={checked}
+                        disabled={busy === r.id || locked}
+                        title={locked ? `Locked: checked visits can't be changed more than ${CHECKED_CHANGE_DAYS} days after the visit` : undefined}
+                        onClick={() => act(r.id, () => setCheckedAction(ctx.practice, r.id, !checked), checked ? `Token ${r.token} marked not checked.` : `Token ${r.token} checked.`)}
+                        className={cn(
+                          "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-2.5 text-sm font-semibold transition sm:gap-2 sm:px-3.5",
+                          checked ? cn("bg-leaf text-white", locked ? "cursor-not-allowed" : "hover:bg-leaf/90") : "border border-line bg-surface text-ink hover:border-leaf/60 hover:text-leaf-text",
+                        )}
+                      >
+                        <span className={cn("flex size-4 items-center justify-center rounded-md border sm:size-5", checked ? "border-white/60 bg-white/20" : "border-line")}>{checked && <Check className="size-3.5" strokeWidth={3} />}</span>
+                        {checked ? "Checked" : "Not checked"}
+                        {locked && <Lock className="size-3.5 opacity-80" aria-label="locked" />}
+                      </button>
+                    ) : (
+                      <span className={cn(dash.chip, "whitespace-nowrap px-3 py-1.5 text-sm", checked ? "bg-leaf/15 text-leaf-text" : "bg-marigold/15 text-ink")}>{checked ? "Checked" : "Waiting"}</span>
+                    )}
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger aria-label={`More for token ${r.token}`} className="inline-flex h-11 w-9 items-center justify-center rounded-[10px] text-muted-foreground sm:w-11 hover:bg-muted hover:text-ink">
+                        <MoreVertical className="size-5" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuItem onSelect={() => setHistory(p.id)}>
+                          <History className="size-4" /> Patient history
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setEditingPatient(p)}>
+                          <UserPen className="size-4" /> Edit patient details
+                        </DropdownMenuItem>
+                        {!cancelled && (
+                          <DropdownMenuItem onSelect={() => setEditing(r)}>
+                            <PencilLine className="size-4" /> Change visit type{site ? " / doctor" : ""}
+                          </DropdownMenuItem>
+                        )}
+                        {canFees && !cancelled && (
+                          <DropdownMenuItem onSelect={() => setPaying(r)}>
+                            <IndianRupee className="size-4" /> Fees and payment
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        {cancelled ? (
+                          <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, false), "Back in the queue.")}>
+                            <RotateCcw className="size-4" /> Put back in queue
+                          </DropdownMenuItem>
+                        ) : locked ? (
+                          <p className="flex items-start gap-2 px-2 py-1.5 text-xs leading-snug text-muted-foreground">
+                            <Lock className="mt-0.5 size-3.5 shrink-0" />
+                            {canCheck ? `Checked visits can't be cancelled or removed after ${CHECKED_CHANGE_DAYS} days.` : "Checked patient: only the doctor can cancel or remove this visit."}
+                          </p>
+                        ) : (
+                          <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, true), "Marked cancelled.")}>
+                            <Ban className="size-4" /> Cancel (didn&apos;t come)
+                          </DropdownMenuItem>
+                        )}
+                        {!locked && (
+                          <DropdownMenuItem variant="destructive" onSelect={() => remove(r)}>
+                            <Trash2 className="size-4" /> Remove (added by mistake)
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
 
                 {canFees && (
-                  <button type="button" onClick={() => setPaying(r)} disabled={cancelled} className="flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-3 text-sm tabular-nums hover:border-lagoon/50">
+                  <button type="button" onClick={() => setPaying(r)} disabled={cancelled} className="flex min-h-11 items-center gap-2 sm:order-4 rounded-[10px] border border-line px-3 text-sm tabular-nums hover:border-lagoon/50">
                     <IndianRupee className="size-4 text-muted-foreground" />
                     {r.fee ? (
                       r.balance ? (
@@ -338,75 +420,6 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
                     )}
                   </button>
                 )}
-
-                <div className="ml-auto flex items-center gap-1.5">
-                  {cancelled ? (
-                    <span className={cn(dash.chip, "bg-muted text-muted-foreground")}>Cancelled</span>
-                  ) : canCheck ? (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={checked}
-                      disabled={busy === r.id || locked}
-                      title={locked ? `Locked: checked visits can't be changed more than ${CHECKED_CHANGE_DAYS} days after the visit` : undefined}
-                      onClick={() => act(r.id, () => setCheckedAction(ctx.practice, r.id, !checked), checked ? `Token ${r.token} marked not checked.` : `Token ${r.token} checked.`)}
-                      className={cn(
-                        "inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold transition",
-                        checked ? cn("bg-leaf text-white", locked ? "cursor-not-allowed" : "hover:bg-leaf/90") : "border border-line bg-surface text-ink hover:border-leaf/60 hover:text-leaf-text",
-                      )}
-                    >
-                      <span className={cn("flex size-5 items-center justify-center rounded-md border", checked ? "border-white/60 bg-white/20" : "border-line")}>{checked && <Check className="size-3.5" strokeWidth={3} />}</span>
-                      {checked ? "Checked" : "Not checked"}
-                      {locked && <Lock className="size-3.5 opacity-80" aria-label="locked" />}
-                    </button>
-                  ) : (
-                    <span className={cn(dash.chip, "px-3 py-1.5 text-sm", checked ? "bg-leaf/15 text-leaf-text" : "bg-marigold/15 text-ink")}>{checked ? "Checked" : "Waiting"}</span>
-                  )}
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger aria-label={`More for token ${r.token}`} className="inline-flex size-11 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-ink">
-                      <MoreVertical className="size-5" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                      <DropdownMenuItem onSelect={() => setHistory(p.id)}>
-                        <History className="size-4" /> Patient history
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setEditingPatient(p)}>
-                        <UserPen className="size-4" /> Edit patient details
-                      </DropdownMenuItem>
-                      {!cancelled && (
-                        <DropdownMenuItem onSelect={() => setEditing(r)}>
-                          <PencilLine className="size-4" /> Change visit type{site ? " / doctor" : ""}
-                        </DropdownMenuItem>
-                      )}
-                      {canFees && !cancelled && (
-                        <DropdownMenuItem onSelect={() => setPaying(r)}>
-                          <IndianRupee className="size-4" /> Fees and payment
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuSeparator />
-                      {cancelled ? (
-                        <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, false), "Back in the queue.")}>
-                          <RotateCcw className="size-4" /> Put back in queue
-                        </DropdownMenuItem>
-                      ) : locked ? (
-                        <p className="flex items-start gap-2 px-2 py-1.5 text-xs leading-snug text-muted-foreground">
-                          <Lock className="mt-0.5 size-3.5 shrink-0" />
-                          {canCheck ? `Checked visits can't be cancelled or removed after ${CHECKED_CHANGE_DAYS} days.` : "Checked patient: only the doctor can cancel or remove this visit."}
-                        </p>
-                      ) : (
-                        <DropdownMenuItem onSelect={() => act(r.id, () => setCancelledAction(ctx.practice, r.id, true), "Marked cancelled.")}>
-                          <Ban className="size-4" /> Cancel (didn&apos;t come)
-                        </DropdownMenuItem>
-                      )}
-                      {!locked && (
-                        <DropdownMenuItem variant="destructive" onSelect={() => remove(r)}>
-                          <Trash2 className="size-4" /> Remove (added by mistake)
-                        </DropdownMenuItem>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
               </li>
             );
           })}
