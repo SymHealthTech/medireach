@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DASHBOARD_SCREENS, designScreens, pickerScreens } from "@/lib/design-screens";
 import { comingSoonClinicTypes, galleryGroups, homeGallery } from "@/lib/home-gallery";
-import { DESIGN_GROUPS, DESIGN_OPTIONS } from "@/lib/intake/form";
+import { DESIGN_GROUPS, DESIGN_OPTIONS, DOCTOR_DESIGN_GROUPS } from "@/lib/intake/form";
 import { SAMPLE_DESIGNS } from "@/lib/sample-designs";
 import { SITE_DESIGNS } from "@/templates/site-designs";
 
@@ -58,10 +58,17 @@ describe("design screenshots", () => {
     // Doctors open on the general designs; each specialty shows only its own.
     expect(groups.doctor[0]).toMatchObject({ value: "general", designs: ["classic", "t2", "t3", "t4", "t5"] });
     expect(groups.doctor.find((g) => g.value === "dermatologist")?.designs).toEqual(["t6", "t7", "t8"]);
-    expect(groups.doctor.map((g) => g.value)).not.toContain("cardiologist");
     expect(groups.clinic.find((g) => g.value === "skin")?.designs).toEqual(["radiance", "velvet", "aura"]);
-    expect(groups.clinic.map((g) => g.value)).not.toContain("eye");
     expect(groups.hospital.length).toBeGreaterThan(0);
+    // Every specialty is listed: those still coming have no designs, their slots, and come after the built ones.
+    expect(groups.doctor).toHaveLength(DOCTOR_DESIGN_GROUPS.length);
+    expect(groups.clinic).toHaveLength(DESIGN_GROUPS.clinic.length);
+    expect(groups.doctor.find((g) => g.value === "cardiologist")).toMatchObject({ designs: [], slots: 3 });
+    expect(groups.clinic.find((g) => g.value === "eye")).toMatchObject({ designs: [], slots: 3 });
+    for (const kind of ["doctor", "clinic", "hospital"] as const) {
+      const firstSoon = groups[kind].findIndex((g) => g.designs.length === 0);
+      if (firstSoon >= 0) expect(groups[kind].slice(firstSoon).every((g) => g.designs.length === 0), kind).toBe(true);
+    }
     // Every built design is under at least one chip, and every chip design is in the gallery.
     for (const kind of ["doctor", "clinic", "hospital"] as const) {
       const shown = new Set(groups[kind].flatMap((g) => g.designs));

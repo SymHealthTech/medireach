@@ -126,13 +126,13 @@ export const HOME = {
     swipe: "Swipe to see more designs",
     comingSoon: "Coming soon",
     comingSoonText: "A new design is on its way.",
-    specialty: {
-      title: "Specialty clinic designs",
-      text: "Designs made for each specialty clinic are on their way. Until then, any clinic can choose one of the clinic designs here.",
-    },
-    specialtyDoctor: {
-      title: "Designs for specialists",
-      text: "Designs made for each specialty are on their way. Until then, any doctor can choose one of the designs here: it shows your own specialty and photos that suit it.",
+    /** Tag on the chip of a specialty whose designs are still coming. */
+    soonChip: "Soon",
+    meanwhile: {
+      title: "{label} designs are on their way",
+      doctor: "We are making designs just for this specialty. Until then, any {general} design works for you: it shows your own specialty, photos that suit it and your details.",
+      site: "We are making designs just for this type. Until then, any {general} design works for you, with your own services, doctors and details.",
+      cta: "See general designs",
     },
     all: "See all designs",
     help: {

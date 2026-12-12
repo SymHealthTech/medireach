@@ -95,26 +95,30 @@ export interface GalleryGroup {
   label: string;
   /** DoctorCategoryIcon for doctors, ThemeIconKey for clinics and hospitals. */
   icon: string;
+  /** Empty for a specialty whose designs are still coming. */
   designs: string[];
+  /** Design slots in the picker (the "coming soon" placeholders). */
+  slots: number;
 }
 
 /**
  * The gallery's specialty chips, per audience: the same categories / types as
  * the design pickers on the product pages and forms (lib/intake/form.ts), each
- * with its built designs. Ones with nothing to show are left out (they are in
- * the "coming soon" card).
+ * with its built designs. Every specialty is listed, so visitors see them all:
+ * the ones with designs first, then those still coming (no designs).
  */
 export function galleryGroups(): Record<GalleryKind, GalleryGroup[]> {
   const g = homeGallery();
-  const pick = (kind: GalleryKind, groups: readonly DesignGroup<string>[]): GalleryGroup[] =>
-    groups
-      .map(({ value, label, icon, designs }) => ({
-        value,
-        label,
-        icon,
-        designs: designs.filter((d) => d.ready && g[kind].some((x) => x.value === d.value)).map((d) => d.value),
-      }))
-      .filter((x) => x.designs.length > 0);
+  const pick = (kind: GalleryKind, groups: readonly DesignGroup<string>[]): GalleryGroup[] => {
+    const all = groups.map(({ value, label, icon, designs }) => ({
+      value,
+      label,
+      icon,
+      designs: designs.filter((d) => d.ready && g[kind].some((x) => x.value === d.value)).map((d) => d.value),
+      slots: designs.length,
+    }));
+    return [...all.filter((x) => x.designs.length > 0), ...all.filter((x) => x.designs.length === 0)];
+  };
   return { doctor: pick("doctor", DOCTOR_DESIGN_GROUPS), clinic: pick("clinic", DESIGN_GROUPS.clinic), hospital: pick("hospital", DESIGN_GROUPS.hospital) };
 }
 

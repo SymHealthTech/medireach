@@ -20,7 +20,7 @@ import { DigitalCard } from "@/components/cards/DigitalCard";
 import { BRAND, CARD_SPOTLIGHT, FAQ, FINAL_CTA, FOUND, HOME, HOW_IT_WORKS, NMC, PRICING, WHATSAPP_TEXT, type Audience } from "@/content/marketing";
 import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { designScreens } from "@/lib/design-screens";
-import { comingSoonClinicTypes, comingSoonDoctorCategories, galleryGroups, heroSlides, homeGallery, type GalleryDesign } from "@/lib/home-gallery";
+import { galleryGroups, heroSlides, homeGallery, type GalleryDesign } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
 import { absUrl, PRODUCTION_HOSTNAME } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -198,7 +198,7 @@ export default async function HomePage() {
               <SectionTitle id="designs-title">{HOME.gallery.title}</SectionTitle>
               <p className="mt-4 text-lg text-body/85">{HOME.gallery.text}</p>
             </Reveal>
-            <DesignGallery designs={gallery} groups={galleryGroups()} soon={comingSoonClinicTypes()} doctorSoon={comingSoonDoctorCategories()} helpHref={whatsappHref(site.whatsappNumber, HOME.gallery.help.whatsappText)} />
+            <DesignGallery designs={gallery} groups={galleryGroups()} helpHref={whatsappHref(site.whatsappNumber, HOME.gallery.help.whatsappText)} />
           </div>
         </section>
 

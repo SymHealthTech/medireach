@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Hourglass, MessagesSquare, MousePointer2, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowRight, ExternalLink, Hourglass, MessagesSquare, MousePointer2, Sparkles } from "lucide-react";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { HOME } from "@/content/marketing";
 import { cn } from "@/lib/cn";
@@ -23,24 +23,18 @@ const KINDS: GalleryKind[] = ["doctor", "clinic", "hospital"];
  * pickers on the product pages, then a card per design of that specialty
  * with its real screenshot (the whole page scrolls past while you point at
  * it), colours, demo site, "Live demo" and "Choose this design". Designs
- * without a screenshot show as "coming soon". The general doctor and clinic
- * designs end with a "coming soon" tile for the specialties / clinic types
- * that have no design yet.
+ * without a screenshot show as "coming soon". Every specialty has a chip:
+ * those still waiting for designs come last, marked "Soon", and show their
+ * empty design slots with a pointer to the general designs meanwhile.
  */
 export function DesignGallery({
   designs,
   groups,
-  soon,
-  doctorSoon = [],
   helpHref,
 }: {
   designs: Record<GalleryKind, GalleryDesign[]>;
   /** Specialty chips per audience (lib/home-gallery.ts galleryGroups). */
   groups: Record<GalleryKind, GalleryGroup[]>;
-  /** Clinic types with no design yet. */
-  soon: { value: string; label: string; icon: ThemeIconKey }[];
-  /** Doctor categories with no design yet. */
-  doctorSoon?: { value: string; label: string; icon: DoctorCategoryIcon }[];
   /** WhatsApp link for "Help me choose". */
   helpHref: string;
 }) {
@@ -50,8 +44,10 @@ export function DesignGallery({
   const chips = groups[kind];
   const group = chips.find((g) => g.value === picked[kind]) ?? chips[0];
   const list = group ? group.designs.flatMap((v) => designs[kind].filter((d) => d.value === v)) : designs[kind];
-  // The "coming soon" specialties card points to the general designs, so it shows with them (the first chip).
-  const general = !group || group === chips[0];
+  // A specialty still waiting for its designs: its empty slots, and the general designs (the first chip) meanwhile.
+  const soon = !!group && group.designs.length === 0;
+  const general = chips[0];
+  const pick = (value: string) => setPicked((p) => ({ ...p, [kind]: value }));
   const iconOf = (g: GalleryGroup) => (kind === "doctor" ? DOCTOR_CATEGORY_ICONS[g.icon as DoctorCategoryIcon] : THEME_ICONS[g.icon as ThemeIconKey]);
 
   // Keep the open chip in view in the sideways-scrolling row (phones), without scrolling the page.
@@ -100,19 +96,32 @@ export function DesignGallery({
             {chips.map((g) => {
               const Icon = iconOf(g);
               const on = g.value === group?.value;
+              const later = g.designs.length === 0;
               return (
                 <button
                   key={g.value}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setPicked((p) => ({ ...p, [kind]: g.value }))}
+                  onClick={() => pick(g.value)}
                   className={cn(
-                    "inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold ring-1 transition-colors",
-                    on ? "bg-lagoon text-white ring-lagoon" : "bg-white/80 text-body ring-ink/10 hover:text-ink hover:ring-lagoon/40",
+                    "inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
+                    on
+                      ? later
+                        ? "bg-ink text-white ring-1 ring-ink"
+                        : "bg-lagoon text-white ring-1 ring-lagoon"
+                      : later
+                        ? "border border-dashed border-ink/25 bg-white/50 text-body/75 hover:border-lagoon/50 hover:text-ink"
+                        : "bg-white/80 text-body ring-1 ring-ink/10 hover:text-ink hover:ring-lagoon/40",
                   )}
                 >
                   <Icon aria-hidden className="size-4" strokeWidth={2} />
                   {g.label}
+                  {later && (
+                    <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold uppercase tracking-wide", on ? "bg-marigold text-white" : "bg-marigold/15 text-marigold-700")}>
+                      {G.soonChip}
+                      <span className="sr-only"> ({G.comingSoon})</span>
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -135,18 +144,20 @@ export function DesignGallery({
       >
         {list.map((d, i) => (
           <div key={d.value} className={CELL} style={{ animationDelay: `${i * 80}ms` }}>
-            {d.screens ? <DesignCard d={d} /> : <ComingSoonCard d={d} />}
+            {d.screens ? <DesignCard d={d} /> : <ComingSoonCard title={`${G.design.replace("{n}", String(d.n))}: ${d.name}`} />}
           </div>
         ))}
-        {kind === "clinic" && general && soon.length > 0 && (
-          <div className={CELL}>
-            <SpecialtySoonCard title={G.specialty.title} text={G.specialty.text} types={soon.map((t) => ({ ...t, Icon: THEME_ICONS[t.icon] }))} />
-          </div>
-        )}
-        {kind === "doctor" && general && doctorSoon.length > 0 && (
-          <div className={CELL}>
-            <SpecialtySoonCard title={G.specialtyDoctor.title} text={G.specialtyDoctor.text} types={doctorSoon.map((t) => ({ ...t, Icon: DOCTOR_CATEGORY_ICONS[t.icon] }))} />
-          </div>
+        {soon && group && general && (
+          <>
+            <div className={CELL}>
+              <MeanwhileCard kind={kind} label={group.label} general={general.label} onShow={() => pick(general.value)} />
+            </div>
+            {Array.from({ length: group.slots }, (_, i) => (
+              <div key={i} className={CELL} style={{ animationDelay: `${(i + 1) * 80}ms` }}>
+                <ComingSoonCard title={`${group.label} · ${G.design.replace("{n}", String(i + 1))}`} />
+              </div>
+            ))}
+          </>
         )}
         <div className={CELL}>
           <HelpCard href={helpHref} kind={kind} />
@@ -222,7 +233,7 @@ function DesignCard({ d }: { d: GalleryDesign }) {
   );
 }
 
-function ComingSoonCard({ d }: { d: GalleryDesign }) {
+function ComingSoonCard({ title }: { title: string }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border-2 border-dashed border-ink/15 bg-white/60 p-3">
       <div className="relative">
@@ -237,10 +248,7 @@ function ComingSoonCard({ d }: { d: GalleryDesign }) {
         </BrowserFrame>
       </div>
       <div className="px-2 pb-2 pt-4">
-        <h3 className="font-display text-xl font-semibold text-ink/70">
-          {d.audience ? `${d.audience} · ` : ""}
-          {G.design.replace("{n}", String(d.n))}: {d.name}
-        </h3>
+        <h3 className="font-display text-xl font-semibold text-ink/70">{title}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{G.comingSoonText}</p>
       </div>
     </article>
@@ -268,9 +276,11 @@ function HelpCard({ href, kind }: { href: string; kind: GalleryKind }) {
   );
 }
 
-function SpecialtySoonCard({ title, text, types }: { title: string; text: string; types: { value: string; label: string; Icon: LucideIcon }[] }) {
+/** A specialty whose designs are still coming: any general design works meanwhile. */
+function MeanwhileCard({ kind, label, general, onShow }: { kind: GalleryKind; label: string; general: string; onShow: () => void }) {
+  const fill = (t: string) => t.replace("{label}", label).replace("{general}", general);
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-soft">
+    <article className="relative flex h-full min-h-[360px] flex-col justify-center overflow-hidden rounded-2xl bg-ink p-7 text-white shadow-soft">
       <div aria-hidden className="mr-spin-slow absolute -right-16 -top-16 size-56 rounded-full border border-dashed border-white/15" />
       <div className="relative flex items-center justify-between gap-3">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
@@ -278,20 +288,17 @@ function SpecialtySoonCard({ title, text, types }: { title: string; text: string
         </span>
         <span className="rounded-full bg-marigold px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">{G.comingSoon}</span>
       </div>
-      <h3 className="relative mt-5 flex items-center gap-2 font-display text-2xl font-semibold">
-        <Sparkles aria-hidden className="size-5 text-marigold" /> {title}
+      <h3 className="relative mt-5 flex items-start gap-2 font-display text-2xl font-semibold">
+        <Sparkles aria-hidden className="mt-1.5 size-5 shrink-0 text-marigold" /> {fill(G.meanwhile.title)}
       </h3>
-      <p className="relative mt-2 text-sm text-white/75">{text}</p>
-      <ul className="relative mt-4 flex flex-wrap gap-1.5">
-        {types.map(({ Icon, ...t }) => {
-          return (
-            <li key={t.value} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/85">
-              <Icon aria-hidden className="size-3.5" strokeWidth={2} />
-              {t.label}
-            </li>
-          );
-        })}
-      </ul>
+      <p className="relative mt-2 text-white/75">{fill(kind === "doctor" ? G.meanwhile.doctor : G.meanwhile.site)}</p>
+      <button
+        type="button"
+        onClick={onShow}
+        className="relative mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] bg-white px-5 font-semibold text-ink transition-colors hover:bg-mint active:scale-[.98]"
+      >
+        {fill(G.meanwhile.cta)} <ArrowRight aria-hidden className="size-4" />
+      </button>
     </article>
   );
 }
