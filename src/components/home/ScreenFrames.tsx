@@ -51,13 +51,21 @@ export function ScrollShot({ src, height, sizes }: { src: string; height: number
   );
 }
 
-/** Phone with a 390 × 844 screenshot. `width` in px; the height follows. */
+/**
+ * Phone with a 390 × 844 screenshot. `width` in px; the height follows. The
+ * notch sits in the phone's top edge above the screenshot (sized with the
+ * phone), so it never covers the top of the page (a name, a logo).
+ */
 export function PhoneShot({ src, width, sizes, priority, className }: { src: string; width: number; sizes?: string; priority?: boolean; className?: string }) {
   return (
     <div aria-hidden className={cn("relative shrink-0 rounded-[2rem] bg-ink-900 p-[6px] shadow-[0_30px_60px_-15px_rgb(6_42_42/0.45)] ring-1 ring-white/10", className)} style={{ width }}>
-      <div className="relative overflow-hidden rounded-[1.6rem] bg-white" style={{ aspectRatio: "390 / 844" }}>
-        <Image src={src} alt="" fill sizes={sizes ?? `${width * 2}px`} priority={priority} className="object-cover object-top" />
-        <span className="absolute left-1/2 top-1.5 h-[14px] w-[34%] -translate-x-1/2 rounded-full bg-ink-900" />
+      <div className="overflow-hidden rounded-[1.6rem] bg-white">
+        <div className="relative bg-ink-900 pt-[9%]">
+          <span className="absolute inset-y-[28%] left-1/2 w-[30%] -translate-x-1/2 rounded-full bg-white/12" />
+        </div>
+        <div className="relative" style={{ aspectRatio: "390 / 844" }}>
+          <Image src={src} alt="" fill sizes={sizes ?? `${width * 2}px`} priority={priority} className="object-cover object-top" />
+        </div>
       </div>
     </div>
   );
