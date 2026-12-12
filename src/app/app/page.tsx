@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { CalendarDays, IndianRupee, ShieldCheck, Users } from "lucide-react";
 import { AppLoginTabs } from "@/components/account/AppLoginTabs";
-import { LogoBadge, LogoWordmark } from "@/components/brand/Logo";
+import { LogoWordmark } from "@/components/brand/Logo";
 import { INSTALL_CAPTURE_SCRIPT } from "@/components/dashboard/prefs";
 import { getCurrentAccount } from "@/lib/auth/doctor";
 import { getCurrentDesk } from "@/lib/auth/desk";
@@ -45,7 +45,7 @@ export default async function AppEntryPage({ searchParams }: { searchParams: Pro
         <span aria-hidden className="absolute -right-32 -top-32 size-96 rounded-full border border-paper/10" />
         <span aria-hidden className="absolute -bottom-24 -left-24 size-72 rounded-full border border-paper/10" />
         <div className="relative">
-          <LogoBadge className="size-12" />
+          <LogoWordmark tone="light" className="text-[28px]" />
           <p className="mt-10 max-w-md font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.015em]">
             Your clinic&apos;s day, <span className="text-marigold">in one calm screen.</span>
           </p>
@@ -66,8 +66,7 @@ export default async function AppEntryPage({ searchParams }: { searchParams: Pro
 
       <div className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-10 lg:min-h-0">
         <div className="mx-auto w-full max-w-[440px]">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <LogoBadge className="size-11" />
+          <div className="mb-8 lg:hidden">
             <LogoWordmark className="text-2xl" />
           </div>
           <AppLoginTabs initial={as === "desk" ? "desk" : "owner"} />

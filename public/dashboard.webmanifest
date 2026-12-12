@@ -3,7 +3,7 @@
   "name": "MediReach Dashboard",
   "short_name": "MediReach",
   "description": "Appointments, patients and fees for your clinic or hospital.",
-  "start_url": "/app?source=pwa",
+  "start_url": "/app-start.html?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
