@@ -14,7 +14,8 @@ export interface NavLink {
 
 /**
  * Chandan header: cream, with a thin olive line above it giving the clinic's
- * hours and phone (it scrolls away; the header stays). The section you are
+ * hours and phone (it scrolls away; the header stays). The name shows only
+ * after scrolling (the hero already gives it). The section you are
  * reading gets a small turmeric dot. On phones an olive panel slides in from
  * the right; it sits outside the header (a blurred header would trap a
  * fixed child) and above the demo banner.
@@ -74,7 +75,7 @@ export function Nav({ name, label, links, phone, note }: { name: string; label: 
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cd-leaf-soft text-cd-olive ring-1 ring-cd-leaf/40">
               <Sprig className="size-[22px]" />
             </span>
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em] text-cd-deep">{name}</span>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[12px] font-semibold text-cd-clay">{label}</span>
             </span>

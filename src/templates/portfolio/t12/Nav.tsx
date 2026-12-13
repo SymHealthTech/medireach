@@ -14,7 +14,8 @@ export interface NavLink {
 
 /**
  * Neem header: clear over the hero photos (white words), then warm ivory
- * glass with forest words once the page scrolls. The section you are reading
+ * glass with forest words once the page scrolls; the name shows only after
+ * scrolling (the hero already gives it). The section you are reading
  * is underlined in gold. On phones a forest-green sheet slides down with
  * large serif links and the clinic's phone; it sits outside the header (a
  * blurred header would trap a fixed child) and above the demo banner.
@@ -64,7 +65,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-full ring-1 transition", scrolled ? "bg-nm-forest text-nm-gold-2 ring-nm-forest" : "bg-white/10 text-nm-gold-2 ring-nm-gold/60 backdrop-blur")}>
               <LeafGlyph className="size-[22px]" />
             </span>
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em]">{name}</span>
               <span className={cn("block text-[11px] font-semibold uppercase tracking-[0.2em]", scrolled ? "text-nm-gold-ink" : "text-nm-gold-2")}>{label}</span>
             </span>

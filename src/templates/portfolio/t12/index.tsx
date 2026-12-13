@@ -176,19 +176,16 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         {/* ── Hero: Ayurveda photos across the width, the doctor in front ── */}
         <section id="top" aria-label="Introduction" className="relative -mt-[78px]">
           <HeroCarousel slides={hero}>
-            <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-12 pt-[118px] sm:px-6 lg:min-h-[min(88vh,820px)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16 lg:pb-14 lg:pt-[120px]">
+            <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-12 pt-[118px] sm:px-6 lg:min-h-[min(88vh,820px)] lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16 lg:pb-14 lg:pt-[120px] short:min-h-0 short:pb-10 short:pt-[100px]">
               <div className="text-white">
-                <Eyebrow light className="cm-rise">
-                  {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-                </Eyebrow>
                 <div
-                  className="cm-rise mt-6 [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-white sm:[&_h1]:!text-[62px] xl:[&_h1]:!text-[78px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-nm-gold-2 [&_p]:!text-white/70 [&_svg]:!text-nm-gold-2"
+                  className="cm-rise [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-white sm:[&_h1]:!text-[62px] xl:[&_h1]:!text-[78px] short:[&_h1]:!text-[60px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-nm-gold-2 short:[&_p:first-of-type]:!mt-3 [&_p]:!text-white/70 [&_svg]:!text-nm-gold-2"
                   style={delay(100)}
                 >
                   {seo.heading}
                 </div>
                 {d.degreesLine && (
-                  <p className="cm-rise mt-5 max-w-xl font-display text-[19px] italic text-nm-gold-2" style={delay(180)}>
+                  <p className="cm-rise mt-5 max-w-xl font-display text-[19px] italic text-nm-gold-2 short:mt-4" style={delay(180)}>
                     {d.degreesLine}
                   </p>
                 )}
@@ -197,7 +194,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                     {d.shortBio}
                   </p>
                 )}
-                <div className="cm-rise mt-9 flex flex-wrap gap-3" style={delay(320)}>
+                <div className="cm-rise mt-9 flex flex-wrap gap-3 short:mt-7" style={delay(320)}>
                   <a href="#appointment" className="group inline-flex min-h-[56px] items-center gap-2 rounded-full bg-nm-gold pl-6 pr-2 font-bold text-nm-forest shadow-nm-lg transition hover:bg-nm-gold-2">
                     <CalendarCheck aria-hidden className="size-5" /> Book a consultation
                     <span className="ml-2 flex size-10 items-center justify-center rounded-full bg-nm-forest text-nm-gold-2 transition group-hover:translate-x-0.5">
@@ -218,7 +215,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
               </div>
 
               {/* The portrait in a gold-ringed arch */}
-              <div className="relative mx-auto w-[76%] max-w-[380px] lg:w-full">
+              <div className="relative mx-auto w-[76%] max-w-[380px] lg:w-full short:max-w-[310px]">
                 <span aria-hidden className="absolute -inset-4 rounded-b-[44px] rounded-t-[999px] border border-nm-gold/50 sm:-inset-5" />
                 <LeafGlyph className="nm-sway absolute -right-8 -top-4 hidden size-16 text-nm-gold/70 sm:block" />
                 <div className="nm-rise relative aspect-[4/5] overflow-hidden rounded-b-[32px] rounded-t-[999px] bg-nm-sage-soft shadow-nm-lg">

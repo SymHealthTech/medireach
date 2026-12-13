@@ -224,30 +224,27 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
 
       <main>
         {/* ── Hero: the words on cream, a tall panel of Ayurveda photos, the portrait in a ringed circle ── */}
-        <section id="top" aria-label="Introduction" className="relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 lg:pb-24 lg:pt-14">
+        <section id="top" aria-label="Introduction" className="relative overflow-hidden px-4 pb-16 pt-10 sm:px-6 lg:pb-12 lg:pt-8 short:pb-8 short:pt-6">
           <Sprig className="cd-sway pointer-events-none absolute -left-16 top-24 size-56 text-cd-leaf/[0.12]" />
           <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
             <div className="min-w-0">
-              <Label dev="आयुर्वेद" className="cm-rise">
-                {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-              </Label>
               <div
-                className="cm-rise mt-5 [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-cd-deep sm:[&_h1]:!text-[60px] xl:[&_h1]:!text-[72px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-cd-clay [&_p]:!text-cd-muted [&_svg]:!text-cd-clay"
+                className="cm-rise [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-cd-deep sm:[&_h1]:!text-[60px] xl:[&_h1]:!text-[70px] short:[&_h1]:!text-[56px] [&_p:first-of-type]:!mt-3 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-cd-clay [&_p]:!text-cd-muted [&_svg]:!text-cd-clay"
                 style={delay(100)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 inline-flex rounded-full bg-cd-leaf-soft px-4 py-1.5 text-[15px] font-bold text-cd-olive" style={delay(180)}>
+                <p className="cm-rise mt-4 inline-flex rounded-full bg-cd-leaf-soft px-4 py-1.5 text-[15px] font-bold text-cd-olive" style={delay(180)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-cd-text/80" style={delay(240)}>
+                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-cd-text/80" style={delay(240)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-7 flex flex-wrap gap-3 short:mt-6" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[56px] items-center gap-2 rounded-full bg-cd-deep pl-6 pr-2 font-bold text-white shadow-cd-lg transition hover:bg-cd-olive">
                   <CalendarCheck aria-hidden className="size-5 text-cd-turmeric-2" /> Book a consultation
                   <span className="ml-2 flex size-10 items-center justify-center rounded-full bg-cd-turmeric text-cd-deep transition group-hover:translate-x-0.5">
@@ -266,7 +263,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
                 )}
               </div>
               {(years || d.languages.length > 0 || d.registration.council) && (
-                <dl className="cm-rise mt-10 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 border-t border-cd-line pt-6 sm:grid-cols-3" style={delay(420)}>
+                <dl className="cm-rise mt-8 grid max-w-xl grid-cols-2 gap-x-6 gap-y-5 border-t border-cd-line pt-6 sm:grid-cols-3 short:mt-6 short:pt-5" style={delay(420)}>
                   {years && years > 0 ? (
                     <div>
                       <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-cd-muted">In practice</dt>
@@ -295,8 +292,8 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
 
             {/* The photo panel, with the portrait circle over its corner */}
             <div className="relative min-w-0 lg:pl-10">
-              <HeroPanel slides={hero} className="h-[440px] sm:h-[560px] lg:h-[620px]" />
-              <div className="absolute -bottom-8 left-3 size-[168px] sm:left-6 sm:size-[208px] lg:-left-6 lg:bottom-10 lg:size-[232px]">
+              <HeroPanel slides={hero} className="h-[440px] sm:h-[560px] lg:h-[min(600px,calc(100svh-172px))] lg:min-h-[440px]" />
+              <div className="absolute -bottom-8 left-3 size-[168px] sm:left-6 sm:size-[208px] lg:-left-6 lg:bottom-8 lg:size-[210px] short:size-[184px]">
                 <svg viewBox="0 0 200 200" aria-hidden className="cd-spin absolute inset-0 size-full text-cd-olive">
                   <defs>
                     <path id="cd-ring" d="M100 100 m-88 0 a88 88 0 1 1 176 0 a88 88 0 1 1 -176 0" />

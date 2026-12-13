@@ -200,11 +200,8 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
           <HeroSlides slides={hero}>
             <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-end gap-12 px-4 pb-10 pt-[124px] sm:px-6 lg:min-h-[min(84svh,800px)] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-16 lg:pb-12 lg:pt-[130px] short:pt-[112px]">
               <div className="min-w-0 text-white lg:pb-4">
-                <Label dev="आयुर्वेद" light className="cm-rise">
-                  {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-                </Label>
                 <div
-                  className="cm-rise mt-6 [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-white sm:[&_h1]:!text-[62px] xl:[&_h1]:!text-[76px] short:[&_h1]:!text-[60px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-tm-gold-2 [&_p]:!text-white/70 [&_svg]:!text-tm-gold-2"
+                  className="cm-rise [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-white sm:[&_h1]:!text-[62px] xl:[&_h1]:!text-[76px] short:[&_h1]:!text-[60px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-tm-gold-2 [&_p]:!text-white/70 [&_svg]:!text-tm-gold-2"
                   style={delay(100)}
                 >
                   {seo.heading}
