@@ -220,14 +220,8 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
           <HeroSlides slides={hero}>
             <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-10 pt-[124px] sm:px-6 lg:min-h-[min(86svh,820px)] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-16 lg:pb-12 lg:pt-[128px] short:pt-[108px]">
               <div className="min-w-0 text-white">
-                <p className="cm-rise inline-flex items-center gap-2.5 rounded-full bg-white/10 py-1.5 pl-2 pr-4 text-[12px] font-bold uppercase tracking-[0.18em] text-white/90 ring-1 ring-white/15 backdrop-blur">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-cb-arnica text-cb-ink">
-                    <Bottle className="size-3.5" />
-                  </span>
-                  {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-                </p>
                 <div
-                  className="cm-rise mt-6 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.035em] [&_h1]:!text-white sm:[&_h1]:!text-[60px] xl:[&_h1]:!text-[74px] short:[&_h1]:!text-[58px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-cb-arnica-2 [&_p]:!text-white/70 [&_svg]:!text-cb-arnica-2"
+                  className="cm-rise [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-extrabold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.035em] [&_h1]:!text-white sm:[&_h1]:!text-[60px] xl:[&_h1]:!text-[74px] short:[&_h1]:!text-[58px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-cb-arnica-2 [&_p]:!text-white/70 [&_svg]:!text-cb-arnica-2"
                   style={delay(100)}
                 >
                   {seo.heading}
@@ -462,9 +456,9 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-cb-text/75">One of the AYUSH systems under the Ministry of Ayush, practised by registered homoeopathic doctors.</p>
             </div>
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
               {HOMOEO_FACTS.map((f, i) => (
-                <div key={f.big} className="cm-reveal rounded-[22px] bg-cb-paper p-5 shadow-cb" style={delay(i * 70)}>
+                <div key={f.big} className={cn("cm-reveal rounded-[22px] bg-cb-paper p-5 shadow-cb", i === 0 && "col-span-2 lg:col-span-1 lg:row-span-2 lg:flex lg:flex-col lg:justify-center")} style={delay(i * 70)}>
                   <dt className="text-[30px] font-extrabold leading-none tracking-[-0.03em] text-cb-cobalt">{f.big}</dt>
                   <dd className="mt-3 text-[14px] leading-relaxed text-cb-text/80">{f.text}</dd>
                 </div>
@@ -485,9 +479,8 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
                 <li key={s.name} className="cm-reveal min-w-0" style={delay((i % 3) * 60)}>
                   <details className="cb-open group h-full overflow-hidden rounded-[24px] bg-cb-paper ring-1 ring-cb-line transition open:shadow-cb hover:ring-cb-cobalt/40 [&_summary::-webkit-details-marker]:hidden">
                     <summary className="flex cursor-pointer list-none flex-col p-5">
-                      <span className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-3">
                         <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em]", s.consult ? "bg-cb-cobalt text-white" : "bg-cb-sage-soft text-cb-sage")}>{s.consult ? "Consultation" : "Care"}</span>
-                        <span className="text-[12px] font-bold tabular-nums text-cb-muted">No. {String(i + 1).padStart(2, "0")}</span>
                       </span>
                       <span className="mt-4 flex items-start justify-between gap-3">
                         <span className="min-w-0 text-[19px]/[1.25] font-extrabold tracking-[-0.01em] text-cb-ink">{s.name}</span>

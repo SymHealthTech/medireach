@@ -218,7 +218,8 @@ export const FOLLOW_UP_STEPS: readonly { title: string; text: string; time: stri
 
 export const HOMOEO_FACTS: readonly { big: string; text: string }[] = [
   { big: "1796", text: "Samuel Hahnemann, a German physician, describes the principle of similars." },
-  { big: "5½ yrs", text: "The BHMS degree, including a one-year internship. Many doctors add an MD (Hom.)." },
+  { big: "5½ yrs", text: "The BHMS degree, including a one-year internship." },
+  { big: "3 yrs", text: "The MD (Homoeopathy), a postgraduate degree after the BHMS, in a subject such as Materia Medica, Organon or Repertory." },
   { big: "2020", text: "The National Commission for Homoeopathy Act sets the standards for education and practice." },
   { big: "HPI", text: "The Homoeopathic Pharmacopoeia of India sets the standards medicines are made to." },
 ];

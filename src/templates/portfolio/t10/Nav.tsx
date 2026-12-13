@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 import { ToothGlyph } from "@/templates/portfolio/t9/Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -59,7 +60,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
               <ToothGlyph className="size-[18px]" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[20px] font-semibold tracking-[-0.01em] text-cr-deep">{name}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[20px] font-semibold tracking-[-0.01em] text-cr-deep">{name}</span>
               <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-cr-sea">{label}</span>
             </span>
           </a>
@@ -97,6 +98,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone sheet, dropping down from the top */}

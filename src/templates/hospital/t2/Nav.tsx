@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CalendarCheck, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -75,8 +76,8 @@ export function Nav({
             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-pc-navy text-lg font-extrabold text-white">{initials}</span>
           )}
           <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !raised && !open && "invisible opacity-0")} aria-hidden={!raised && !open ? true : undefined}>
-            <span className="block truncate text-lg font-extrabold tracking-tight text-pc-navy">{name}</span>
-            {tagline && <span className="block truncate text-xs font-semibold text-pc-muted">{tagline}</span>}
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-lg font-extrabold tracking-tight text-pc-navy">{name}</span>
+            {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold text-pc-muted">{tagline}</span>}
           </span>
         </a>
 
@@ -153,6 +154,7 @@ export function Nav({
           )}
         </div>
       </div>
+      <NavFit />
     </header>
   );
 }

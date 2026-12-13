@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarCheck, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -64,8 +65,8 @@ export function Nav({
         <a href="#top" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
           {/* The hero already shows the name, so the bar shows it only once it turns white. */}
           <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !light && "invisible opacity-0")}>
-            <span className={cn("block truncate text-base font-extrabold tracking-tight transition-colors sm:text-lg", light ? "text-cm-navy" : "text-white")}>{name}</span>
-            {tagline && <span className={cn("block truncate text-xs font-medium transition-colors", light ? "text-cm-teal" : "text-white/75")}>{tagline}</span>}
+            <span data-fit-name className={cn("block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-base font-extrabold tracking-tight transition-colors sm:text-lg", light ? "text-cm-navy" : "text-white")}>{name}</span>
+            {tagline && <span data-fit-name className={cn("block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-medium transition-colors", light ? "text-cm-teal" : "text-white/75")}>{tagline}</span>}
           </span>
         </a>
 
@@ -140,6 +141,7 @@ export function Nav({
           Book appointment
         </a>
       </div>
+      <NavFit />
     </header>
   );
 }

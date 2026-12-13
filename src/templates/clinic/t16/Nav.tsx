@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarCheck, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -64,8 +65,8 @@ export function Nav({ name, tagline, logo, initials, links }: { name: string; ta
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-km-plum font-display text-lg text-white">{initials}</span>
           )}
           <span className="min-w-0 leading-tight">
-            <span className="block truncate font-display text-[19px] font-normal tracking-[-0.01em] text-km-plum">{name}</span>
-            {tagline && <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-km-muted">{tagline}</span>}
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-normal tracking-[-0.01em] text-km-plum">{name}</span>
+            {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[11px] font-semibold uppercase tracking-[0.12em] text-km-muted">{tagline}</span>}
           </span>
         </a>
 
@@ -112,6 +113,7 @@ export function Nav({ name, tagline, logo, initials, links }: { name: string; ta
       <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-[2px] transition-opacity", solid ? "opacity-100" : "opacity-0")}>
         <span className="block h-full bg-km-lotus" style={{ width: `${(progress * 100).toFixed(1)}%` }} />
       </span>
+      <NavFit />
     </header>
 
       {/* Outside the header: its backdrop blur would otherwise trap this fixed panel inside it. */}
@@ -119,7 +121,7 @@ export function Nav({ name, tagline, logo, initials, links }: { name: string; ta
         <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="absolute inset-0 bg-km-plum/40 backdrop-blur-sm" />
         <div id="km-menu" role="dialog" aria-modal="true" aria-label="Menu" className="km-in absolute inset-y-0 right-0 w-full max-w-sm overflow-y-auto bg-km-blush px-7 pb-10 pt-4">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <span className="truncate font-display text-[19px] text-km-plum">{name}</span>
+            <span className="font-display text-[19px] text-km-plum">{name}</span>
             <button
               type="button"
               onClick={() => setOpen(false)}

@@ -2,22 +2,22 @@ import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoDoctor } from "./types";
 
 /**
- * Dr. Aamir Shaikh — FICTIONAL homoeopathic physician in Kondhwa and
+ * Dr. Anirudh Bapat — FICTIONAL homoeopathic physician in Kondhwa and
  * Shivajinagar, Pune. Demo doctor for doctor design "Cobalt" (slot t15,
  * homoeopathic doctors' design 1). Not a real person, clinic or
  * registration. Photos are Pexels / Unsplash stock (public/templates/specialty/CREDITS.md).
  */
 
-const IMG = demoPhotos("aamir-shaikh");
+const IMG = demoPhotos("anirudh-bapat");
 
-export const AAMIR_SHAIKH: DemoDoctor = {
-  key: "aamir-shaikh",
-  subdomain: "draamirshaikh",
-  firstName: "Aamir",
-  lastName: "Shaikh",
+export const ANIRUDH_BAPAT: DemoDoctor = {
+  key: "anirudh-bapat",
+  subdomain: "dranirudhbapat",
+  firstName: "Anirudh",
+  lastName: "Bapat",
   gender: "male",
-  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Aamir Shaikh, homoeopathic physician in Kondhwa, Pune (demo photo)" },
-  languages: ["English", "Hindi", "Marathi", "Urdu"],
+  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Anirudh Bapat, homoeopathic physician in Kondhwa, Pune (demo photo)" },
+  languages: ["English", "Hindi", "Marathi"],
   practiceSinceYear: 2016,
   city: { slug: "pune", name: "Pune", state: "Maharashtra" },
   council: { slug: "maharashtra-council-of-homoeopathy", name: "Maharashtra Council of Homoeopathy" },
@@ -33,7 +33,7 @@ export const AAMIR_SHAIKH: DemoDoctor = {
   services: [
     { name: "First homoeopathic consultation", description: "Your complaint and your whole history, taken in detail and written down. About an hour." },
     { name: "Follow-up consultation", description: "Every two to six weeks, to see what has changed and review the medicine." },
-    { name: "Online follow-up consultation", description: "A video follow-up for patients who have had their first consultation at the clinic." },
+    { name: "Online consultation", description: "A video consultation, for follow-ups and for patients who cannot come to the clinic." },
     { name: "Care for colds, coughs and fevers", description: "Seen the same day where possible, with clear advice on when to go to a hospital." },
     { name: "Children's homoeopathy", description: "Recurrent colds, allergies, poor appetite and skin problems, alongside the child's paediatrician and vaccinations." },
     { name: "Skin and hair care", description: "Eczema, psoriasis, acne, warts and hair fall, followed up with photos you take at home." },
@@ -62,9 +62,9 @@ export const AAMIR_SHAIKH: DemoDoctor = {
   ],
   clinics: [
     {
-      name: "Shaikh Homoeopathy Clinic",
+      name: "Bapat Homoeopathy Clinic",
       type: "own_clinic",
-      addressLine1: "Shop 4, Noor Heights, NIBM Road",
+      addressLine1: "Shop 4, Shree Heights, NIBM Road",
       addressLine2: "Opposite Kondhwa Khurd post office",
       area: { slug: "kondhwa", name: "Kondhwa" },
       pincode: "411048",
@@ -85,7 +85,7 @@ export const AAMIR_SHAIKH: DemoDoctor = {
       showFee: true,
     },
     {
-      name: "Shaikh Homoeopathy, Shivajinagar",
+      name: "Bapat Homoeopathy, Shivajinagar",
       type: "own_clinic",
       addressLine1: "First floor, Sai Chambers, Jangli Maharaj Road",
       area: { slug: "shivajinagar", name: "Shivajinagar" },
@@ -100,14 +100,14 @@ export const AAMIR_SHAIKH: DemoDoctor = {
   ],
   mobile: "2000000189",
   whatsapp: "2000000189",
-  email: "care@shaikhhomoeopathy.example",
+  email: "care@bapathomoeopathy.example",
   links: {
-    googleBusiness: "https://maps.google.com/?q=Shaikh+Homoeopathy+Kondhwa",
+    googleBusiness: "https://maps.google.com/?q=Bapat+Homoeopathy+Kondhwa",
     instagram: "https://www.instagram.com/",
   },
   shortBio: "Homoeopathic physician in Kondhwa and Shivajinagar, Pune, with an MD in Materia Medica: skin, allergies, children's health and long-standing problems, since 2016.",
   fullBio:
-    "<p>Dr. Aamir Shaikh is a <strong>homoeopathic physician</strong> with a BHMS from Bharati Vidyapeeth Homoeopathic Medical College, Pune, and an MD in Materia Medica from Dr. D. Y. Patil Homoeopathic Medical College. He sees children and adults for skin problems, allergies, digestion, women's health, joint pain, stress and sleep.</p>" +
+    "<p>Dr. Anirudh Bapat is a <strong>homoeopathic physician</strong> with a BHMS from Bharati Vidyapeeth Homoeopathic Medical College, Pune, and an MD in Materia Medica from Dr. D. Y. Patil Homoeopathic Medical College. He sees children and adults for skin problems, allergies, digestion, women's health, joint pain, stress and sleep.</p>" +
     "<p>Every first consultation is a long one: he takes the whole history, writes it down and explains the medicine and how to take it. Patients are asked to keep seeing their other doctors, to keep taking what they prescribe, and to bring their reports to every visit.</p>" +
     "<ul><li>Materia Medica</li><li>Children's homoeopathy</li><li>Skin and allergies</li><li>Long-standing problems</li></ul>",
   awards: [{ title: "Prize for Materia Medica, final-year BHMS", awardingBody: "Bharati Vidyapeeth", year: 2015 }],
@@ -115,7 +115,7 @@ export const AAMIR_SHAIKH: DemoDoctor = {
     { name: "Homoeopathic Medical Association of India (HMAI)", since: 2016 },
     { name: "Indian Institute of Homoeopathic Physicians (IIHP)", since: 2019 },
   ],
-  interests: ["Sunday cricket", "Urdu poetry", "Birdwatching at Pashan lake", "Teaching first-year students"],
+  interests: ["Sunday cricket", "Marathi poetry", "Birdwatching at Pashan lake", "Teaching first-year students"],
   interestsPhoto: {
     url: `${IMG}/beyond.jpg`,
     alt: "A cricket bat and a red ball on the grass (demo photo)",
@@ -126,7 +126,7 @@ export const AAMIR_SHAIKH: DemoDoctor = {
     body: [
       "I grew up in Camp, two lanes from my grandfather's dispensary. He kept the medicines in rows of little brown bottles behind a glass counter, and on Saturday afternoons I was allowed to fill the globule tins and write the labels in my neatest handwriting.",
       "On Sundays a group of us, doctors, a few teachers and one retired umpire who still takes it very seriously, play tennis-ball cricket on a ground near Kondhwa. I bowl slow off-spin and argue about every lbw.",
-      "In the evenings I read Urdu poetry, mostly Ghalib and Faiz, often out loud and usually to people who did not ask for it.",
+      "In the evenings I read Marathi poetry, mostly Kusumagraj and Bahinabai, often out loud and usually to people who did not ask for it.",
       "When the winter birds come to Pashan lake I go early in the morning with an old pair of binoculars. I am not very good at telling the warblers apart, but it is the quietest hour of my week.",
     ].join("\n\n"),
   },

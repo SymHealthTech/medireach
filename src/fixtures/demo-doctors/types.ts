@@ -29,6 +29,8 @@ export interface DemoClinic {
   geo: { lat: number; lng: number };
   /** 10-digit number. */
   phone: string;
+  /** The clinic's own website, if any. */
+  website?: string;
   timings: { day: number; slots: { open: string; close: string }[] }[];
   appointmentNote?: string;
   fee?: number;

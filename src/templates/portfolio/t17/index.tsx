@@ -64,7 +64,7 @@ import { sectionShown, visibleLinks } from "@/templates/design-sections";
  * course of follow-ups as chapters → a medicine's label to read, part by
  * part (potency and form change on it) → homoeopathy in India, in
  * numbers → the care on offer as index cards → what patients come for, as
- * a book's index → before each dose, a checklist beside a photo → N.B.:
+ * a book's index → before each dose, a checklist beside a photo → Note:
  * alongside other care, and when it is urgent → credentials as a
  * certificate → clinics → appointment → beyond the clinic → health tips →
  * gallery → FAQ → footer.
@@ -208,14 +208,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
       <main>
         {/* ── Hero: the doctor's words at the left; a contact sheet of prints developing at the right ── */}
         <section id="top" aria-label="Introduction" className="se-grain relative bg-se-parchment">
-          <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-14 pt-10 sm:px-6 lg:min-h-[min(calc(100svh-74px),820px)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14 lg:pb-16 lg:pt-8">
+          <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-12 pt-8 sm:px-6 lg:min-h-[min(calc(100svh-74px),760px)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14 lg:pb-10 lg:pt-6">
             <div className="min-w-0">
-              <p className="cm-rise flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.2em] text-se-teal">
-                <Nib className="size-5 shrink-0 text-se-sepia" />
-                {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-              </p>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-display [&_h1]:!text-[48px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-se-ink sm:[&_h1]:!text-[66px] xl:[&_h1]:!text-[80px] short:[&_h1]:!text-[60px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-se-teal [&_p]:!text-se-muted [&_svg]:!text-se-sepia"
+                className="cm-rise [&_h1]:!font-display [&_h1]:!text-[48px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-se-ink sm:[&_h1]:!text-[62px] xl:[&_h1]:!text-[72px] short:[&_h1]:!text-[56px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-se-teal [&_p]:!text-se-muted [&_svg]:!text-se-sepia"
                 style={delay(100)}
               >
                 {seo.heading}
@@ -231,7 +227,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-7 flex flex-wrap gap-3 short:mt-6" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[56px] items-center gap-3 rounded-full bg-se-teal pl-6 pr-2 font-bold text-white shadow-se-lg transition hover:bg-se-ink">
                   Book a consultation
                   <span className="flex size-10 items-center justify-center rounded-full bg-se-vellum text-se-teal transition group-hover:translate-x-0.5">
@@ -250,9 +246,9 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 )}
               </div>
               {facts.length > 0 && (
-                <dl className="cm-rise mt-10 grid max-w-xl grid-cols-[repeat(auto-fit,minmax(110px,1fr))] border-y-[3px] border-double border-se-sepia/35" style={delay(400)}>
+                <dl className="cm-rise mt-8 grid max-w-xl grid-cols-[repeat(auto-fit,minmax(110px,1fr))] short:mt-6 border-y-[3px] border-double border-se-sepia/35" style={delay(400)}>
                   {facts.map((f, i) => (
-                    <div key={f.key} className={cn("py-3.5 pr-4", i > 0 && "border-l border-se-sepia/25 pl-4")}>
+                    <div key={f.key} className={cn("py-3 pr-4 short:py-2.5", i > 0 && "border-l border-se-sepia/25 pl-4")}>
                       <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-se-muted">{f.label}</dt>
                       <dd className="mt-0.5 font-display text-[20px]/[1.25] font-semibold text-se-ink">{f.value}</dd>
                     </div>
@@ -263,19 +259,19 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
 
             <Darkroom
               prints={photos.hero}
-              portrait={<Portrait d={d} sizes="(min-width: 1024px) 400px, 100vw" priority />}
+              portrait={<Portrait d={d} sizes="(min-width: 1024px) 280px, 50vw" priority />}
               card={
-                <div className="flex h-full items-center gap-4 rounded-[6px] bg-se-ink p-4 text-white shadow-se sm:p-5">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-se-sepia-2/40 text-se-sepia-2">
-                    {d.registration.council ? <BadgeCheck aria-hidden className="size-6" /> : <Nib className="size-6" />}
+                <div className="flex h-full items-center gap-3.5 rounded-[6px] bg-se-ink p-4 text-white shadow-se">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-se-sepia-2/40 text-se-sepia-2">
+                    {d.registration.council ? <BadgeCheck aria-hidden className="size-5" /> : <Nib className="size-5" />}
                   </span>
                   <span className="min-w-0">
                     {d.practiceSinceYear ? (
-                      <span className="block font-display text-[20px] font-semibold leading-tight">
+                      <span className="block font-display text-[18px] font-semibold leading-tight">
                         Practising since <span className="italic text-se-teal-2">{d.practiceSinceYear}</span>
                       </span>
                     ) : (
-                      <span className="block font-display text-[20px] font-semibold leading-tight">{label}</span>
+                      <span className="block font-display text-[18px] font-semibold leading-tight">{label}</span>
                     )}
                     <span className="mt-1 block text-[13px] leading-snug text-white/70">{d.registration.council ? `Registered with the ${d.registration.council}` : clinic ? `${clinic.name}, ${clinic.area.name}` : d.fullName}</span>
                   </span>
@@ -290,7 +286,7 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         <Section id="about" className="bg-se-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
             <div className="mx-auto w-full max-w-[420px] lg:sticky lg:top-28">
-              <Plate src={photos.feature.src} alt={photos.feature.alt} caption="Fig. 1 · From the dispensary" sizes="(min-width: 1024px) 420px, 90vw" aspect="aspect-[4/5]" />
+              <Plate src={photos.feature.src} alt={photos.feature.alt} sizes="(min-width: 1024px) 420px, 90vw" aspect="aspect-[4/5]" />
             </div>
             <div className="min-w-0">
               <Heading id="about" tag="Preface" title="Meet" mark={drFirst} className="!max-w-none" />
@@ -408,10 +404,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-white/65">One of the AYUSH systems under the Ministry of Ayush, practised by registered homoeopathic doctors.</p>
             </div>
-            <dl className="mt-12 grid grid-cols-[minmax(0,1fr)] border-t border-white/15 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="mt-12 grid grid-cols-[minmax(0,1fr)] border-t border-white/15 sm:grid-cols-2 lg:grid-cols-5">
               {HOMOEO_FACTS.map((f, i) => (
-                <div key={f.big} className={cn("cm-reveal border-b border-white/15 py-7 sm:pr-6 lg:border-b-0", i % 2 === 1 && "sm:border-l sm:pl-6", i === 2 && "lg:border-l lg:pl-6")} style={delay(i * 80)}>
-                  <dt className="font-display text-[46px] font-medium leading-none text-se-sepia-2">{f.big}</dt>
+                <div key={f.big} className={cn("cm-reveal border-b border-white/15 py-7 sm:pr-6 lg:border-b-0", i % 2 === 1 && "sm:border-l sm:pl-6", i > 0 && "lg:border-l lg:pl-6")} style={delay(i * 80)}>
+                  <dt className="font-display text-[42px] font-medium leading-none text-se-sepia-2">{f.big}</dt>
                   <dd className="mt-4 text-[15px] leading-relaxed text-white/75">{f.text}</dd>
                 </div>
               ))}
@@ -429,11 +425,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             <ul className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((s, i) => (
                 <li key={s.name} className="cm-reveal flex min-w-0 flex-col rounded-[4px] border-t-[5px] border-se-teal bg-se-paper p-6 shadow-se" style={delay((i % 3) * 70)}>
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="font-display text-[15px] italic text-se-sepia">No. {String(i + 1).padStart(2, "0")}</span>
-                    {s.consult && <span className="rounded-sm bg-se-teal-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-se-teal">Consultation</span>}
-                  </span>
-                  <h3 className="mt-3 font-display text-[22px]/[1.2] font-semibold text-se-ink">{s.name}</h3>
+                  {s.consult && (
+                    <span className="mb-3 self-start rounded-sm bg-se-teal-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-se-teal">Consultation</span>
+                  )}
+                  <h3 className=" font-display text-[22px]/[1.2] font-semibold text-se-ink">{s.name}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-se-muted">{s.text}</p>
                 </li>
               ))}
@@ -456,7 +451,6 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                     <h3 className="flex items-center gap-3 border-b-2 border-se-ink pb-2.5">
                       <Icon aria-hidden className="size-5 text-se-teal" />
                       <span className="flex-1 font-display text-[22px] font-semibold text-se-ink">{a.label}</span>
-                      <span className="font-display text-[15px] italic text-se-sepia">{a.items.length}</span>
                     </h3>
                     <ul className="mt-2">
                       {a.items.map((c) => (
@@ -488,10 +482,10 @@ export default function SepiaPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </Section>
         )}
 
-        {/* ── N.B.: alongside other care, and when it is urgent ── */}
+        {/* ── Note: alongside other care, and when it is urgent ── */}
         <Section id="alongside" className="bg-se-paper">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14">
-            <p aria-hidden className="cm-reveal font-display text-[90px] font-medium italic leading-[0.8] text-se-sepia/80 lg:text-[150px]">N.B.</p>
+            <p aria-hidden className="cm-reveal font-display text-[80px] font-medium italic leading-[0.8] text-se-sepia/80 lg:text-[128px]">Note</p>
             <div className="min-w-0">
               <Heading id="alongside" tag="Your safety" title="Alongside your other care," mark="never instead" long className="!max-w-3xl" />
               <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] md:grid-cols-3">

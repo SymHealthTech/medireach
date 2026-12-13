@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IdCard, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -46,8 +47,8 @@ export function SiteNav({
       <div className="mx-auto flex h-16 max-w-content items-center gap-4 px-4 sm:px-6 lg:h-[72px]">
         <a href="#top" className="mr-auto flex min-w-0 items-center" onClick={() => setOpen(false)}>
           <span className="min-w-0 leading-tight">
-            <span className="block truncate font-display text-[17px] font-semibold text-ink sm:text-lg">{name}</span>
-            {tagline && <span className="block truncate text-xs text-muted-foreground">{tagline}</span>}
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[17px] font-semibold text-ink sm:text-lg">{name}</span>
+            {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs text-muted-foreground">{tagline}</span>}
           </span>
         </a>
 
@@ -109,6 +110,7 @@ export function SiteNav({
           )}
         </nav>
       )}
+      <NavFit />
     </header>
   );
 }

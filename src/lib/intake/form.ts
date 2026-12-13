@@ -445,6 +445,7 @@ const DOCTOR: SectionDef[] = [
     fields: [
       text("name", "Clinic or hospital name", { required: true }),
       { key: "phone", label: "Clinic phone", type: "phone" },
+      { key: "website", label: "Clinic website (if it has one)", type: "url", help: "Optional. Shown as a link with this clinic on your website." },
       ...placeFields(true),
       { key: "pincode", label: "Pincode", type: "pincode", required: true },
       ...locationFields("clinic"),
@@ -461,6 +462,7 @@ const DOCTOR: SectionDef[] = [
     fields: [
       text("name", "Hospital name", { required: true, placeholder: "Ruby Hall Clinic" }),
       { key: "phone", label: "Hospital phone", type: "phone" },
+      { key: "website", label: "Hospital website (if it has one)", type: "url", help: "Optional. Shown as a link with this hospital on your website." },
       // Once a hospital is added, its address is needed like a clinic's (the editor needs it to list the place).
       ...placeFields(true, "40 Sassoon Road"),
       { key: "pincode", label: "Pincode", type: "pincode", required: true },

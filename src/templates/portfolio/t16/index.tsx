@@ -163,8 +163,8 @@ function Portrait({ d, sizes, priority, className }: { d: PublicDoctor; sizes: s
 function Reel({ slides }: { slides: { src: string; alt: string; caption?: string }[] }) {
   const copy = (hidden: boolean) =>
     slides.map((s, i) => (
-      <figure key={`${hidden ? "b" : "a"}-${i}`} aria-hidden={hidden || undefined} className="relative h-[150px] w-[200px] shrink-0 overflow-hidden rounded-[26px] bg-ir-lilac shadow-ir sm:h-[170px] sm:w-[230px] lg:h-[200px] lg:w-full">
-        <Image src={s.src} alt={hidden ? "" : s.alt} fill sizes="(min-width: 1024px) 170px, 230px" priority={!hidden && i === 0} className="object-cover" />
+      <figure key={`${hidden ? "b" : "a"}-${i}`} aria-hidden={hidden || undefined} className="relative h-[150px] w-[200px] shrink-0 overflow-hidden rounded-[26px] bg-ir-lilac shadow-ir sm:h-[170px] sm:w-[230px] lg:h-[210px] lg:w-full short:h-[180px]">
+        <Image src={s.src} alt={hidden ? "" : s.alt} fill sizes="(min-width: 1024px) 200px, 230px" priority={!hidden && i === 0} className="object-cover" />
         {s.caption && <figcaption className="absolute bottom-2.5 left-2.5 rounded-full bg-ir-cream/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ir-ink backdrop-blur">{s.caption}</figcaption>}
       </figure>
     ));
@@ -243,31 +243,25 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         {/* ── Hero: the doctor's words at the left; the portrait arch and a reel of remedy photos at the right ── */}
         <section id="top" aria-label="Introduction" className="ir-petals relative overflow-hidden">
           <Flower className="ir-spin pointer-events-none absolute -left-16 top-24 hidden size-56 text-ir-lilac lg:block" />
-          <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-14 pt-10 sm:px-6 lg:min-h-[min(calc(100svh-76px),820px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pb-16 lg:pt-8">
+          <div className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pb-12 pt-8 sm:px-6 lg:min-h-[min(calc(100svh-76px),740px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:pb-10 lg:pt-6">
             <div className="min-w-0">
-              <p className="cm-rise inline-flex items-center gap-2.5 rounded-full bg-ir-paper py-1.5 pl-1.5 pr-4 text-[12px] font-bold uppercase tracking-[0.18em] text-ir-plum shadow-ir ring-1 ring-ir-line">
-                <span className="flex size-7 items-center justify-center rounded-full bg-ir-calendula-soft text-ir-calendula-ink">
-                  <Flower className="size-4" />
-                </span>
-                {[label, clinic?.area.name].filter(Boolean).join(" · ")}
-              </p>
               <div
-                className="cm-rise mt-7 [&_h1]:!font-display [&_h1]:!text-[46px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-ir-ink sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[78px] short:[&_h1]:!text-[60px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-ir-iris [&_p]:!text-ir-muted [&_svg]:!text-ir-calendula-ink"
+                className="cm-rise [&_h1]:!font-display [&_h1]:!text-[46px] [&_h1]:!font-semibold [&_h1]:!leading-[1.02] [&_h1]:!tracking-[-0.025em] [&_h1]:!text-ir-ink sm:[&_h1]:!text-[60px] xl:[&_h1]:!text-[68px] short:[&_h1]:!text-[54px] [&_p:first-of-type]:!mt-3 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-ir-iris [&_p]:!text-ir-muted [&_svg]:!text-ir-calendula-ink"
                 style={delay(100)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 inline-block rounded-xl bg-ir-lilac/70 px-3 py-1.5 font-display text-[19px] italic text-ir-plum" style={delay(180)}>
+                <p className="cm-rise mt-4 inline-block rounded-xl bg-ir-lilac/70 px-3 py-1.5 font-display text-[19px] italic text-ir-plum" style={delay(180)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-5 max-w-xl text-[17px] leading-relaxed text-ir-text/80" style={delay(240)}>
+                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-ir-text/80" style={delay(240)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-7 flex flex-wrap gap-3 short:mt-6" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[56px] items-center gap-2 rounded-full bg-ir-ink pl-6 pr-2 font-bold text-white shadow-ir-lg transition hover:bg-ir-plum">
                   Book a consultation
                   <span className="flex size-10 items-center justify-center rounded-full bg-ir-calendula text-ir-ink transition group-hover:translate-x-0.5">
@@ -286,9 +280,9 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                 )}
               </div>
               {facts.length > 0 && (
-                <dl className="cm-rise mt-10 grid max-w-xl grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-px overflow-hidden rounded-[22px] bg-ir-line ring-1 ring-ir-line" style={delay(400)}>
+                <dl className="cm-rise mt-8 grid max-w-xl short:mt-6 grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-px overflow-hidden rounded-[22px] bg-ir-line ring-1 ring-ir-line" style={delay(400)}>
                   {facts.map((f) => (
-                    <div key={f.key} className="bg-ir-paper/90 px-4 py-3.5">
+                    <div key={f.key} className="bg-ir-paper/90 px-4 py-3 short:py-2.5">
                       <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ir-muted">{f.label}</dt>
                       <dd className="mt-0.5 font-display text-[19px]/[1.25] font-semibold text-ir-ink">{f.value}</dd>
                     </div>
@@ -297,20 +291,20 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
               )}
             </div>
 
-            {/* The portrait arch, with the remedy reel beside it */}
-            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_160px]">
-              <div className="relative mx-auto w-full max-w-[380px] lg:max-w-[440px] short:lg:max-w-[370px]">
-                <div className="ir-arch relative aspect-[4/5] overflow-hidden rounded-b-[32px] rounded-t-full bg-ir-lilac shadow-ir-lg ring-[6px] ring-ir-paper">
-                  <Portrait d={d} sizes="(min-width: 1024px) 420px, 90vw" priority />
+            {/* The portrait arch (kept small), with the remedy reel beside it */}
+            <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,300px)_200px] lg:justify-end short:grid-cols-[minmax(0,250px)_180px]">
+              <div className="relative mx-auto w-full max-w-[250px] sm:max-w-[280px] lg:max-w-none">
+                <div className="ir-arch relative aspect-[4/5] overflow-hidden rounded-b-[28px] rounded-t-full bg-ir-lilac shadow-ir-lg ring-[5px] ring-ir-paper">
+                  <Portrait d={d} sizes="(min-width: 1024px) 300px, 280px" priority />
                 </div>
                 {d.practiceSinceYear && (
-                  <p className="absolute -left-3 bottom-8 rounded-[20px] bg-ir-paper px-4 py-3 shadow-ir-lg ring-1 ring-ir-line sm:-left-8">
+                  <p className="absolute -left-6 bottom-6 rounded-[18px] bg-ir-paper px-3.5 py-2.5 shadow-ir-lg ring-1 ring-ir-line sm:-left-10">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-ir-calendula-ink">Practising since</span>
-                    <span className="mt-0.5 block font-display text-[30px] font-semibold leading-none text-ir-ink">{d.practiceSinceYear}</span>
+                    <span className="mt-0.5 block font-display text-[26px] font-semibold leading-none text-ir-ink">{d.practiceSinceYear}</span>
                   </p>
                 )}
                 {d.registration.council && (
-                  <p className="absolute -right-2 top-[18%] flex max-w-[210px] items-start gap-2 rounded-[18px] bg-ir-ink px-3.5 py-3 text-white shadow-ir-lg sm:-right-6 lg:right-auto lg:-left-10 lg:top-[14%]">
+                  <p className="absolute -right-6 top-[10%] flex max-w-[180px] items-start gap-2 rounded-[16px] bg-ir-ink px-3 py-2.5 text-white shadow-ir-lg sm:-right-12 lg:-left-24 lg:right-auto lg:top-[6%]">
                     <BadgeCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ir-calendula-2" />
                     <span className="text-[12px] font-semibold leading-snug">{d.registration.council}</span>
                   </p>
@@ -462,7 +456,7 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-ir-text/75">One of the AYUSH systems under the Ministry of Ayush, practised by registered homoeopathic doctors.</p>
             </div>
-            <dl className="relative mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+            <dl className="relative mt-10 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-7">
               <span aria-hidden className="absolute left-0 right-0 top-[9px] hidden h-[2px] bg-ir-calendula/40 lg:block" />
               {HOMOEO_FACTS.map((f, i) => (
                 <div key={f.big} className="cm-reveal relative" style={delay(i * 80)}>
@@ -487,21 +481,19 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                 <div key={list.key} className="cm-reveal min-w-0" style={delay(li * 90)}>
                   <h3 className="flex items-center gap-3 border-b-2 border-ir-ink pb-3 font-display text-[24px] font-semibold text-ir-ink">
                     {list.title}
-                    <span className="rounded-full bg-ir-lilac px-2.5 py-0.5 font-sans text-[12px] font-bold text-ir-iris">{list.items.length}</span>
                   </h3>
                   <ul>
-                    {list.items.map((s, i) => (
+                    {list.items.map((s) => (
                       <li key={s.name} className="border-b border-ir-line">
                         <details className="ir-open group [&_summary::-webkit-details-marker]:hidden">
                           <summary className="flex min-h-[60px] cursor-pointer list-none items-center gap-4 py-3">
-                            <span className="w-7 shrink-0 font-display text-[15px] italic text-ir-calendula-ink">{String(i + 1).padStart(2, "0")}</span>
                             <span className="min-w-0 flex-1 text-[17px] font-semibold text-ir-ink">{s.name}</span>
                             <span aria-hidden className="ir-leader hidden h-3 w-16 shrink-0 text-ir-line sm:block" />
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ir-mist text-ir-iris transition group-open:rotate-45 group-open:bg-ir-iris group-open:text-white">
                               <Plus aria-hidden className="size-4" />
                             </span>
                           </summary>
-                          <div className="pb-5 pl-11 pr-12 text-[15px] leading-relaxed text-ir-muted">{s.text}</div>
+                          <div className="pb-5 pr-12 text-[15px] leading-relaxed text-ir-muted">{s.text}</div>
                         </details>
                       </li>
                     ))}
@@ -530,7 +522,6 @@ export default function IrisPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                       <span className={cn("flex size-11 items-center justify-center rounded-full", i % 5 === 1 ? "bg-white/10 text-ir-calendula-2" : "bg-ir-lilac text-ir-iris")}>
                         <Icon aria-hidden className="size-5" />
                       </span>
-                      <span className={cn("font-display text-[28px] font-semibold leading-none", i % 5 === 1 ? "text-white/30" : "text-ir-lilac")}>{a.items.length}</span>
                     </span>
                     <h3 className={cn("mt-5 font-display text-[22px] font-semibold", i % 5 === 1 ? "text-white" : "text-ir-ink")}>{a.label}</h3>
                     <ul className="mt-3 space-y-1.5">

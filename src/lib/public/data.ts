@@ -182,7 +182,8 @@ function clinicsOf(d: LeanDoctor, mi: MasterIndex, sites?: SiteLinks): PublicCli
       timings: c.timings.map((t) => ({ day: t.day, slots: t.slots.map((s) => ({ open: s.open, close: s.close })) })),
       ...(c.appointmentNote ? { appointmentNote: c.appointmentNote } : {}),
       ...(c.showFee && typeof c.fee === "number" ? { fee: c.fee } : {}),
-      ...(c.establishmentId && sites?.get(idStr(c.establishmentId)) ? { site: sites.get(idStr(c.establishmentId))! } : {}),
+      // Its MediReach site when linked, else its own website (both shown as "{name} website").
+      ...(c.establishmentId && sites?.get(idStr(c.establishmentId)) ? { site: sites.get(idStr(c.establishmentId))! } : c.website ? { site: { name: c.name, url: c.website } } : {}),
     };
     return [clinic];
   });

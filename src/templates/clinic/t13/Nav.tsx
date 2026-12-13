@@ -6,6 +6,7 @@ import { ArrowRight, CalendarCheck, MapPin, Menu, Phone, X } from "lucide-react"
 import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -89,8 +90,8 @@ export function Nav({
               <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[14px] bg-ca-ink font-display text-lg font-semibold text-ca-petal">{initials}</span>
             )}
             <span className="min-w-0 leading-tight xl:max-2xl:hidden">
-              <span className="block truncate font-display text-[19px] font-semibold tracking-[-0.01em] text-ca-ink">{name}</span>
-              {tagline && <span className="block truncate text-[12px] font-semibold text-ca-muted">{tagline}</span>}
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em] text-ca-ink">{name}</span>
+              {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[12px] font-semibold text-ca-muted">{tagline}</span>}
             </span>
           </a>
 
@@ -162,6 +163,7 @@ export function Nav({
             Book a visit
           </a>
         </div>
+        <NavFit />
       </header>
     </>
   );

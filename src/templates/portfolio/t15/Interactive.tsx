@@ -175,12 +175,10 @@ export interface ConditionGroup {
  */
 export function ConditionFilter({ groups }: { groups: ConditionGroup[] }) {
   const [area, setArea] = useState<string>("all");
-  const total = groups.reduce((s, g) => s + g.items.length, 0);
-
   return (
     <div>
       <div role="radiogroup" aria-label="Show conditions for" className="cb-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        {[{ key: "all", label: "All", n: total }, ...groups.map((g) => ({ key: g.key, label: g.label, n: g.items.length }))].map((c) => (
+        {[{ key: "all", label: "All" }, ...groups.map((g) => ({ key: g.key, label: g.label }))].map((c) => (
           <button
             key={c.key}
             type="button"
@@ -190,7 +188,6 @@ export function ConditionFilter({ groups }: { groups: ConditionGroup[] }) {
             className={cn("inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition", area === c.key ? "bg-cb-ink text-white" : "bg-cb-paper text-cb-text ring-1 ring-cb-line hover:ring-cb-cobalt/50")}
           >
             {c.label}
-            <span className={cn("rounded-full px-1.5 text-[11px] font-bold tabular-nums", area === c.key ? "bg-white/15 text-cb-arnica-2" : "bg-cb-ice text-cb-cobalt")}>{c.n}</span>
           </button>
         ))}
       </div>

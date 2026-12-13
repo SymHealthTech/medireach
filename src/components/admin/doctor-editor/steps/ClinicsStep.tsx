@@ -45,6 +45,7 @@ export function ClinicsStep({ form: f, set, err, options, readOnly, hints }: Ste
       state: city?.state ?? "Maharashtra",
       pincode: /^\d{6}$/.test(fc.pincode) ? fc.pincode : "",
       phone: fc.phone.split(/[,/;]/)[0]?.trim() ?? "",
+      website: fc.website ?? "",
       mapsUrl: fc.mapsUrl || (geo ? mapsLinkFor(geo) : ""),
       lat: geo ? String(geo.lat) : "",
       lng: geo ? String(geo.lng) : "",
@@ -86,6 +87,7 @@ export function ClinicsStep({ form: f, set, err, options, readOnly, hints }: Ste
           areaId: c.areaId || (sameCity ? v.areaId : ""),
           pincode: keep("pincode"),
           phone: keep("phone"),
+          website: keep("website"),
           mapsUrl: keep("mapsUrl"),
           lat: keep("lat"),
           lng: keep("lng"),
@@ -313,6 +315,22 @@ export function ClinicsStep({ form: f, set, err, options, readOnly, hints }: Ste
                 </Field>
               </div>
 
+              <Field
+                label={hospital ? "Hospital website (optional)" : "Clinic website (optional)"}
+                htmlFor={`${p}.website`}
+                help="Only if it has its own website. Shown as a link with this place on the doctor's website."
+                error={err(`${p}.website`)}
+              >
+                <Input
+                  id={`${p}.website`}
+                  type="url"
+                  inputMode="url"
+                  placeholder="https://"
+                  value={c.website}
+                  disabled={readOnly}
+                  onChange={(e) => setClinic(i, { website: e.target.value })}
+                />
+              </Field>
               <Field
                 label="Google Maps link"
                 htmlFor={`${p}.mapsUrl`}

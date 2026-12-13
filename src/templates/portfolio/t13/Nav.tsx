@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 import { Sprig } from "./Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -74,8 +75,8 @@ export function Nav({ name, label, links, phone, note }: { name: string; label: 
               <Sprig className="size-[22px]" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[19px] font-semibold tracking-[-0.01em] text-cd-deep">{name}</span>
-              <span className="block truncate text-[12px] font-semibold text-cd-clay">{label}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em] text-cd-deep">{name}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[12px] font-semibold text-cd-clay">{label}</span>
             </span>
           </a>
           <nav aria-label="Sections" className="ml-auto hidden lg:block">
@@ -113,6 +114,7 @@ export function Nav({ name, label, links, phone, note }: { name: string; label: 
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone panel, sliding in from the right */}

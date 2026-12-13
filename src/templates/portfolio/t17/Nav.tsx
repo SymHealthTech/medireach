@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 import { Nib } from "./Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -13,8 +14,9 @@ export interface NavLink {
 
 /**
  * Sepia header: a parchment running head with a double hairline under it,
- * like the top of a book's page. The section you are reading is underlined
- * in teal. On phones an umber panel slides in from the right with the
+ * like the top of a book's page. The doctor's name shows only after
+ * scrolling (the hero already gives it). The section you are reading is
+ * underlined in teal. On phones an umber panel slides in from the right with the
  * sections as a numbered contents list; it sits outside the header (a
  * blurred header would trap a fixed child) and above the demo banner.
  */
@@ -58,9 +60,9 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-se-sepia/40 text-se-sepia">
               <Nib className="size-[22px]" />
             </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[19px] font-semibold tracking-[-0.01em] text-se-ink">{name}</span>
-              <span className="block truncate text-[11.5px] font-bold uppercase tracking-[0.16em] text-se-teal">{label}</span>
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em] text-se-ink">{name}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[11.5px] font-bold uppercase tracking-[0.16em] text-se-teal">{label}</span>
             </span>
           </a>
           <nav aria-label="Sections" className="ml-auto hidden lg:block">
@@ -97,6 +99,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone panel, sliding in from the right */}

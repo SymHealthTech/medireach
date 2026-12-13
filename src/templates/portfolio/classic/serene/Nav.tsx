@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarHeart, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -79,8 +80,8 @@ export function Nav({
             </span>
             {/* The hero already shows the name, so the bar shows it only after scrolling. */}
             <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !(scrolled || open) && "invisible opacity-0")}>
-              <span className="block truncate font-display text-[19px] font-semibold text-sc-plum">{name}</span>
-              {tagline && <span className="block truncate text-xs font-medium uppercase tracking-[0.18em] text-sc-rose">{tagline}</span>}
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold text-sc-plum">{name}</span>
+              {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-medium uppercase tracking-[0.18em] text-sc-rose">{tagline}</span>}
             </span>
           </a>
 
@@ -194,6 +195,7 @@ export function Nav({
           </div>
         </div>
       </div>
+      <NavFit />
     </header>
   );
 }

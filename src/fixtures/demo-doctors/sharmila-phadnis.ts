@@ -33,7 +33,7 @@ export const SHARMILA_PHADNIS: DemoDoctor = {
   services: [
     { name: "First homoeopathic consultation", description: "Your complaint and your whole history, taken slowly and written down. About an hour." },
     { name: "Follow-up consultation", description: "Every two to six weeks, to see what has changed and review the medicine." },
-    { name: "Online follow-up consultation", description: "A video follow-up for patients who have had their first consultation at the clinic." },
+    { name: "Online consultation", description: "A video consultation, for follow-ups and for patients who cannot come to the clinic." },
     { name: "Women's health", description: "Irregular periods, PCOS, period pain and menopause, alongside your gynaecologist's care and reports." },
     { name: "Care in pregnancy, alongside your obstetrician", description: "Common complaints of pregnancy, with your obstetrician's knowledge and nothing in place of your check-ups." },
     { name: "Children's homoeopathy", description: "Recurrent colds, poor appetite, bed-wetting and skin problems, alongside the child's paediatrician and vaccinations." },

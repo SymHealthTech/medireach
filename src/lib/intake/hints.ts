@@ -49,6 +49,7 @@ export interface FormClinic {
   city: string;
   pincode: string;
   phone: string;
+  website: string;
   location: string;
   mapsUrl: string;
   appointmentNote: string;
@@ -148,6 +149,7 @@ export function doctorHints(ref: string, data: IntakeData, intakeId?: string): D
     city: str(c.city),
     pincode: str(c.pincode),
     phone: str(c.phone),
+    website: str(c.website),
     location: str(c.location),
     mapsUrl: str(c.mapsUrl),
     appointmentNote: str(c.appointmentNote),

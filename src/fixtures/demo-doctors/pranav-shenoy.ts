@@ -33,7 +33,7 @@ export const PRANAV_SHENOY: DemoDoctor = {
   services: [
     { name: "First homoeopathic consultation", description: "Your complaint and your whole history, taken in detail and written down. About an hour." },
     { name: "Follow-up consultation", description: "Every two to six weeks, to see what has changed and review the medicine." },
-    { name: "Online follow-up consultation", description: "A video follow-up for patients who have had their first consultation at the clinic." },
+    { name: "Online consultation", description: "A video consultation, for follow-ups and for patients who cannot come to the clinic." },
     { name: "Case review for long-standing problems", description: "A second look at a long course of treatment, with your reports from other doctors." },
     { name: "Allergy and breathing care", description: "Allergic colds, sinus trouble and a cough that keeps coming back, alongside your inhalers and other medicines." },
     { name: "Skin care", description: "Eczema, psoriasis, warts and acne, followed up with photos you take at home." },

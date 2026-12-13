@@ -6,6 +6,7 @@ import { CalendarCheck, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -76,8 +77,8 @@ export function Nav({
             </span>
           )}
           <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !light && "invisible opacity-0")} aria-hidden={!light || undefined}>
-            <span className="line-clamp-2 block text-[17px] font-extrabold tracking-tight text-tc-deep sm:truncate sm:text-lg">{name}</span>
-            {tagline && <span className="block truncate text-xs font-semibold text-tc-muted">{tagline}</span>}
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap text-[17px] font-extrabold leading-tight tracking-tight text-tc-deep max-lg:whitespace-normal sm:text-lg">{name}</span>
+            {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold text-tc-muted">{tagline}</span>}
           </span>
         </a>
 
@@ -154,6 +155,7 @@ export function Nav({
           )}
         </div>
       </div>
+      <NavFit />
     </header>
   );
 }

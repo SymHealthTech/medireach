@@ -319,12 +319,12 @@ surgical, eye, ENT).
 | nikhil-panicker/clinic-3.jpg | 5480054 | Hands grinding dried herbs in a stone mortar, by Yan Krukau |
 | nikhil-panicker/clinic-4.jpg | 23512149 | Jars of dried herbs on a small table among green plants, by Nora Brody (cropped) |
 | nikhil-panicker/beyond.jpg | 37384515 | The Kerala backwaters through the window of a wooden boat, by Faheema Farooque (cropped) |
-| aamir-shaikh/portrait*.jpg | Unsplash QSNCO2oLtHY | Doctor in a white coat with a stethoscope (cropped; the red wall recoloured blue). From [Unsplash](https://unsplash.com/photos/QSNCO2oLtHY) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
-| aamir-shaikh/clinic-1.jpg | 7526073 | Glass vials and a dropper bottle on a yellow table, by n-voitkevich (name from the download file; cropped) |
-| aamir-shaikh/clinic-2.jpg | 6694216 | Amber glass bottles with chamomile on a table, by tara-winstead (name from the download file; cropped) |
-| aamir-shaikh/clinic-3.jpg | 7526066 | Frosted and amber bottles with corked vials on yellow, by n-voitkevich (name from the download file; cropped) |
-| aamir-shaikh/clinic-4.jpg | 7526059 | An amber dropper bottle among flowers and pills on yellow, by n-voitkevich (name from the download file; cropped) |
-| aamir-shaikh/beyond.jpg | 9420724 | A cricket bat and a red ball on the grass (cropped) |
+| anirudh-bapat/portrait*.jpg | Unsplash QSNCO2oLtHY | Doctor in a white coat with a stethoscope (cropped; the red wall recoloured blue). From [Unsplash](https://unsplash.com/photos/QSNCO2oLtHY) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| anirudh-bapat/clinic-1.jpg | 7526073 | Glass vials and a dropper bottle on a yellow table, by n-voitkevich (name from the download file; cropped) |
+| anirudh-bapat/clinic-2.jpg | 6694216 | Amber glass bottles with chamomile on a table, by tara-winstead (name from the download file; cropped) |
+| anirudh-bapat/clinic-3.jpg | 7526066 | Frosted and amber bottles with corked vials on yellow, by n-voitkevich (name from the download file; cropped) |
+| anirudh-bapat/clinic-4.jpg | 7526059 | An amber dropper bottle among flowers and pills on yellow, by n-voitkevich (name from the download file; cropped) |
+| anirudh-bapat/beyond.jpg | 9420724 | A cricket bat and a red ball on the grass (cropped) |
 | sharmila-phadnis/portrait*.jpg | 7580822 | A woman in a navy blazer against a white wall (cropped) |
 | sharmila-phadnis/clinic-1.jpg | 7526062 | A wooden mortar and pestle with glass bottles and yellow flowers (cropped) |
 | sharmila-phadnis/clinic-2.jpg | 7526032 | An amber dropper bottle behind a corked vial (cropped) |

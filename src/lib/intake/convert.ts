@@ -276,6 +276,7 @@ async function createDoctor(intake: Pick<IntakeDoc, "_id" | "ref" | "kind" | "em
       pincode,
       ...place(c),
       ...(phones(c.phone)[0] ? { phone: phones(c.phone)[0] } : {}),
+      ...(url(c.website) ? { website: url(c.website) } : {}),
       timings: parseTimingsText(str(c.timings)) ?? [],
       ...(str(c.appointmentNote) ? { appointmentNote: str(c.appointmentNote) } : {}),
       ...(fee !== undefined ? { fee } : {}),

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarCheck, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -57,8 +58,8 @@ export function Nav({ name, tagline, logo, initials, links }: { name: string; ta
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-pu-violet text-lg font-bold text-white">{initials}</span>
           )}
           <span className="min-w-0 leading-tight xl:max-2xl:hidden">
-            <span className="block truncate text-[17px] font-bold tracking-[-0.01em] text-pu-ink">{name}</span>
-            {tagline && <span className="block truncate text-[12px] font-semibold text-pu-muted">{tagline}</span>}
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[17px] font-bold tracking-[-0.01em] text-pu-ink">{name}</span>
+            {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[12px] font-semibold text-pu-muted">{tagline}</span>}
           </span>
         </a>
 
@@ -127,6 +128,7 @@ export function Nav({ name, tagline, logo, initials, links }: { name: string; ta
           Book a consultation
         </a>
       </div>
+      <NavFit />
     </header>
   );
 }

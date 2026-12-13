@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 import { LeafGlyph } from "./Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -64,7 +65,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
               <LeafGlyph className="size-[22px]" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[19px] font-semibold tracking-[-0.01em]">{name}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-semibold tracking-[-0.01em]">{name}</span>
               <span className={cn("block text-[11px] font-semibold uppercase tracking-[0.2em]", scrolled ? "text-nm-gold-ink" : "text-nm-gold-2")}>{label}</span>
             </span>
           </a>
@@ -105,6 +106,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone sheet, sliding down from the top */}

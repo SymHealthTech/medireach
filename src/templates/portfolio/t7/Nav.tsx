@@ -5,6 +5,7 @@ import { ArrowRight, CalendarCheck, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Monogram } from "./Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -54,8 +55,8 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
           <a href="#top" className="flex min-w-0 items-center gap-3">
             <Monogram name={name} className="size-11 text-[26px]" />
             <span className="min-w-0 leading-tight">
-              <span className="block truncate font-display text-[19px] font-medium tracking-tight text-bs-wine">{name}</span>
-              {tagline && <span className="block truncate text-xs font-semibold italic text-bs-rose">{tagline}</span>}
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-medium tracking-tight text-bs-wine">{name}</span>
+              {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold italic text-bs-rose">{tagline}</span>}
             </span>
           </a>
           <nav aria-label="Sections" className="ml-auto hidden lg:block">
@@ -102,6 +103,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone panel, sliding in from the right */}

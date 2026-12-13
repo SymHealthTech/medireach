@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 import { Bottle } from "./Marks";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -60,8 +61,8 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
               <Bottle className="size-[22px]" />
             </span>
             <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
-              <span className="block truncate text-[17px] font-extrabold tracking-[-0.01em] text-cb-ink">{name}</span>
-              <span className="block truncate text-[12px] font-semibold text-cb-cobalt">{label}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[17px] font-extrabold tracking-[-0.01em] text-cb-ink">{name}</span>
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[12px] font-semibold text-cb-cobalt">{label}</span>
             </span>
           </a>
           <nav aria-label="Sections" className="ml-auto hidden lg:block">
@@ -102,6 +103,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone sheet, sliding in from the right */}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarCheck, HeartPulse, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -56,8 +57,8 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
             </span>
             {/* The hero already shows the name, so the bar shows it only after scrolling. */}
             <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !(scrolled || open) && "invisible opacity-0")}>
-              <span className="block truncate text-[17px] font-bold tracking-tight text-sp-slate">{name}</span>
-              {tagline && <span className="block truncate text-xs font-semibold text-sp-cyan">{tagline}</span>}
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[17px] font-bold tracking-tight text-sp-slate">{name}</span>
+              {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold text-sp-cyan">{tagline}</span>}
             </span>
           </a>
           <nav aria-label="Sections" className="ml-auto hidden lg:block">
@@ -97,6 +98,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Section rail (extra-large screens) */}

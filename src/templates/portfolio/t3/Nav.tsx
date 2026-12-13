@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -58,8 +59,8 @@ export function Nav({ name, monogram, tagline, links, phone }: { name: string; m
             </span>
             {/* The hero already shows the name, so the bar shows it only once it turns solid. */}
             <span className={cn("min-w-0 leading-tight transition-[opacity,visibility] duration-300", !(scrolled || open) && "invisible opacity-0")}>
-              <span className="block truncate text-base font-bold uppercase tracking-[0.04em] text-white">{name}</span>
-              {tagline && <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.22em] text-me-sky">{tagline}</span>}
+              <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-base font-bold uppercase tracking-[0.04em] text-white">{name}</span>
+              {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[11px] font-semibold uppercase tracking-[0.22em] text-me-sky">{tagline}</span>}
             </span>
           </a>
 
@@ -154,6 +155,7 @@ export function Nav({ name, monogram, tagline, links, phone }: { name: string; m
           </a>
         </div>
       </div>
+      <NavFit />
     </header>
   );
 }

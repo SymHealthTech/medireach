@@ -104,6 +104,7 @@ export function docToForm(d: DoctorProfileDoc): DoctorForm {
       lat: c.geo ? String(c.geo.lat) : "",
       lng: c.geo ? String(c.geo.lng) : "",
       phone: s(c.phone),
+      website: s(c.website),
       timings: ALL_DAYS.map((day) => ({
         day,
         slots: (c.timings.find((x) => x.day === day)?.slots ?? []).map((sl) => ({ open: sl.open, close: sl.close })),
@@ -257,6 +258,7 @@ export async function applySection<K extends StepKey>(
           mapsUrl: c.mapsUrl,
           geo: c.lat && c.lng ? { lat: Number(c.lat), lng: Number(c.lng) } : undefined,
           phone: c.phone,
+          website: c.website || undefined,
           timings: c.timings.filter((x) => x.slots.length > 0),
           appointmentNote: c.appointmentNote,
           fee: c.fee,

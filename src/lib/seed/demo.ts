@@ -86,6 +86,7 @@ async function seedOne(d: DemoDoctor, opts: SeedDemoOptions & { owner: boolean }
         pincode: c.pincode,
         geo: c.geo,
         phone: c.phone,
+        ...(c.website ? { website: c.website } : {}),
         timings: c.timings,
         ...(c.appointmentNote ? { appointmentNote: c.appointmentNote } : {}),
         ...(c.fee ? { fee: c.fee } : {}),

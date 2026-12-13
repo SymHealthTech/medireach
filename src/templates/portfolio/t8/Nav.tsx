@@ -5,6 +5,7 @@ import { ArrowUpRight, CalendarCheck, Menu, Phone, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
 
+import { NavFit } from "@/templates/shared/NavFit";
 export interface NavLink {
   label: string;
   href: string;
@@ -53,7 +54,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
       <header className={cn("sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300", scrolled ? "border-tr-line bg-tr-stone/90 backdrop-blur-xl" : "border-transparent bg-tr-stone")}>
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-4 px-4 sm:px-6">
           <a href="#top" className="min-w-0 leading-tight">
-            <span className="block truncate text-[18px] font-bold tracking-[-0.02em] text-tr-ink">{name}</span>
+            <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[18px] font-bold tracking-[-0.02em] text-tr-ink">{name}</span>
             <span className="mt-0.5 flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.24em] text-tr-clay">
               <span aria-hidden className="h-px w-4 bg-tr-clay" />
               {label}
@@ -94,6 +95,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             </button>
           </div>
         </div>
+        <NavFit />
       </header>
 
       {/* Phone sheet, dropping from the top */}

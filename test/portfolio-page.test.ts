@@ -151,5 +151,14 @@ describe("doctor page: name and map", () => {
     expect(html).toContain("<iframe");
     expect(html).toContain("Map showing Asha Clinic");
   });
+
+  it("links a clinic's own website, unless it has a MediReach site", () => {
+    const clinic = { _id: new Types.ObjectId(), name: "Asha Clinic", type: "own_clinic", addressLine1: "Shop 4", areaId: area, cityId: city, state: "Maharashtra", pincode: "411038", timings: [], website: "https://ashaclinic.in" };
+    expect(toPublicDoctor(doc({ clinics: [clinic] }), masters).clinics[0]!.site).toEqual({ name: "Asha Clinic", url: "https://ashaclinic.in" });
+    const est = new Types.ObjectId();
+    const linked = toPublicDoctor(doc({ clinics: [{ ...clinic, establishmentId: est }] }), masters, new Map([[String(est), { name: "Asha Clinic", url: "https://ashaclinic.medireach.co.in" }]]));
+    expect(linked.clinics[0]!.site!.url).toBe("https://ashaclinic.medireach.co.in");
+    expect(toPublicDoctor(doc(), masters).clinics[0]!.site).toBeUndefined();
+  });
 });
 

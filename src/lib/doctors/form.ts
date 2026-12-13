@@ -55,6 +55,8 @@ export interface ClinicForm {
   lat: string;
   lng: string;
   phone: string;
+  /** The clinic's own website ("" = none). */
+  website: string;
   timings: { day: number; slots: SlotValue[] }[];
   appointmentNote: string;
   fee: number | undefined;
@@ -177,6 +179,7 @@ export function emptyClinic(cityId = "", key = randomKey()): ClinicForm {
     lat: "",
     lng: "",
     phone: "",
+    website: "",
     timings: ALL_DAYS.map((day) => ({ day, slots: [] })),
     appointmentNote: "",
     fee: undefined,
@@ -535,6 +538,7 @@ export const sectionSchemas = {
           lat: z.string().trim().refine((s) => s === "" || (Number(s) >= -90 && Number(s) <= 90), "Latitude is -90 to 90."),
           lng: z.string().trim().refine((s) => s === "" || (Number(s) >= -180 && Number(s) <= 180), "Longitude is -180 to 180."),
           phone,
+          website: url,
           timings: z
             .array(
               z.object({

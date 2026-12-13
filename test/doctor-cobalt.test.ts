@@ -33,7 +33,7 @@ import CobaltPortfolio from "@/templates/portfolio/t15";
 import CardT15 from "@/templates/card/t15";
 import type { PublicDoctor } from "@/templates/types";
 
-const demo = DEMO_PUBLIC_DOCTORS["aamir-shaikh"]!;
+const demo = DEMO_PUBLIC_DOCTORS["anirudh-bapat"]!;
 const NMC = /before and after|before\/after|testimonial|rating|best\b|\bcures?\b|no side effects|100% (natural|safe)|guarantee/i;
 // next/image URL-encodes paths in srcsets; decode slashes so tests can look for plain paths.
 const render = (d: PublicDoctor) =>
@@ -53,21 +53,21 @@ describe("doctor slot t15: Cobalt (homoeopathic doctors' design 1)", () => {
 
   it("is listed for homoeopathic doctors as their Design 1, with its own photos", () => {
     const cobalt = SAMPLE_DESIGNS.find((d) => d.key === "t15")!;
-    expect(cobalt).toMatchObject({ name: "Cobalt", ready: true, sample: "aamir-shaikh", categories: ["homeopathy"] });
+    expect(cobalt).toMatchObject({ name: "Cobalt", ready: true, sample: "anirudh-bapat", categories: ["homeopathy"] });
     expect(doctorDesignNumber(cobalt)).toBe(1);
     expect(doctorDesignPeers(cobalt).map((d) => d.key)).toEqual(["t15", "t16", "t17"]);
     // A category design keeps the homoeopathy photos, whatever specialty is added.
     expect(doctorDesignPhotoGroup("t15", "heart")).toBe("homeo");
     const group = DOCTOR_DESIGN_GROUPS.find((g) => g.value === "homeopathy")!;
-    expect(group.designs[0]).toMatchObject({ value: "t15", label: "Design 1", sub: "Cobalt", ready: true, sampleHref: "/sample/aamir-shaikh?design=t15" });
+    expect(group.designs[0]).toMatchObject({ value: "t15", label: "Design 1", sub: "Cobalt", ready: true, sampleHref: "/sample/anirudh-bapat?design=t15" });
     const tile = homeGallery().doctor.find((d) => d.value === "t15")!;
-    expect(tile).toMatchObject({ n: 1, name: "Cobalt", demoHref: "/sample/aamir-shaikh?design=t15" });
+    expect(tile).toMatchObject({ n: 1, name: "Cobalt", demoHref: "/sample/anirudh-bapat?design=t15" });
   });
 
   it("shows the homoeopathy photos across the hero and the portrait in the prescription card", () => {
     const html = render({ ...demo, primarySpecialty: { slug: "cardiologist", name: "Cardiologist", plural: "Cardiologists" } });
     for (const p of [PHOTO_SETS.homeo.hero[0]!, PHOTO_SETS.homeo.band, PHOTO_SETS.homeo.side, PHOTO_SETS.homeo.feature]) expect(html).toContain(p.src);
-    expect(html).toContain("aamir-shaikh/portrait-square.jpg");
+    expect(html).toContain("anirudh-bapat/portrait-square.jpg");
     PHOTO_SETS.homeo.hero.forEach((h, i) => expect(html).toContain(`Show photo ${i + 1} of 4: ${h.caption}`));
     const slots = designPhotoSlots("doctor", "t15", "homeo");
     expect(slots.map((s) => s.key)).toEqual(["hero-1", "hero-2", "hero-3", "hero-4", "band", "side", "feature"]);
@@ -76,7 +76,7 @@ describe("doctor slot t15: Cobalt (homoeopathic doctors' design 1)", () => {
     expect(own).toContain("/own-hero.jpg");
     expect(own).toContain("/own-band.jpg");
     expect(own).not.toContain(PHOTO_SETS.homeo.band.src);
-    expect(render({ ...demo, photo: undefined })).toContain(">AS<");
+    expect(render({ ...demo, photo: undefined })).toContain(">AB<");
   });
 
   it("renders the demo with every section, keeps hidden panels in the HTML, and hides empty sections", () => {
@@ -117,15 +117,15 @@ describe("doctor slot t15: Cobalt (homoeopathic doctors' design 1)", () => {
   });
 
   it("has its demo doctor: homoeopathy, reserved subdomain, uploaded photos, a working dashboard form", () => {
-    expect(SAMPLE_PUBLIC_DOCTORS["aamir-shaikh"]).toBe(demo);
+    expect(SAMPLE_PUBLIC_DOCTORS["anirudh-bapat"]).toBe(demo);
     expect(demo.portfolioTemplateId).toBe("t15");
     expect(demo.systemLabel).toBe("Homeopathy");
     expect(demo.degreesLine).toBe("BHMS, MD (Homoeopathy)");
-    expect(SAMPLE_SUBDOMAINS[demo.subdomain!]).toBe("aamir-shaikh");
+    expect(SAMPLE_SUBDOMAINS[demo.subdomain!]).toBe("anirudh-bapat");
     expect(RESERVED_SUBDOMAINS as readonly string[]).toContain(demo.subdomain);
     expect(demo.registration.number).toMatch(/^DEMO-/);
     for (const url of [demo.photo!.url, demo.interestsPhoto!.url, ...demo.gallery.map((g) => g.url)]) expect(isUploadedDemoPhoto(url), url).toBe(true);
-    const form = demoDoctorForm(DEMO_DOCTORS.find((d) => d.key === "aamir-shaikh")!);
+    const form = demoDoctorForm(DEMO_DOCTORS.find((d) => d.key === "anirudh-bapat")!);
     expect(form.portfolioTemplateId).toBe("t15");
     const options = demoEditorOptions();
     expect(options.templates.map((t) => t.key)).toContain("t15");

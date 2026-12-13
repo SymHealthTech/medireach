@@ -73,6 +73,8 @@ export interface ClinicEntry {
   mapsUrl?: string;
   geo?: { lat: number; lng: number };
   phone?: string;
+  /** The clinic/hospital's own website, if it has one (shown as a link in the clinics section). */
+  website?: string;
   timings: DayTimings[];
   appointmentNote?: string;
   fee?: number;
@@ -231,6 +233,7 @@ const clinicSchema = new Schema<ClinicEntry>({
   mapsUrl: { type: String, trim: true },
   geo: { type: geoSchema, default: undefined },
   phone: { type: String, trim: true },
+  website: { type: String, trim: true },
   timings: { type: [dayTimingsSchema], default: [] },
   appointmentNote: { type: String, trim: true },
   fee: { type: Number, min: 0 },
