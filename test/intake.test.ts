@@ -9,7 +9,7 @@ import { createSessionToken } from "@/lib/auth/session";
 import { seedMasters } from "@/lib/seed/masters";
 import { checkIntakeCode, createIntakeCode, INTAKE_CODE_MAX_ATTEMPTS } from "@/lib/intake/code";
 import { createSiteFromIntake, splitDoctorName } from "@/lib/intake/convert";
-import { intakeSites, syncIntakeForSite, syncPublishedIntakes } from "@/lib/intake/site-status";
+import { intakeSites, liveWebsiteFor, syncIntakeForSite, syncPublishedIntakes } from "@/lib/intake/site-status";
 import { ClinicCategory } from "@/models/ClinicCategory";
 import { intakeCodeEmail, intakeSavedEmail } from "@/lib/intake/emails";
 import {
@@ -33,7 +33,7 @@ import {
   type RepeatItem,
 } from "@/lib/intake/form";
 import { doctorHints, parseQualificationLine, siteHints } from "@/lib/intake/hints";
-import { isOurPhoto, saveIntake } from "@/lib/intake/server";
+import { isOurPhoto, LIVE_MESSAGE, publicView, saveIntake } from "@/lib/intake/server";
 import { paths } from "@/lib/site";
 import { findOrCreateMaster } from "@/lib/masters/server";
 import { createIntakeToken, verifyIntakeToken } from "@/lib/intake/session";
@@ -819,6 +819,33 @@ describe("creating the website draft", () => {
     // A deleted draft no longer counts as the form's website.
     await Establishment.deleteOne({ _id: made.id });
     expect((await intakeSites(rows)).size).toBe(0);
+  });
+
+  it("closes the form once its website is live, pointing to the website's dashboard login", async () => {
+    const email = "live@example.com";
+    const r = await saveIntake({ kind: "clinic", email, data: { ...emptyIntakeData("clinic"), name: "Live Clinic", mobile: "9876500002", city: "Pune", area: "Kothrud" }, photos: {} }, email);
+    const id = r.ok ? r.intake.id : "";
+    const made = await createSiteFromIntake((await Intake.findById(id).lean())!);
+    await Intake.updateOne({ _id: id }, { $set: { convertedTo: { kind: "clinic", id: made.id } } });
+    const doc = (await Intake.findById(id).lean())!;
+
+    // A draft website: the form stays open.
+    expect(await liveWebsiteFor(doc.convertedTo)).toBeNull();
+    expect((await publicView(doc)).website).toBeUndefined();
+
+    await Establishment.updateOne({ _id: made.id }, { $set: { status: "published" } });
+    const live = await liveWebsiteFor(doc.convertedTo);
+    expect(live).toMatchObject({ loginUrl: `/doctor-login?s=${made.id}` });
+    expect(live!.url).toMatch(/^https?:\/\//);
+    expect((await publicView(doc)).website).toEqual(live);
+
+    // Saving it is refused (even before the status sync marks it done)...
+    const again = await saveIntake({ id, kind: "clinic", email, data: { ...doc.data, name: "Changed" }, photos: {} }, email);
+    expect(again).toMatchObject({ ok: false, error: LIVE_MESSAGE });
+    expect((await Intake.findById(id).lean())!.data).toMatchObject({ name: "Live Clinic" });
+    // ...and a blank form for the same email gets the live website back, so the page shows the dashboard login.
+    const blank = await saveIntake({ kind: "clinic", email, data: { ...emptyIntakeData("clinic"), name: "Another" }, photos: {} }, email);
+    expect(blank.ok === false && "existing" in blank && blank.existing.website).toEqual(live);
   });
 
   it("refuses a doctor form without a full name", async () => {

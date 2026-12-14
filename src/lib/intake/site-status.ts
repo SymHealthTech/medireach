@@ -40,6 +40,30 @@ export async function syncPublishedIntakes(kind?: IntakeKind) {
   if (live.length) await Intake.updateMany({ "convertedTo.id": { $in: live }, status: { $in: OPEN } }, { $set: { status: "done" } });
 }
 
+/** A form's website once it is live: its address and its own dashboard login (the "Doctor login" in its footer). */
+export interface LiveWebsite {
+  url: string;
+  loginUrl: string;
+}
+
+/**
+ * The live website made from a form, or null while it isn't published. Once
+ * it is live, the applicant changes it from the website's dashboard, not the form.
+ */
+export async function liveWebsiteFor(convertedTo?: { kind: IntakeKind; id: Types.ObjectId } | null): Promise<LiveWebsite | null> {
+  if (!convertedTo) return null;
+  const select = { status: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1 };
+  const site =
+    convertedTo.kind === "doctor"
+      ? await DoctorProfile.findById(convertedTo.id).select(select).lean()
+      : await Establishment.findById(convertedTo.id).select(select).lean();
+  if (!site || site.status !== "published" || !site.citySlug || !site.slug) return null;
+  return {
+    url: websiteUrl({ kind: convertedTo.kind, citySlug: site.citySlug, slug: site.slug, subdomain: site.subdomain, ownDomain: site.ownDomain }),
+    loginUrl: `/doctor-login?${convertedTo.kind === "doctor" ? "d" : "s"}=${String(site._id)}`,
+  };
+}
+
 export interface IntakeSiteInfo {
   href: string;
   status: string;

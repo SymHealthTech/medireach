@@ -109,19 +109,19 @@ Didn't request this? Ignore this email. Nobody can log in without this link.<br>
   return { subject, html, text };
 }
 
-/** Login code email (email OTP on /login): the 6-digit code, large, plus a plain-text fallback. */
+/** Login code email (email OTP on /doctor-login): the 6-digit code, large, plus a plain-text fallback. */
 export function loginCodeEmail({ name, code }: { name: string; code: string }): LoginEmail {
   return codeEmail({
     subject: `${code} is your MediReach login code`,
     name,
     code,
-    intro: "Enter this code on the MediReach login page:",
+    intro: "Enter this code on your website dashboard login page:",
     note: "The code works once and expires in 10 minutes. Never share it with anyone, including anyone who says they are from MediReach.",
     footer: "Didn't request this? Ignore this email. Nobody can log in without this code.",
     text: [
       `Your MediReach login code is ${code}`,
       "",
-      "Enter it on the MediReach login page. It works once and expires in 10 minutes.",
+      "Enter it on your website dashboard login page. It works once and expires in 10 minutes.",
       "Never share it with anyone, including anyone who says they are from MediReach.",
     ],
   });

@@ -53,8 +53,8 @@ export async function changePasswordAction(_prev: PasswordState, formData: FormD
       sendEmail({
         to: me.email,
         subject: "Your MediReach dashboard password was changed",
-        text: `Hello ${me.name},\n\nThe password for your MediReach dashboard login (${me.email}) was just changed.\n\nIf this wasn't you, log in with an email code at https://medireach.co.in/login and set a new password, then message us.\n\nMediReach`,
-        html: `<p>Hello ${escape(me.name)},</p><p>The password for your MediReach dashboard login (<strong>${escape(me.email)}</strong>) was just changed.</p><p>If this wasn't you, log in with an email code at <a href="https://medireach.co.in/login">medireach.co.in/login</a> and set a new password, then message us.</p><p>MediReach</p>`,
+        text: `Hello ${me.name},\n\nThe password for your MediReach dashboard login (${me.email}) was just changed.\n\nIf this wasn't you, log in with an email code at https://medireach.co.in/doctor-login and set a new password, then message us.\n\nMediReach`,
+        html: `<p>Hello ${escape(me.name)},</p><p>The password for your MediReach dashboard login (<strong>${escape(me.email)}</strong>) was just changed.</p><p>If this wasn't you, log in with an email code at <a href="https://medireach.co.in/doctor-login">medireach.co.in/doctor-login</a> and set a new password, then message us.</p><p>MediReach</p>`,
       }).then(() => undefined),
     );
     return { ok: true };

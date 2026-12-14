@@ -38,6 +38,8 @@ import { IntakeCodeForm } from "./IntakeCodeForm";
 import { IntakeContextProvider } from "./IntakeContext";
 import { IntakeSection, SectionCard, inputClass } from "./IntakeFields";
 import { IntakeStart, type StartedWith } from "./IntakeStart";
+import { WebsiteLive } from "./WebsiteLive";
+import type { LiveWebsite } from "@/lib/intake/site-status";
 import { photosHaveDetails } from "@/lib/procedures";
 import { AwardPhotos, IntakePhotosSection, SectionPhoto } from "./IntakePhotos";
 import { ROWS } from "@/lib/intake/rows";
@@ -93,6 +95,7 @@ export function IntakeForm({
   waNumber,
   mode = "public",
   savedRef,
+  savedLive,
   prefill,
   places,
   siteTypes,
@@ -104,6 +107,8 @@ export function IntakeForm({
   mode?: "public" | "admin";
   /** A blank form, while this browser already has a saved form of this kind (its reference). */
   savedRef?: string;
+  /** That saved form's website is already live. */
+  savedLive?: LiveWebsite;
   /** A new form's answers picked before it opened (the designs chosen on a product page). */
   prefill?: { websiteDesign?: string };
   /** City name → area names (master lists) for the city and area dropdowns. */
@@ -135,8 +140,10 @@ export function IntakeForm({
   const [step, setStep] = useState<FormStep>(!str(initial?.data.websiteDesign) && !str(initial?.data.designDecision) ? "design" : "details");
   const [dir, setDir] = useState<"next" | "back">("next");
   const [visited, setVisited] = useState<Set<FormStep>>(() => new Set([step]));
+  // Its website once live: the public form then shows the dashboard login instead (WebsiteLive).
+  const [website, setWebsite] = useState<LiveWebsite | undefined>(initial?.website);
 
-  const editable = admin || INTAKE_EDITABLE_STATUSES.includes(status);
+  const editable = admin || (INTAKE_EDITABLE_STATUSES.includes(status) && !website);
 
   // Latest values for async saves, and a change counter so a save never marks newer edits as saved.
   const latest = useRef({ id, email, data, photos });
@@ -192,7 +199,7 @@ export function IntakeForm({
               return false;
             }
             if (r.existing) {
-              helpers.current.openSaved(r.existing);
+              if (!helpers.current.openSaved(r.existing)) return false;
               setBanner({ tone: "ok", text: `This email already has a ${INTAKE_KIND_LABEL[kind].toLowerCase()} form (${r.existing.ref}). We opened it and added what you just typed. Check it and keep going.` });
               setTimeout(() => void save("auto"), 0);
               return false;
@@ -317,8 +324,18 @@ export function IntakeForm({
     if (want && `${window.location.pathname}${window.location.search}` !== want) window.history.replaceState(window.history.state, "", want);
   });
 
-  /** Open a saved form, keeping what was just typed on top (fill-in-the-blanks). */
-  function openSaved(saved: IntakeView) {
+  /**
+   * Open a saved form, keeping what was just typed on top (fill-in-the-blanks).
+   * False when it can't be changed here (website live, or closed): the page
+   * then shows WebsiteLive and nothing is merged or saved.
+   */
+  function openSaved(saved: IntakeView): boolean {
+    if (!admin && (saved.website || !INTAKE_EDITABLE_STATUSES.includes(saved.status))) {
+      apply(saved);
+      setWebsite(saved.website);
+      setDirty(false);
+      return false;
+    }
     const merged = mergeIntake(kind, latest.current.data, saved.data);
     const mergedPhotos = mergePhotos(latest.current.photos, saved.photos, photoCfg.galleryMax);
     apply(saved);
@@ -327,6 +344,7 @@ export function IntakeForm({
     latest.current = { id: saved.id, email: saved.email, data: merged, photos: mergedPhotos };
     rememberInUrl();
     touch();
+    return true;
   }
 
   // save() is memoised; it reaches these through a ref so it always gets the current ones.
@@ -339,10 +357,10 @@ export function IntakeForm({
     setEmail(start.email);
     setData(typed);
     latest.current = { ...latest.current, email: start.email, data: typed };
-    if (verified?.intake) openSaved(verified.intake);
-    touch();
     setStarted(true);
     window.scrollTo({ top: 0 });
+    if (verified?.intake && !openSaved(verified.intake)) return;
+    touch();
     setBanner({
       tone: "ok",
       text: verified?.intake
@@ -354,7 +372,7 @@ export function IntakeForm({
 
   function onVerified(r: Extract<VerifyIntakeResult, { ok: true }>) {
     setCodeFor(null);
-    if (r.intake) openSaved(r.intake);
+    if (r.intake && !openSaved(r.intake)) return;
     touch();
     setBanner({ tone: "ok", text: r.intake ? "Email confirmed. We opened your saved form and added what you just typed. Check it and keep going." : "Email confirmed. Your form is saved." });
     // Quiet save: keeps the message above.
@@ -370,6 +388,9 @@ export function IntakeForm({
   const progress = requiredProgress(kind, data);
   const pct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const name = intakeContactName(kind, data);
+
+  // Website live (or form closed): no form, just where to make changes now.
+  if (!admin && started && !editable) return <WebsiteLive kind={kind} website={website} formRef={ref} waNumber={waNumber} />;
 
   // After sending: a centred thank-you instead of the form, with Edit and Home.
   if (justSent && !admin) {
@@ -443,7 +464,7 @@ export function IntakeForm({
             <p className="mt-2 max-w-2xl text-body/85">{INTRO[kind]}</p>
           </div>
         </header>
-        <IntakeStart kind={kind} savedRef={savedRef} onStarted={begin} />
+        <IntakeStart kind={kind} savedRef={savedRef} savedLive={savedLive} onStarted={begin} />
       </div>
     );
   }

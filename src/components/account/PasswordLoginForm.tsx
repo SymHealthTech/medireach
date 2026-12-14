@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, Mail, MailCheck } from "lucide-react";
-import { passwordLoginAction, type PasswordLoginState } from "@/app/(marketing)/login/actions";
+import { passwordLoginAction, type PasswordLoginState } from "@/app/login/actions";
 import { DoctorLoginForm } from "@/components/account/DoctorLoginForm";
 import { startNavigationProgress } from "@/components/loading/NavigationProgress";
 

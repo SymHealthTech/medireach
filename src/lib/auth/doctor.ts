@@ -39,7 +39,7 @@ export type CurrentDoctor = NonNullable<Awaited<ReturnType<typeof getCurrentDoct
 export async function requireDoctorPage(): Promise<CurrentDoctor> {
   const me = await getCurrentDoctor();
   if (me) return me;
-  redirect((await getCurrentAccount()) ? "/account" : "/login");
+  redirect((await getCurrentAccount()) ? "/account" : "/doctor-login");
 }
 
 export async function requireDoctor(): Promise<CurrentDoctor> {
@@ -72,7 +72,8 @@ export type CurrentAccount = NonNullable<Awaited<ReturnType<typeof getCurrentAcc
 
 export async function requireAccountPage(): Promise<CurrentAccount> {
   const me = await getCurrentAccount();
-  if (!me) redirect("/login");
+  // The website dashboard's own login (never the MediReach-branded /login).
+  if (!me) redirect("/doctor-login");
   return me;
 }
 

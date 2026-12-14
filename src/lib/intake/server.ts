@@ -24,6 +24,7 @@ import {
   type IntakePhotos,
 } from "@/lib/intake/form";
 import { intakeSavedEmail, intakeSubmittedEmail, intakeTeamEmail } from "@/lib/intake/emails";
+import { liveWebsiteFor, type LiveWebsite } from "@/lib/intake/site-status";
 import { Intake, type IntakeDoc } from "@/models/Intake";
 
 /** Everything the form page needs about a saved form (serialisable). */
@@ -38,6 +39,8 @@ export interface IntakeView {
   missingCount: number;
   submittedAt?: string;
   lastSavedAt: string;
+  /** The website made from this form, once it is live (public form only: it then shows the dashboard login, not the form). */
+  website?: LiveWebsite;
 }
 
 export function toView(doc: Pick<IntakeDoc, "_id" | "kind" | "email" | "ref" | "status" | "data" | "photos" | "missingCount" | "submittedAt" | "lastSavedAt">): IntakeView {
@@ -68,6 +71,14 @@ export function toView(doc: Pick<IntakeDoc, "_id" | "kind" | "email" | "ref" | "
 }
 
 export const isEditable = (status: IntakeStatus) => INTAKE_EDITABLE_STATUSES.includes(status);
+
+type ViewSource = Parameters<typeof toView>[0] & Pick<IntakeDoc, "convertedTo">;
+
+/** The view the public form gets: with its live website, if there is one. */
+export async function publicView(doc: ViewSource): Promise<IntakeView> {
+  const website = await liveWebsiteFor(doc.convertedTo);
+  return { ...toView(doc), ...(website ? { website } : {}) };
+}
 
 /** Forms this verified email may open, newest first. */
 export async function intakesForEmail(email: string) {
@@ -133,6 +144,8 @@ const emailSchema = z.string().trim().toLowerCase().max(254).email("Enter a vali
 
 const NEEDS_CODE = "Please confirm your email first. Enter the code we email you.";
 
+export const LIVE_MESSAGE = "Your website is live, so this form is closed. Log in to your website dashboard to change anything.";
+
 export const CLOSED_MESSAGE = "This form is closed because our team has already started your website. Message us on WhatsApp for any changes.";
 
 /**
@@ -179,8 +192,10 @@ export async function saveIntake(raw: SaveInput, sessionEmail: string | null, op
     if (doc) {
       if (doc.email !== email) return { ok: false, error: "This form belongs to another email. Use “Continue a saved form” to log in with that email." };
       // A fresh (blank) form for an email that already has this kind of form: never overwrite it; the page merges and continues it.
-      if (!id) return { ok: false, existing: toView(doc.toObject()), error: "This email already has a saved form." };
+      if (!id) return { ok: false, existing: await publicView(doc.toObject()), error: "This email already has a saved form." };
       if (!isEditable(doc.status)) return { ok: false, error: CLOSED_MESSAGE };
+      // Its website is live: changes go through the website's dashboard now.
+      if (doc.convertedTo && (await liveWebsiteFor(doc.convertedTo))) return { ok: false, error: LIVE_MESSAGE };
     }
   } else if (doc && email !== doc.email && (await Intake.exists({ email, kind, _id: { $ne: doc._id } }))) {
     return { ok: false, error: "Another form of this kind already uses that email.", fieldErrors: { email: "Already used." } };

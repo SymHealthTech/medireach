@@ -609,8 +609,9 @@ export function ClassicSite({ site: s, seo }: SiteTemplateProps) {
                   MediReach
                 </a>
               </span>
-              <a href={absUrl("/login")} rel="nofollow" className="underline underline-offset-2 hover:text-white">
-                Owner login
+              {/* Absolute: the login lives on the apex domain, not the site's subdomain. Its own login page, never the MediReach /login. */}
+              <a href={s.loginUrl ?? absUrl(`/doctor-login?s=${s.id}`)} rel="nofollow" className="underline underline-offset-2 hover:text-white">
+                {s.kind === "hospital" ? "Hospital login" : "Clinic login"}
               </a>
             </p>
           </div>

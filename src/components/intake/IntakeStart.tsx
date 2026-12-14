@@ -7,6 +7,7 @@ import { startIntakeAction, type StartIntakeResult, type VerifyIntakeResult } fr
 import type { IntakeKind } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { INTAKE_KIND_LABEL } from "@/lib/intake/form";
+import type { LiveWebsite } from "@/lib/intake/site-status";
 import { IntakeCodeForm } from "./IntakeCodeForm";
 import { inputClass } from "./input-class";
 
@@ -28,11 +29,14 @@ const NAME: Record<IntakeKind, { label: string; placeholder: string; autoComplet
 export function IntakeStart({
   kind,
   savedRef,
+  savedLive,
   onStarted,
 }: {
   kind: IntakeKind;
   /** This browser already has a saved form of this kind (its reference). */
   savedRef?: string;
+  /** That saved form's website is already live: point to its dashboard, not the form. */
+  savedLive?: LiveWebsite;
   onStarted: (start: StartedWith, verified?: Verified) => void;
 }) {
   const [values, setValues] = useState<Record<Key, string>>({ name: "", mobile: "", email: "" });
@@ -111,7 +115,16 @@ export function IntakeStart({
           <h2 className="mt-5 font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[1.75rem]">Start your {INTAKE_KIND_LABEL[kind].toLowerCase()} form</h2>
           <p className="mt-1.5 text-body/80">We email you a one-time code to confirm it&apos;s you. Then fill the form in your own time: it saves as you go.</p>
 
-          {savedRef && (
+          {savedRef && savedLive && (
+            <p className="mt-4 rounded-xl border border-leaf/30 bg-leaf/10 p-3 text-sm text-body">
+              Your {INTAKE_KIND_LABEL[kind].toLowerCase()} website ({savedRef}) is already live. To edit, update or delete anything on it,{" "}
+              <a href={savedLive.loginUrl} className="font-semibold text-lagoon underline underline-offset-2">
+                log in to your website dashboard
+              </a>
+              . Fill this form only for a new {INTAKE_KIND_LABEL[kind].toLowerCase()} with another email.
+            </p>
+          )}
+          {savedRef && !savedLive && (
             <p className="mt-4 rounded-xl border border-line bg-paper p-3 text-sm text-body">
               You already have a saved {INTAKE_KIND_LABEL[kind].toLowerCase()} form ({savedRef}).{" "}
               <a href={`/get-started/${kind}?continue=1`} className="font-semibold text-lagoon underline underline-offset-2">

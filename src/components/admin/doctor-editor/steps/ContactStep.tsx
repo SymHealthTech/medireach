@@ -86,7 +86,7 @@ export function ContactStep({ form: f, set, err, readOnly, doctorId, audience }:
         <Group title="Doctor login" description="Lets the doctor sign in with an emailed code and update everything on their website.">
         <SwitchField
           label="Enable self-edit login"
-          description="On by default, using the page email. They log in at medireach.co.in/login with a link sent to that email; no password or SMS."
+          description="On by default, using the page email. They log in from “Doctor login” at the bottom of their website (medireach.co.in/doctor-login) with a code sent to that email."
           checked={selfEdit}
           disabled={readOnly}
           onCheckedChange={(on) => {

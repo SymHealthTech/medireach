@@ -14,7 +14,7 @@ import { checkIntakeCode, createIntakeCode, hitIntakeCodeIpLimit, hitIntakeCodeS
 import { intakeCodeEmail } from "@/lib/intake/emails";
 import { intakeName, normalizeMobile, type IntakeData } from "@/lib/intake/form";
 import { clearIntakeSession, getIntakeEmail, setIntakeSession } from "@/lib/intake/session";
-import { intakesForEmail, saveIntake, sendIntakeNotifications, toView, type IntakeView, type SaveInput } from "@/lib/intake/server";
+import { intakesForEmail, publicView, saveIntake, sendIntakeNotifications, type IntakeView, type SaveInput } from "@/lib/intake/server";
 import { Intake } from "@/models/Intake";
 
 /**
@@ -195,7 +195,7 @@ export async function verifyIntakeCodeAction(input: { email: string; code: strin
         name: intakeName(d.kind, (d.data ?? {}) as IntakeData),
         lastSavedAt: new Date(d.lastSavedAt).toISOString(),
       })),
-      ...(match ? { intake: toView(match) } : {}),
+      ...(match ? { intake: await publicView(match) } : {}),
     };
   } catch (err) {
     console.error("[intake] verify failed", err);

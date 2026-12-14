@@ -42,7 +42,8 @@ export function authOptions(): NextAuthOptions {
       databaseName: env.mongoDbName(),
     }) as Adapter,
     session: { strategy: "jwt", maxAge: DOCTOR_SESSION_MAX_AGE },
-    pages: { signIn: "/login", verifyRequest: "/login", error: "/login" },
+    // The website dashboard's own login page (no MediReach navigation); /login only redirects there.
+    pages: { signIn: "/doctor-login", verifyRequest: "/doctor-login", error: "/doctor-login" },
     providers: [
       EmailProvider({
         // Mail goes through Resend in sendVerificationRequest; this transport is never used.

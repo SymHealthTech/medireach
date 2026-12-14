@@ -8,7 +8,7 @@ import {
   verifyLoginCodeAction,
   type LoginCodeState,
   type VerifyCodeState,
-} from "@/app/(marketing)/login/actions";
+} from "@/app/login/actions";
 import { startNavigationProgress } from "@/components/loading/NavigationProgress";
 
 const input =
@@ -20,7 +20,7 @@ const link = "min-h-11 text-sm font-semibold text-lagoon underline-offset-4 hove
 const RESEND_AFTER_S = 30;
 
 /**
- * Email OTP login for doctors and clinic/hospital owners, all on /login:
+ * Email OTP login for doctors and clinic/hospital owners, all on /doctor-login:
  * enter your email, get a 6-digit code, type it here, and land on /account.
  * The page supplies the card around it.
  */

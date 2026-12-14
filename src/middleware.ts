@@ -219,6 +219,16 @@ async function handleOwnDomain(req: NextRequest, host: string): Promise<NextResp
   return serveSite(req, site, site.live ? site.subdomain : undefined);
 }
 
+/**
+ * Where a logged-out /account visit goes: the standalone dashboard login
+ * (/doctor-login), with the site's name and logo for /account/site/{id}.
+ * Never the MediReach /login.
+ */
+function dashboardLoginPath(path: string): string {
+  const site = /^\/account\/site\/([a-f0-9]{24})(?:\/|$)/i.exec(path)?.[1];
+  return site ? `/doctor-login?s=${site}` : "/doctor-login";
+}
+
 async function handleAdmin(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (path === "/admin/login") return NextResponse.next();
@@ -252,7 +262,8 @@ export async function middleware(req: NextRequest) {
   if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(req);
   if (path === "/account" || path.startsWith("/account/")) {
     const hasSession = req.cookies.has("next-auth.session-token") || req.cookies.has("__Secure-next-auth.session-token");
-    if (!hasSession) return NextResponse.redirect(new URL("/login", req.url));
+    // Logged out (or the session ended): the website dashboard's own login, for that site when the path names one.
+    if (!hasSession) return NextResponse.redirect(new URL(dashboardLoginPath(path), req.url));
   }
   if ((path === "/desk" || path.startsWith("/desk/")) && !req.cookies.has(DESK_COOKIE)) {
     return NextResponse.redirect(new URL("/app?as=desk", req.url));
