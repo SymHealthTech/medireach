@@ -164,7 +164,7 @@ export async function saveMyDoctorSectionAction(raw: unknown): Promise<ActionRes
     );
     if (Object.keys(diff).length > 0) await audit(doctorActor(me), `doctor.self_edit.${step}`, { entity: "DoctorProfile", entityId: doc._id, diff });
     if (step === "clinics") await syncEstablishmentDoctors(doc._id, before.establishmentIds, after.establishmentIds);
-    if (doc.status === "published") revalidateDoctorPages(oldRoute, { citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateDoctorPages(oldRoute, { id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
     return { form: after, savedAt: new Date().toISOString() };
   });
 }
@@ -207,7 +207,7 @@ export async function saveMySiteSectionAction(raw: unknown): Promise<ActionResul
       const linked = (f: EstablishmentForm) => f.doctors.map((d) => d.doctorProfileId).filter(Boolean);
       await syncDoctorLinksFromEstablishment(doc._id, linked(before), linked(after));
     }
-    if (doc.status === "published") revalidateEstablishmentPages(oldRoute, { kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateEstablishmentPages(oldRoute, { id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
     return { form: after, savedAt: new Date().toISOString() };
   });
 }
@@ -226,7 +226,7 @@ export async function saveHealthTipsAction(raw: unknown): Promise<ActionResult<{
     doc.set({ showHealthTips: input.show, healthTipSlugs: input.slugs });
     await doc.save();
     await audit(doctorActor(me), "doctor.self_edit", { entity: "DoctorProfile", entityId: doc._id, diff: { healthTips: { from: before, to: input } } });
-    if (doc.status === "published") revalidateDoctorPages({ citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateDoctorPages({ id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
     return { savedAt: new Date().toISOString() };
   });
 }

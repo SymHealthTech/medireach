@@ -31,7 +31,8 @@ export const getPublicSiteData = unstable_cache(
   },
   // Versioned key: the data cache can outlive a deploy, and v1 entries lack the v2 price keys.
   ["public-site-data-v4"],
-  { tags: [CACHE_TAGS.settings], revalidate: 600 },
+  // Saving settings clears the tag at once; the timer is only a safety net (a short one would re-render every marketing page for bots).
+  { tags: [CACHE_TAGS.settings], revalidate: 86400 },
 );
 
 /** "₹1,999". */

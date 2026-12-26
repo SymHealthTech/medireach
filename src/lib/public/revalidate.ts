@@ -1,43 +1,148 @@
 import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { CACHE_TAGS } from "@/lib/public/tags";
+import { Types } from "mongoose";
+import { connectToDatabase } from "@/lib/db";
+import { CACHE_TAGS, doctorTag, siteTag } from "@/lib/public/tags";
 import { paths, sitePath } from "@/lib/site";
+import { DoctorProfile } from "@/models/DoctorProfile";
+import { Establishment } from "@/models/Establishment";
 
 /**
- * On-demand revalidation. Call after publishing, editing, unpublishing or
- * suspending a doctor (pass the old route too if the slug changed) and after
- * any master-list edit. Hubs, sitemaps and the "other doctors" blocks all
- * depend on the `doctors` tag, so one call refreshes everything affected.
+ * On-demand revalidation, scoped so that one edit re-renders only what shows
+ * the edited data. At thousands of sites a global refresh after every save
+ * (the editors autosave) would keep every page re-rendering, which is CPU.
+ *
+ * - A doctor's own pages (profile, website, card page and files, share
+ *   image, vCard) read getPublishedDoctor, tagged `doctorTag`.
+ * - A clinic/hospital's own pages read getPublishedEstablishment (`siteTag`).
+ * - Each shows the other through links (a doctor's "Practises at", a site's
+ *   doctors), so an edit also clears the linked side, looked up here.
+ * - Lists (hubs, sitemaps, subdomain lookups) keep the `doctors` /
+ *   `establishments` tags.
+ *
+ * Call after publishing, editing, unpublishing, suspending, lapsing or
+ * restoring (pass the old route too if the address changed). Link changes
+ * clear both sides in lib/establishments/links.ts.
  */
-export function revalidateDoctorPages(...routes: { citySlug?: string; slug?: string }[]): void {
+
+type Id = Types.ObjectId | string;
+type Kind = "clinic" | "hospital";
+export interface DoctorRef {
+  id?: Id;
+  citySlug?: string;
+  slug?: string;
+}
+export interface SiteRef {
+  id?: Id;
+  kind: Kind;
+  citySlug?: string;
+  slug?: string;
+}
+
+const oid = (x: Id) => new Types.ObjectId(String(x));
+
+function clearDoctor(citySlug: string, slug: string) {
+  revalidateTag(doctorTag(citySlug, slug));
+  revalidatePath(paths.doctor(citySlug, slug));
+  revalidatePath(`${paths.doctor(citySlug, slug)}/website`);
+}
+
+function clearSite(kind: Kind, citySlug: string, slug: string) {
+  revalidateTag(siteTag(kind, citySlug, slug));
+  const path = sitePath({ kind, citySlug, slug });
+  revalidatePath(path); // the MediReach listing
+  revalidatePath(`${path}/website`); // the website on its subdomain
+}
+
+/** Clear the sites that list any of these doctors (their doctors block). */
+export async function revalidateSitesListing(doctorIds: Id[]): Promise<void> {
+  if (!doctorIds.length) return;
+  await connectToDatabase();
+  const sites = await Establishment.find({ "doctors.doctorProfileId": { $in: doctorIds.map(oid) } }).select({ kind: 1, citySlug: 1, slug: 1 }).lean();
+  for (const s of sites) if (s.citySlug && s.slug) clearSite(s.kind, s.citySlug, s.slug);
+}
+
+/** Clear the doctors linked to any of these sites (their "Practises at" links). */
+export async function revalidateDoctorsLinkedTo(siteIds: Id[]): Promise<void> {
+  if (!siteIds.length) return;
+  await connectToDatabase();
+  const doctors = await DoctorProfile.find({ establishmentIds: { $in: siteIds.map(oid) } }).select({ citySlug: 1, slug: 1 }).lean();
+  for (const d of doctors) if (d.citySlug && d.slug) clearDoctor(d.citySlug, d.slug);
+}
+
+/**
+ * Clear these sites' / doctors' own pages by id: for link changes and
+ * deletions (lib/establishments/links.ts, the delete actions), where the link
+ * is already gone when the cache is cleared. Safe outside a request (scripts).
+ */
+export async function revalidateSitesById(ids: Id[]): Promise<void> {
+  if (!ids.length) return;
+  try {
+    await connectToDatabase();
+    const sites = await Establishment.find({ _id: { $in: ids.map(oid) } }).select({ kind: 1, citySlug: 1, slug: 1 }).lean();
+    for (const s of sites) if (s.citySlug && s.slug) clearSite(s.kind, s.citySlug, s.slug);
+  } catch (err) {
+    if (!isOutsideRequest(err)) console.error("[revalidate] sites not refreshed", err);
+  }
+}
+
+export async function revalidateDoctorsById(ids: Id[]): Promise<void> {
+  if (!ids.length) return;
+  try {
+    await connectToDatabase();
+    const doctors = await DoctorProfile.find({ _id: { $in: ids.map(oid) } }).select({ citySlug: 1, slug: 1 }).lean();
+    for (const d of doctors) if (d.citySlug && d.slug) clearDoctor(d.citySlug, d.slug);
+  } catch (err) {
+    if (!isOutsideRequest(err)) console.error("[revalidate] doctors not refreshed", err);
+  }
+}
+
+/** revalidateTag/Path throw when there's no Next request (CLI scripts, some tests): nothing is cached there. */
+const isOutsideRequest = (err: unknown) => String(err).includes("static generation store missing");
+
+export async function revalidateDoctorPages(...refs: DoctorRef[]): Promise<void> {
   revalidateTag(CACHE_TAGS.doctors);
-  for (const r of routes) {
-    if (r.citySlug && r.slug) {
-      revalidatePath(paths.doctor(r.citySlug, r.slug));
-      revalidatePath(`${paths.doctor(r.citySlug, r.slug)}/website`);
+  for (const r of refs) if (r.citySlug && r.slug) clearDoctor(r.citySlug, r.slug);
+  try {
+    await connectToDatabase();
+    const ids = refs.flatMap((r) => (r.id ? [oid(r.id)] : []));
+    const byRoute = refs.filter((r) => !r.id && r.citySlug && r.slug);
+    if (byRoute.length) {
+      const rows = await DoctorProfile.find({ $or: byRoute.map((r) => ({ citySlug: r.citySlug, slug: r.slug })) }).select({ _id: 1 }).lean();
+      ids.push(...rows.map((r) => r._id));
     }
+    await revalidateSitesListing(ids);
+  } catch (err) {
+    console.error("[revalidate] linked sites not refreshed", err);
   }
 }
 
-/** Same for clinic and hospital sites (doctor pages link to them, so they share the refresh). */
-export function revalidateEstablishmentPages(...routes: { kind: "clinic" | "hospital"; citySlug?: string; slug?: string }[]): void {
+export async function revalidateEstablishmentPages(...refs: SiteRef[]): Promise<void> {
   revalidateTag(CACHE_TAGS.establishments);
-  for (const r of routes) {
-    if (r.citySlug && r.slug) {
-      const path = sitePath({ kind: r.kind, citySlug: r.citySlug, slug: r.slug });
-      revalidatePath(path);
-      revalidatePath(`${path}/website`);
+  for (const r of refs) if (r.citySlug && r.slug) clearSite(r.kind, r.citySlug, r.slug);
+  try {
+    await connectToDatabase();
+    const ids = refs.flatMap((r) => (r.id ? [oid(r.id)] : []));
+    const byRoute = refs.filter((r) => !r.id && r.citySlug && r.slug);
+    if (byRoute.length) {
+      const rows = await Establishment.find({ $or: byRoute.map((r) => ({ kind: r.kind, citySlug: r.citySlug, slug: r.slug })) }).select({ _id: 1 }).lean();
+      ids.push(...rows.map((r) => r._id));
     }
+    await revalidateDoctorsLinkedTo(ids);
+  } catch (err) {
+    console.error("[revalidate] linked doctors not refreshed", err);
   }
 }
 
-/** Refresh whichever site a renewal change touched. */
-export function revalidateSiteRoute(route: { kind: "doctor" | "clinic" | "hospital"; citySlug?: string; slug?: string }): void {
-  if (route.kind === "doctor") revalidateDoctorPages(route);
-  else revalidateEstablishmentPages({ ...route, kind: route.kind });
+/** Refresh whichever site a renewal, payment or domain change touched. */
+export function revalidateSiteRoute(route: { kind: "doctor" | Kind; id?: Id; citySlug?: string; slug?: string }): Promise<void> {
+  if (route.kind === "doctor") return revalidateDoctorPages(route);
+  return revalidateEstablishmentPages({ ...route, kind: route.kind });
 }
 
+/** Master lists appear on every page: the one global refresh (rare: admin edits only). */
 export function revalidateMasters(): void {
   revalidateTag(CACHE_TAGS.masters);
   revalidateTag(CACHE_TAGS.doctors);
+  revalidateTag(CACHE_TAGS.establishments);
 }

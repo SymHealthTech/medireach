@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LAPSED_METADATA, LapsedNotice } from "@/components/public/LapsedNotice";
 import { ProfileView } from "@/components/public/ProfileView";
-import { getPublishedDoctor, getPublishedRoutes } from "@/lib/public/data";
+import { getPublishedDoctor, getPublishedRoutes, prerenderRoutes } from "@/lib/public/data";
 import { getReadyTemplates } from "@/lib/public/templates";
 import { profileDescription, profileTitle } from "@/lib/seo/profile";
 import { absUrl, paths } from "@/lib/site";
@@ -18,13 +18,13 @@ import type { PublicDoctor } from "@/templates/types";
  * subdomain has no page here (their folder URL is the website).
  */
 
-export const revalidate = 86400; // safety net; on-demand revalidation is primary
+export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 
 type Params = { city: string; slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
   try {
-    return (await getPublishedRoutes()).filter((r) => r.subdomain).map((r) => ({ city: r.citySlug, slug: r.slug }));
+    return prerenderRoutes((await getPublishedRoutes()).filter((r) => r.subdomain)).map((r) => ({ city: r.citySlug, slug: r.slug }));
   } catch (err) {
     console.warn("[website] generateStaticParams: database unavailable, rendering on demand.", err);
     return [];

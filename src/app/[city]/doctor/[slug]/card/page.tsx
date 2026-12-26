@@ -13,7 +13,7 @@ import { absUrl, paths } from "@/lib/site";
  * other downloads / print tools are in the doctor's account (/account/card). Meant for sharing a link, so it is noindex.
  */
 
-export const revalidate = 86400;
+export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 export async function generateStaticParams() {
   return [];
 }

@@ -13,7 +13,7 @@ import { heroSlides, kindOrder } from "@/lib/home-gallery";
 import { getPublicSiteData, rupees, whatsappHref } from "@/lib/public/site-data";
 import { absUrl } from "@/lib/site";
 
-export const revalidate = 600;
+export const revalidate = 86400; // settings/design changes clear it at once (cache tags); a short timer only re-renders for bots
 
 export const metadata: Metadata = {
   title: { absolute: "Hospital websites in India for hospitals up to 10 beds – MediReach" },

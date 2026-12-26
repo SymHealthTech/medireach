@@ -18,7 +18,7 @@ import { absUrl } from "@/lib/site";
  * are shared with the homepage band (components/home/Appointments.tsx).
  */
 
-export const revalidate = 600;
+export const revalidate = 86400; // settings/design changes clear it at once (cache tags); a short timer only re-renders for bots
 
 const TITLE = "Clinic appointment and token queue app for doctors – MediReach";
 const DESCRIPTION =

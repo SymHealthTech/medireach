@@ -4,7 +4,8 @@ import { CardFrame } from "@/components/cards/CardFrame";
 import { PatientShare } from "@/components/cards/CardShare";
 import { CardPageFooter, CardPageHeader, cardPdfHref } from "@/components/cards/DigitalCardPage";
 import { SiteCardOwnerView } from "@/components/cards/SiteCardOwnerView";
-import { CARD_FILES, resolveSiteCardTemplate, siteCardFileResponse, siteCardProps, type CardFile } from "@/lib/cards/render";
+import { cardFileResponse } from "@/lib/cards/files";
+import { CARD_FILES, resolveSiteCardTemplate, siteCardProps, siteCardSource, type CardFile } from "@/lib/cards/render";
 import { absUrl } from "@/lib/site";
 import { CARD_SIZE } from "@/templates/types";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoBase, demoKind, demoNoun } from "@/fixtures/demo-clinics";
@@ -65,5 +66,5 @@ export async function demoCardFile(kind: DemoKind, params: Promise<{ key: string
   const sample = c ? DEMO_PUBLIC_CLINICS[key] : undefined;
   if (!sample || !(file in CARD_FILES)) return new Response("Not found", { status: 404 });
   // Logos in public/ become absolute site URLs in siteCardProps.
-  return siteCardFileResponse(sample, file as CardFile, { cacheControl: "public, max-age=3600", download: false });
+  return cardFileResponse(siteCardSource(sample), file as CardFile, { cacheControl: "public, max-age=3600", download: false, owner: `demo-${kind}-${key}` });
 }

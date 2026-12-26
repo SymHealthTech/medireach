@@ -177,7 +177,7 @@ export async function runRenewalJob(opts: { now?: Date; dryRun?: boolean } = {})
       const res = await Model.updateOne({ _id: r._id, renewalDueDate: r.renewalDueDate, renewalStatus: { $ne: "lapsed" } }, { $set: { renewalStatus: "lapsed" } });
       if (res.modifiedCount === 0) continue;
       try {
-        revalidateSiteRoute({ kind: r.kind, citySlug: r.citySlug, slug: r.slug });
+        await revalidateSiteRoute({ kind: r.kind, id: r._id, citySlug: r.citySlug, slug: r.slug });
       } catch {
         // Outside Next (CLI run): cached pages refresh within a day on their own.
       }

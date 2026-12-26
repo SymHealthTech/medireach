@@ -2,7 +2,6 @@
 
 import type { Types } from "mongoose";
 import type { OwnDomainLike } from "@/lib/site";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { syncIntakeForSite, welcomeSiteFor } from "@/lib/intake/site-status";
 import { releaseOwnDomain } from "@/lib/domains/server";
@@ -17,8 +16,8 @@ import { sendLoginLink } from "@/lib/auth/login-link";
 import { ESTABLISHMENT_KINDS, type AdminRole } from "@/lib/constants";
 import { sectionPayload, sectionSchemas, STEPS, type EstablishmentForm, type StepKey } from "@/lib/establishments/form";
 import { syncDoctorLinksFromEstablishment } from "@/lib/establishments/links";
+import { revalidateEstablishmentPages } from "@/lib/public/revalidate";
 import { applySection, docToForm, ensureSubdomain, ensureUrlKeys, publishProblems, scanEstablishment, urlKeyAvailable } from "@/lib/establishments/server";
-import { CACHE_TAGS } from "@/lib/public/tags";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
 import { sitePath } from "@/lib/site";
@@ -41,18 +40,6 @@ async function load(establishmentId: string) {
 }
 
 type Route = { kind: "clinic" | "hospital"; citySlug?: string; slug?: string };
-
-/** The site pages (old address too, if it changed), anything listing clinics/hospitals, and doctor pages ("Practises at"). */
-function revalidatePublic(...routes: Route[]) {
-  revalidateTag(CACHE_TAGS.establishments);
-  revalidateTag(CACHE_TAGS.doctors);
-  for (const r of routes) {
-    if (!r.citySlug || !r.slug) continue;
-    const path = sitePath({ kind: r.kind, citySlug: r.citySlug, slug: r.slug });
-    revalidatePath(path); // the MediReach listing
-    revalidatePath(`${path}/website`); // the website on the subdomain
-  }
-}
 
 const linkedDoctorIds = (f: EstablishmentForm) => f.doctors.map((d) => d.doctorProfileId).filter(Boolean);
 
@@ -118,7 +105,7 @@ export const saveEstablishmentSectionAction = adminAction(
         : shallowDiff((sectionPayload(step, before) ?? {}) as Record<string, unknown>, (sectionPayload(step, after) ?? {}) as Record<string, unknown>),
     });
     if (step === "doctors") await syncDoctorLinksFromEstablishment(doc._id, linkedDoctorIds(before), linkedDoctorIds(after));
-    if (doc.status === "published") revalidatePublic(oldRoute, { kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateEstablishmentPages(oldRoute, { id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
 
     return { id: String(doc._id), form: after, savedAt: new Date().toISOString() };
   },
@@ -173,7 +160,7 @@ export const publishEstablishmentAction = adminAction({ schema: z.object({ id, a
     entityId: doc._id,
     diff: { url: `/${doc.citySlug}/${doc.kind}/${doc.slug}` },
   });
-  revalidatePublic({ kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
+  await revalidateEstablishmentPages({ id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
   await syncIntakeForSite(doc._id, true);
   const welcome = firstPublish ? await welcomeOnFirstPublish(doc, admin) : undefined;
   return { form: docToForm(doc.toObject()), welcome };
@@ -215,7 +202,7 @@ const statusChange = (to: "draft" | "review" | "suspended", action: string, role
     await doc.save();
     await audit(auditCtx(admin), `${doc.kind}.${action}`, { entity: "Establishment", entityId: doc._id, diff: { status: { from, to } } });
     if (from === "published") {
-      revalidatePublic({ kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
+      await revalidateEstablishmentPages({ id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
       await syncIntakeForSite(doc._id, false);
     }
     return { form: docToForm(doc.toObject()) };
@@ -252,7 +239,7 @@ export const deleteEstablishmentAction = adminAction({ schema: z.object({ id }) 
     diff: { name: doc.name, status: doc.status, url: route.slug ? sitePath({ kind: route.kind, citySlug: route.citySlug!, slug: route.slug }) : undefined },
   });
   await clearEditUnlocks(establishmentId);
-  revalidatePublic(route);
+  await revalidateEstablishmentPages(route);
   return { id: establishmentId };
 });
 

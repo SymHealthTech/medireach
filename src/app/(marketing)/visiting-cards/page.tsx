@@ -22,7 +22,7 @@ import type { CardVariant } from "@/templates/types";
  * are the real templates with each design's demo doctor or sample site.
  */
 
-export const revalidate = 600;
+export const revalidate = 86400; // settings/design changes clear it at once (cache tags); a short timer only re-renders for bots
 
 export const metadata: Metadata = {
   title: { absolute: "Digital visiting cards for doctors, clinics and hospitals – MediReach" },

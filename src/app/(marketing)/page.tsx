@@ -40,7 +40,7 @@ import { CARD_SIZE } from "@/templates/types";
  * scroll on hover. Everything respects prefers-reduced-motion.
  */
 
-export const revalidate = 600;
+export const revalidate = 86400; // settings/design changes clear it at once (cache tags); a short timer only re-renders for bots
 
 /** What Google shows for the homepage: the words doctors search for ("website for doctors", "clinic website"), India-wide. */
 const HOME_TITLE = "Websites for Doctors, Clinics & Hospitals in India – MediReach";

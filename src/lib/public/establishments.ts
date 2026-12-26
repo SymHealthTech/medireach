@@ -4,8 +4,8 @@ import type { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { mapEmbedUrl } from "@/lib/maps";
 import { isDetailedPhoto } from "@/lib/procedures";
-import { getMasters, indexMasters, normalizeIndianPhone, PUBLISHED_LIVE, PUBLISHED_ROUTABLE, toCard, type Masters } from "@/lib/public/data";
-import { CACHE_TAGS } from "@/lib/public/tags";
+import { getMasters, indexMasters, normalizeIndianPhone, PUBLISHED_LIVE, PUBLISHED_ROUTABLE, toCard, WEEK, type Masters } from "@/lib/public/data";
+import { CACHE_TAGS, siteTag } from "@/lib/public/tags";
 import { departmentMemberKeys, siteDoctorKey } from "@/lib/establishments/form";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { absUrl, liveDomain, sitePath, websiteUrl } from "@/lib/site";
@@ -52,7 +52,7 @@ export const getClinicCategories = unstable_cache(
     return rows.map((c) => ({ id: String(c._id), name: c.name, slug: c.slug, plural: c.plural, kind: c.kind }));
   },
   ["public-clinic-categories"],
-  { tags: [CACHE_TAGS.masters], revalidate: DAY },
+  { tags: [CACHE_TAGS.masters], revalidate: WEEK },
 );
 
 /** Google Maps embed without an API key: the pin when known, else the address. */
@@ -224,16 +224,23 @@ export async function buildPublicEstablishment(e: EstablishmentDoc): Promise<Pub
   return toPublicEstablishment(e, masters, categories, doctors);
 }
 
-export const getPublishedEstablishment = unstable_cache(
-  async (kind: "clinic" | "hospital", citySlug: string, slug: string): Promise<PublicEstablishment | null> => {
-    await connectToDatabase();
-    const e = await Establishment.findOne({ ...PUBLISHED_ROUTABLE, kind, citySlug, slug }).lean<EstablishmentDoc>();
-    return e ? buildPublicEstablishment(e) : null;
-  },
-  // v3: carries `websiteUrl`; doctor links go to their websites.
-  ["public-establishment-v3"],
-  { tags: [CACHE_TAGS.establishments, CACHE_TAGS.doctors, CACHE_TAGS.masters], revalidate: DAY },
-);
+/**
+ * One published clinic/hospital, tagged with that site only (`siteTag`), like
+ * getPublishedDoctor. The doctors listed inside come from their profiles;
+ * revalidateDoctorPages clears the sites a doctor is listed on.
+ */
+export function getPublishedEstablishment(kind: "clinic" | "hospital", citySlug: string, slug: string): Promise<PublicEstablishment | null> {
+  // v3: carries `websiteUrl`; doctor links go to their websites. v4: per-site tag.
+  return unstable_cache(
+    async () => {
+      await connectToDatabase();
+      const e = await Establishment.findOne({ ...PUBLISHED_ROUTABLE, kind, citySlug, slug }).lean<EstablishmentDoc>();
+      return e ? buildPublicEstablishment(e) : null;
+    },
+    ["public-establishment-v4", kind, citySlug, slug],
+    { tags: [siteTag(kind, citySlug, slug), CACHE_TAGS.masters], revalidate: WEEK },
+  )();
+}
 
 /** The site, or null if it's not published or lapsed (cards, preview image). */
 export async function getLiveEstablishment(kind: "clinic" | "hospital", citySlug: string, slug: string): Promise<PublicEstablishment | null> {

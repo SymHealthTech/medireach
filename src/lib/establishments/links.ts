@@ -2,6 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
+import { revalidateDoctorsById, revalidateSitesById } from "@/lib/public/revalidate";
 
 /**
  * Doctor ↔ establishment links are stored on both sides
@@ -35,6 +36,8 @@ export async function syncEstablishmentDoctors(
         )
       : null,
   ]);
+  // Sites that gained or lost this doctor show their doctors: refresh them.
+  await revalidateSitesById([...added, ...removed]);
 }
 
 /**
@@ -63,4 +66,6 @@ export async function syncDoctorLinksFromEstablishment(
         )
       : null,
   ]);
+  // Doctors that gained or lost this site show it as "Practises at": refresh them.
+  await revalidateDoctorsById([...added, ...removed]);
 }

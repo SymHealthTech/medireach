@@ -14,7 +14,7 @@ import { SLUG_RE } from "@/lib/slug";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Doctor profile on MediReach";
-export const revalidate = 86400;
+export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 
 const INK = "#0A3F3F";
 const PAPER = "#F7F9FA";

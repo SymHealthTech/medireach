@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LAPSED_METADATA, LapsedNotice } from "@/components/public/LapsedNotice";
 import { SiteListing } from "@/components/public/SiteListing";
 import { SiteView } from "@/components/public/SiteView";
+import { prerenderRoutes } from "@/lib/public/data";
 import { getPublishedEstablishment, getPublishedEstablishmentRoutes } from "@/lib/public/establishments";
 import { getReadyTemplates } from "@/lib/public/templates";
 import { establishmentDescription, establishmentListingDescription, establishmentListingTitle, establishmentTitle, seoInputOf } from "@/lib/seo/establishment";
@@ -36,9 +37,10 @@ function routeParts(kind: "clinic" | "hospital", website: boolean) {
 
   async function generateStaticParams(): Promise<Params[]> {
     try {
-      return (await getPublishedEstablishmentRoutes())
-        .filter((r) => r.kind === kind && (!website || r.subdomain))
-        .map((r) => ({ city: r.citySlug, slug: r.slug }));
+      return prerenderRoutes((await getPublishedEstablishmentRoutes()).filter((r) => r.kind === kind && (!website || r.subdomain))).map((r) => ({
+        city: r.citySlug,
+        slug: r.slug,
+      }));
     } catch (err) {
       console.warn(`[${kind}] generateStaticParams: database unavailable, rendering on demand.`, err);
       return [];

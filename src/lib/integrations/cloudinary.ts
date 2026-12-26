@@ -24,6 +24,29 @@ function configure() {
   configured = true;
 }
 
+/**
+ * Store one drawn visiting-card file (src/lib/cards/store.ts) and return its
+ * URL. PNGs are images; PDFs are raw files (Cloudinary withholds image-type
+ * PDFs on free plans). The same public id is overwritten when the card
+ * changes; the returned URL carries the new version, so no cache serves the old one.
+ */
+export async function uploadCardFile(publicId: string, bytes: Uint8Array, kind: "png" | "pdf"): Promise<string> {
+  configure();
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          public_id: kind === "pdf" ? `${publicId}.pdf` : publicId,
+          resource_type: kind === "pdf" ? "raw" : "image",
+          overwrite: true,
+          invalidate: true,
+        },
+        (err, res) => (err || !res ? reject(err ?? new Error("Cloudinary upload failed")) : resolve(res.secure_url)),
+      )
+      .end(Buffer.from(bytes));
+  });
+}
+
 export const UPLOAD_PURPOSES = ["doctor-photo", "gallery", "award", "interests", "template-preview", "logo", "cover", "intake"] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 

@@ -24,7 +24,7 @@ import {
   scanDoctor,
   urlKeyAvailable,
 } from "@/lib/doctors/server";
-import { revalidateDoctorPages, revalidateEstablishmentPages } from "@/lib/public/revalidate";
+import { revalidateDoctorPages, revalidateSitesById } from "@/lib/public/revalidate";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
 import { DoctorProfile } from "@/models/DoctorProfile";
@@ -115,7 +115,7 @@ export const saveDoctorSectionAction = adminAction(
     if (isNew && leadId) {
       await Lead.updateOne({ _id: leadId, ...leadScope(admin) }, { $set: { status: "won" } });
     }
-    if (doc.status === "published") revalidateDoctorPages(oldRoute, { citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateDoctorPages(oldRoute, { id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
     if (step === "business" || step === "clinics") {
       await syncEstablishmentDoctors(doc._id, before.establishmentIds, after.establishmentIds);
     }
@@ -185,7 +185,7 @@ export const publishDoctorAction = adminAction(
       entityId: doc._id,
       diff: { url: `/${doc.citySlug}/doctor/${doc.slug}` },
     });
-    revalidateDoctorPages({ citySlug: doc.citySlug, slug: doc.slug });
+    await revalidateDoctorPages({ id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
     await syncIntakeForSite(doc._id, true);
     const welcome = firstPublish ? await welcomeOnFirstPublish(doc, admin) : undefined;
     return { form: docToForm(doc.toObject()), welcome };
@@ -227,7 +227,7 @@ const statusChange = (to: "draft" | "review" | "suspended", action: string, role
     await doc.save();
     await audit(auditCtx(admin), action, { entity: "DoctorProfile", entityId: doc._id, diff: { status: { from, to } } });
     if (from === "published") {
-      revalidateDoctorPages({ citySlug: doc.citySlug, slug: doc.slug });
+      await revalidateDoctorPages({ id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
       await syncIntakeForSite(doc._id, false);
     }
     return { form: docToForm(doc.toObject()) };
@@ -253,6 +253,8 @@ export const deleteDoctorAction = adminAction(
     const route = { citySlug: doc.citySlug, slug: doc.slug };
     const name = [doc.firstName, doc.lastName].filter(Boolean).join(" ");
     const linked = (doc.establishmentIds ?? []).map(String);
+    // Sites that list the doctor (either side of the link), found before the links go.
+    const listedOn = (await Establishment.find({ $or: [{ _id: { $in: linked } }, { "doctors.doctorProfileId": doc._id }] }).select({ _id: 1 }).lean()).map((s) => s._id);
     await DoctorProfile.deleteOne({ _id: doc._id });
     // Its own domain no longer points at anything here.
     if (doc.ownDomain?.name) await releaseOwnDomain(doc.ownDomain.name);
@@ -273,8 +275,8 @@ export const deleteDoctorAction = adminAction(
       diff: { name, status: doc.status, url: route.slug ? `/${route.citySlug}/doctor/${route.slug}` : undefined, enquiriesDeleted: inquiries.deletedCount },
     });
     await clearEditUnlocks(doctorId);
-    revalidateDoctorPages(route);
-    revalidateEstablishmentPages();
+    await revalidateDoctorPages(route);
+    await revalidateSitesById(listedOn);
     return { id: doctorId };
   },
 );

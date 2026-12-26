@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
-import { cardPdfLinks, cardProps, renderCardPdf, siteCardFileResponse, siteCardProps } from "@/lib/cards/render";
+import { cardFileResponse } from "@/lib/cards/files";
+import { cardPdfLinks, cardProps, renderCardPdf, siteCardProps, siteCardSource } from "@/lib/cards/render";
 import { sectionSchemas as doctorSchemas } from "@/lib/doctors/form";
 import { sectionSchemas as siteSchemas } from "@/lib/establishments/form";
 import { DEMO_PUBLIC_DOCTORS } from "@/fixtures/demo-doctors";
@@ -149,7 +150,7 @@ describe("clickable PDFs", () => {
   it("does the same for clinic and hospital cards", async () => {
     const s = { ...SAMPLE_SITES["small-hospital"]!, logo: undefined };
     for (const file of ["phone.pdf", "print.pdf"] as const) {
-      const res = await siteCardFileResponse(s, file, { cacheControl: "no-store", download: false });
+      const res = await cardFileResponse(siteCardSource(s), file, { cacheControl: "no-store", download: false });
       const links = await pdfLinks(new Uint8Array(await res.arrayBuffer()));
       expect(links.map((l) => l.url), file).toEqual(siteCardActions(s).map((a) => a.href));
     }

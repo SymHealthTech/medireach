@@ -18,5 +18,6 @@ export const getReadyTemplates = unstable_cache(
   },
   // v2: now also carries clinic/hospital slots.
   ["public-ready-templates-v2"],
-  { tags: [CACHE_TAGS.templates], revalidate: 86400 },
+  // Long: design changes clear the tag at once, and pages re-render when their shortest data lifetime runs out.
+  { tags: [CACHE_TAGS.templates], revalidate: 7 * 24 * 60 * 60 },
 );

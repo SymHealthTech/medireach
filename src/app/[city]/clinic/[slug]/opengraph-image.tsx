@@ -4,7 +4,7 @@ import { OG_SIZE, renderSiteOgImage } from "@/lib/og/site-og";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const alt = "Clinic on MediReach";
-export const revalidate = 86400;
+export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 
 export default async function OgImage({ params }: { params: Promise<{ city: string; slug: string }> }) {
   const { city, slug } = await params;

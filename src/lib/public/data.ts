@@ -16,7 +16,7 @@ import { pickHealthTips, withTipPhotos } from "@/lib/health-tips";
 import { TIPS_DESIGN, designPhotoMap } from "@/templates/design-photos";
 import { hiddenFor } from "@/templates/design-sections";
 import { sanitizeBioHtml } from "@/lib/sanitize";
-import { CACHE_TAGS } from "@/lib/public/tags";
+import { CACHE_TAGS, doctorTag } from "@/lib/public/tags";
 import { wwwPartner } from "@/lib/domains/shared";
 import type { DoctorCardData, PublicClinic, PublicDoctor, PublicNamed } from "@/templates/types";
 
@@ -28,6 +28,26 @@ import type { DoctorCardData, PublicClinic, PublicDoctor, PublicNamed } from "@/
  */
 
 const DAY = 24 * 60 * 60;
+/**
+ * Lifetime of data that only changes through an admin or owner edit (which
+ * clears its tag at once). Kept long on purpose: a page is re-rendered when
+ * the shortest lifetime among its data runs out, and at thousands of sites
+ * every needless re-render is CPU.
+ */
+export const WEEK = 7 * DAY;
+
+/**
+ * How many sites each page route pre-renders at build. Build time is free
+ * (not Fluid CPU), so small sites get every page ready at deploy; but a build
+ * may run 45 minutes at most, so at thousands of sites only the most recently
+ * updated are built and the rest render on their first visit.
+ */
+export const PRERENDER_LIMIT = 500;
+
+/** The newest `PRERENDER_LIMIT` routes, for generateStaticParams. */
+export function prerenderRoutes<T extends { updatedAt: string }>(routes: T[]): T[] {
+  return [...routes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, PRERENDER_LIMIT);
+}
 
 // ---------------------------------------------------------------------------
 // Master lists
@@ -73,7 +93,7 @@ export async function loadMasters(): Promise<Masters> {
 export const getMasters = unstable_cache(
   loadMasters,
   ["public-masters"],
-  { tags: [CACHE_TAGS.masters], revalidate: DAY },
+  { tags: [CACHE_TAGS.masters], revalidate: WEEK },
 );
 
 function indexById<T extends { id: string }>(rows: T[]): Map<string, T> {
@@ -369,20 +389,29 @@ export const PUBLISHED_LIVE = { ...PUBLISHED_ROUTABLE, renewalStatus: { $ne: "la
 // Queries
 // ---------------------------------------------------------------------------
 
-export const getPublishedDoctor = unstable_cache(
-  async (citySlug: string, slug: string): Promise<PublicDoctor | null> => {
-    await connectToDatabase();
-    const [doc, masters] = await Promise.all([
-      DoctorProfile.findOne({ ...PUBLISHED_ROUTABLE, citySlug, slug }).lean<LeanDoctor>(),
-      getMasters(),
-    ]);
-    if (!doc) return null;
-    return toPublicDoctor(doc, masters, await siteLinksFor(doc.clinics.map((c) => c.establishmentId)));
-  },
-  // v3: carries `websiteUrl`, `cardUrl`; clinic links go to their websites. v4: story `blocks`, award photos.
-  ["public-doctor-v4"],
-  { tags: [CACHE_TAGS.doctors, CACHE_TAGS.establishments], revalidate: DAY },
-);
+async function loadPublishedDoctor(citySlug: string, slug: string): Promise<PublicDoctor | null> {
+  await connectToDatabase();
+  const [doc, masters] = await Promise.all([
+    DoctorProfile.findOne({ ...PUBLISHED_ROUTABLE, citySlug, slug }).lean<LeanDoctor>(),
+    getMasters(),
+  ]);
+  if (!doc) return null;
+  return toPublicDoctor(doc, masters, await siteLinksFor(doc.clinics.map((c) => c.establishmentId)));
+}
+
+/**
+ * One published doctor, tagged with that doctor only (`doctorTag`): editing
+ * another doctor never touches this cache, so the doctor's pages stay cached
+ * however many sites there are. The clinic links inside come from linked
+ * sites; revalidateEstablishmentPages clears the doctors a site lists.
+ */
+export function getPublishedDoctor(citySlug: string, slug: string): Promise<PublicDoctor | null> {
+  // v3: carries `websiteUrl`, `cardUrl`; clinic links go to their websites. v4: story `blocks`, award photos. v5: per-doctor tag.
+  return unstable_cache(() => loadPublishedDoctor(citySlug, slug), ["public-doctor-v5", citySlug, slug], {
+    tags: [doctorTag(citySlug, slug), CACHE_TAGS.masters],
+    revalidate: WEEK,
+  })();
+}
 
 /** The doctor's page, or null if it's not published or lapsed (cards, contact file, preview image). */
 export async function getLiveDoctor(citySlug: string, slug: string): Promise<PublicDoctor | null> {

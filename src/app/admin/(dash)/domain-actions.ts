@@ -58,7 +58,7 @@ export const checkOwnDomainAction = adminAction(
       diff: { domain: od.name, state: check.state, ...(status !== od.status ? { status } : {}) },
     });
     // The website address (canonical, cards, links) may have just moved to the domain.
-    if (route) revalidateSiteRoute(route);
+    if (route) await revalidateSiteRoute(route);
 
     return { name: od.name, status, ...(connectedAt ? { connectedAt: new Date(connectedAt).toISOString() } : {}), check };
   },

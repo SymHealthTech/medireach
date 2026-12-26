@@ -67,7 +67,7 @@ export const recordPaymentAction = adminAction({ schema: fields, roles: ADMINS }
   if (!payment) throw new ActionError("Couldn't assign an invoice number. Please try again.");
 
   const change = await applyPaymentToRenewal({ ...input, date });
-  if (change?.restored) revalidateSiteRoute(change.route);
+  if (change?.restored) await revalidateSiteRoute(change.route);
 
   await audit(auditCtx(admin), "payment.record", {
     entity: "Payment",

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { CardFrame } from "@/components/cards/CardFrame";
 import { PatientShare } from "@/components/cards/CardShare";
 import { CardPageHeader, cardPdfHref } from "@/components/cards/DigitalCardPage";
-import { CARD_FILES, resolveSiteCardTemplate, siteCardFileResponse, siteCardProps, type CardFile } from "@/lib/cards/render";
+import { cardFileResponse } from "@/lib/cards/files";
+import { CARD_FILES, resolveSiteCardTemplate, siteCardProps, siteCardSource, type CardFile } from "@/lib/cards/render";
 import { getLiveEstablishment } from "@/lib/public/establishments";
 import { absUrl } from "@/lib/site";
 import { SLUG_RE } from "@/lib/slug";
@@ -74,9 +75,10 @@ export function siteCardRoute(kind: "clinic" | "hospital") {
     if (!(file in CARD_FILES)) return new Response("Not found", { status: 404 });
     const s = await load(Promise.resolve({ city, slug }));
     if (!s) return new Response("Not found", { status: 404 });
-    return siteCardFileResponse(s, file as CardFile, {
+    return cardFileResponse(siteCardSource(s), file as CardFile, {
       cacheControl: "public, max-age=3600",
       download: false,
+      owner: `site-${s.id}`,
     });
   }
 

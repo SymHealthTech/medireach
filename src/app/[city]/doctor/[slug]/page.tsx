@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { DoctorListing } from "@/components/public/DoctorListing";
 import { LAPSED_METADATA, LapsedNotice } from "@/components/public/LapsedNotice";
 import { ProfileView } from "@/components/public/ProfileView";
-import { getPublishedDoctor, getPublishedRoutes } from "@/lib/public/data";
+import { getPublishedDoctor, getPublishedRoutes, prerenderRoutes } from "@/lib/public/data";
 import { getReadyTemplates } from "@/lib/public/templates";
 import { listingDescription, listingTitle, profileDescription, profileTitle } from "@/lib/seo/profile";
 import { SLUG_RE } from "@/lib/slug";
@@ -19,20 +19,21 @@ import type { PublicDoctor } from "@/templates/types";
  * can show both the website and the MediReach page. A doctor without a
  * subdomain yet gets the full website here instead, as before.
  *
- * Static: published profiles are pre-rendered at build and any new one is
+ * Static: published profiles are pre-rendered at build (the newest
+ * PRERENDER_LIMIT) and any other one is
  * rendered on first request, then cached until `revalidateDoctorPages()` runs
  * on publish / edit / unpublish. Unpublished or unknown → 404. Lapsed (renewal
  * unpaid after the grace period) → "temporarily unavailable" notice, noindex.
  */
 
-export const revalidate = 86400; // safety net; on-demand revalidation is primary
+export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 
 type Params = { city: string; slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
   try {
     const routes = await getPublishedRoutes();
-    return routes.map((r) => ({ city: r.citySlug, slug: r.slug }));
+    return prerenderRoutes(routes).map((r) => ({ city: r.citySlug, slug: r.slug }));
   } catch (err) {
     console.warn("[profile] generateStaticParams: database unavailable, rendering on demand.", err);
     return [];

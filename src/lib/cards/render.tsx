@@ -109,24 +109,37 @@ export const CARD_FILES = {
 
 export type CardFile = keyof typeof CARD_FILES;
 
-/** Build the download response for one card file. */
-export async function cardFileResponse(
-  doctor: PublicDoctor,
-  file: CardFile,
-  opts: { ready?: ReadyTemplates; cacheControl: string; download: boolean },
-): Promise<Response> {
-  const { type } = CARD_FILES[file];
-  const { variant } = CARD_FILES[file];
-  const body = type === "application/pdf" ? await renderCardPdf(doctor, opts.ready, variant) : await renderCardPng(doctor, variant, opts.ready);
-  const name = `${doctor.shortSlug ?? doctor.slug}-card-${file.replace(".", "-")}`.replace(/-(png|pdf)$/, `.$1`);
-  return new Response(body as BodyInit, {
-    headers: {
-      "Content-Type": type,
-      "Cache-Control": opts.cacheControl,
-      "X-Robots-Tag": "noindex",
-      "Content-Disposition": `${opts.download ? "attachment" : "inline"}; filename="${name}"`,
-    },
-  });
+/**
+ * One doctor's or site's card, as the file routes need it (src/lib/cards/files.ts):
+ * how to draw each variant, the PDF's title and clickable areas, and the data
+ * that defines the card (`inputs`: a stored copy is reused only while it is unchanged).
+ */
+export interface CardSource {
+  /** Download name stem: "dr-amit-shah-card" gives "dr-amit-shah-card-phone.png". */
+  stem: string;
+  title: string;
+  png(variant: CardVariant): Promise<ArrayBuffer>;
+  links(variant: CardVariant): CardLink[];
+  inputs: unknown;
+}
+
+export function doctorCardSource(doctor: PublicDoctor, ready?: ReadyTemplates): CardSource {
+  return {
+    stem: `${doctor.shortSlug ?? doctor.slug}-card`,
+    title: `${doctor.fullName} – visiting card`,
+    png: (variant) => renderCardPng(doctor, variant, ready),
+    links: (variant) => cardPdfLinks(variant, doctorCardActions(doctor), resolveCardDock(doctor.portfolioTemplateId, ready)),
+    // Bundled photos become absolute URLs on this site, so the origin is part of the card too.
+    inputs: { doctor, ready: ready ?? null, origin: absUrl("/") },
+  };
+}
+
+/** The file's download name: "{stem}-phone.png", "{stem}-print.pdf". */
+export const cardFileName = (source: CardSource, file: CardFile) => `${source.stem}-${file}`;
+
+/** A card PDF from its PNG (print: 85 × 55 mm; phone: the full card), with working buttons. */
+export function cardPdfFromPng(source: CardSource, png: ArrayBuffer, variant: CardVariant): Promise<Uint8Array> {
+  return pdfFromPng(png, source.title, variant, source.links(variant));
 }
 
 // ---------------------------------------------------------------------------
@@ -193,23 +206,12 @@ function addLinks(pdf: PDFDocument, page: PDFPage, links: CardLink[], scale: num
   page.node.set(PDFName.of("Annots"), pdf.context.obj(refs));
 }
 
-/** Download response for one clinic/hospital card file. */
-export async function siteCardFileResponse(
-  site: PublicEstablishment,
-  file: CardFile,
-  opts: { cacheControl: string; download: boolean },
-): Promise<Response> {
-  const { type, variant } = CARD_FILES[file];
-  const png = await renderSiteCardPng(site, variant);
-  const links = cardPdfLinks(variant, siteCardActions(site), { phone: sitePhoneDock(site), print: SITE_PRINT_DOCK });
-  const body = type === "application/pdf" ? await pdfFromPng(png, `${site.name} – visiting card`, variant, links) : png;
-  const name = `${site.slug}-card-${file.replace(".", "-")}`.replace(/-(png|pdf)$/, `.$1`);
-  return new Response(body as BodyInit, {
-    headers: {
-      "Content-Type": type,
-      "Cache-Control": opts.cacheControl,
-      "X-Robots-Tag": "noindex",
-      "Content-Disposition": `${opts.download ? "attachment" : "inline"}; filename="${name}"`,
-    },
-  });
+export function siteCardSource(site: PublicEstablishment): CardSource {
+  return {
+    stem: `${site.slug}-card`,
+    title: `${site.name} – visiting card`,
+    png: (variant) => renderSiteCardPng(site, variant),
+    links: (variant) => cardPdfLinks(variant, siteCardActions(site), { phone: sitePhoneDock(site), print: SITE_PRINT_DOCK }),
+    inputs: { site, origin: absUrl("/") },
+  };
 }

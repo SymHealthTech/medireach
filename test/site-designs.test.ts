@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
-import { renderSiteCardPng, siteCardFileResponse, siteCardProps } from "@/lib/cards/render";
+import { cardFileResponse } from "@/lib/cards/files";
+import { renderSiteCardPng, siteCardProps, siteCardSource } from "@/lib/cards/render";
 import { scanText } from "@/lib/compliance/scan";
 import { SAMPLE_SITES } from "@/fixtures/sample-sites";
 import { registry } from "@/templates/registry";
@@ -54,7 +55,7 @@ describe("clinic and hospital visiting cards", () => {
   });
 
   it("produces a one-page 85 × 55 mm PDF with a download name", async () => {
-    const res = await siteCardFileResponse(SAMPLE_SITES.eye, "print.pdf", { cacheControl: "no-store", download: true });
+    const res = await cardFileResponse(siteCardSource(SAMPLE_SITES.eye), "print.pdf", { cacheControl: "no-store", download: true });
     expect(res.headers.get("Content-Type")).toBe("application/pdf");
     expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="eye-card-print.pdf"');
     expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
