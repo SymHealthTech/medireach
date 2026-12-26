@@ -4,5 +4,20 @@
   "crons": [
     { "path": "/api/cron/renewals", "schedule": "30 3 * * *" },
     { "path": "/api/cron/patient-data", "schedule": "0 21 * * *" }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": "GPTBot|ClaudeBot|anthropic-ai|CCBot|Bytespider|meta-externalagent|Amazonbot|ImagesiftBot|Diffbot|omgili|Timpibot|AhrefsBot|SemrushBot|MJ12bot|DotBot|BLEXBot|DataForSeoBot|serpstatbot|Barkrowler|PetalBot|Scrapy|python-requests|aiohttp"
+          }
+        }
+      ],
+      "mitigate": { "action": "deny" }
+    }
   ]
 }
