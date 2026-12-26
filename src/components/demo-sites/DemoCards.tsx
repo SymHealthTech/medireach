@@ -58,14 +58,12 @@ export async function DemoOwnerCardPage({ kind, params }: { kind: DemoKind; para
 }
 
 /** Card downloads (phone/print PNG and PDF); the logo lives in public/, so the image renderer gets an absolute URL. */
-export async function demoCardFile(kind: DemoKind, req: Request, params: Promise<{ key: string; file: string }>) {
+/** One demo card file. Static routes call this: never read the request (see app/sample/[key]/card/[file]/route.ts). */
+export async function demoCardFile(kind: DemoKind, params: Promise<{ key: string; file: string }>) {
   const { key, file } = await params;
   const c = DEMO_CLINICS.find((x) => x.key === key && demoKind(x) === kind);
   const sample = c ? DEMO_PUBLIC_CLINICS[key] : undefined;
   if (!sample || !(file in CARD_FILES)) return new Response("Not found", { status: 404 });
-  const site = sample.logo?.url.startsWith("/") ? { ...sample, logo: { ...sample.logo, url: new URL(sample.logo.url, req.url).href } } : sample;
-  return siteCardFileResponse(site, file as CardFile, {
-    cacheControl: "public, max-age=3600, s-maxage=86400",
-    download: new URL(req.url).searchParams.get("download") === "1",
-  });
+  // Logos in public/ become absolute site URLs in siteCardProps.
+  return siteCardFileResponse(sample, file as CardFile, { cacheControl: "public, max-age=3600", download: false });
 }

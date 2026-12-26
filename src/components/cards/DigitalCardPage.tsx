@@ -90,9 +90,12 @@ function LiveCard({ doctor: d, ready }: { doctor: PublicDoctor; ready?: ReadyTem
   );
 }
 
-/** Download link of a card's full PDF (phone.pdf; its buttons work), cache-busted by `version`. */
+/**
+ * Download link of a card's full PDF (phone.pdf; its buttons work), cache-busted by `version`.
+ * No download query: the link's `download` attribute saves it, and one URL per file keeps it cached once.
+ */
 export function cardPdfHref(filesBase: string, version?: string) {
-  return `${filesBase}/phone.pdf?${version ? `v=${encodeURIComponent(version)}&` : ""}download=1`;
+  return `${filesBase}/phone.pdf${version ? `?v=${encodeURIComponent(version)}` : ""}`;
 }
 
 /** What patients see: the card, one Share button, then Download PDF and Copy link. */
@@ -136,8 +139,8 @@ export function DoctorCardView({
   version?: string;
   ready?: ReadyTemplates;
 }) {
-  const v = version ? `v=${encodeURIComponent(version)}&` : "";
-  const file = (name: string) => `${filesBase}/${name}?${v}download=1`;
+  const v = version ? `?v=${encodeURIComponent(version)}` : "";
+  const file = (name: string) => `${filesBase}/${name}${v}`;
   const downloads = [
     { href: file("phone.png"), icon: ImageIcon, title: "Card image", meta: "PNG · 1080 × 1920", note: "For WhatsApp status and sharing" },
     { href: file("phone.pdf"), icon: FileText, title: "Full card PDF", meta: "PDF · whole card", note: "The whole card as a PDF; its Call, WhatsApp, Directions and Website buttons work" },
@@ -182,6 +185,7 @@ export function DoctorCardView({
                 <a
                   href={href}
                   download
+                  rel="nofollow"
                   className="group flex h-full items-start gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-lagoon/40 hover:bg-mint"
                 >
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper">

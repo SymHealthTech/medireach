@@ -25,8 +25,8 @@ export function SiteCardOwnerView({
   version?: string;
 }) {
   const Card = resolveSiteCardTemplate(s.siteTemplateId);
-  const v = version ? `v=${encodeURIComponent(version)}&` : "";
-  const file = (name: string) => `${filesBase}/${name}?${v}download=1`;
+  const v = version ? `?v=${encodeURIComponent(version)}` : "";
+  const file = (name: string) => `${filesBase}/${name}${v}`;
   const downloads = [
     { href: file("phone.png"), icon: ImageIcon, title: "Card image", meta: "PNG · 1080 × 1920", note: "For WhatsApp status and sharing" },
     { href: file("phone.pdf"), icon: FileText, title: "Full card PDF", meta: "PDF · whole card", note: "The whole card as a PDF; its Call, WhatsApp, Directions and Website buttons work" },
@@ -73,7 +73,7 @@ export function SiteCardOwnerView({
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {downloads.map(({ href, icon: Icon, title, meta, note }) => (
               <li key={title}>
-                <a href={href} download className="group flex h-full items-start gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-lagoon/40 hover:bg-mint">
+                <a href={href} download rel="nofollow" className="group flex h-full items-start gap-4 rounded-2xl border border-line bg-paper p-4 transition hover:border-lagoon/40 hover:bg-mint">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-ink text-paper">
                     <Icon className="size-5" strokeWidth={1.75} />
                   </span>

@@ -4,19 +4,27 @@ import { getReadyTemplates } from "@/lib/public/templates";
 import { SLUG_RE } from "@/lib/slug";
 
 /**
- * Card downloads for published doctors: phone.png (1080 × 1920), print.png
- * (85 × 55 mm at 300 dpi) and print.pdf. Links carry ?v=<updatedAt>, so the
- * long CDN cache never serves an outdated card. ?download=1 saves as a file.
+ * Card downloads for published doctors: phone.png (1080 × 1920), phone.pdf,
+ * print.png (85 × 55 mm at 300 dpi) and print.pdf.
+ *
+ * A card render costs seconds of CPU, so each file is static: made on its
+ * first request, then served from the cache to every host (apex, subdomain,
+ * own domain) and every query string. Editing the doctor or the designs
+ * clears it through the cache tags of getLiveDoctor / getReadyTemplates; the
+ * links' ?v=<updatedAt> only refreshes browser caches. Never read the request
+ * here. The page's download links save the file with their `download` attribute.
  */
-export async function GET(req: Request, { params }: { params: Promise<{ city: string; slug: string; file: string }> }) {
+export const dynamic = "force-static";
+export const revalidate = 604800; // a week: a safety net, the tags are primary
+
+export async function GET(_req: Request, { params }: { params: Promise<{ city: string; slug: string; file: string }> }) {
   const { city, slug, file } = await params;
   if (!(file in CARD_FILES) || !SLUG_RE.test(city) || !SLUG_RE.test(slug)) return new Response("Not found", { status: 404 });
   const doctor = await getLiveDoctor(city, slug);
   if (!doctor) return new Response("Not found", { status: 404 });
-  const download = new URL(req.url).searchParams.get("download") === "1";
   return cardFileResponse(doctor, file as CardFile, {
     ready: await getReadyTemplates(),
-    cacheControl: "public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400",
-    download,
+    cacheControl: "public, max-age=3600",
+    download: false,
   });
 }

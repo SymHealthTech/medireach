@@ -68,15 +68,15 @@ export function siteCardRoute(kind: "clinic" | "hospital") {
     );
   }
 
-  /** Published sites only; long CDN cache (links carry ?v=updatedAt). ?download=1 saves as a file. */
-  async function GET(req: Request, { params }: { params: Promise<Params & { file: string }> }) {
+  /** Published sites only. The route is static (see app/[city]/doctor/[slug]/card/[file]/route.ts): never read the request. */
+  async function GET(_req: Request, { params }: { params: Promise<Params & { file: string }> }) {
     const { city, slug, file } = await params;
     if (!(file in CARD_FILES)) return new Response("Not found", { status: 404 });
     const s = await load(Promise.resolve({ city, slug }));
     if (!s) return new Response("Not found", { status: 404 });
     return siteCardFileResponse(s, file as CardFile, {
-      cacheControl: "public, max-age=3600, s-maxage=2592000, stale-while-revalidate=86400",
-      download: new URL(req.url).searchParams.get("download") === "1",
+      cacheControl: "public, max-age=3600",
+      download: false,
     });
   }
 

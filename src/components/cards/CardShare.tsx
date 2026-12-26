@@ -36,7 +36,7 @@ function useCopy(url: string) {
  * WhatsApp on desktop), then Download PDF (the whole card, buttons working)
  * and Copy link side by side.
  */
-export function PatientShare({ url, title, pdfHref }: { url: string; title: string; /** The card's phone.pdf with ?download=1. */ pdfHref?: string }) {
+export function PatientShare({ url, title, pdfHref }: { url: string; title: string; /** The card's phone.pdf (saved by the link's download attribute). */ pdfHref?: string }) {
   const { copied, copy } = useCopy(url);
   const text = `${title}: timings, address and contact`;
   const secondary =
@@ -53,7 +53,7 @@ export function PatientShare({ url, title, pdfHref }: { url: string; title: stri
       </button>
       <div className={cn("grid gap-3", pdfHref && "grid-cols-2")}>
         {pdfHref && (
-          <a href={pdfHref} download className={secondary}>
+          <a href={pdfHref} download rel="nofollow" className={secondary}>
             <Download className="size-4 text-lagoon" strokeWidth={1.9} />
             Download PDF
           </a>

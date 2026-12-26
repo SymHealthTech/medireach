@@ -124,7 +124,7 @@ export async function cardFileResponse(
       "Content-Type": type,
       "Cache-Control": opts.cacheControl,
       "X-Robots-Tag": "noindex",
-      ...(opts.download ? { "Content-Disposition": `attachment; filename="${name}"` } : {}),
+      "Content-Disposition": `${opts.download ? "attachment" : "inline"}; filename="${name}"`,
     },
   });
 }
@@ -209,7 +209,7 @@ export async function siteCardFileResponse(
       "Content-Type": type,
       "Cache-Control": opts.cacheControl,
       "X-Robots-Tag": "noindex",
-      ...(opts.download ? { "Content-Disposition": `attachment; filename="${name}"` } : {}),
+      "Content-Disposition": `${opts.download ? "attachment" : "inline"}; filename="${name}"`,
     },
   });
 }
