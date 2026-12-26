@@ -17,6 +17,7 @@ import { ESTABLISHMENT_KINDS, type AdminRole } from "@/lib/constants";
 import { sectionPayload, sectionSchemas, STEPS, type EstablishmentForm, type StepKey } from "@/lib/establishments/form";
 import { syncDoctorLinksFromEstablishment } from "@/lib/establishments/links";
 import { revalidateEstablishmentPages } from "@/lib/public/revalidate";
+import { deleteStoredCards, siteCardOwner } from "@/lib/cards/store";
 import { applySection, docToForm, ensureSubdomain, ensureUrlKeys, publishProblems, scanEstablishment, urlKeyAvailable } from "@/lib/establishments/server";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
@@ -239,6 +240,8 @@ export const deleteEstablishmentAction = adminAction({ schema: z.object({ id }) 
     diff: { name: doc.name, status: doc.status, url: route.slug ? sitePath({ kind: route.kind, citySlug: route.citySlug!, slug: route.slug }) : undefined },
   });
   await clearEditUnlocks(establishmentId);
+  // Its stored visiting cards (Cloudinary) go too.
+  await deleteStoredCards(siteCardOwner(doc._id));
   await revalidateEstablishmentPages(route);
   return { id: establishmentId };
 });

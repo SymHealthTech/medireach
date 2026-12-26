@@ -13,8 +13,14 @@ import { PDFDocument } from "pdf-lib";
  */
 
 const cloud = new Map<string, Uint8Array>();
+const destroyed: string[] = [];
 let uploadFails = false;
+let deleteFails = false;
 vi.mock("@/lib/integrations/cloudinary", () => ({
+  deleteCardFile: async (publicId: string, kind: "png" | "pdf") => {
+    if (deleteFails) throw new Error("Cloudinary is down");
+    destroyed.push(`${kind}:${publicId}`);
+  },
   uploadCardFile: async (publicId: string, bytes: Uint8Array, kind: "png" | "pdf") => {
     if (uploadFails) throw new Error("Cloudinary is down");
     const url = `https://res.cloudinary.test/${kind}/${publicId}/${cloud.size}`;
@@ -33,7 +39,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
 let mongod: MongoMemoryServer;
 const { cardFileBytes, cardFileResponse } = await import("@/lib/cards/files");
-const { cardKey, cardStoreEnabled } = await import("@/lib/cards/store");
+const { cardKey, cardStoreEnabled, deleteStoredCards, doctorCardOwner } = await import("@/lib/cards/store");
 const { CardFileRecord } = await import("@/models/CardFileRecord");
 const { connectToDatabase } = await import("@/lib/db");
 type CardSource = import("@/lib/cards/render").CardSource;
@@ -73,7 +79,9 @@ afterAll(async () => {
 
 beforeEach(async () => {
   cloud.clear();
+  destroyed.length = 0;
   uploadFails = false;
+  deleteFails = false;
   await CardFileRecord.deleteMany({});
 });
 
@@ -148,6 +156,35 @@ describe("card store", () => {
     await cardFileBytes(src, "print.png");
     expect(drawn).toEqual(["print", "print"]);
     expect(await CardFileRecord.countDocuments()).toBe(0);
+  });
+});
+
+describe("deleting a site", () => {
+  it("removes its four stored files and records, and nobody else's", async () => {
+    const owner = doctorCardOwner("aaaaaaaaaaaaaaaaaaaaaaaa");
+    const { src } = source({ name: "Dr Gone" });
+    for (const f of ["phone.png", "phone.pdf", "print.png", "print.pdf"] as const) await cardFileBytes(src, f, owner);
+    await cardFileBytes(source({ name: "Dr Stays" }).src, "print.png", "doctor-bbbbbbbbbbbbbbbbbbbbbbbb");
+    expect(await CardFileRecord.countDocuments()).toBe(5);
+
+    await deleteStoredCards(owner);
+    expect(destroyed.sort()).toEqual(
+      [
+        `pdf:medireach-portfolio/cards/local/${owner}/phone`,
+        `pdf:medireach-portfolio/cards/local/${owner}/print`,
+        `png:medireach-portfolio/cards/local/${owner}/phone`,
+        `png:medireach-portfolio/cards/local/${owner}/print`,
+      ].sort(),
+    );
+    expect(await CardFileRecord.countDocuments()).toBe(1); // the other doctor's card stays
+  });
+
+  it("never throws when Cloudinary fails (the deletion goes on)", async () => {
+    const owner = doctorCardOwner("cccccccccccccccccccccccc");
+    await cardFileBytes(source({ name: "Dr X" }).src, "print.png", owner);
+    deleteFails = true;
+    await expect(deleteStoredCards(owner)).resolves.toBeUndefined();
+    expect(await CardFileRecord.countDocuments()).toBe(1); // kept, so a later cleanup can find it
   });
 });
 

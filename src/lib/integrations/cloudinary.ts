@@ -47,6 +47,12 @@ export async function uploadCardFile(publicId: string, bytes: Uint8Array, kind: 
   });
 }
 
+/** Remove a stored card file (see uploadCardFile: PDFs are raw files whose public id ends in .pdf). */
+export async function deleteCardFile(publicId: string, kind: "png" | "pdf"): Promise<void> {
+  configure();
+  await cloudinary.uploader.destroy(kind === "pdf" ? `${publicId}.pdf` : publicId, { resource_type: kind === "pdf" ? "raw" : "image", invalidate: true });
+}
+
 export const UPLOAD_PURPOSES = ["doctor-photo", "gallery", "award", "interests", "template-preview", "logo", "cover", "intake"] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 

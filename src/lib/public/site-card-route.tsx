@@ -6,6 +6,7 @@ import { PatientShare } from "@/components/cards/CardShare";
 import { CardPageHeader, cardPdfHref } from "@/components/cards/DigitalCardPage";
 import { cardFileResponse } from "@/lib/cards/files";
 import { CARD_FILES, resolveSiteCardTemplate, siteCardProps, siteCardSource, type CardFile } from "@/lib/cards/render";
+import { siteCardOwner } from "@/lib/cards/store";
 import { getLiveEstablishment } from "@/lib/public/establishments";
 import { absUrl } from "@/lib/site";
 import { SLUG_RE } from "@/lib/slug";
@@ -78,7 +79,7 @@ export function siteCardRoute(kind: "clinic" | "hospital") {
     return cardFileResponse(siteCardSource(s), file as CardFile, {
       cacheControl: "public, max-age=3600",
       download: false,
-      owner: `site-${s.id}`,
+      owner: siteCardOwner(s.id),
     });
   }
 

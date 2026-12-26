@@ -105,7 +105,7 @@ export const ANIRUDH_BAPAT: DemoDoctor = {
     googleBusiness: "https://maps.google.com/?q=Bapat+Homoeopathy+Kondhwa",
     instagram: "https://www.instagram.com/",
   },
-  shortBio: "Homoeopathic physician in Kondhwa and Shivajinagar, Pune, with an MD in Materia Medica: skin, allergies, children's health and long-standing problems, since 2016.",
+  shortBio: "Homoeopathic physician in Kondhwa and Shivajinagar, Pune, MD in Materia Medica: skin, allergies, children's health and long-standing problems, since 2016.",
   fullBio:
     "<p>Dr. Anirudh Bapat is a <strong>homoeopathic physician</strong> with a BHMS from Bharati Vidyapeeth Homoeopathic Medical College, Pune, and an MD in Materia Medica from Dr. D. Y. Patil Homoeopathic Medical College. He sees children and adults for skin problems, allergies, digestion, women's health, joint pain, stress and sleep.</p>" +
     "<p>Every first consultation is a long one: he takes the whole history, writes it down and explains the medicine and how to take it. Patients are asked to keep seeing their other doctors, to keep taking what they prescribe, and to bring their reports to every visit.</p>" +

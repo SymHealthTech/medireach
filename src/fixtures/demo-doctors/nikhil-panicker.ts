@@ -103,7 +103,7 @@ export const NIKHIL_PANICKER: DemoDoctor = {
     googleBusiness: "https://maps.google.com/?q=Panicker+Ayurveda+Wakad",
     instagram: "https://www.instagram.com/",
   },
-  shortBio: "Kerala-trained Ayurveda physician in Wakad and Pimple Nilakh, Pune, with an MD in Kayachikitsa: joint, spine, skin and digestive care, and Kerala therapies, since 2017.",
+  shortBio: "Kerala-trained Ayurveda physician in Wakad and Pimple Nilakh, Pune, MD in Kayachikitsa: joint, spine, skin and digestive care and Kerala therapies, since 2017.",
   fullBio:
     "<p>Dr. Nikhil Panicker is an <strong>Ayurveda physician</strong> trained in Kerala, with a BAMS from Vaidyaratnam Ayurveda College, Ollur, and an MD in Kayachikitsa, Ayurveda's internal medicine, from Government Ayurveda College, Thiruvananthapuram. He sees patients for joint and spine problems, skin conditions, digestion, sleep and lifestyle diseases.</p>" +
     "<p>He brings the Kerala therapies he learnt at home, such as elakizhi, njavarakizhi and pizhichil, to his clinic in Wakad, given by trained therapists and only after a consultation. Every plan is written down, and patients are asked to keep seeing their other doctors and to bring their reports.</p>" +

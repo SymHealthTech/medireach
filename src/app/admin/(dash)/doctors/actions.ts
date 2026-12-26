@@ -24,6 +24,7 @@ import {
   scanDoctor,
   urlKeyAvailable,
 } from "@/lib/doctors/server";
+import { deleteStoredCards, doctorCardOwner } from "@/lib/cards/store";
 import { revalidateDoctorPages, revalidateSitesById } from "@/lib/public/revalidate";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
@@ -275,6 +276,8 @@ export const deleteDoctorAction = adminAction(
       diff: { name, status: doc.status, url: route.slug ? `/${route.citySlug}/doctor/${route.slug}` : undefined, enquiriesDeleted: inquiries.deletedCount },
     });
     await clearEditUnlocks(doctorId);
+    // Its stored visiting cards (Cloudinary) go too.
+    await deleteStoredCards(doctorCardOwner(doc._id));
     await revalidateDoctorPages(route);
     await revalidateSitesById(listedOn);
     return { id: doctorId };

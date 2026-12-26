@@ -1,5 +1,6 @@
 import { cardFileResponse } from "@/lib/cards/files";
 import { CARD_FILES, doctorCardSource, type CardFile } from "@/lib/cards/render";
+import { doctorCardOwner } from "@/lib/cards/store";
 import { getLiveDoctor } from "@/lib/public/data";
 import { getReadyTemplates } from "@/lib/public/templates";
 import { SLUG_RE } from "@/lib/slug";
@@ -29,6 +30,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ city: s
   return cardFileResponse(doctorCardSource(doctor, await getReadyTemplates()), file as CardFile, {
     cacheControl: "public, max-age=3600",
     download: false,
-    owner: `doctor-${doctor.id}`,
+    owner: doctorCardOwner(doctor.id),
   });
 }
