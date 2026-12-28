@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { MongoDBAdapter } from "@auth/mongodb-adapter";
@@ -23,9 +23,16 @@ import {
   hitLoginLinkLimit,
   loginDoctorFor,
   loginTokenValid,
+  maskEmail,
   sendLoginLink,
+  siteLoginEmail,
 } from "@/lib/auth/login-link";
 import { DoctorProfile } from "@/models/DoctorProfile";
+import { requestLoginCodeAction, verifyLoginCodeAction } from "@/app/login/actions";
+
+const afterTasks: (() => Promise<void>)[] = [];
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1" }) }));
+vi.mock("next/server", () => ({ after: (fn: () => Promise<void>) => void afterTasks.push(fn) }));
 
 // NextAuth's own token hash (not in its exports map), to prove our stored tokens are ones it accepts.
 const { hashToken: nextAuthHashToken } = createRequire(import.meta.url)("../node_modules/next-auth/core/lib/utils.js") as {
@@ -206,5 +213,51 @@ describe("login codes (email OTP)", () => {
     const adapter = MongoDBAdapter(mongoose.connection.getClient() as unknown as MongoClient, { databaseName: "medireach_login_test" });
     expect((await adapter.useVerificationToken!({ identifier: "asha@example.com", token: hashLoginToken(raw) }))?.identifier).toBe("asha@example.com");
     expect(await adapter.useVerificationToken!({ identifier: "asha@example.com", token: hashLoginToken(raw) })).toBeNull();
+  });
+});
+
+describe("a website's own login page", () => {
+  const form = (o: Record<string, string>) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(o)) fd.set(k, v);
+    return fd;
+  };
+
+  it("shows half the email and hides its length", () => {
+    expect(maskEmail("DrAsha@gmail.com")).toBe("dra••••@gmail.com");
+    expect(maskEmail("a@b.co")).toBe("••••@b.co");
+    expect(maskEmail("ab@b.co")).toBe("a••••@b.co");
+  });
+
+  it("finds the website's email from its id only", async () => {
+    const asha = await DoctorProfile.findOne({ firstName: "Asha" }).lean();
+    const none = await DoctorProfile.findOne({ firstName: "No" }).lean();
+    expect(await siteLoginEmail({ kind: "doctor", id: String(asha!._id) })).toBe("asha@example.com");
+    expect(await siteLoginEmail({ kind: "site", id: String(asha!._id) })).toBeNull();
+    expect(await siteLoginEmail({ kind: "doctor", id: String(none!._id) })).toBeNull();
+    expect(await siteLoginEmail({ kind: "doctor", id: "nonsense" })).toBeNull();
+  });
+
+  it("sends to the website's email whatever the browser posts, and never returns it whole", async () => {
+    const doc = await DoctorProfile.create({ firstName: "Ravi", lastName: "Joshi", ownerEmail: "ravijoshi@example.com" });
+    const site = { siteKind: "doctor", siteId: String(doc._id) };
+    const state = await requestLoginCodeAction({}, form({ ...site, email: "asha@example.com" }));
+    expect(state).toEqual({ sent: "ravi••••@example.com" });
+    expect(afterTasks).toHaveLength(1);
+    await afterTasks[0]!();
+    const codes = mongoose.connection.collection(LOGIN_CODE_COLLECTION);
+    expect(await codes.countDocuments({ email: "ravijoshi@example.com" })).toBe(1);
+
+    // Another person's valid code doesn't open this website's login.
+    const ashas = await createLoginCode("asha@example.com");
+    const mine = await createLoginCode("ravijoshi@example.com");
+    if (ashas !== mine) expect((await verifyLoginCodeAction({}, form({ ...site, email: "asha@example.com", code: ashas }))).redirectTo).toBeUndefined();
+    const ok = await verifyLoginCodeAction({}, form({ ...site, code: mine }));
+    expect(new URL(ok.redirectTo!).searchParams.get("email")).toBe("ravijoshi@example.com");
+  });
+
+  it("says so when the website has no login email", async () => {
+    const none = await DoctorProfile.findOne({ firstName: "No" }).lean();
+    expect((await requestLoginCodeAction({}, form({ siteKind: "doctor", siteId: String(none!._id) }))).error).toContain("isn't set up");
   });
 });

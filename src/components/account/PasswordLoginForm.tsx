@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, Mail, MailCheck } from "lucide-react";
 import { passwordLoginAction, type PasswordLoginState } from "@/app/login/actions";
-import { DoctorLoginForm } from "@/components/account/DoctorLoginForm";
+import { DoctorLoginForm, type LockedLogin } from "@/components/account/DoctorLoginForm";
 import { startNavigationProgress } from "@/components/loading/NavigationProgress";
 
 const input =
@@ -67,9 +67,10 @@ export function PasswordLoginForm({ eyebrow, onUseCode }: { eyebrow?: string; on
 
 /**
  * Owner login with both ways in: a 6-digit email code (always works) or
- * email + password (once set in Settings).
+ * email + password (once set in Settings). On a website's own login page
+ * (`locked`) there is only the code, sent to that website's email.
  */
-export function OwnerLogin({ linkError, eyebrow, initial = "code", deskLink = true }: { linkError?: string; eyebrow?: string; initial?: "code" | "password"; deskLink?: boolean }) {
+export function OwnerLogin({ linkError, eyebrow, initial = "code", deskLink = true, locked }: { linkError?: string; eyebrow?: string; locked?: LockedLogin; initial?: "code" | "password"; deskLink?: boolean }) {
   const [mode, setMode] = useState(initial);
   const desk = deskLink && (
     <p className="mt-2 text-sm text-muted-foreground">
@@ -88,10 +89,12 @@ export function OwnerLogin({ linkError, eyebrow, initial = "code", deskLink = tr
     );
   return (
     <div>
-      <DoctorLoginForm {...(linkError ? { linkError } : {})} {...(eyebrow ? { eyebrow } : {})} />
-      <button type="button" onClick={() => setMode("password")} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-lagoon underline-offset-4 hover:underline">
-        <KeyRound className="size-4" /> Log in with password instead
-      </button>
+      <DoctorLoginForm {...(linkError ? { linkError } : {})} {...(eyebrow ? { eyebrow } : {})} {...(locked ? { locked } : {})} />
+      {!locked && (
+        <button type="button" onClick={() => setMode("password")} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-lagoon underline-offset-4 hover:underline">
+          <KeyRound className="size-4" /> Log in with password instead
+        </button>
+      )}
       {desk}
     </div>
   );

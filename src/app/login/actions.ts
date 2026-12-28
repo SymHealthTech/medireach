@@ -5,11 +5,11 @@ import { after } from "next/server";
 import { z } from "zod";
 import { clientIpFrom, hitRateLimit } from "@/lib/api/rate-limit";
 import { checkLoginCode, hitLoginCodeIpLimit, isLoginCode, sendLoginCode, sessionUrlAfterCode } from "@/lib/auth/login-code";
-import { hitLoginLinkLimit, normalizeEmail } from "@/lib/auth/login-link";
+import { hitLoginLinkLimit, maskEmail, normalizeEmail, siteLoginEmail, type LoginSite } from "@/lib/auth/login-link";
 import { checkOwnerPassword } from "@/lib/auth/owner-password";
 
 export interface LoginCodeState {
-  sent?: string; // the address the code was (maybe) sent to
+  sent?: string; // the address the code was (maybe) sent to; masked on a website's own login page
   error?: string;
   values?: { email: string };
 }
@@ -24,23 +24,48 @@ const schema = z.object({
   email: z.string().trim().toLowerCase().max(254).email("Enter a valid email address."),
 });
 
+/** The website whose login page sent this form, if any (its email is looked up here, never sent by the browser). */
+function loginSiteFrom(formData: FormData): LoginSite | null {
+  const kind = formData.get("siteKind");
+  if (kind !== "doctor" && kind !== "site") return null;
+  return { kind, id: String(formData.get("siteId") ?? "").slice(0, 30) };
+}
+
+const NOT_SET_UP = "Login isn't set up for this website yet. Please contact MediReach.";
+/** Codes per website per day: anyone can press the button, so this caps both unwanted emails and code guessing. */
+const SITE_CODES_PER_DAY = 10;
+
 /**
- * Email a 6-digit login code. Every valid request gets the same answer whether
+ * Email a 6-digit login code. On a website's own login page it goes to that
+ * website's email, and only the masked address comes back. Otherwise, every valid request gets the same answer whether
  * or not the email belongs to a doctor or site owner (no account enumeration);
  * the email is sent after the response, so timing doesn't tell either.
  * Limits: 3 codes per email per 15 minutes, 10 requests per IP per 15 minutes.
  */
 export async function requestLoginCodeAction(_prev: LoginCodeState, formData: FormData): Promise<LoginCodeState> {
-  const raw = String(formData.get("email") ?? "").slice(0, 300);
-  const parsed = schema.safeParse({ email: raw });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address.", values: { email: raw } };
-  const email = normalizeEmail(parsed.data.email);
+  const site = loginSiteFrom(formData);
+  let email: string;
+  if (site) {
+    const found = await siteLoginEmail(site);
+    if (!found) return { error: NOT_SET_UP };
+    email = found;
+  } else {
+    const raw = String(formData.get("email") ?? "").slice(0, 300);
+    const parsed = schema.safeParse({ email: raw });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Enter a valid email address.", values: { email: raw } };
+    email = normalizeEmail(parsed.data.email);
+  }
+  const values = site ? {} : { values: { email } };
 
   const ip = clientIpFrom(await headers());
   const [byEmail, byIp] = await Promise.all([hitLoginLinkLimit(email), hitRateLimit(`login-link:ip:${ip}`, 10, 15 * 60_000)]);
   if (!byEmail.allowed || !byIp.allowed) {
     const minutes = Math.max(1, Math.ceil(Math.max(byEmail.allowed ? 0 : byEmail.retryAfterSeconds, byIp.allowed ? 0 : byIp.retryAfterSeconds) / 60));
-    return { error: `Too many codes requested. Please wait ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`, values: { email } };
+    return { error: `Too many codes requested. Please wait ${minutes} minute${minutes === 1 ? "" : "s"} and try again.`, ...values };
+  }
+  // Counted only for codes that would really go out.
+  if (site && !(await hitRateLimit(`login-link:site:${site.kind}:${site.id.toLowerCase()}`, SITE_CODES_PER_DAY, 24 * 60 * 60_000)).allowed) {
+    return { error: "Too many codes were sent for this website today. Please try again tomorrow, or contact MediReach." };
   }
 
   after(async () => {
@@ -50,7 +75,7 @@ export async function requestLoginCodeAction(_prev: LoginCodeState, formData: Fo
       console.error("[login] sending code failed", err);
     }
   });
-  return { sent: email };
+  return { sent: site ? maskEmail(email) : email };
 }
 
 const WRONG = "That code is wrong or has expired. Check the latest email, or send a new code.";
@@ -61,7 +86,8 @@ const WRONG = "That code is wrong or has expired. Check the latest email, or sen
  * (5 tries) and the IP (20 checks per 15 minutes).
  */
 export async function verifyLoginCodeAction(_prev: VerifyCodeState, formData: FormData): Promise<VerifyCodeState> {
-  const parsed = schema.safeParse({ email: String(formData.get("email") ?? "").slice(0, 300) });
+  const site = loginSiteFrom(formData);
+  const parsed = schema.safeParse({ email: site ? ((await siteLoginEmail(site)) ?? "") : String(formData.get("email") ?? "").slice(0, 300) });
   const code = String(formData.get("code") ?? "").replace(/\s/g, "");
   if (!parsed.success) return { error: "Something went wrong. Please send a new code." };
   if (!isLoginCode(code)) return { error: "Enter the 6-digit code from the email." };

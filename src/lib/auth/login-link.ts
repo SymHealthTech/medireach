@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
 import { env } from "@/lib/env";
 import { hitRateLimit } from "@/lib/api/rate-limit";
@@ -87,6 +88,28 @@ export async function loginOwnerFor(email: string): Promise<{ name: string; doct
     ...(doctor ? { doctorId: String(doctor._id) } : {}),
     siteIds: sites.map((s) => String(s._id)),
   };
+}
+
+/** The website a login page belongs to: ?d=<doctor id> or ?s=<clinic/hospital id>. */
+export interface LoginSite {
+  kind: "doctor" | "site";
+  id: string;
+}
+
+/** The email that logs in to this website. Server only: the browser gets `maskEmail` of it. */
+export async function siteLoginEmail({ kind, id }: LoginSite): Promise<string | null> {
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
+  await connectToDatabase();
+  const _id = new Types.ObjectId(id);
+  const found = kind === "doctor" ? await DoctorProfile.findById(_id).select({ ownerEmail: 1 }).lean() : await Establishment.findById(_id).select({ ownerEmail: 1 }).lean();
+  return found?.ownerEmail ? normalizeEmail(found.ownerEmail) : null;
+}
+
+/** "drasha@gmail.com" → "dra••••@gmail.com": half the name, and always four dots so its length stays hidden. */
+export function maskEmail(email: string): string {
+  const e = normalizeEmail(email);
+  const at = e.lastIndexOf("@");
+  return `${e.slice(0, Math.floor(at / 2))}••••${e.slice(at)}`;
 }
 
 export function doctorGreetingName(d: { title?: string; firstName: string; lastName: string; displayName?: string }): string {
