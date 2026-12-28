@@ -5,7 +5,8 @@ import { connectToDatabase } from "@/lib/db";
 import { mapEmbedUrl } from "@/lib/maps";
 import { isDetailedPhoto } from "@/lib/procedures";
 import { getMasters, indexMasters, normalizeIndianPhone, PUBLISHED_LIVE, PUBLISHED_ROUTABLE, toCard, WEEK, type Masters } from "@/lib/public/data";
-import { CACHE_TAGS, siteTag } from "@/lib/public/tags";
+import { packedCache } from "@/lib/public/packed-cache";
+import { CACHE_TAGS, citySitesTag, siteTag } from "@/lib/public/tags";
 import { departmentMemberKeys, siteDoctorKey } from "@/lib/establishments/form";
 import { sanitizeBioHtml } from "@/lib/sanitize";
 import { absUrl, liveDomain, sitePath, websiteUrl } from "@/lib/site";
@@ -249,7 +250,7 @@ export async function getLiveEstablishment(kind: "clinic" | "hospital", citySlug
 }
 
 /** Every live clinic/hospital route, for static params and sitemaps. */
-export const getPublishedEstablishmentRoutes = unstable_cache(
+export const getPublishedEstablishmentRoutes = packedCache(
   async (): Promise<{ kind: "clinic" | "hospital"; citySlug: string; slug: string; subdomain?: string; domain?: string; updatedAt: string; noindex: boolean }[]> => {
     await connectToDatabase();
     const rows = await Establishment.find(PUBLISHED_LIVE).select({ kind: 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, updatedAt: 1, "seo.noindex": 1 }).sort({ citySlug: 1, slug: 1 }).lean();
@@ -263,12 +264,12 @@ export const getPublishedEstablishmentRoutes = unstable_cache(
       noindex: Boolean(r.seo?.noindex),
     }));
   },
-  ["public-establishment-routes-v3"],
-  { tags: [CACHE_TAGS.establishments], revalidate: DAY },
+  "public-establishment-routes-v4",
+  { tags: () => [CACHE_TAGS.establishments], revalidate: DAY },
 );
 
 /** All published clinics and hospitals in a city as cards, alphabetical (never "featured"). */
-export const getCitySiteCards = unstable_cache(
+export const getCitySiteCards = packedCache(
   async (citySlug: string): Promise<SiteCardData[]> => {
     await connectToDatabase();
     const [rows, masters, categories] = await Promise.all([
@@ -303,8 +304,8 @@ export const getCitySiteCards = unstable_cache(
       })
       .sort((a, b) => a.sortName.localeCompare(b.sortName, "en"));
   },
-  ["public-city-sites"],
-  { tags: [CACHE_TAGS.establishments, CACHE_TAGS.masters], revalidate: DAY },
+  "public-city-sites-v2",
+  { tags: (citySlug) => [citySitesTag(citySlug), CACHE_TAGS.masters], revalidate: DAY },
 );
 
 /**

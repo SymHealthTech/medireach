@@ -69,3 +69,36 @@ describe("robots.txt keeps crawlers off the expensive routes", () => {
     expect(d).not.toContain("/");
   });
 });
+
+describe("pages crawlers reach are static, not rendered per visit", () => {
+  it.each([
+    "app/[city]/doctor/[slug]/opengraph-image.tsx",
+    "app/[city]/clinic/[slug]/opengraph-image.tsx",
+    "app/[city]/hospital/[slug]/opengraph-image.tsx",
+    "app/[city]/doctor/[slug]/contact.vcf/route.ts",
+    "app/website-sitemap/[sub]/route.ts",
+  ])("%s is force-static", (path) => {
+    expect(read(path)).toMatch(/export const dynamic = "force-static"/);
+  });
+
+  it.each(["app/(marketing)/designs/page.tsx", "app/sample/[key]/page.tsx"])("%s never takes searchParams (next.config.mjs rewrites them to paths)", (path) => {
+    expect(read(path)).not.toMatch(/searchParams\s*[,}:]/);
+  });
+
+  it("share images are kept in the store, and a made-up address draws nothing", () => {
+    for (const path of ["app/[city]/doctor/[slug]/opengraph-image.tsx", "lib/og/site-og.tsx"]) {
+      expect(read(path)).toContain("storedOgImage(");
+      expect(read(path)).toContain("return noOgImage()");
+    }
+  });
+});
+
+describe("the open queue screen", () => {
+  it("asks often while patients move, rarely when nothing changes", async () => {
+    const { pollDelay } = await import("@/lib/appointments/polling");
+    expect(pollDelay(0, true)).toBe(20_000);
+    expect(pollDelay(6, true)).toBe(60_000);
+    expect(pollDelay(500, true)).toBe(120_000);
+    expect(pollDelay(0, false)).toBe(120_000);
+  });
+});

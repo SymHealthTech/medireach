@@ -1,6 +1,8 @@
 import { SAMPLE_PUBLIC_DOCTORS } from "@/fixtures/sample-public";
 import { doctorVcard } from "@/lib/vcard";
 
+export const dynamic = "force-static"; // made once, then cached; never read the request here
+
 /** /sample/[key]/contact.vcf — "Save contact" for the fictional sample doctors. */
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;

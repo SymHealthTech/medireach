@@ -37,6 +37,11 @@ export function cardKey(inputs: unknown, file: CardFile): string {
   return createHash("sha256").update(JSON.stringify([fingerprint.hash, file, inputs])).digest("hex").slice(0, 32);
 }
 
+/** The key of a site's share image: what it shows + the share-image design fingerprint. */
+export function ogKey(inputs: unknown): string {
+  return createHash("sha256").update(JSON.stringify([fingerprint.og, inputs])).digest("hex").slice(0, 32);
+}
+
 /** Card store owners: one per published doctor / clinic or hospital (built-in samples have their own). */
 export const doctorCardOwner = (id: unknown) => `doctor-${String(id)}`;
 export const siteCardOwner = (id: unknown) => `site-${String(id)}`;
@@ -44,12 +49,14 @@ export const siteCardOwner = (id: unknown) => `site-${String(id)}`;
 /** Owner ids become paths: keep them to safe characters. */
 const OWNER_RE = /^[a-z0-9-]{1,80}$/;
 
-const ALL_FILES = ["phone.png", "phone.pdf", "print.png", "print.pdf"] as const satisfies readonly CardFile[];
-const recordId = (owner: string, file: CardFile) => `${STORE_ENV}/${owner}/${file}`;
-const publicIdOf = (owner: string, file: CardFile) => `medireach-portfolio/cards/${STORE_ENV}/${owner}/${file.split(".")[0]}`;
+/** The visiting-card files, and the share image (lib/og/stored.ts). */
+type StoredFile = CardFile | "og.png";
+const ALL_FILES = ["phone.png", "phone.pdf", "print.png", "print.pdf", "og.png"] as const satisfies readonly StoredFile[];
+const recordId = (owner: string, file: StoredFile) => `${STORE_ENV}/${owner}/${file}`;
+const publicIdOf = (owner: string, file: StoredFile) => `medireach-portfolio/cards/${STORE_ENV}/${owner}/${file.split(".")[0]}`;
 
 /** The stored bytes, or null when there's no current copy (or the store can't be reached). */
-export async function readStoredCard(owner: string, file: CardFile, key: string): Promise<ArrayBuffer | null> {
+export async function readStoredCard(owner: string, file: StoredFile, key: string): Promise<ArrayBuffer | null> {
   if (!OWNER_RE.test(owner)) return null;
   try {
     await connectToDatabase();
@@ -65,7 +72,7 @@ export async function readStoredCard(owner: string, file: CardFile, key: string)
 }
 
 /** Keep a freshly drawn file (overwrites the owner's previous copy). Never throws. */
-export async function storeCard(owner: string, file: CardFile, key: string, bytes: ArrayBuffer | Uint8Array): Promise<void> {
+export async function storeCard(owner: string, file: StoredFile, key: string, bytes: ArrayBuffer | Uint8Array): Promise<void> {
   if (!OWNER_RE.test(owner)) return;
   try {
     const ext = file.split(".")[1] as "png" | "pdf";

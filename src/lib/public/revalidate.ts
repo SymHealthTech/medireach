@@ -2,7 +2,7 @@ import "server-only";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/db";
-import { CACHE_TAGS, doctorTag, siteTag } from "@/lib/public/tags";
+import { CACHE_TAGS, cityDoctorsTag, citySitesTag, doctorTag, siteTag } from "@/lib/public/tags";
 import { paths, sitePath } from "@/lib/site";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
@@ -17,8 +17,10 @@ import { Establishment } from "@/models/Establishment";
  * - A clinic/hospital's own pages read getPublishedEstablishment (`siteTag`).
  * - Each shows the other through links (a doctor's "Practises at", a site's
  *   doctors), so an edit also clears the linked side, looked up here.
- * - Lists (hubs, sitemaps, subdomain lookups) keep the `doctors` /
- *   `establishments` tags.
+ * - A city's hubs read lists tagged per city (`cityDoctorsTag` / `citySitesTag`);
+ *   sitemaps and address lookups keep the `doctors` / `establishments` tags.
+ *   Edits that no list shows (a bio, photos, services) pass `lists: false`
+ *   (see lib/public/listing-steps.ts), so they leave all of those cached.
  *
  * Call after publishing, editing, unpublishing, suspending, lapsing or
  * restoring (pass the old route too if the address changed). Link changes
@@ -27,12 +29,16 @@ import { Establishment } from "@/models/Establishment";
 
 type Id = Types.ObjectId | string;
 type Kind = "clinic" | "hospital";
-export interface DoctorRef {
+interface ListOption {
+  /** false: this edit changed nothing that hubs, sitemaps or address lookups show. */
+  lists?: boolean;
+}
+export interface DoctorRef extends ListOption {
   id?: Id;
   citySlug?: string;
   slug?: string;
 }
-export interface SiteRef {
+export interface SiteRef extends ListOption {
   id?: Id;
   kind: Kind;
   citySlug?: string;
@@ -100,8 +106,16 @@ export async function revalidateDoctorsById(ids: Id[]): Promise<void> {
 /** revalidateTag/Path throw when there's no Next request (CLI scripts, some tests): nothing is cached there. */
 const isOutsideRequest = (err: unknown) => String(err).includes("static generation store missing");
 
+/** Lists showing these pages, unless every ref says no list changed or the address moved. */
+function clearLists(refs: (ListOption & { citySlug?: string; slug?: string })[], all: string, cityTag: (citySlug: string) => string) {
+  const moved = new Set(refs.map((r) => `${r.citySlug}/${r.slug}`)).size > 1;
+  if (!moved && refs.length > 0 && refs.every((r) => r.lists === false)) return;
+  revalidateTag(all);
+  for (const city of new Set(refs.map((r) => r.citySlug))) if (city) revalidateTag(cityTag(city));
+}
+
 export async function revalidateDoctorPages(...refs: DoctorRef[]): Promise<void> {
-  revalidateTag(CACHE_TAGS.doctors);
+  clearLists(refs, CACHE_TAGS.doctors, cityDoctorsTag);
   for (const r of refs) if (r.citySlug && r.slug) clearDoctor(r.citySlug, r.slug);
   try {
     await connectToDatabase();
@@ -118,7 +132,7 @@ export async function revalidateDoctorPages(...refs: DoctorRef[]): Promise<void>
 }
 
 export async function revalidateEstablishmentPages(...refs: SiteRef[]): Promise<void> {
-  revalidateTag(CACHE_TAGS.establishments);
+  clearLists(refs, CACHE_TAGS.establishments, citySitesTag);
   for (const r of refs) if (r.citySlug && r.slug) clearSite(r.kind, r.citySlug, r.slug);
   try {
     await connectToDatabase();

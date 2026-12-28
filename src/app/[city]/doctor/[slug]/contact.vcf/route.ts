@@ -2,6 +2,9 @@ import { getLiveDoctor } from "@/lib/public/data";
 import { SLUG_RE } from "@/lib/slug";
 import { doctorVcard } from "@/lib/vcard";
 
+export const dynamic = "force-static"; // made once, then cached; never read the request here
+export const revalidate = 604800; // a week: a safety net; edits clear it at once (doctorTag)
+
 /** /[city]/doctor/[slug]/contact.vcf — "Save contact" download. */
 export async function GET(_req: Request, { params }: { params: Promise<{ city: string; slug: string }> }) {
   const { city, slug } = await params;

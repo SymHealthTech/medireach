@@ -14,10 +14,11 @@ import { join } from "node:path";
  * Bot Protection has to be a dashboard rule.
  */
 
-interface Route { src: string; has?: { type: string; key: string; value: { re: string } }[]; mitigate?: { action: string } }
+interface Route { src: string; has?: { type: string; key: string; value?: { re: string } }[]; mitigate?: { action: string } }
 const config = JSON.parse(readFileSync(join(__dirname, "..", "vercel.json"), "utf8")) as { routes: Route[] };
 const rule = config.routes.find((r) => r.mitigate)!;
-const re = new RegExp(rule.has![0].value.re);
+const pattern = rule.has![0]!.value!.re;
+const re = new RegExp(pattern);
 
 const MUST_PASS: Record<string, string> = {
   chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -79,6 +80,25 @@ describe("vercel.json bot block list", () => {
   });
 
   it("uses a plain pattern (no inline flags, which Vercel's regex engine may not accept)", () => {
-    expect(rule.has![0].value.re).not.toMatch(/\(\?[a-z]/);
+    expect(pattern).not.toMatch(/\(\?[a-z]/);
+  });
+});
+
+describe("vercel.json scanner paths", () => {
+  // Hacking scanners try these on every host; none exists here, and each made-up address would cost a page render.
+  const scan = config.routes.filter((r) => r.mitigate)[1]!;
+  const path = new RegExp(`^${scan.src}$`, "i"); // Vercel matches the whole path, ignoring case
+
+  it.each(["/wp-login.php", "/index.php", "/blog/xmlrpc.php", "/.env", "/.env.local", "/api/.env", "/.git/config", "/wp-admin/", "/wp-content/plugins/x.js", "/blog/wp-includes/wlwmanifest.xml", "/backup.sql", "/cgi-bin/luci"])("blocks %s", (p) => {
+    expect(path.test(p)).toBe(true);
+  });
+
+  it.each([
+    "/", "/pune", "/pune/doctor/dr-amit-shah-general-physician", "/pune/clinic/shree-skin/website", "/card", "/card/phone.pdf", "/card/print.png",
+    "/contact.vcf", "/robots.txt", "/sitemap.xml", "/sitemap/0.xml", "/sitemap_index.xml", "/manifest.webmanifest", "/dashboard.webmanifest", "/sw.js", "/favicon.ico",
+    "/.well-known/medireach-site", "/.well-known/acme-challenge/abc", "/api/public/subdomain/amit", "/api/cron/renewals", "/_next/static/chunks/main.js",
+    "/sample/gp", "/designs", "/account", "/admin/login", "/dr-amit-shah", "/pune/doctor/dr-amit/opengraph-image",
+  ])("never blocks %s", (p) => {
+    expect(path.test(p)).toBe(false);
   });
 });

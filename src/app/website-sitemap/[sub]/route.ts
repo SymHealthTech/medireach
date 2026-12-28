@@ -10,7 +10,8 @@ import { subdomainError } from "@/lib/slug";
  * MediReach listings (and these websites too, for a Search Console domain
  * property).
  */
-export const revalidate = 3600;
+export const dynamic = "force-static"; // made once, then cached; never read the request here
+export const revalidate = 86400; // edits clear it at once (cache tags)
 
 export async function GET(_req: Request, { params }: { params: Promise<{ sub: string }> }) {
   const { sub } = await params;

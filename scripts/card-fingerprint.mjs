@@ -25,6 +25,9 @@ export const CARD_SOURCES = [
   "assets/fonts",
 ];
 
+/** The same for the share images (lib/og/stored.ts); separate, so changing one never redraws the other. */
+export const OG_SOURCES = ["app/[city]/doctor/[slug]/opengraph-image.tsx", "lib/og/site-og.tsx", "lib/cards/photo.ts", "themes/specialty.ts", "assets/fonts"];
+
 const TEXT = /\.(tsx?|mjs|js|json|css)$/;
 
 function filesUnder(path) {
@@ -36,8 +39,12 @@ function filesUnder(path) {
 
 /** sha256 over the card sources (text with LF line endings, so Windows and Linux agree). */
 export function computeCardFingerprint(srcDir) {
+  return { ...hashOf(srcDir, CARD_SOURCES), og: hashOf(srcDir, OG_SOURCES).hash };
+}
+
+function hashOf(srcDir, sources) {
   const hash = createHash("sha256");
-  const files = CARD_SOURCES.flatMap((p) => filesUnder(join(srcDir, p)));
+  const files = sources.flatMap((p) => filesUnder(join(srcDir, p)));
   for (const file of files) {
     const rel = relative(srcDir, file).split(sep).join("/");
     const raw = readFileSync(file);

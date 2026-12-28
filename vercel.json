@@ -18,6 +18,11 @@
         }
       ],
       "mitigate": { "action": "deny" }
+    },
+    {
+      "src": "/(.*\\.(php|php[0-9]|phtml|asp|aspx|jsp|cgi|sql|bak)|(.*/)?\\.(env|git|aws|ssh|svn|DS_Store|htaccess).*|(.*/)?(wp-admin|wp-content|wp-includes|wp-json|cgi-bin|phpmyadmin)(/.*)?)",
+      "has": [{ "type": "header", "key": "host" }],
+      "mitigate": { "action": "deny" }
     }
   ]
 }

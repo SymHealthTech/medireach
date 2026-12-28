@@ -16,6 +16,13 @@ export const CACHE_TAGS = {
 } as const;
 
 /**
+ * One city's list of doctors / of clinics and hospitals (its hub pages). Per
+ * city, so a new doctor in Pune never re-renders the hubs of every other city.
+ */
+export const cityDoctorsTag = (citySlug: string) => `doctors:${citySlug}`;
+export const citySitesTag = (citySlug: string) => `establishments:${citySlug}`;
+
+/**
  * One doctor's own data (profile, website, card, share image, vCard). Cleared by
  * revalidateDoctorPages for that doctor, and for every doctor linked to a site that changed.
  */

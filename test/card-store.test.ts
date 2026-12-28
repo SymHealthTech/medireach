@@ -159,6 +159,28 @@ describe("card store", () => {
   });
 });
 
+describe("share images", () => {
+  it("are drawn once per change, then served from the store, and go with the site", async () => {
+    const { storedOgImage } = await import("@/lib/og/stored");
+    const owner = doctorCardOwner("dddddddddddddddddddddddd");
+    let drawn = 0;
+    const draw = async () => {
+      drawn++;
+      return new Response(new Uint8Array(tinyPng));
+    };
+    const first = await storedOgImage(owner, { name: "Dr Test" }, draw);
+    expect(first.headers.get("Content-Type")).toBe("image/png");
+    const again = await storedOgImage(owner, { name: "Dr Test" }, draw);
+    expect(drawn).toBe(1);
+    expect(new Uint8Array(await again.arrayBuffer())).toEqual(new Uint8Array(tinyPng));
+    await storedOgImage(owner, { name: "Dr Renamed" }, draw);
+    expect(drawn).toBe(2);
+    expect(await CardFileRecord.countDocuments()).toBe(1);
+    await deleteStoredCards(owner);
+    expect(destroyed).toEqual([`png:medireach-portfolio/cards/local/${owner}/og`]);
+  });
+});
+
 describe("deleting a site", () => {
   it("removes its four stored files and records, and nobody else's", async () => {
     const owner = doctorCardOwner("aaaaaaaaaaaaaaaaaaaaaaaa");

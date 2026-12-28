@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { cloudinaryJpg } from "@/lib/cards/photo";
 import { cardFonts } from "@/lib/cards/render";
+import { doctorCardOwner } from "@/lib/cards/store";
+import { noOgImage, storedOgImage } from "@/lib/og/stored";
 import { getLiveDoctor } from "@/lib/public/data";
 import { primaryClinic } from "@/lib/seo/profile";
 import { SLUG_RE } from "@/lib/slug";
@@ -14,6 +16,7 @@ import { SLUG_RE } from "@/lib/slug";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Doctor profile on MediReach";
+export const dynamic = "force-static"; // made once, then cached for every host and query string; never read the request here
 export const revalidate = 604800; // a week: a safety net; edits clear this site's pages at once (doctorTag / siteTag)
 
 const INK = "#0A3F3F";
@@ -30,14 +33,16 @@ function initials(name: string): string {
 export default async function OgImage({ params }: { params: Promise<{ city: string; slug: string }> }) {
   const { city, slug } = await params;
   const d = SLUG_RE.test(city) && SLUG_RE.test(slug) ? await getLiveDoctor(city, slug) : null;
+  if (!d) return noOgImage();
 
-  const name = d?.fullName ?? "MediReach";
-  const clinic = d ? primaryClinic(d) : undefined;
-  const specialty = d?.primarySpecialty?.name ?? "Doctor";
+  const name = d.fullName;
+  const clinic = primaryClinic(d);
+  const specialty = d.primarySpecialty?.name ?? "Doctor";
   const place = clinic ? `${clinic.area.name}, ${clinic.city.name}` : "";
   const nameSize = name.length > 26 ? 60 : 72;
 
-  return new ImageResponse(
+  const inputs = { name, specialty, place, degrees: d.degreesLine, photo: d.photo?.url ?? null };
+  return storedOgImage(doctorCardOwner(d.id), inputs, async () => new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: PAPER, fontFamily: "Jakarta" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "64px 56px 56px 72px" }}>
@@ -49,7 +54,7 @@ export default async function OgImage({ params }: { params: Promise<{ city: stri
             <div style={{ fontSize: nameSize, fontWeight: 600, color: INK, lineHeight: 1.1, fontFamily: "Fraunces" }}>{name}</div>
             <div style={{ fontSize: 38, fontWeight: 600, color: INK, marginTop: 20 }}>{specialty}</div>
             {place && <div style={{ fontSize: 32, color: MUTED, marginTop: 10 }}>{place}</div>}
-            {d?.degreesLine && <div style={{ fontSize: 26, color: MUTED, marginTop: 10 }}>{d.degreesLine}</div>}
+            {d.degreesLine && <div style={{ fontSize: 26, color: MUTED, marginTop: 10 }}>{d.degreesLine}</div>}
           </div>
           <div style={{ display: "flex", fontSize: 24, color: MUTED }}>Timings · Address · Contact</div>
         </div>
@@ -67,7 +72,7 @@ export default async function OgImage({ params }: { params: Promise<{ city: stri
               overflow: "hidden",
             }}
           >
-            {d?.photo ? (
+            {d.photo ? (
               // eslint-disable-next-line @next/next/no-img-element -- rendered by Satori, not the browser
               <img src={cloudinaryJpg(d.photo.url, 440)} width={348} height={348} alt="" style={{ objectFit: "cover" }} />
             ) : (
@@ -79,5 +84,5 @@ export default async function OgImage({ params }: { params: Promise<{ city: stri
       </div>
     ),
     { ...size, fonts: await cardFonts() },
-  );
+  ));
 }

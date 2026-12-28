@@ -2,7 +2,7 @@ import { sitemapChunkCount } from "@/lib/public/sitemap";
 import { absUrl } from "@/lib/site";
 
 /** Sitemap index listing every chunk. Submit this URL in Search Console. */
-export const revalidate = 3600;
+export const revalidate = 86400; // a new, moved or removed site clears it at once (cache tags)
 
 export async function GET() {
   const n = await sitemapChunkCount();

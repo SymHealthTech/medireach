@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   Ban,
   CalendarDays,
@@ -28,6 +28,7 @@ import { dash } from "@/components/dashboard/prefs";
 import { AddVisitDialog } from "@/components/practice/AddVisitDialog";
 import { EditPatientDialog, EditVisitDialog, HistoryDialog, PaymentDialog } from "@/components/practice/VisitDialogs";
 import { CHECKED_CHANGE_DAYS, GENDER_SHORT, addDays, checkedChangeOpen, dayLabel, rupees } from "@/lib/appointments/constants";
+import { pollDelay } from "@/lib/appointments/polling";
 import type { PatientRow, QueueContext, QueueRow } from "@/lib/appointments/types";
 import { cn } from "@/lib/cn";
 
@@ -39,14 +40,14 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "online", label: "Online" },
   { key: "cancelled", label: "Cancelled" },
 ];
-const REFRESH_MS = 20_000;
 
 /**
  * The day's queue for the doctor (owner) and receptionists: token, patient,
  * what the visit is for, doctor (clinics/hospitals), fees (when allowed) and
  * the doctor's checked / not checked mark. Website requests for the day
- * arrive here by themselves (marked Online). Refreshes every 20 seconds, so
- * the doctor's screen shows patients the desk adds.
+ * arrive here by themselves (marked Online). Refreshes every 20 seconds while
+ * patients are moving, so the doctor's screen shows patients the desk adds,
+ * and less often when nothing changes (lib/appointments/polling.ts).
  */
 export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx: QueueContext; day: string; today: string; initial: QueueRow[] }) {
   const api = usePracticeApi();
@@ -64,12 +65,23 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
   const { canCheck, canFees } = ctx.permissions;
   const site = ctx.doctors.length > 0;
 
+  /** Quiet checks in a row that brought nothing new: the screen then checks less often. */
+  const unchanged = useRef(0);
+  const lastSeen = useRef(JSON.stringify(initial));
+
   const load = useCallback(
     (d: string, quiet = false) => {
       startLoading(async () => {
         const res = await api.queueAction(ctx.practice, d);
-        if (res.ok) setRows(res.data);
-        else if (!quiet) toast.error(res.error);
+        if (res.ok) {
+          const next = JSON.stringify(res.data);
+          unchanged.current = quiet && next === lastSeen.current ? unchanged.current + 1 : 0;
+          lastSeen.current = next;
+          setRows(res.data);
+        } else {
+          unchanged.current += 1; // logged out or offline: ask less often
+          if (!quiet) toast.error(res.error);
+        }
       });
     },
     [ctx.practice, api],
@@ -87,16 +99,34 @@ export function AppointmentQueue({ ctx, day: initialDay, today, initial }: { ctx
 
   // Keep the list fresh while the tab is open.
   useEffect(() => {
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") load(day, true);
-    }, REFRESH_MS);
-    const onVisible = () => document.visibilityState === "visible" && load(day, true);
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener("visibilitychange", onVisible);
+    let t: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(t);
+      // A hidden tab never asks; coming back to it does.
+      if (document.visibilityState === "visible") t = window.setTimeout(check, pollDelay(unchanged.current, day === today));
     };
-  }, [day, load]);
+    const check = () => {
+      load(day, true);
+      schedule();
+    };
+    const wake = () => {
+      unchanged.current = 0;
+      if (document.visibilityState === "visible") check();
+      else window.clearTimeout(t);
+    };
+    // Someone is using a screen that had slowed down: catch up at once.
+    const onTap = () => {
+      if (unchanged.current > 0 && pollDelay(unchanged.current, day === today) > pollDelay(0, day === today)) wake();
+    };
+    schedule();
+    document.addEventListener("visibilitychange", wake);
+    document.addEventListener("pointerdown", onTap);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("visibilitychange", wake);
+      document.removeEventListener("pointerdown", onTap);
+    };
+  }, [day, today, load]);
 
   const replace = (r: QueueRow) => setRows((list) => list.map((x) => (x.id === r.id ? r : x)));
   const patientSaved = (p: PatientRow) => setRows((list) => list.map((x) => (x.patient.id === p.id ? { ...x, patient: p } : x)));

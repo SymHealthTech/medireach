@@ -16,7 +16,8 @@ import { pickHealthTips, withTipPhotos } from "@/lib/health-tips";
 import { TIPS_DESIGN, designPhotoMap } from "@/templates/design-photos";
 import { hiddenFor } from "@/templates/design-sections";
 import { sanitizeBioHtml } from "@/lib/sanitize";
-import { CACHE_TAGS, doctorTag } from "@/lib/public/tags";
+import { packedCache } from "@/lib/public/packed-cache";
+import { CACHE_TAGS, cityDoctorsTag, doctorTag } from "@/lib/public/tags";
 import { wwwPartner } from "@/lib/domains/shared";
 import type { DoctorCardData, PublicClinic, PublicDoctor, PublicNamed } from "@/templates/types";
 
@@ -428,19 +429,26 @@ export async function siteLinksFor(ids: (Types.ObjectId | string | undefined | n
   return new Map(sites.map((e) => [String(e._id), { name: e.name, url: websiteUrl({ kind: e.kind, citySlug: e.citySlug!, slug: e.slug!, subdomain: e.subdomain, ownDomain: e.ownDomain }) }]));
 }
 
+/** The fields toCard reads (a test compares it with the full profile). */
+export const CARD_FIELDS = {
+  title: 1, firstName: 1, middleName: 1, lastName: 1, displayName: 1, photo: 1, qualifications: 1, primarySpecialtyId: 1, secondarySpecialtyIds: 1,
+  "clinics.name": 1, "clinics.areaId": 1, citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, updatedAt: 1,
+} as const;
+
 /** All published doctors in a city as cards, in neutral alphabetical order. */
-export const getCityDoctorCards = unstable_cache(
+export const getCityDoctorCards = packedCache(
   async (citySlug: string): Promise<DoctorCardData[]> => {
     await connectToDatabase();
     const [docs, masters] = await Promise.all([
-      DoctorProfile.find({ ...PUBLISHED_LIVE, citySlug }).lean<LeanDoctor[]>(),
+      // Only what toCard shows: whole profiles are far bigger, and a city may have thousands.
+      DoctorProfile.find({ ...PUBLISHED_LIVE, citySlug }).select(CARD_FIELDS).lean<LeanDoctor[]>(),
       getMasters(),
     ]);
     const mi = indexMasters(masters);
     return docs.map((d) => toCard(d, mi)).sort((a, b) => a.sortName.localeCompare(b.sortName, "en"));
   },
-  ["public-city-doctors-v2"],
-  { tags: [CACHE_TAGS.doctors], revalidate: DAY },
+  "public-city-doctors-v3",
+  { tags: (citySlug) => [cityDoctorsTag(citySlug), CACHE_TAGS.masters], revalidate: DAY },
 );
 
 export interface DoctorRoute {
@@ -525,7 +533,7 @@ export const getRouteByShortSlug = unstable_cache(
 );
 
 /** Every published profile route + last-modified, for sitemaps and static params. */
-export const getPublishedRoutes = unstable_cache(
+export const getPublishedRoutes = packedCache(
   async (): Promise<(DoctorRoute & { subdomain?: string; domain?: string; updatedAt: string; noindex: boolean })[]> => {
     await connectToDatabase();
     const docs = await DoctorProfile.find(PUBLISHED_LIVE)
@@ -541,6 +549,6 @@ export const getPublishedRoutes = unstable_cache(
       noindex: Boolean(d.seo?.noindex),
     }));
   },
-  ["public-routes-v3"],
-  { tags: [CACHE_TAGS.doctors], revalidate: DAY },
+  "public-routes-v4",
+  { tags: () => [CACHE_TAGS.doctors], revalidate: DAY },
 );

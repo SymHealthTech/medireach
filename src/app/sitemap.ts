@@ -6,7 +6,7 @@ import { allSitemapEntries, SITEMAP_CHUNK_SIZE, sitemapChunkCount } from "@/lib/
  * /sitemap_index.xml lists them all; robots.txt points there.
  */
 
-export const revalidate = 3600;
+export const revalidate = 86400; // a new, moved or removed site clears it at once (cache tags)
 
 export async function generateSitemaps() {
   try {

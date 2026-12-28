@@ -16,6 +16,7 @@ import { sendLoginLink } from "@/lib/auth/login-link";
 import { ESTABLISHMENT_KINDS, type AdminRole } from "@/lib/constants";
 import { sectionPayload, sectionSchemas, STEPS, type EstablishmentForm, type StepKey } from "@/lib/establishments/form";
 import { syncDoctorLinksFromEstablishment } from "@/lib/establishments/links";
+import { siteStepListed } from "@/lib/public/listing-steps";
 import { revalidateEstablishmentPages } from "@/lib/public/revalidate";
 import { deleteStoredCards, siteCardOwner } from "@/lib/cards/store";
 import { applySection, docToForm, ensureSubdomain, ensureUrlKeys, publishProblems, scanEstablishment, urlKeyAvailable } from "@/lib/establishments/server";
@@ -106,7 +107,7 @@ export const saveEstablishmentSectionAction = adminAction(
         : shallowDiff((sectionPayload(step, before) ?? {}) as Record<string, unknown>, (sectionPayload(step, after) ?? {}) as Record<string, unknown>),
     });
     if (step === "doctors") await syncDoctorLinksFromEstablishment(doc._id, linkedDoctorIds(before), linkedDoctorIds(after));
-    if (doc.status === "published") await revalidateEstablishmentPages(oldRoute, { id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateEstablishmentPages({ ...oldRoute, lists: siteStepListed(step) }, { id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug, lists: siteStepListed(step) });
 
     return { id: String(doc._id), form: after, savedAt: new Date().toISOString() };
   },

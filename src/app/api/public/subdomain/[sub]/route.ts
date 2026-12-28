@@ -14,7 +14,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ sub: st
     headers: {
       // A known site: served from the CDN, refreshed in the background (an address never moves to another site).
       // Unknown: only briefly, so a site just published works at once.
-      "Cache-Control": route ? "public, max-age=0, s-maxage=60, stale-while-revalidate=86400" : "public, max-age=0, s-maxage=10",
+      "Cache-Control": route ? "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" : "public, max-age=0, s-maxage=10",
     },
   });
 }

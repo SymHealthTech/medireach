@@ -25,6 +25,7 @@ import {
   urlKeyAvailable,
 } from "@/lib/doctors/server";
 import { deleteStoredCards, doctorCardOwner } from "@/lib/cards/store";
+import { doctorStepListed } from "@/lib/public/listing-steps";
 import { revalidateDoctorPages, revalidateSitesById } from "@/lib/public/revalidate";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
@@ -116,7 +117,7 @@ export const saveDoctorSectionAction = adminAction(
     if (isNew && leadId) {
       await Lead.updateOne({ _id: leadId, ...leadScope(admin) }, { $set: { status: "won" } });
     }
-    if (doc.status === "published") await revalidateDoctorPages(oldRoute, { id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
+    if (doc.status === "published") await revalidateDoctorPages({ ...oldRoute, lists: doctorStepListed(step) }, { id: doc._id, citySlug: doc.citySlug, slug: doc.slug, lists: doctorStepListed(step) });
     if (step === "business" || step === "clinics") {
       await syncEstablishmentDoctors(doc._id, before.establishmentIds, after.establishmentIds);
     }

@@ -65,6 +65,21 @@ describe("scoped revalidation", () => {
     expect(tags).not.toContain("establishments");
   });
 
+  it("an edit no list shows leaves hubs, sitemaps and address lookups cached", async () => {
+    await revalidateDoctorPages({ citySlug: "pune", slug: "dr-amit", lists: false }, { id: ids.amit, citySlug: "pune", slug: "dr-amit", lists: false });
+    expect(tags).toContain("doctor:pune/dr-amit");
+    expect(tags).not.toContain("doctors");
+    expect(tags).not.toContain("doctors:pune");
+  });
+
+  it("a listed edit clears its own city's hubs only; a moved address always clears the lists", async () => {
+    await revalidateDoctorPages({ id: ids.amit, citySlug: "pune", slug: "dr-amit" });
+    expect(tags).toContain("doctors:pune");
+    tags.length = 0;
+    await revalidateDoctorPages({ citySlug: "nashik", slug: "dr-amit", lists: false }, { id: ids.amit, citySlug: "pune", slug: "dr-amit", lists: false });
+    expect(tags).toEqual(expect.arrayContaining(["doctors", "doctors:nashik", "doctors:pune"]));
+  });
+
   it("finds the doctor by address when no id is given", async () => {
     await revalidateDoctorPages({ citySlug: "pune", slug: "dr-neha" });
     expect(tags).toEqual(expect.arrayContaining(["doctor:pune/dr-neha", "site:hospital/pune/care-hospital"]));
@@ -100,6 +115,41 @@ describe("per-site data", () => {
       expect(c.tags).not.toContain("establishments");
       expect(c.revalidate).toBe(WEEK);
     }
+  });
+});
+
+describe("long lists", () => {
+  it("a city's cards read from the slim query match the full profiles", async () => {
+    const { CARD_FIELDS, getCityDoctorCards, indexMasters, toCard } = await import("@/lib/public/data");
+    const degree = new mongoose.Types.ObjectId();
+    const area = new mongoose.Types.ObjectId();
+    const specialty = new mongoose.Types.ObjectId();
+    const _id = new mongoose.Types.ObjectId();
+    await DoctorProfile.collection.insertOne({
+      _id, status: "published", citySlug: "nagpur", slug: "dr-full", subdomain: "full", title: "Dr.", firstName: "Full", middleName: "M", lastName: "Doc",
+      photo: { url: "https://x/y.jpg", alt: "a" }, primarySpecialtyId: specialty, secondarySpecialtyIds: [], qualifications: [{ degreeId: degree, specialization: "Medicine" }],
+      clinics: [{ name: "One Clinic", areaId: area, addressLine1: "secret line" }], fullBio: "long", updatedAt: new Date("2026-12-01"),
+    });
+    const masters = {
+      cities: [], councils: [], degrees: [{ id: String(degree), name: "MD" }], areas: [{ id: String(area), name: "Sadar", slug: "sadar", cityId: "x" }],
+      specialties: [{ id: String(specialty), name: "Physician", slug: "physician", plural: "Physicians" }],
+    };
+    const full = await DoctorProfile.findById(_id).lean();
+    const slim = await DoctorProfile.findById(_id).select(CARD_FIELDS).lean();
+    expect(toCard(slim as never, indexMasters(masters))).toEqual(toCard(full as never, indexMasters(masters)));
+    const [card] = await getCityDoctorCards("nagpur");
+    expect(card).toMatchObject({ fullName: "Dr. Full M Doc", clinicName: "One Clinic" });
+    await DoctorProfile.collection.deleteOne({ _id });
+  });
+
+  it("10,000 routes stay under the 2 MB the data cache accepts", async () => {
+    const { pack, unpack } = await import("@/lib/public/packed-cache");
+    const routes = Array.from({ length: 10_000 }, (_, i) => ({
+      citySlug: "pune", slug: `dr-${(i * 7919).toString(36)}-${(i * 104729).toString(36)}-general-physician`, subdomain: `dr${(i * 7919).toString(36)}`, updatedAt: new Date(1.79e12 + i * 7.7e6).toISOString(), noindex: false,
+    }));
+    const packed = pack(routes);
+    expect(packed.length).toBeLessThan(1_000_000);
+    expect(unpack(packed)).toEqual(routes);
   });
 });
 

@@ -67,7 +67,16 @@ const nextConfig = {
     ];
   },
   async rewrites() {
+    // Query strings become paths, so these pages stay static instead of rendering on every visit.
+    const design = { type: "query", key: "design", value: "(?<design>[a-z0-9-]{1,40})" };
+    const audience = { type: "query", key: "for", value: "(?<kind>doctor|clinic|hospital)" };
     return {
+      beforeFiles: [
+        { source: "/designs", has: [audience, design], destination: "/designs/for/:kind/:design" },
+        { source: "/designs", has: [audience], destination: "/designs/for/:kind/any" },
+        { source: "/designs", has: [design], destination: "/designs/for/clinic/:design" },
+        { source: "/sample/:key", has: [design], destination: "/sample/:key/design/:design" },
+      ],
       // Top-level doctor short links (/dr-amit-shah) are answered by a route
       // handler that issues a real 301 to the canonical profile URL. Runs
       // before dynamic routes, so /[city] never sees "dr-" slugs.
