@@ -77,6 +77,9 @@ describe("pages crawlers reach are static, not rendered per visit", () => {
     "app/[city]/hospital/[slug]/opengraph-image.tsx",
     "app/[city]/doctor/[slug]/contact.vcf/route.ts",
     "app/website-sitemap/[sub]/route.ts",
+    "app/[city]/doctor/[slug]/website/clinics/[clinic]/page.tsx",
+    "app/[city]/clinic/[slug]/website/doctors/[doctor]/page.tsx",
+    "app/[city]/hospital/[slug]/website/doctors/[doctor]/page.tsx",
   ])("%s is force-static", (path) => {
     expect(read(path)).toMatch(/export const dynamic = "force-static"/);
   });

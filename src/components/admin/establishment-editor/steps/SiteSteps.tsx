@@ -73,6 +73,11 @@ export function seoInput(f: EstablishmentForm, o: EStepProps["options"]) {
     ...(area ? { area } : {}),
     ...(city ? { city } : {}),
     ...(f.shortDescription ? { shortDescription: f.shortDescription } : {}),
+    // As on the site: a linked portfolio that isn't published yet isn't named.
+    doctorNames: f.doctors.flatMap((d) => {
+      const profile = d.doctorProfileId ? o.doctors.find((x) => x.id === d.doctorProfileId) : undefined;
+      return d.doctorProfileId ? (profile?.status === "published" ? [profile.name] : []) : d.name.trim() ? [d.name] : [];
+    }),
     seo: { titleOverride: f.seo.titleOverride || undefined, descriptionOverride: f.seo.descriptionOverride || undefined },
   };
 }
@@ -146,7 +151,7 @@ export function SeoStep({ form: f, set, err, options, readOnly, hints }: EStepPr
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Title {title.length}/60 · Description {description.length}/155
+          Title {title.length}/70 · Description {description.length}/155
           {!logoUrl && " · Add a logo (Basics) to show it in results."}
           {view === "subdomain" && !f.subdomain && " · Set the website address below to see the real address."}
         </p>

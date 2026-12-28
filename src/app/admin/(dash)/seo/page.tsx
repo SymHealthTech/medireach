@@ -6,19 +6,43 @@ import { ConfirmButton } from "@/components/admin/FormDialog";
 import { rolesFor } from "@/components/admin/nav";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { SEO_HEALTH_SELECT, seoHealth } from "@/lib/admin/seo-health";
+import { linkSuggestions } from "@/lib/admin/link-suggestions";
 import { connectToDatabase } from "@/lib/db";
+import { PUBLISHED_LIVE } from "@/lib/public/data";
 import { allSitemapEntries, SITEMAP_CHUNK_SIZE } from "@/lib/public/sitemap";
-import { absUrl } from "@/lib/site";
+import { absUrl, liveDomain, ROOT_HOSTNAME, websiteUrl } from "@/lib/site";
 import { DoctorProfile } from "@/models/DoctorProfile";
+import { Establishment } from "@/models/Establishment";
 import { revalidateAllAction } from "./actions";
 
 export const metadata: Metadata = { title: "SEO" };
 
+/** Search Console's "URL Inspection" of one address, where "Request indexing" is. */
+const inspectUrl = (url: string) => `https://search.google.com/search-console/inspect?resource_id=${encodeURIComponent(`sc-domain:${ROOT_HOSTNAME}`)}&id=${encodeURIComponent(url)}`;
+
+/** The most recently published websites, doctors and clinics/hospitals together. */
+async function newestWebsites(limit = 15) {
+  const fields = { citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, publishedAt: 1 } as const;
+  const filter = { ...PUBLISHED_LIVE, "seo.noindex": { $ne: true } };
+  const [doctors, sites] = await Promise.all([
+    DoctorProfile.find(filter).select({ ...fields, title: 1, firstName: 1, lastName: 1, displayName: 1 }).sort({ publishedAt: -1 }).limit(limit).lean(),
+    Establishment.find(filter).select({ ...fields, kind: 1, name: 1 }).sort({ publishedAt: -1 }).limit(limit).lean(),
+  ]);
+  return [
+    ...doctors.map((d) => ({ at: d.publishedAt, name: d.displayName || `${d.title || "Dr."} ${d.firstName} ${d.lastName}`, url: websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain, ownDomain: d.ownDomain }), ownDomain: Boolean(liveDomain(d.ownDomain)) })),
+    ...sites.map((s) => ({ at: s.publishedAt, name: s.name, url: websiteUrl({ kind: s.kind, citySlug: s.citySlug!, slug: s.slug!, subdomain: s.subdomain, ownDomain: s.ownDomain }), ownDomain: Boolean(liveDomain(s.ownDomain)) })),
+  ]
+    .sort((a, b) => Number(b.at ?? 0) - Number(a.at ?? 0))
+    .slice(0, limit);
+}
+
 export default async function SeoPage() {
   await requireAdminPage(rolesFor("/admin/seo"));
   await connectToDatabase();
-  const [entries, published] = await Promise.all([
+  const [entries, newest, suggestions, published] = await Promise.all([
     allSitemapEntries().catch(() => []),
+    newestWebsites(),
+    linkSuggestions(),
     DoctorProfile.find({ status: "published" })
       .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, ...SEO_HEALTH_SELECT })
       .sort({ firstName: 1 })
@@ -87,6 +111,53 @@ export default async function SeoPage() {
           />
         </div>
       </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-lg font-semibold text-ink">Ask Google to index new websites</h2>
+        <p className="text-sm text-muted-foreground">
+          Google finds new websites from the sitemap, but it can take weeks. For each new one, open the link and press “Request indexing”. It needs {ROOT_HOSTNAME} added to Google Search Console as a Domain property.
+        </p>
+        <ul className="divide-y divide-line rounded-xl border border-line bg-card shadow-soft">
+          {newest.map((w) => (
+            <li key={w.url} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-medium text-ink">{w.name}</span>
+                <span className="block break-all text-sm text-muted-foreground">{w.url.replace(/^https?:\/\//, "")}</span>
+              </span>
+              {w.ownDomain ? (
+                <span className="text-xs text-muted-foreground">Own domain: add it to Search Console separately</span>
+              ) : (
+                <Button asChild variant="outline" size="sm">
+                  <a href={inspectUrl(w.url)} target="_blank" rel="noopener">
+                    <ExternalLink /> Check in Google
+                  </a>
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {suggestions.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-display text-lg font-semibold text-ink">Doctors and clinics to link</h2>
+          <p className="text-sm text-muted-foreground">Same name and city, but not linked. If they belong together, link them in the doctor&apos;s Clinics step, so a search for either one finds both websites.</p>
+          <ul className="divide-y divide-line rounded-xl border border-line bg-card shadow-soft">
+            {suggestions.map((s) => (
+              <li key={`${s.doctor.id}-${s.site.id}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-sm">
+                <Link href={`/admin/doctors/${s.doctor.id}`} className="font-medium text-ink hover:underline">
+                  {s.doctor.name}
+                </Link>
+                <span aria-hidden>↔</span>
+                <Link href={`/admin/establishments/${s.site.id}`} className="font-medium text-ink hover:underline">
+                  {s.site.name}
+                </Link>
+                <span className="text-muted-foreground">{s.because === "clinic-name" ? "the doctor's clinic has this name" : "the clinic lists this doctor by name"}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold text-ink">Published pages missing recommended fields</h2>

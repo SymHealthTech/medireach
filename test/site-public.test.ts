@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -9,7 +11,10 @@ const { seedMasters } = await import("@/lib/seed/masters");
 const { buildPublicEstablishment, getPublishedEstablishment } = await import("@/lib/public/establishments");
 const { getPublishedDoctor } = await import("@/lib/public/data");
 const seo = await import("@/lib/seo/establishment");
-const { profileJsonLd, siteNodeId } = await import("@/lib/seo/profile");
+const { clinicPageJsonLd, clinicPageTitle, profileJsonLd, siteNodeId } = await import("@/lib/seo/profile");
+const { doctorClinicPages, siteDoctorPages, withDoctorPages } = await import("@/lib/seo/pages");
+const { ClinicOfDoctorPage, DoctorAtSitePage } = await import("@/components/public/PracticePages");
+const { linkSuggestions } = await import("@/lib/admin/link-suggestions");
 const { resolveSiteTemplate } = await import("@/templates/registry");
 const { default: ClinicClassic } = await import("@/templates/clinic/classic");
 const { Area } = await import("@/models/Area");
@@ -142,6 +147,76 @@ describe("public clinic/hospital sites", () => {
     expect(d.clinics[1]!.site).toBeUndefined();
     const nodes = profileJsonLd(d)["@graph"] as Record<string, unknown>[];
     expect(nodes.some((n) => n["@id"] === siteNodeId(d.clinics[0]!.site!.url))).toBe(true);
+  });
+
+  it("gives a doctor without a portfolio a page on the clinic's website, and links one with a portfolio to theirs", async () => {
+    const live = await DoctorProfile.create({ firstName: "Isha", lastName: "Kale", status: "published", citySlug: "pune", slug: "dr-isha-kale", subdomain: "drishakale" });
+    const doc = (
+      await Establishment.create(
+        clinicAt({ name: "Name Clinic", slug: "name-clinic-baner", subdomain: "nameclinic", doctors: [{ doctorProfileId: live._id }, { name: "Dr. Neha Joshi", specialty: "Dermatologist", qualifications: "MBBS, MD" }, { name: "Dr. Neha Joshi" }, { name: "Dr. Out Side", profileUrl: "https://practo.com/x" }] }),
+      )
+    ).toObject();
+    const site = (await buildPublicEstablishment(doc))!;
+    const pages = siteDoctorPages(site);
+    expect(pages.map((p) => p.url)).toEqual(["dr-neha-joshi", "dr-neha-joshi-2", "dr-out-side"].map((x) => `${site.websiteUrl}/doctors/${x}`));
+    const linked = withDoctorPages(site);
+    expect(linked.doctors.map((d) => d.url)).toEqual([expect.stringContaining("drishakale"), pages[0]!.url, pages[0]!.url, "https://practo.com/x"]);
+    // No address of its own: nowhere to serve them.
+    expect(siteDoctorPages({ ...site, websiteUrl: site.url })).toEqual([]);
+
+    const neha = pages[0]!;
+    expect(seo.siteDoctorTitle(site, neha.doctor)).toBe("Dr. Neha Joshi – Dermatologist at Name Clinic, Baner, Pune");
+    expect(seo.siteDoctorIntro(site, neha.doctor)).toBe("Dr. Neha Joshi, MBBS, MD, Dermatologist, sees patients at Name Clinic, a skin clinic in Baner, Pune.");
+    const ld = seo.siteDoctorJsonLd(site, neha);
+    expect(JSON.stringify(ld)).not.toMatch(/aggregateRating|"review"/i);
+    expect(ld["@graph"][0]).toMatchObject({ "@type": "ProfilePage", mainEntity: { "@type": "Person", name: "Dr. Neha Joshi", alternateName: ["Dr Neha Joshi", "Neha Joshi"], worksFor: { "@id": siteNodeId(site.websiteUrl) } } });
+    const html = renderToStaticMarkup(createElement(DoctorAtSitePage, { site, page: neha }));
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).toContain("Name Clinic");
+    // The website's intro names every doctor.
+    expect(seo.establishmentIntro(seo.seoInputOf(site))).toContain("with 4 doctors: Dr. Isha Kale, Dr. Neha Joshi");
+    // The city is the locality; the area is part of the street address.
+    const node = seo.establishmentJsonLd(site)["@graph"][0] as { address: Record<string, string> };
+    expect(node.address).toMatchObject({ addressLocality: "Pune", streetAddress: "12 Baner Road, Baner" });
+  });
+
+  it("gives a doctor's clinic a page on the doctor's website only while it has no website of its own", async () => {
+    const e = await Establishment.create(clinicAt({ name: "Own Site Clinic", slug: "own-site-clinic-baner", subdomain: "ownsiteclinic" }));
+    const clinic = (name: string, extra = {}) => ({ name, type: "own_clinic", addressLine1: "A", areaId: ids.baner, cityId: ids.pune, state: "Maharashtra", pincode: "411045", ...extra });
+    await DoctorProfile.create({
+      firstName: "Om", lastName: "Pawar", status: "published", citySlug: "pune", slug: "dr-om-pawar", subdomain: "drompawar", mobile: "9800000007",
+      clinics: [clinic("Pawar Clinic"), clinic("Own Site Clinic", { establishmentId: e._id }), clinic("City Hospital", { type: "hospital_visiting" })],
+    });
+    const d = (await getPublishedDoctor("pune", "dr-om-pawar"))!;
+    const pages = doctorClinicPages(d);
+    expect(pages.map((p) => p.url)).toEqual([`${d.websiteUrl}/clinics/pawar-clinic`, `${d.websiteUrl}/clinics/city-hospital`]);
+    expect(clinicPageTitle(d, pages[0]!.clinic)).toBe("Pawar Clinic, Baner, Pune – Dr. Om Pawar");
+    expect(clinicPageTitle(d, pages[1]!.clinic)).toBe("Dr. Om Pawar at City Hospital, Baner, Pune");
+    const nodes = profileJsonLd(d)["@graph"] as Record<string, unknown>[];
+    expect(nodes.find((n) => n.name === "Pawar Clinic")).toMatchObject({ "@type": "MedicalClinic", url: pages[0]!.url, member: { "@id": `${d.websiteUrl}#physician` } });
+    // A hospital the doctor only visits: never given the doctor's website, phone or hours.
+    const hospital = nodes.find((n) => n.name === "City Hospital")!;
+    expect(hospital["@type"]).toBe("Hospital");
+    for (const k of ["url", "telephone", "openingHoursSpecification"]) expect(hospital).not.toHaveProperty(k);
+    const html = renderToStaticMarkup(createElement(ClinicOfDoctorPage, { doctor: d, page: pages[0]! }));
+    expect(html).toContain("Pawar Clinic in Baner, Pune is the clinic of Dr. Om Pawar");
+    expect(clinicPageJsonLd(d, pages[0]!)["@graph"][0]).toMatchObject({ name: "Pawar Clinic" });
+
+    // Both are in the website's own sitemap.
+    const { GET } = await import("@/app/website-sitemap/[sub]/route");
+    const xml = await (await GET(new Request("http://x"), { params: Promise.resolve({ sub: "drompawar" }) })).text();
+    expect([...xml.matchAll(/<loc>([^<]*)/g)].map((m) => m[1])).toEqual([d.websiteUrl, ...pages.map((p) => p.url)]);
+  });
+
+  it("suggests linking a doctor and a clinic that name each other but aren't linked", async () => {
+    const e = await Establishment.create(clinicAt({ name: "Suggest Clinic", slug: "suggest-clinic", doctors: [{ name: "Dr Tara Bose" }] }));
+    const place = { addressLine1: "A", areaId: ids.baner, cityId: ids.pune, state: "Maharashtra", pincode: "411045" };
+    const byClinic = await DoctorProfile.create({ firstName: "Uma", lastName: "Sen", status: "published", citySlug: "pune", slug: "dr-uma-sen", clinics: [{ name: "suggest  clinic", ...place }] });
+    const byDoctor = await DoctorProfile.create({ firstName: "Tara", lastName: "Bose", status: "published", citySlug: "pune", slug: "dr-tara-bose", clinics: [{ name: "Elsewhere", ...place }] });
+    const mine = async () => (await linkSuggestions()).filter((s) => s.site.id === String(e._id)).map((s) => [s.doctor.id, s.because]);
+    expect(await mine()).toEqual(expect.arrayContaining([[String(byClinic._id), "clinic-name"], [String(byDoctor._id), "doctor-name"]]));
+    await DoctorProfile.updateOne({ _id: byClinic._id }, { $set: { establishmentIds: [e._id] } });
+    expect(await mine()).toEqual([[String(byDoctor._id), "doctor-name"]]);
   });
 
   it("renders Classic for design slots that aren't ready", () => {

@@ -163,9 +163,27 @@ reminder goes out (30 days before the due date).
 2. *Sitemaps* → submit `https://medireach.co.in/sitemap_index.xml`. It points
    to the paged sitemaps (marketing pages, city/specialty/area/category hubs,
    published doctors, clinics and hospitals; noindex and lapsed sites are left out).
-3. Once the first doctors are live, use *URL Inspection → Request indexing*
-   for a few profiles and hubs.
+3. For every new website, open **Admin → SEO → Ask Google to index new
+   websites**, press *Check in Google*, then *Request indexing* (Google allows
+   about 10 a day). Do the same once for `https://medireach.co.in/doctors`, the
+   directory that links to every city.
 4. Optional: Bing Webmaster Tools (it can import from Search Console).
+
+### How a website is found by name
+
+- The title, description and intro name the doctor or clinic, specialty, area
+  and city. A doctor's title also names their clinic, and a clinic's title
+  names its one or two doctors, when they fit.
+- A clinic's or hospital's doctor without a MediReach website gets a page on
+  its website: `shreeskin.medireach.co.in/doctors/dr-neha-joshi`. A doctor's
+  clinic without a website gets one on the doctor's:
+  `amit.medireach.co.in/clinics/shah-clinic`. Both are automatic
+  (`src/lib/seo/pages.ts`) and listed in that website's `/sitemap.xml`.
+- When both have a website, link them (doctor editor → Clinics). **Admin → SEO
+  → Doctors and clinics to link** lists the pairs that look unlinked.
+- The map results come from Google Business Profile, not the website: each
+  client needs a verified profile with this website as its link, and the same
+  name, address and phone as on the website.
 
 ## 7. After each deploy: smoke test
 

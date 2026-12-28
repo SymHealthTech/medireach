@@ -66,7 +66,8 @@ export function previewDoctor(f: DoctorForm, o: EditorOptions): PublicDoctor {
     degreesLine,
     shortBio: f.shortBio || undefined,
     primarySpecialty: spec ? { name: spec.name, slug: spec.slug, plural: spec.plural } : undefined,
-    clinics: c && area && city ? [{ name: c.name, area: { name: area.name, slug: area.slug }, city: { name: city.name, slug: city.slug } }] : [],
+    clinics: c && area && city ? [{ name: c.name, type: c.type, ...(c.establishmentId || c.website ? { site: { name: c.name, url: "" } } : {}), area: { name: area.name, slug: area.slug }, city: { name: city.name, slug: city.slug } }] : [],
+    services: f.services.map((s) => ({ name: s.name })),
     seo: { titleOverride: f.seo.titleOverride || undefined, descriptionOverride: f.seo.descriptionOverride || undefined, noindex: f.seo.noindex },
   } as unknown as PublicDoctor;
 }
@@ -136,7 +137,7 @@ export function SeoStep({ form: f, set, err, options, readOnly, doctorId }: Step
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Title {title.length}/60 · Description {description.length}/155
+          Title {title.length}/70 · Description {description.length}/155
           {!photoUrl && " · Add a profile photo (Basics) to show it in results."}
           {view === "subdomain" && !f.subdomain && " · Set the website address below to see the real address."}
         </p>

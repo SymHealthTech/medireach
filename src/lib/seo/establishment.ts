@@ -1,6 +1,7 @@
 import { absUrl, paths, SITE_NAME, SITE_URL } from "@/lib/site";
 import { DEFAULT_HOSPITAL_CATEGORY } from "@/lib/constants";
-import { breadcrumbJsonLd, compact, listJoin, siteNodeId, truncate, type Crumb, type QuickFact } from "@/lib/seo/profile";
+import { areaServed, breadcrumbJsonLd, compact, listJoin, mentionsAll, NAMED_TITLE_MAX, nameVariants, siteNodeId, truncate, type Crumb, type QuickFact } from "@/lib/seo/profile";
+import { siteDoctorPages, type SiteDoctorPage } from "@/lib/seo/pages";
 
 export { siteNodeId };
 import { DAY_NAMES, formatSlots, hasAnyTimings, openingHoursSpecification, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -24,6 +25,8 @@ export interface EstablishmentSeoInput {
   city?: string;
   shortDescription?: string;
   doctorCount?: number;
+  /** The doctors shown on the site, in its own order. */
+  doctorNames?: string[];
   seo?: { titleOverride?: string; descriptionOverride?: string };
 }
 
@@ -40,11 +43,18 @@ const what = (e: EstablishmentSeoInput): string => siteTypeName(e.kind, e.catego
 /**
  * `{Name} – {Category} in {Area}, {City} | MediReach`, e.g. "Shree Skin Clinic –
  * Skin Clinic in Baner, Pune". Trimmed to ~60 chars by dropping, in order:
- * "| MediReach", the city, the area, the category.
+ * "| MediReach", the city, the area, the category. With one or two doctors
+ * their names take MediReach's place ("… in Baner, Pune | Dr. Neha Joshi"), so
+ * the site is found for them too.
  */
 export function establishmentTitle(e: EstablishmentSeoInput): string {
   if (e.seo?.titleOverride) return e.seo.titleOverride;
   const place = (area?: string, city?: string) => (area && city ? ` in ${area}, ${city}` : area || city ? ` in ${area ?? city}` : "");
+  const doctors = e.doctorNames ?? [];
+  if (doctors.length === 1 || doctors.length === 2) {
+    const named = `${e.name} – ${what(e)}${place(e.area, e.city)} | ${doctors.join(", ")}`;
+    if (named.length <= NAMED_TITLE_MAX) return named;
+  }
   const candidates = [
     `${e.name} – ${what(e)}${place(e.area, e.city)} | ${SITE_NAME}`,
     `${e.name} – ${what(e)}${place(e.area, e.city)}`,
@@ -55,13 +65,23 @@ export function establishmentTitle(e: EstablishmentSeoInput): string {
   return candidates.find((c) => c.length <= TITLE_MAX) ?? truncate(e.name, TITLE_MAX);
 }
 
-/** Factual: from the short description, else "{Name}, {category} in {Area}, {City}. Doctors, services, timings, address and contact." */
+/**
+ * Factual: the short description, led by "{Name}, {category} in {Area},
+ * {City}." unless it already says where, and with the doctors' names; without
+ * one, "… Doctors, services, timings, address and contact."
+ */
 export function establishmentDescription(e: EstablishmentSeoInput): string {
   if (e.seo?.descriptionOverride) return truncate(e.seo.descriptionOverride, DESCRIPTION_MAX);
-  if (e.shortDescription) return truncate(e.shortDescription, DESCRIPTION_MAX);
   const place = [e.area, e.city].filter(Boolean).join(", ");
   const category = what(e).toLowerCase().replace(/\bent\b/, "ENT");
-  return truncate(`${e.name}, ${category}${place ? ` in ${place}` : ""}. Doctors, services, timings, address and contact.`, DESCRIPTION_MAX);
+  const lead = `${e.name}, ${category}${place ? ` in ${place}` : ""}.`;
+  const names = (e.doctorNames ?? []).slice(0, 3);
+  const doctors = names.length ? ` ${names.length < (e.doctorNames ?? []).length ? `Doctors include ${names.join(", ")}` : listJoin(names)}.` : "";
+  if (e.shortDescription) {
+    const text = mentionsAll(e.shortDescription, [e.area, e.city]) ? `${e.shortDescription}${doctors}` : `${lead}${doctors} ${e.shortDescription}`;
+    return truncate(text, DESCRIPTION_MAX);
+  }
+  return truncate(doctors ? `${lead}${doctors} Services, timings, address and contact.` : `${lead} Doctors, services, timings, address and contact.`, DESCRIPTION_MAX);
 }
 
 /**
@@ -78,17 +98,22 @@ export function establishmentListingTitle(e: EstablishmentSeoInput): string {
 /** "MediReach listing of Shree Skin Clinic, skin clinic in Baner, Pune: timings, address, doctors, phone and website." */
 export function establishmentListingDescription(e: EstablishmentSeoInput): string {
   const place = [e.area, e.city].filter(Boolean).join(", ");
-  const category = what(e).toLowerCase().replace(/ent/, "ENT");
+  const category = what(e).toLowerCase().replace(/\bent\b/, "ENT");
   return truncate(`MediReach listing of ${e.name}, ${category}${place ? ` in ${place}` : ""}: timings, address, doctors, phone and website.`, DESCRIPTION_MAX);
 }
 
-/** "{Name} is a {category} in {Area}, {City}, with {n} doctors." */
+/** At most this many doctors are named in the intro sentence. */
+const INTRO_DOCTORS = 6;
+
+/** "{Name} is a {category} in {Area}, {City}, with {n} doctors: {names}." */
 export function establishmentIntro(e: EstablishmentSeoInput): string {
   const category = what(e).toLowerCase().replace(/\bent\b/, "ENT");
   const article = /^[aeiou]/i.test(category) || category.startsWith("ENT") ? "an" : "a";
   const place = [e.area, e.city].filter(Boolean).join(", ");
   const doctors = e.doctorCount ? `, with ${e.doctorCount} doctor${e.doctorCount === 1 ? "" : "s"}` : "";
-  return `${e.name} is ${article} ${category}${place ? ` in ${place}` : ""}${doctors}.`;
+  const all = e.doctorNames ?? [];
+  const names = doctors && all.length ? (all.length > INTRO_DOCTORS ? `, including ${listJoin(all.slice(0, INTRO_DOCTORS))}` : `: ${listJoin(all)}`) : "";
+  return `${e.name} is ${article} ${category}${place ? ` in ${place}` : ""}${doctors}${names}.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -105,6 +130,7 @@ export function seoInputOf(s: PublicEstablishment): EstablishmentSeoInput {
     city: s.address.city.name,
     ...(s.shortDescription ? { shortDescription: s.shortDescription } : {}),
     doctorCount: s.doctors.length,
+    doctorNames: s.doctors.map((d) => d.name),
     seo: s.seo,
   };
 }
@@ -155,7 +181,11 @@ export function establishmentQuickFacts(s: PublicEstablishment): QuickFact[] {
     { question: `What are the timings of ${s.name}?`, answer: timingsText(s) },
   ];
   if (s.doctors.length > 0) {
-    facts.push({ question: `Which doctors practise at ${s.name}?`, answer: `${listJoin(s.doctors.map((d) => d.name))}.` });
+    facts.push({ question: `Which doctors practise at ${s.name}?`, answer: `${listJoin(s.doctors.map((d) => (d.specialty ? `${d.name} (${d.specialty})` : d.name)))}.` });
+  }
+  const offered = [...new Set([...s.departments.map((d) => d.name), ...s.services.map((x) => x.name)])].slice(0, 12);
+  if (offered.length > 0) {
+    facts.push({ question: `Which treatments and services are available at ${s.name} in ${s.address.area.name}, ${s.address.city.name}?`, answer: `${listJoin(offered)}.` });
   }
   if (s.beds) {
     // "General" → "general", but acronyms stay (ICU, NICU).
@@ -190,6 +220,82 @@ const CATEGORY_SPECIALTY: Record<string, string> = {
 
 const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((d) => `https://schema.org/${d}`);
 
+/** Street and area, then the city as the locality (what Google matches "… in Pune" against). */
+function postalAddress(s: PublicEstablishment) {
+  return compact({
+    "@type": "PostalAddress",
+    streetAddress: [s.address.line1, s.address.line2, s.address.area.name].filter(Boolean).join(", "),
+    addressLocality: s.address.city.name,
+    addressRegion: s.address.state,
+    postalCode: s.address.pincode || undefined,
+    addressCountry: "IN",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// A doctor's page on the clinic's or hospital's website (lib/seo/pages.ts)
+// ---------------------------------------------------------------------------
+
+/** The doctor as a person who works at the site. */
+function personNode(s: PublicEstablishment, { doctor: d, url }: SiteDoctorPage) {
+  return compact({
+    "@type": "Person",
+    "@id": `${url}#person`,
+    name: d.name,
+    alternateName: nameVariants(d.name),
+    url,
+    image: d.photo?.url,
+    jobTitle: d.specialty ?? d.role,
+    hasCredential: d.qualifications ? { "@type": "EducationalOccupationalCredential", name: d.qualifications } : undefined,
+    worksFor: { "@id": siteNodeId(s.websiteUrl) },
+    sameAs: d.external && d.url ? [d.url] : [],
+  });
+}
+
+/** "Dr. Neha Joshi – Dermatologist at Shree Skin Clinic, Baner, Pune", trimmed by dropping the area, then the city, then the specialty. */
+export function siteDoctorTitle(s: PublicEstablishment, d: PublicSiteDoctor): string {
+  const who = d.specialty ? `${d.name} – ${d.specialty}` : d.name;
+  const { area, city } = s.address;
+  const candidates = [`${who} at ${s.name}, ${area.name}, ${city.name}`, `${who} at ${s.name}, ${city.name}`, `${who} at ${s.name}`, `${d.name} at ${s.name}`];
+  return candidates.find((t) => t.length <= NAMED_TITLE_MAX) ?? truncate(candidates.at(-1)!, NAMED_TITLE_MAX);
+}
+
+/** "Dr. Neha Joshi, MBBS, MD, Dermatologist, sees patients at Shree Skin Clinic, a skin clinic in Baner, Pune." */
+export function siteDoctorIntro(s: PublicEstablishment, d: PublicSiteDoctor): string {
+  const category = siteTypeName(s.kind, s.category?.name).toLowerCase().replace(/\bent\b/, "ENT");
+  const article = /^[aeiou]/i.test(category) ? "an" : "a";
+  const facts = [d.qualifications, d.specialty].filter(Boolean).join(", ");
+  return `${d.name}${facts ? `, ${facts},` : ""} sees patients at ${s.name}, ${article} ${category} in ${s.address.area.name}, ${s.address.city.name}.`;
+}
+
+export function siteDoctorDescription(s: PublicEstablishment, d: PublicSiteDoctor): string {
+  return truncate(`${siteDoctorIntro(s, d)} Clinic timings, address, phone and directions.`.replace("Clinic timings", s.kind === "hospital" ? "Hospital timings" : "Clinic timings"), DESCRIPTION_MAX);
+}
+
+export function siteDoctorJsonLd(s: PublicEstablishment, page: SiteDoctorPage) {
+  const siteId = siteNodeId(s.websiteUrl);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "ProfilePage", "@id": `${page.url}#page`, url: page.url, name: siteDoctorTitle(s, page.doctor), mainEntity: personNode(s, page), isPartOf: { "@id": `${s.websiteUrl}/#website` } },
+      compact({
+        "@type": s.kind === "hospital" ? "Hospital" : "MedicalClinic",
+        "@id": siteId,
+        name: s.name,
+        url: s.websiteUrl,
+        image: s.coverPhoto?.url ?? s.gallery[0]?.url ?? s.logo?.url,
+        address: postalAddress(s),
+        geo: s.geo ? { "@type": "GeoCoordinates", latitude: s.geo.lat, longitude: s.geo.lng } : undefined,
+        telephone: s.phones[0] ? `+${s.phones[0]}` : undefined,
+      }),
+      breadcrumbJsonLd([
+        { name: s.name, url: s.websiteUrl },
+        { name: page.doctor.name, url: page.url },
+      ]),
+    ],
+  };
+}
+
 /**
  * MedicalClinic / Hospital for the site's website (`page: "website"`, on its
  * subdomain) or its MediReach listing (`page: "listing"`, the folder URL). One
@@ -198,8 +304,12 @@ const ALL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Satur
  */
 export function establishmentJsonLd(s: PublicEstablishment, page: "website" | "listing" = "website") {
   const onSubdomain = s.websiteUrl !== s.url;
-  const physician = (d: PublicSiteDoctor) =>
-    d.url ? { "@type": "Physician", "@id": `${d.url}#physician`, name: d.name, url: d.url } : compact({ "@type": "Physician", name: d.name, description: d.specialty });
+  const pages = new Map(siteDoctorPages(s).map((p) => [p.doctor.name, p]));
+  const physician = (d: PublicSiteDoctor) => {
+    if (d.id && d.url) return compact({ "@type": "Physician", "@id": `${d.url}#physician`, name: d.name, alternateName: nameVariants(d.name), url: d.url });
+    const own = pages.get(d.name);
+    return own ? personNode(s, own) : compact({ "@type": "Physician", name: d.name, description: d.specialty, sameAs: d.external ? d.url : undefined });
+  };
   const image = s.coverPhoto?.url ?? s.gallery[0]?.url ?? s.logo?.url;
   const node = compact({
     "@type": s.kind === "hospital" ? "Hospital" : "MedicalClinic",
@@ -209,14 +319,8 @@ export function establishmentJsonLd(s: PublicEstablishment, page: "website" | "l
     logo: s.logo?.url,
     image,
     description: s.shortDescription,
-    address: compact({
-      "@type": "PostalAddress",
-      streetAddress: [s.address.line1, s.address.line2].filter(Boolean).join(", "),
-      addressLocality: s.address.area.name,
-      addressRegion: s.address.state,
-      postalCode: s.address.pincode || undefined,
-      addressCountry: "IN",
-    }),
+    address: postalAddress(s),
+    areaServed: areaServed([s.address]),
     geo: s.geo ? { "@type": "GeoCoordinates", latitude: s.geo.lat, longitude: s.geo.lng } : undefined,
     hasMap: s.directionsUrl,
     telephone: s.phones[0] ? `+${s.phones[0]}` : undefined,

@@ -41,7 +41,7 @@ import { subdomainError } from "@/lib/slug";
 const NOT_FOUND_PATH = "/__not-found"; // fails slug validation in /[city] → notFound()
 const BLOCKED_ON_SUBDOMAIN = ["/admin", "/account", "/api", "/login", "/go", "/desk", "/app"];
 /** Internal pages only ever served on a subdomain (see handleSubdomain). */
-const WEBSITE_ONLY = /^\/[^/]+\/(doctor|clinic|hospital)\/[^/]+\/website\/?$/;
+const WEBSITE_ONLY = /^\/[^/]+\/(doctor|clinic|hospital)\/[^/]+\/website(?:\/.*)?$/;
 const WEBSITE_SITEMAP_PATH = "/website-sitemap";
 
 // Per-instance lookup cache; the API routes are also CDN-cached.
@@ -106,6 +106,10 @@ function movedTo(url: string) {
 /** The card page's downloads (phone.pdf etc.), linked relative to /card. */
 const CARD_FILE_PATH = /^\/card\/(phone|print)\.(png|pdf)$/;
 
+/** A clinic's page on its doctor's website, and a doctor's page on their clinic's or hospital's. */
+const CLINIC_PAGE_PATH = /^\/clinics\/[a-z0-9-]+$/;
+const DOCTOR_PAGE_PATH = /^\/doctors\/[a-z0-9-]+$/;
+
 function rewriteTo(req: NextRequest, pathname: string) {
   const url = req.nextUrl.clone();
   url.pathname = pathname;
@@ -139,7 +143,9 @@ function serveSite(req: NextRequest, route: SiteRoute, sitemapSub: string | unde
   const path = req.nextUrl.pathname;
   const profile = sitePath(route);
   if (path === "/") return rewriteTo(req, `${profile}/website`);
-  // This website's own sitemap (just its home page), named in robots.txt.
+  // Its pages for doctors / clinics that have no website of their own (lib/seo/pages.ts).
+  if ((route.kind === "doctor" ? CLINIC_PAGE_PATH : DOCTOR_PAGE_PATH).test(path)) return rewriteTo(req, `${profile}/website${path}`);
+  // This website's own sitemap (its home page and those pages), named in robots.txt.
   if (path === "/sitemap.xml") return rewriteTo(req, sitemapSub ? `${WEBSITE_SITEMAP_PATH}/${sitemapSub}` : NOT_FOUND_PATH);
   // The contact file is doctor-only; every site has a card page.
   if (route.kind === "doctor" && path === "/contact.vcf") return rewriteTo(req, `${profile}/contact.vcf`);

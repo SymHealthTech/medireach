@@ -1,5 +1,6 @@
 import { absUrl, MEDIREACH_PHONE, paths, SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatSlots, openingHoursSpecification, slotsForDay, WEEK_ORDER, DAY_NAMES, hasAnyTimings } from "@/lib/timings";
+import { doctorClinicPages, type DoctorClinicPage } from "@/lib/seo/pages";
 import type { DoctorCardData, PublicClinic, PublicDoctor } from "@/templates/types";
 
 /**
@@ -10,6 +11,11 @@ import type { DoctorCardData, PublicClinic, PublicDoctor } from "@/templates/typ
  */
 
 const TITLE_MAX = 60;
+/**
+ * Titles that end in a name people search (the clinic, the doctor) may run
+ * longer: Google cuts the display at about 60 characters but reads it all.
+ */
+export const NAMED_TITLE_MAX = 70;
 const DESCRIPTION_MAX = 155;
 
 /** Trim to `max` chars at a word boundary, adding an ellipsis. */
@@ -25,10 +31,17 @@ export function primaryClinic(d: PublicDoctor): PublicClinic | undefined {
   return d.clinics[0];
 }
 
+/** The clinic whose name this doctor's website should be found for: their first, when it has no website of its own. */
+function namedClinic(d: PublicDoctor): PublicClinic | undefined {
+  const c = primaryClinic(d);
+  return c && !c.site && c.type !== "hospital_visiting" ? c : undefined;
+}
+
 /**
- * `Dr. {First} {Last} – {Specialty} in {Area}, {City} | MediReach`, trimmed to
- * ~60 chars by dropping, in order: "| MediReach", the city, the area, the
- * specialty.
+ * `Dr. {First} {Last} – {Specialty} in {Area}, {City} | {Clinic}`, so the
+ * website is found for the doctor and for the clinic. Without a clinic to name
+ * (or no room) it ends in "| MediReach", and is then trimmed to ~60 chars by
+ * dropping, in order: "| MediReach", the city, the area, the specialty.
  */
 export function profileTitle(d: PublicDoctor): string {
   if (d.seo.titleOverride) return d.seo.titleOverride;
@@ -38,6 +51,7 @@ export function profileTitle(d: PublicDoctor): string {
   const city = clinic?.city.name;
 
   const candidates: string[] = [];
+  const named = namedClinic(d)?.name;
   const build = (parts: { area?: string; city?: string; brand: boolean; specialty?: string }) => {
     let place = "";
     if (parts.area && parts.city) place = ` in ${parts.area}, ${parts.city}`;
@@ -45,6 +59,10 @@ export function profileTitle(d: PublicDoctor): string {
     const core = parts.specialty ? `${d.fullName} – ${parts.specialty}${place}` : d.fullName;
     return parts.brand ? `${core} | ${SITE_NAME}` : core;
   };
+  if (named) {
+    const withClinic = `${build({ specialty, area, city, brand: false })} | ${named}`;
+    if (withClinic.length <= NAMED_TITLE_MAX) return withClinic;
+  }
   candidates.push(build({ specialty, area, city, brand: true }));
   candidates.push(build({ specialty, area, city, brand: false }));
   candidates.push(build({ specialty, area, brand: false }));
@@ -74,14 +92,27 @@ export function listingDescription(d: PublicDoctor): string {
   return truncate(`MediReach listing of ${d.fullName}${specialty}${at}: clinic timings, address, phone and website.`, DESCRIPTION_MAX);
 }
 
+/** Does the text already say all of these? */
+export const mentionsAll = (text: string, words: (string | undefined)[]) => words.every((w) => !w || text.toLowerCase().includes(w.toLowerCase()));
+
+/**
+ * The short bio when it names the clinic, area and city; otherwise those come
+ * first ("Dr. Amit Shah, Dermatologist at Shah Clinic, Kothrud, Pune.") and
+ * the bio follows. Without a bio: the same facts plus the first services.
+ */
 export function profileDescription(d: PublicDoctor): string {
   if (d.seo.descriptionOverride) return truncate(d.seo.descriptionOverride, DESCRIPTION_MAX);
-  if (d.shortBio) return truncate(d.shortBio, DESCRIPTION_MAX);
   const clinic = primaryClinic(d);
+  if (d.shortBio) {
+    if (!clinic || mentionsAll(d.shortBio, [clinic.name, clinic.area.name, clinic.city.name])) return truncate(d.shortBio, DESCRIPTION_MAX);
+    const who = [d.fullName, d.primarySpecialty?.name].filter(Boolean).join(", ");
+    return truncate(`${who} at ${clinic.name}, ${clinic.area.name}, ${clinic.city.name}. ${d.shortBio}`, DESCRIPTION_MAX);
+  }
+  const services = d.services.slice(0, 3).map((s) => s.name);
   const degrees = degreesAside(d.degreesLine, false);
   const specialty = d.primarySpecialty ? `, ${d.primarySpecialty.name}` : "";
   const at = clinic ? ` at ${clinic.name}, ${clinic.area.name}, ${clinic.city.name}` : "";
-  return truncate(`${d.fullName}${degrees}${specialty}${at}. Timings, address, contact and services.`, DESCRIPTION_MAX);
+  return truncate(`${d.fullName}${degrees}${specialty}${at}. ${services.length ? `${listJoin(services)}. ` : ""}Timings, address and contact.`, DESCRIPTION_MAX);
 }
 
 /** "General Physician" → "general physician", keeping acronyms ("ENT specialist"). */
@@ -112,7 +143,9 @@ export function introSentence(d: PublicDoctor): string {
   const clinic = primaryClinic(d);
   const what = d.primarySpecialty ? lowerSpecialty(d.primarySpecialty.name) : "doctor";
   const where = clinic ? ` practising at ${clinic.name}, ${clinic.area.name}, ${clinic.city.name}` : "";
-  return `${d.fullName}${degrees} is ${article(what)} ${what}${where}.`;
+  const others = d.clinics.slice(1, 4).map((c) => `${c.name}, ${c.area.name}${c.city.slug === clinic?.city.slug ? "" : `, ${c.city.name}`}`);
+  const also = others.length ? ` ${d.fullName} also consults at ${others.length === 1 ? others[0] : `${others.slice(0, -1).join("; ")} and ${others.at(-1)}`}.` : "";
+  return `${d.fullName}${degrees} is ${article(what)} ${what}${where}.${also}`;
 }
 
 /** "General Physician · Kothrud, Pune". */
@@ -143,6 +176,14 @@ export function quickFacts(d: PublicDoctor): QuickFact[] {
     facts.push({
       question: `What are ${d.fullName}'s timings?`,
       answer: d.clinics.map(clinicTimingsText).join(" "),
+    });
+  }
+  const offered = [...new Set([...d.services.map((s) => s.name), ...d.conditionsTreated])].slice(0, 12);
+  if (offered.length > 0) {
+    const place = primaryClinic(d);
+    facts.push({
+      question: `What does ${d.fullName} offer${place ? ` in ${place.area.name}, ${place.city.name}` : ""}?`,
+      answer: `${listJoin(offered)}.`,
     });
   }
   if (d.languages.length > 0) {
@@ -257,11 +298,12 @@ function medicalSpecialties(d: PublicDoctor): string[] {
   return [...new Set(all.map((s) => (SCHEMA_SPECIALTY[s.slug] ? `https://schema.org/${SCHEMA_SPECIALTY[s.slug]}` : s.name)))];
 }
 
+/** Street and area, then the city as the locality (what Google matches "… in Pune" against). */
 function postalAddress(c: PublicClinic) {
   return {
     "@type": "PostalAddress",
-    streetAddress: [c.addressLine1, c.addressLine2].filter(Boolean).join(", "),
-    addressLocality: c.area.name,
+    streetAddress: [c.addressLine1, c.addressLine2, c.area.name].filter(Boolean).join(", "),
+    addressLocality: c.city.name,
     addressRegion: c.state,
     postalCode: c.pincode,
     addressCountry: "IN",
@@ -270,6 +312,19 @@ function postalAddress(c: PublicClinic) {
 
 function geoCoordinates(c: PublicClinic) {
   return c.geo ? { "@type": "GeoCoordinates", latitude: c.geo.lat, longitude: c.geo.lng } : undefined;
+}
+
+/** The areas and cities served: where the clinics are. */
+export function areaServed(places: { area: { name: string }; city: { name: string } }[]) {
+  const areas = [...new Set(places.map((p) => `${p.area.name}, ${p.city.name}`))].map((name) => ({ "@type": "Place", name }));
+  const cities = [...new Set(places.map((p) => p.city.name))].map((name) => ({ "@type": "City", name }));
+  return [...areas, ...cities];
+}
+
+/** How people type a doctor's name: "Dr Amit Shah" and "Amit Shah" for "Dr. Amit Shah". */
+export function nameVariants(fullName: string): string[] {
+  const bare = fullName.replace(/^dr\.?\s+/i, "").trim();
+  return [`Dr ${bare}`, bare].filter((n) => n && n !== fullName && (n === bare || /^dr\b/i.test(fullName)));
 }
 
 const tel = (digits?: string) => (digits ? `+${digits}` : undefined);
@@ -287,6 +342,96 @@ export const siteNodeId = (url: string) => `${url}#organization`;
 /** The doctor's node id: the same on their website and their MediReach listing, so Google joins them. */
 export const physicianNodeId = (d: Pick<PublicDoctor, "websiteUrl">) => `${d.websiteUrl}#physician`;
 
+/** One node per place the doctor practises at, joined to the doctor. */
+function clinicNodesOf(d: PublicDoctor) {
+  const pages = new Map(doctorClinicPages(d).map((p) => [p.clinic.id, p.url]));
+  return d.clinics.map((c) => {
+    // Someone else's hospital: the doctor's website and phone aren't the hospital's.
+    const visiting = c.type === "hospital_visiting" && !c.site;
+    return compact({
+      "@type": visiting ? "Hospital" : "MedicalClinic",
+      // A clinic with its own MediReach site is the same node as on that site.
+      "@id": c.site ? siteNodeId(c.site.url) : `${d.websiteUrl}#clinic-${c.id}`,
+      name: c.name,
+      url: c.site?.url ?? (visiting ? undefined : (pages.get(c.id) ?? d.websiteUrl)),
+      address: postalAddress(c),
+      geo: geoCoordinates(c),
+      telephone: tel(c.phone ?? (visiting ? undefined : d.phone)),
+      // A visiting doctor's hours aren't the hospital's.
+      openingHoursSpecification: visiting ? undefined : openingHoursSpecification(c.timings),
+      hasMap: c.directionsUrl,
+      medicalSpecialty: visiting ? undefined : medicalSpecialties(d),
+      areaServed: visiting ? undefined : areaServed([c]),
+      member: { "@id": physicianNodeId(d) },
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// A clinic's page on the doctor's website (lib/seo/pages.ts)
+// ---------------------------------------------------------------------------
+
+/** "Shah Clinic, Kothrud, Pune – Dr. Amit Shah, Dermatologist"; for a hospital they visit, "Dr. Amit Shah at Sai Hospital, Kothrud, Pune". */
+export function clinicPageTitle(d: PublicDoctor, c: PublicClinic): string {
+  const specialty = d.primarySpecialty ? `, ${d.primarySpecialty.name}` : "";
+  const candidates =
+    c.type === "own_clinic"
+      ? [
+          `${c.name}, ${c.area.name}, ${c.city.name} – ${d.fullName}${specialty}`,
+          `${c.name}, ${c.area.name}, ${c.city.name} – ${d.fullName}`,
+          `${c.name}, ${c.area.name} – ${d.fullName}`,
+          `${c.name} – ${d.fullName}`,
+        ]
+      : [
+          `${d.fullName}${specialty} at ${c.name}, ${c.area.name}, ${c.city.name}`,
+          `${d.fullName} at ${c.name}, ${c.area.name}, ${c.city.name}`,
+          `${d.fullName} at ${c.name}`,
+        ];
+  return candidates.find((t) => t.length <= NAMED_TITLE_MAX) ?? truncate(candidates.at(-1)!, NAMED_TITLE_MAX);
+}
+
+/** One factual sentence joining the clinic and the doctor. */
+export function clinicPageIntro(d: PublicDoctor, c: PublicClinic): string {
+  const degrees = degreesAside(d.degreesLine, true);
+  const what = d.primarySpecialty ? lowerSpecialty(d.primarySpecialty.name) : "doctor";
+  const place = `${c.area.name}, ${c.city.name}`;
+  return c.type === "own_clinic"
+    ? `${c.name} in ${place} is the clinic of ${d.fullName}${degrees.replace(/,$/, "")}, ${what}.`
+    : `${d.fullName}${degrees}, ${what}, consults at ${c.name}, ${place}.`.replace(",,", ",");
+}
+
+export function clinicPageDescription(d: PublicDoctor, c: PublicClinic): string {
+  const days = hasAnyTimings(c.timings) ? "Timings" : "Contact";
+  return truncate(`${clinicPageIntro(d, c)} ${days}, address, directions and services.`, DESCRIPTION_MAX);
+}
+
+export function clinicPageJsonLd(d: PublicDoctor, page: DoctorClinicPage) {
+  const id = `${d.websiteUrl}#clinic-${page.clinic.id}`;
+  const node = clinicNodesOf(d).find((n) => n["@id"] === id)!;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      node,
+      compact({
+        "@type": "Physician",
+        "@id": physicianNodeId(d),
+        name: d.fullName,
+        alternateName: nameVariants(d.fullName),
+        url: d.websiteUrl,
+        image: d.photo?.url,
+        medicalSpecialty: medicalSpecialties(d),
+        telephone: tel(d.phone ?? page.clinic.phone),
+        address: postalAddress(page.clinic),
+      }),
+      { "@type": "WebPage", "@id": `${page.url}#page`, url: page.url, name: clinicPageTitle(d, page.clinic), about: { "@id": id }, isPartOf: { "@id": `${d.websiteUrl}/#website` } },
+      breadcrumbJsonLd([
+        { name: d.fullName, url: d.websiteUrl },
+        { name: page.clinic.name, url: page.url },
+      ]),
+    ],
+  };
+}
+
 /**
  * Structured data for the doctor's website (`page: "website"`, served on the
  * subdomain) or their MediReach listing (`page: "listing"`, the folder URL).
@@ -297,25 +442,13 @@ export function profileJsonLd(d: PublicDoctor, page: "website" | "listing" = "we
   const clinic = primaryClinic(d);
   const physicianId = physicianNodeId(d);
   const onSubdomain = d.websiteUrl !== d.url;
-  const clinicNodes = d.clinics.map((c) =>
-    compact({
-      "@type": "MedicalClinic",
-      // A clinic with its own MediReach site is the same node as on that site.
-      "@id": c.site ? siteNodeId(c.site.url) : `${d.websiteUrl}#clinic-${c.id}`,
-      name: c.name,
-      url: c.site?.url ?? d.websiteUrl,
-      address: postalAddress(c),
-      geo: geoCoordinates(c),
-      telephone: tel(c.phone ?? d.phone),
-      openingHoursSpecification: openingHoursSpecification(c.timings),
-      hasMap: c.directionsUrl,
-    }),
-  );
+  const clinicNodes = clinicNodesOf(d);
 
   const physician = compact({
     "@type": "Physician",
     "@id": physicianId,
     name: d.fullName,
+    alternateName: nameVariants(d.fullName),
     url: d.websiteUrl,
     image: d.photo?.url,
     description: d.shortBio,
@@ -325,6 +458,7 @@ export function profileJsonLd(d: PublicDoctor, page: "website" | "listing" = "we
     address: clinic ? postalAddress(clinic) : undefined,
     geo: clinic ? geoCoordinates(clinic) : undefined,
     openingHoursSpecification: clinic ? openingHoursSpecification(clinic.timings) : undefined,
+    areaServed: areaServed(d.clinics),
     location: clinicNodes.map((c) => ({ "@id": c["@id"] })),
     availableService: d.services.map((s) => compact({ "@type": "MedicalProcedure", name: s.name, description: s.description })),
     knowsLanguage: d.languages,

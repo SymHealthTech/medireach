@@ -70,13 +70,21 @@ function doctor(overrides: Partial<PublicDoctor> = {}): PublicDoctor {
 }
 
 describe("profile title", () => {
-  it("uses the full pattern when it fits in 60 chars", () => {
-    const t = profileTitle(doctor({ primarySpecialty: { name: "Dentist", slug: "dentist", plural: "Dentists" } }));
-    expect(t).toBe("Dr. Amit Shah – Dentist in Kothrud, Pune | MediReach");
+  it("names the doctor, specialty, area, city and clinic", () => {
+    expect(profileTitle(doctor())).toBe("Dr. Amit Shah – General Physician in Kothrud, Pune | Shah Clinic");
   });
 
-  it("drops '| MediReach' first, then the city", () => {
-    expect(profileTitle(doctor())).toBe("Dr. Amit Shah – General Physician in Kothrud, Pune");
+  it("doesn't end in a clinic that has its own website, or a hospital they only visit", () => {
+    const clinic = doctor().clinics[0]!;
+    const dentist = { name: "Dentist", slug: "dentist", plural: "Dentists" };
+    const expected = "Dr. Amit Shah – Dentist in Kothrud, Pune | MediReach";
+    expect(profileTitle(doctor({ primarySpecialty: dentist, clinics: [{ ...clinic, site: { name: "Shah Clinic", url: "https://x.in" } }] }))).toBe(expected);
+    expect(profileTitle(doctor({ primarySpecialty: dentist, clinics: [{ ...clinic, type: "hospital_visiting" }] }))).toBe(expected);
+  });
+
+  it("drops the clinic when too long, then '| MediReach', then the city", () => {
+    const clinic = { ...doctor().clinics[0]!, name: "Shah Multispeciality Clinic and Diagnostics" };
+    expect(profileTitle(doctor({ clinics: [clinic] }))).toBe("Dr. Amit Shah – General Physician in Kothrud, Pune");
     const long = doctor({
       fullName: "Dr. Venkatanarasimharajuvaripeta Krishnamurthy",
       primarySpecialty: { name: "General Physician", slug: "general-physician", plural: "General Physicians" },
@@ -92,13 +100,15 @@ describe("profile title", () => {
 });
 
 describe("profile description", () => {
-  it("prefers the short bio", () => {
-    expect(profileDescription(doctor({ shortBio: "Family doctor in Kothrud." }))).toBe("Family doctor in Kothrud.");
+  it("uses the short bio, led by the clinic and place unless it names them", () => {
+    expect(profileDescription(doctor({ shortBio: "Family doctor for 20 years." }))).toBe("Dr. Amit Shah, General Physician at Shah Clinic, Kothrud, Pune. Family doctor for 20 years.");
+    const full = "Family doctor at Shah Clinic in Kothrud, Pune.";
+    expect(profileDescription(doctor({ shortBio: full }))).toBe(full);
   });
   it("auto-generates within 155 chars", () => {
     const d = profileDescription(doctor());
     expect(d).toBe(
-      "Dr. Amit Shah (MBBS, MD), General Physician at Shah Clinic, Kothrud, Pune. Timings, address, contact and services.",
+      "Dr. Amit Shah (MBBS, MD), General Physician at Shah Clinic, Kothrud, Pune. Diabetes care. Timings, address and contact.",
     );
     expect(d.length).toBeLessThanOrEqual(155);
   });

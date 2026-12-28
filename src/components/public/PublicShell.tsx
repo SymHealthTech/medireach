@@ -35,6 +35,9 @@ export function PublicFooter({ children }: { children?: React.ReactNode }) {
           <div className="space-y-1">
             <LogoWordmark tone="light" />
             <p className="text-paper/70">A Sym HealthTech product</p>
+            <a href={absUrl("/doctors")} className="inline-block text-paper/85 hover:text-paper hover:underline">
+              Doctors, clinics and hospitals by city
+            </a>
           </div>
           <p className="text-paper/70">© {new Date().getFullYear()} MediReach</p>
         </div>

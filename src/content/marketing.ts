@@ -735,6 +735,7 @@ export const FOOTER = {
     {
       title: "Company",
       links: [
+        { href: "/doctors", label: "Find a doctor or clinic" },
         { href: "/pricing", label: "Pricing" },
         { href: "/contact", label: "Contact" },
       ],
