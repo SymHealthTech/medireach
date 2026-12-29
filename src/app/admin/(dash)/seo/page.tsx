@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/admin/FormDialog";
@@ -8,41 +9,78 @@ import { requireAdminPage } from "@/lib/auth/admin";
 import { SEO_HEALTH_SELECT, seoHealth } from "@/lib/admin/seo-health";
 import { linkSuggestions } from "@/lib/admin/link-suggestions";
 import { connectToDatabase } from "@/lib/db";
-import { PUBLISHED_LIVE } from "@/lib/public/data";
 import { allSitemapEntries, SITEMAP_CHUNK_SIZE } from "@/lib/public/sitemap";
-import { absUrl, liveDomain, ROOT_HOSTNAME, websiteUrl } from "@/lib/site";
+import { publishedWebsites, searchStatuses, type Website } from "@/lib/google/index-status";
+import { PROPERTY, SearchConsoleError, searchConsoleSetup, sitemapState } from "@/lib/google/search-console";
+import { absUrl, ROOT_HOSTNAME } from "@/lib/site";
+import type { SearchStatusDoc } from "@/models/SearchStatus";
 import { DoctorProfile } from "@/models/DoctorProfile";
-import { Establishment } from "@/models/Establishment";
 import { revalidateAllAction } from "./actions";
-import { IndexingButtons } from "./IndexingButtons";
+import { CheckIndexingButton, IndexingButtons, SubmitSitemapButton } from "./IndexingButtons";
 
 export const metadata: Metadata = { title: "SEO" };
 
 /** MediReach's property in Search Console, whose top box inspects an address ("Request indexing"). */
-const CONSOLE_URL = `https://search.google.com/search-console?resource_id=${encodeURIComponent(`sc-domain:${ROOT_HOSTNAME}`)}`;
+const CONSOLE_URL = `https://search.google.com/search-console?resource_id=${encodeURIComponent(PROPERTY)}`;
 
-/** The most recently published websites, doctors and clinics/hospitals together. */
-async function newestWebsites(limit = 15) {
-  const fields = { citySlug: 1, slug: 1, subdomain: 1, ownDomain: 1, publishedAt: 1 } as const;
-  const filter = { ...PUBLISHED_LIVE, "seo.noindex": { $ne: true } };
-  const [doctors, sites] = await Promise.all([
-    DoctorProfile.find(filter).select({ ...fields, title: 1, firstName: 1, lastName: 1, displayName: 1 }).sort({ publishedAt: -1 }).limit(limit).lean(),
-    Establishment.find(filter).select({ ...fields, kind: 1, name: 1 }).sort({ publishedAt: -1 }).limit(limit).lean(),
-  ]);
-  return [
-    ...doctors.map((d) => ({ at: d.publishedAt, name: d.displayName || `${d.title || "Dr."} ${d.firstName} ${d.lastName}`, url: websiteUrl({ kind: "doctor", citySlug: d.citySlug!, slug: d.slug!, subdomain: d.subdomain, ownDomain: d.ownDomain }), ownDomain: Boolean(liveDomain(d.ownDomain)) })),
-    ...sites.map((s) => ({ at: s.publishedAt, name: s.name, url: websiteUrl({ kind: s.kind, citySlug: s.citySlug!, slug: s.slug!, subdomain: s.subdomain, ownDomain: s.ownDomain }), ownDomain: Boolean(liveDomain(s.ownDomain)) })),
-  ]
-    .sort((a, b) => Number(b.at ?? 0) - Number(a.at ?? 0))
-    .slice(0, limit);
+const day = (d: Date | string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+
+/** The sitemap as Google has it; also shows at once whether the connection works. */
+async function GoogleSitemap() {
+  try {
+    const s = await sitemapState();
+    if (!s) return <p className="text-sm text-clay-text">Google doesn&apos;t have the sitemap yet. Press “Send sitemap now”.</p>;
+    const errors = Number(s.errors ?? 0);
+    return (
+      <p className={`text-sm ${errors ? "text-clay-text" : "text-leaf-text"}`}>
+        Connected to Search Console.{s.lastSubmitted && ` Sitemap sent ${day(s.lastSubmitted)}.`}
+        {s.lastDownloaded ? ` Google last read it ${day(s.lastDownloaded)}.` : " Google hasn't read it yet."}
+        {errors > 0 && ` Google found ${errors} error${errors === 1 ? "" : "s"} in it.`}
+      </p>
+    );
+  } catch (err) {
+    return <p className="text-sm text-clay-text">{err instanceof SearchConsoleError ? err.message : "Google didn't answer in time. Reload to try again."}</p>;
+  }
+}
+
+function WebsiteRow({ w, status, connected }: { w: Website; status?: SearchStatusDoc; connected: boolean }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <span className="min-w-0">
+        <span className="flex flex-wrap items-center gap-2 font-medium text-ink">
+          {w.name}
+          {connected && !w.ownDomain && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status?.indexed ? "bg-leaf/15 text-leaf-text" : status ? "bg-clay/15 text-clay-text" : "bg-muted text-muted-foreground"}`}>
+              {status?.indexed ? "On Google" : status ? "Not yet" : "Not checked"}
+            </span>
+          )}
+        </span>
+        <span className="block break-all text-sm text-muted-foreground">{w.url.replace(/^https?:\/\//, "")}</span>
+        {status && !w.ownDomain && (
+          <span className="block text-xs text-muted-foreground">
+            Google says: {status.coverage}. {status.lastCrawl ? `Last visited ${day(status.lastCrawl)}. ` : ""}Checked {day(status.checkedAt)}.
+          </span>
+        )}
+      </span>
+      {w.ownDomain ? (
+        <span className="text-xs text-muted-foreground">Own domain: add it to Search Console separately</span>
+      ) : (
+        <span className="flex flex-wrap items-center gap-1">
+          <IndexingButtons url={w.url} consoleUrl={CONSOLE_URL} inspectLink={connected ? status?.link : undefined} />
+          {connected && <CheckIndexingButton url={w.url} />}
+        </span>
+      )}
+    </li>
+  );
 }
 
 export default async function SeoPage() {
   await requireAdminPage(rolesFor("/admin/seo"));
   await connectToDatabase();
-  const [entries, newest, suggestions, published] = await Promise.all([
+  const [entries, websites, statuses, suggestions, published] = await Promise.all([
     allSitemapEntries().catch(() => []),
-    newestWebsites(),
+    publishedWebsites(),
+    searchStatuses(),
     linkSuggestions(),
     DoctorProfile.find({ status: "published" })
       .select({ title: 1, firstName: 1, lastName: 1, displayName: 1, ...SEO_HEALTH_SELECT })
@@ -50,6 +88,11 @@ export default async function SeoPage() {
       .lean(),
   ]);
 
+  const setup = searchConsoleSetup();
+  const connected = setup === "ready";
+  const isOnGoogle = (w: Website) => connected && !w.ownDomain && Boolean(statuses.get(w.url)?.indexed);
+  const onGoogle = websites.filter(isOnGoogle);
+  const waiting = websites.filter((w) => !isOnGoogle(w)).slice(0, connected ? undefined : 15);
   const chunks = Math.max(1, Math.ceil(entries.length / SITEMAP_CHUNK_SIZE));
   const profiles = entries.filter((e) => e.url.includes("/doctor/")).length;
   const hubs = entries.length - profiles - 1;
@@ -114,25 +157,48 @@ export default async function SeoPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-lg font-semibold text-ink">Ask Google to index new websites</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-semibold text-ink">Websites on Google</h2>
+          {connected && (
+            <span className="flex flex-wrap gap-2">
+              <SubmitSitemapButton />
+              <CheckIndexingButton />
+            </span>
+          )}
+        </div>
+        {connected ? (
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Asking Google…</p>}>
+            <GoogleSitemap />
+          </Suspense>
+        ) : (
+          <p className={`text-sm ${setup === "invalid" ? "text-clay-text" : "text-muted-foreground"}`}>
+            {setup === "invalid"
+              ? "GOOGLE_SERVICE_ACCOUNT_KEY isn't a service account's JSON key. Paste the whole downloaded file into Vercel, then redeploy."
+              : "Connect Search Console (DEPLOY.md, section 6) to see here which websites are on Google, and to tell Google about each new one by itself."}
+          </p>
+        )}
         <p className="text-sm text-muted-foreground">
-          Google finds new websites from the sitemap, but it can take weeks. For each new one, press “Copy and open Search Console”, paste the address in the box at the top, press Enter, then “Request indexing”. Sign in with the Google account that has {ROOT_HOSTNAME} as a Domain property.
+          Google finds new websites from the sitemap, in days to a few weeks. To ask sooner, open the website in Search Console{connected ? "" : ", paste its address in the box at the top"} and press “Request indexing” (Google allows that only there). Sign in with the Google account that has {ROOT_HOSTNAME}.
         </p>
-        <ul className="divide-y divide-line rounded-xl border border-line bg-card shadow-soft">
-          {newest.map((w) => (
-            <li key={w.url} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <span className="min-w-0">
-                <span className="block font-medium text-ink">{w.name}</span>
-                <span className="block break-all text-sm text-muted-foreground">{w.url.replace(/^https?:\/\//, "")}</span>
-              </span>
-              {w.ownDomain ? (
-                <span className="text-xs text-muted-foreground">Own domain: add it to Search Console separately</span>
-              ) : (
-                <IndexingButtons url={w.url} consoleUrl={CONSOLE_URL} />
-              )}
-            </li>
-          ))}
-        </ul>
+        {waiting.length > 0 && (
+          <ul className="divide-y divide-line rounded-xl border border-line bg-card shadow-soft">
+            {waiting.map((w) => (
+              <WebsiteRow key={w.url} w={w} status={statuses.get(w.url)} connected={connected} />
+            ))}
+          </ul>
+        )}
+        {onGoogle.length > 0 && (
+          <details className="rounded-xl border border-line bg-card shadow-soft">
+            <summary className="cursor-pointer px-4 py-3 font-medium text-leaf-text">
+              {onGoogle.length} website{onGoogle.length === 1 ? " is" : "s are"} on Google
+            </summary>
+            <ul className="divide-y divide-line border-t border-line">
+              {onGoogle.map((w) => (
+                <WebsiteRow key={w.url} w={w} status={statuses.get(w.url)} connected />
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       {suggestions.length > 0 && (

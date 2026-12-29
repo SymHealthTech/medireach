@@ -61,6 +61,7 @@ clinic can be given it. A domain added to a specific project
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | yes | International format without `+`: `919890626581`. Used until a number is saved in Settings (the code falls back to the same number). (The spec calls this `WHATSAPP_NUMBER`.) |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | yes | Shown on Contact, Terms and Privacy. |
 | `GOOGLE_SITE_VERIFICATION` | optional | Only for the HTML-tag method in Search Console (see §5). |
+| `GOOGLE_SERVICE_ACCOUNT_KEY` | optional | A Google service account's JSON key (the whole file). Connects **Admin → SEO** to Search Console: publishing sends the sitemap, and each website shows whether it is on Google (see §6). |
 | `VERCEL_API_TOKEN` | for own domains | A Vercel token (Account → Settings → Tokens) with access to this project. Lets **Connect and check** add a doctor's own domain to the project. Without it, add each domain by hand (step 5). |
 | `VERCEL_PROJECT_ID` | for own domains | The project's ID (Project → Settings → General), e.g. `prj_…`. |
 | `VERCEL_TEAM_ID` | if the project is in a team | The team's ID (Team → Settings → General), e.g. `team_…`. |
@@ -163,11 +164,23 @@ reminder goes out (30 days before the due date).
 2. *Sitemaps* → submit `https://medireach.co.in/sitemap_index.xml`. It points
    to the paged sitemaps (marketing pages, city/specialty/area/category hubs,
    published doctors, clinics and hospitals; noindex and lapsed sites are left out).
-3. For every new website, open **Admin → SEO → Ask Google to index new
-   websites**, press *Copy and open Search Console*, paste the address in
-   its top box, then *Request indexing* (Google allows
-   about 10 a day).
-4. Optional: Bing Webmaster Tools (it can import from Search Console).
+3. Connect **Admin → SEO** (once, free):
+   1. In <https://console.cloud.google.com>, create a project ("MediReach") and
+      turn on **Google Search Console API** (*APIs & Services → Library*).
+   2. *IAM & Admin → Service Accounts → Create*: name it `search-console`, no
+      roles. Open it → *Keys → Add key → Create new key → JSON*. A file downloads.
+   3. Search Console → *Settings → Users and permissions → Add user*: the
+      service account's email (`…@….iam.gserviceaccount.com`), **Full**.
+   4. Vercel → *Settings → Environment Variables*: `GOOGLE_SERVICE_ACCOUNT_KEY`
+      = everything in that file, for Production. Redeploy. Then delete the
+      file: it is a password.
+
+   From then on publishing a website sends the sitemap to Google, and the
+   renewals cron checks daily which websites are on Google.
+4. *Request indexing* (optional, for a website that must appear sooner) exists
+   only inside Search Console: **Admin → SEO → Open in Search Console**. Google
+   allows about 10 a day.
+5. Optional: Bing Webmaster Tools (it can import from Search Console).
 
 ### How a website is found by name
 

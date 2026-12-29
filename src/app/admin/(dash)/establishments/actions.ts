@@ -20,6 +20,7 @@ import { siteStepListed } from "@/lib/public/listing-steps";
 import { revalidateEstablishmentPages } from "@/lib/public/revalidate";
 import { deleteStoredCards, siteCardOwner } from "@/lib/cards/store";
 import { applySection, docToForm, ensureSubdomain, ensureUrlKeys, publishProblems, scanEstablishment, urlKeyAvailable } from "@/lib/establishments/server";
+import { announceNewWebsite } from "@/lib/google/search-console";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
 import { sitePath } from "@/lib/site";
@@ -164,6 +165,7 @@ export const publishEstablishmentAction = adminAction({ schema: z.object({ id, a
   });
   await revalidateEstablishmentPages({ id: doc._id, kind: doc.kind, citySlug: doc.citySlug, slug: doc.slug });
   await syncIntakeForSite(doc._id, true);
+  if (!wasPublished) announceNewWebsite();
   const welcome = firstPublish ? await welcomeOnFirstPublish(doc, admin) : undefined;
   return { form: docToForm(doc.toObject()), welcome };
 });

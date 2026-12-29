@@ -1,12 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
+import { runSearchStatusJob } from "@/lib/google/index-status";
 import { runRenewalJob } from "@/lib/renewals-job";
 
 /**
  * Daily renewals job, called by Vercel Cron (vercel.json, 09:00 IST).
  * Vercel sends `Authorization: Bearer <CRON_SECRET>`; anything else is
- * refused. `?dryRun=1` reports what would happen without writing or sending.
+ * refused. Afterwards it asks Search Console which websites are on Google
+ * (Admin → SEO), when that is connected. `?dryRun=1` reports what would happen without writing or sending.
  */
 
 export const dynamic = "force-dynamic";
@@ -26,5 +28,12 @@ export async function GET(req: Request) {
   await connectToDatabase();
   const dryRun = new URL(req.url).searchParams.get("dryRun") === "1";
   const result = await runRenewalJob({ dryRun });
-  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  // Never fails the renewals above.
+  const search = dryRun
+    ? null
+    : await runSearchStatusJob().catch((err) => {
+        console.error("[search-console] daily check failed", err);
+        return null;
+      });
+  return NextResponse.json({ ...result, search }, { headers: { "Cache-Control": "no-store" } });
 }

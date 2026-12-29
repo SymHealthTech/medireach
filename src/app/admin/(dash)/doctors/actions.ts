@@ -27,6 +27,7 @@ import {
 import { deleteStoredCards, doctorCardOwner } from "@/lib/cards/store";
 import { doctorStepListed } from "@/lib/public/listing-steps";
 import { revalidateDoctorPages, revalidateSitesById } from "@/lib/public/revalidate";
+import { announceNewWebsite } from "@/lib/google/search-console";
 import { getSettings } from "@/lib/settings";
 import { SLUG_RE, subdomainError } from "@/lib/slug";
 import { DoctorProfile } from "@/models/DoctorProfile";
@@ -189,6 +190,7 @@ export const publishDoctorAction = adminAction(
     });
     await revalidateDoctorPages({ id: doc._id, citySlug: doc.citySlug, slug: doc.slug });
     await syncIntakeForSite(doc._id, true);
+    if (!wasPublished) announceNewWebsite();
     const welcome = firstPublish ? await welcomeOnFirstPublish(doc, admin) : undefined;
     return { form: docToForm(doc.toObject()), welcome };
   },
