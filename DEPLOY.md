@@ -164,7 +164,8 @@ reminder goes out (30 days before the due date).
    to the paged sitemaps (marketing pages, city/specialty/area/category hubs,
    published doctors, clinics and hospitals; noindex and lapsed sites are left out).
 3. For every new website, open **Admin → SEO → Ask Google to index new
-   websites**, press *Check in Google*, then *Request indexing* (Google allows
+   websites**, press *Copy and open Search Console*, paste the address in
+   its top box, then *Request indexing* (Google allows
    about 10 a day).
 4. Optional: Bing Webmaster Tools (it can import from Search Console).
 

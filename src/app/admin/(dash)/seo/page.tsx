@@ -14,11 +14,12 @@ import { absUrl, liveDomain, ROOT_HOSTNAME, websiteUrl } from "@/lib/site";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
 import { revalidateAllAction } from "./actions";
+import { IndexingButtons } from "./IndexingButtons";
 
 export const metadata: Metadata = { title: "SEO" };
 
-/** Search Console's "URL Inspection" of one address, where "Request indexing" is. */
-const inspectUrl = (url: string) => `https://search.google.com/search-console/inspect?resource_id=${encodeURIComponent(`sc-domain:${ROOT_HOSTNAME}`)}&id=${encodeURIComponent(url)}`;
+/** MediReach's property in Search Console, whose top box inspects an address ("Request indexing"). */
+const CONSOLE_URL = `https://search.google.com/search-console?resource_id=${encodeURIComponent(`sc-domain:${ROOT_HOSTNAME}`)}`;
 
 /** The most recently published websites, doctors and clinics/hospitals together. */
 async function newestWebsites(limit = 15) {
@@ -115,7 +116,7 @@ export default async function SeoPage() {
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold text-ink">Ask Google to index new websites</h2>
         <p className="text-sm text-muted-foreground">
-          Google finds new websites from the sitemap, but it can take weeks. For each new one, open the link and press “Request indexing”. It needs {ROOT_HOSTNAME} added to Google Search Console as a Domain property.
+          Google finds new websites from the sitemap, but it can take weeks. For each new one, press “Copy and open Search Console”, paste the address in the box at the top, press Enter, then “Request indexing”. Sign in with the Google account that has {ROOT_HOSTNAME} as a Domain property.
         </p>
         <ul className="divide-y divide-line rounded-xl border border-line bg-card shadow-soft">
           {newest.map((w) => (
@@ -127,11 +128,7 @@ export default async function SeoPage() {
               {w.ownDomain ? (
                 <span className="text-xs text-muted-foreground">Own domain: add it to Search Console separately</span>
               ) : (
-                <Button asChild variant="outline" size="sm">
-                  <a href={inspectUrl(w.url)} target="_blank" rel="noopener">
-                    <ExternalLink /> Check in Google
-                  </a>
-                </Button>
+                <IndexingButtons url={w.url} consoleUrl={CONSOLE_URL} />
               )}
             </li>
           ))}
