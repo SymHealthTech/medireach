@@ -8,7 +8,6 @@ import {
   seoInputOf,
 } from "@/lib/seo/establishment";
 import { LinkedNames } from "@/components/seo/LinkedNames";
-import { withDoctorPages } from "@/lib/seo/pages";
 import { siteJsonLd } from "@/lib/seo/profile";
 import { resolveSiteTemplate, type ReadyTemplates } from "@/templates/registry";
 import type { PublicEstablishment } from "@/templates/types";
@@ -18,9 +17,7 @@ import type { PublicEstablishment } from "@/templates/types";
  * intro sentence and quick facts are rendered here, identically
  * for every design. Used by the public pages and the admin preview.
  */
-export function SiteView({ site, ready, jsonLd = true }: { site: PublicEstablishment; ready?: ReadyTemplates; jsonLd?: boolean }) {
-  // Samples and previews (no JSON-LD) aren't served at an address where those pages exist.
-  const s = jsonLd ? withDoctorPages(site) : site;
+export function SiteView({ site: s, ready, jsonLd = true }: { site: PublicEstablishment; ready?: ReadyTemplates; jsonLd?: boolean }) {
   const Template = resolveSiteTemplate(s.kind, s.siteTemplateId, ready);
 
   const heading = (
@@ -47,7 +44,7 @@ export function SiteView({ site, ready, jsonLd = true }: { site: PublicEstablish
 
   return (
     <>
-      {jsonLd && <JsonLd data={establishmentJsonLd(site)} />}
+      {jsonLd && <JsonLd data={establishmentJsonLd(s)} />}
       {/* No own subdomain yet: the site is a MediReach page, so it carries MediReach's site name. */}
       {jsonLd && s.websiteUrl === s.url && <JsonLd data={siteJsonLd()} />}
       <Template

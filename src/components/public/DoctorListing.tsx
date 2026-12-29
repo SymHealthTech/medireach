@@ -7,7 +7,6 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { formatPhone } from "@/lib/phone";
 import { introSentence, primaryClinic, profileBreadcrumbs, profileJsonLd, profileSubheading, quickFacts } from "@/lib/seo/profile";
-import { doctorClinicPages } from "@/lib/seo/pages";
 import type { PublicDoctor } from "@/templates/types";
 
 /**
@@ -20,7 +19,6 @@ export function DoctorListing({ doctor: d }: { doctor: PublicDoctor }) {
   const crumbs = profileBreadcrumbs(d);
   const clinic = primaryClinic(d);
   const phone = d.phone ?? clinic?.phone;
-  const clinicPages = new Map(doctorClinicPages(d).map((p) => [p.clinic.id, p.url]));
   const services = d.services.map((s) => s.name);
   const specialties = [d.primarySpecialty, ...d.secondarySpecialties].filter(Boolean).map((s) => s!.name);
 
@@ -78,15 +76,7 @@ export function DoctorListing({ doctor: d }: { doctor: PublicDoctor }) {
               {d.clinics.map((c) => (
                 <li key={c.id} className={`${listingCard} space-y-3`}>
                   <div>
-                    <h3 className="font-display text-lg font-semibold text-ink">
-                      {clinicPages.has(c.id) ? (
-                        <a href={clinicPages.get(c.id)} className="hover:underline">
-                          {c.name}
-                        </a>
-                      ) : (
-                        c.name
-                      )}
-                    </h3>
+                    <h3 className="font-display text-lg font-semibold text-ink">{c.name}</h3>
                     <p className="text-sm text-body">{c.fullAddress}</p>
                   </div>
                   <ClinicHours timings={c.timings} />

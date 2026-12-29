@@ -74,12 +74,18 @@ describe("profile title", () => {
     expect(profileTitle(doctor())).toBe("Dr. Amit Shah – General Physician in Kothrud, Pune | Shah Clinic");
   });
 
-  it("doesn't end in a clinic that has its own website, or a hospital they only visit", () => {
+  it("names a hospital they consult at too, but not a clinic that has its own website", () => {
     const clinic = doctor().clinics[0]!;
     const dentist = { name: "Dentist", slug: "dentist", plural: "Dentists" };
     const expected = "Dr. Amit Shah – Dentist in Kothrud, Pune | MediReach";
     expect(profileTitle(doctor({ primarySpecialty: dentist, clinics: [{ ...clinic, site: { name: "Shah Clinic", url: "https://x.in" } }] }))).toBe(expected);
-    expect(profileTitle(doctor({ primarySpecialty: dentist, clinics: [{ ...clinic, type: "hospital_visiting" }] }))).toBe(expected);
+    expect(profileTitle(doctor({ primarySpecialty: dentist, clinics: [{ ...clinic, name: "Sai Hospital", type: "hospital_visiting" }] }))).toBe("Dr. Amit Shah – Dentist in Kothrud, Pune | Sai Hospital");
+  });
+
+  it("keeps the clinic in a longer title, dropping the city before it", () => {
+    const clinic = doctor().clinics[0]!;
+    expect(profileTitle(doctor({ fullName: "Dr. Satish Sonawane", clinics: [{ ...clinic, name: "Sonawane Clinic", area: { name: "Hadapsar", slug: "hadapsar" } }] }))).toBe("Dr. Satish Sonawane – General Physician in Hadapsar, Pune | Sonawane Clinic");
+    expect(profileTitle(doctor({ clinics: [{ ...clinic, name: "Shah Family Clinic and Laboratory" }] }))).toBe("Dr. Amit Shah – General Physician in Kothrud | Shah Family Clinic and Laboratory");
   });
 
   it("drops the clinic when too long, then '| MediReach', then the city", () => {

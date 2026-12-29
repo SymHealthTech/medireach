@@ -232,11 +232,13 @@ describe("middleware on own domains", () => {
     expect((await middleware(request("drshah.in", "/card/other.pdf"))).status).toBe(308);
     expect((await middleware(request("drshah.in", "/sitemap.xml"))).headers.get("x-middleware-rewrite")).toMatch(/\/website-sitemap\/dramitshah$/);
     expect((await middleware(request("drshah.in", "/admin"))).headers.get("x-middleware-rewrite")).toMatch(/__not-found$/);
-    // Its clinic pages are its own; a doctor's website has no /doctors pages (that is MediReach's directory).
-    expect((await middleware(request("drshah.in", "/clinics/shah-clinic"))).headers.get("x-middleware-rewrite")).toMatch(/\/pune\/doctor\/dr-amit-shah-dentist\/website\/clinics\/shah-clinic$/);
-    expect((await middleware(request("drshah.in", "/doctors"))).status).toBe(308);
-    // The internal address of those pages is never served on MediReach itself.
-    expect((await middleware(request("localhost", "/pune/doctor/dr-amit-shah-dentist/website/clinics/shah-clinic"))).headers.get("x-middleware-rewrite")).toMatch(/__not-found$/);
+    // The one-day pages per clinic or doctor lead to the website itself.
+    for (const old of ["/clinics/shah-clinic", "/doctors/dr-neha-joshi"]) {
+      const res = await middleware(request("drshah.in", old));
+      expect(res.status).toBe(308);
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+      expect(new URL(res.headers.get("location")!).hostname).toBe("drshah.in");
+    }
     const ping = await middleware(request("drshah.in", shared.DOMAIN_PING_PATH));
     expect(await ping.json()).toEqual({ kind: "doctor", citySlug: "pune", slug: "dr-amit-shah-dentist" });
   });

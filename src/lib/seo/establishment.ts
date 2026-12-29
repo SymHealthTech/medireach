@@ -1,7 +1,7 @@
 import { absUrl, paths, SITE_NAME, SITE_URL } from "@/lib/site";
 import { DEFAULT_HOSPITAL_CATEGORY } from "@/lib/constants";
 import { areaServed, breadcrumbJsonLd, compact, listJoin, mentionsAll, NAMED_TITLE_MAX, nameVariants, siteNodeId, truncate, type Crumb, type QuickFact } from "@/lib/seo/profile";
-import { siteDoctorPages, type SiteDoctorPage } from "@/lib/seo/pages";
+import { slugify } from "@/lib/slug";
 
 export { siteNodeId };
 import { DAY_NAMES, formatSlots, hasAnyTimings, openingHoursSpecification, slotsForDay, WEEK_ORDER } from "@/lib/timings";
@@ -45,15 +45,16 @@ const what = (e: EstablishmentSeoInput): string => siteTypeName(e.kind, e.catego
  * Skin Clinic in Baner, Pune". Trimmed to ~60 chars by dropping, in order:
  * "| MediReach", the city, the area, the category. With one or two doctors
  * their names take MediReach's place ("… in Baner, Pune | Dr. Neha Joshi"), so
- * the site is found for them too.
+ * the site is found for them too; when long, the city goes before they do.
  */
 export function establishmentTitle(e: EstablishmentSeoInput): string {
   if (e.seo?.titleOverride) return e.seo.titleOverride;
   const place = (area?: string, city?: string) => (area && city ? ` in ${area}, ${city}` : area || city ? ` in ${area ?? city}` : "");
   const doctors = e.doctorNames ?? [];
   if (doctors.length === 1 || doctors.length === 2) {
-    const named = `${e.name} – ${what(e)}${place(e.area, e.city)} | ${doctors.join(", ")}`;
-    if (named.length <= NAMED_TITLE_MAX) return named;
+    const named = [place(e.area, e.city), place(e.area)].map((where) => `${e.name} – ${what(e)}${where} | ${doctors.join(", ")}`);
+    const fits = named.find((t) => t.length <= NAMED_TITLE_MAX);
+    if (fits) return fits;
   }
   const candidates = [
     `${e.name} – ${what(e)}${place(e.area, e.city)} | ${SITE_NAME}`,
@@ -232,68 +233,22 @@ function postalAddress(s: PublicEstablishment) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// A doctor's page on the clinic's or hospital's website (lib/seo/pages.ts)
-// ---------------------------------------------------------------------------
-
-/** The doctor as a person who works at the site. */
-function personNode(s: PublicEstablishment, { doctor: d, url }: SiteDoctorPage) {
+/**
+ * A doctor with no portfolio website: a person who works here, described on
+ * this website only, so a search for them leads to it.
+ */
+function personNode(s: PublicEstablishment, d: PublicSiteDoctor) {
   return compact({
     "@type": "Person",
-    "@id": `${url}#person`,
+    "@id": `${s.websiteUrl}#doctor-${slugify(d.name)}`,
     name: d.name,
     alternateName: nameVariants(d.name),
-    url,
     image: d.photo?.url,
     jobTitle: d.specialty ?? d.role,
     hasCredential: d.qualifications ? { "@type": "EducationalOccupationalCredential", name: d.qualifications } : undefined,
     worksFor: { "@id": siteNodeId(s.websiteUrl) },
     sameAs: d.external && d.url ? [d.url] : [],
   });
-}
-
-/** "Dr. Neha Joshi – Dermatologist at Shree Skin Clinic, Baner, Pune", trimmed by dropping the area, then the city, then the specialty. */
-export function siteDoctorTitle(s: PublicEstablishment, d: PublicSiteDoctor): string {
-  const who = d.specialty ? `${d.name} – ${d.specialty}` : d.name;
-  const { area, city } = s.address;
-  const candidates = [`${who} at ${s.name}, ${area.name}, ${city.name}`, `${who} at ${s.name}, ${city.name}`, `${who} at ${s.name}`, `${d.name} at ${s.name}`];
-  return candidates.find((t) => t.length <= NAMED_TITLE_MAX) ?? truncate(candidates.at(-1)!, NAMED_TITLE_MAX);
-}
-
-/** "Dr. Neha Joshi, MBBS, MD, Dermatologist, sees patients at Shree Skin Clinic, a skin clinic in Baner, Pune." */
-export function siteDoctorIntro(s: PublicEstablishment, d: PublicSiteDoctor): string {
-  const category = siteTypeName(s.kind, s.category?.name).toLowerCase().replace(/\bent\b/, "ENT");
-  const article = /^[aeiou]/i.test(category) ? "an" : "a";
-  const facts = [d.qualifications, d.specialty].filter(Boolean).join(", ");
-  return `${d.name}${facts ? `, ${facts},` : ""} sees patients at ${s.name}, ${article} ${category} in ${s.address.area.name}, ${s.address.city.name}.`;
-}
-
-export function siteDoctorDescription(s: PublicEstablishment, d: PublicSiteDoctor): string {
-  return truncate(`${siteDoctorIntro(s, d)} Clinic timings, address, phone and directions.`.replace("Clinic timings", s.kind === "hospital" ? "Hospital timings" : "Clinic timings"), DESCRIPTION_MAX);
-}
-
-export function siteDoctorJsonLd(s: PublicEstablishment, page: SiteDoctorPage) {
-  const siteId = siteNodeId(s.websiteUrl);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      { "@type": "ProfilePage", "@id": `${page.url}#page`, url: page.url, name: siteDoctorTitle(s, page.doctor), mainEntity: personNode(s, page), isPartOf: { "@id": `${s.websiteUrl}/#website` } },
-      compact({
-        "@type": s.kind === "hospital" ? "Hospital" : "MedicalClinic",
-        "@id": siteId,
-        name: s.name,
-        url: s.websiteUrl,
-        image: s.coverPhoto?.url ?? s.gallery[0]?.url ?? s.logo?.url,
-        address: postalAddress(s),
-        geo: s.geo ? { "@type": "GeoCoordinates", latitude: s.geo.lat, longitude: s.geo.lng } : undefined,
-        telephone: s.phones[0] ? `+${s.phones[0]}` : undefined,
-      }),
-      breadcrumbJsonLd([
-        { name: s.name, url: s.websiteUrl },
-        { name: page.doctor.name, url: page.url },
-      ]),
-    ],
-  };
 }
 
 /**
@@ -304,12 +259,8 @@ export function siteDoctorJsonLd(s: PublicEstablishment, page: SiteDoctorPage) {
  */
 export function establishmentJsonLd(s: PublicEstablishment, page: "website" | "listing" = "website") {
   const onSubdomain = s.websiteUrl !== s.url;
-  const pages = new Map(siteDoctorPages(s).map((p) => [p.doctor.name, p]));
-  const physician = (d: PublicSiteDoctor) => {
-    if (d.id && d.url) return compact({ "@type": "Physician", "@id": `${d.url}#physician`, name: d.name, alternateName: nameVariants(d.name), url: d.url });
-    const own = pages.get(d.name);
-    return own ? personNode(s, own) : compact({ "@type": "Physician", name: d.name, description: d.specialty, sameAs: d.external ? d.url : undefined });
-  };
+  const physician = (d: PublicSiteDoctor) =>
+    d.id && d.url ? compact({ "@type": "Physician", "@id": `${d.url}#physician`, name: d.name, alternateName: nameVariants(d.name), url: d.url }) : personNode(s, d);
   const image = s.coverPhoto?.url ?? s.gallery[0]?.url ?? s.logo?.url;
   const node = compact({
     "@type": s.kind === "hospital" ? "Hospital" : "MedicalClinic",

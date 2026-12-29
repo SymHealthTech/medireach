@@ -1,6 +1,5 @@
 import { absUrl, MEDIREACH_PHONE, paths, SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatSlots, openingHoursSpecification, slotsForDay, WEEK_ORDER, DAY_NAMES, hasAnyTimings } from "@/lib/timings";
-import { doctorClinicPages, type DoctorClinicPage } from "@/lib/seo/pages";
 import type { DoctorCardData, PublicClinic, PublicDoctor } from "@/templates/types";
 
 /**
@@ -15,7 +14,7 @@ const TITLE_MAX = 60;
  * Titles that end in a name people search (the clinic, the doctor) may run
  * longer: Google cuts the display at about 60 characters but reads it all.
  */
-export const NAMED_TITLE_MAX = 70;
+export const NAMED_TITLE_MAX = 80;
 const DESCRIPTION_MAX = 155;
 
 /** Trim to `max` chars at a word boundary, adding an ellipsis. */
@@ -31,16 +30,22 @@ export function primaryClinic(d: PublicDoctor): PublicClinic | undefined {
   return d.clinics[0];
 }
 
-/** The clinic whose name this doctor's website should be found for: their first, when it has no website of its own. */
+/**
+ * The clinic or hospital this doctor's website should also be found for: their
+ * first, unless it has its own website (which should win that search). There
+ * is no separate page for it: the website itself carries the name in its
+ * title, description, intro and structured data.
+ */
 function namedClinic(d: PublicDoctor): PublicClinic | undefined {
   const c = primaryClinic(d);
-  return c && !c.site && c.type !== "hospital_visiting" ? c : undefined;
+  return c && !c.site ? c : undefined;
 }
 
 /**
  * `Dr. {First} {Last} – {Specialty} in {Area}, {City} | {Clinic}`, so the
- * website is found for the doctor and for the clinic. Without a clinic to name
- * (or no room) it ends in "| MediReach", and is then trimmed to ~60 chars by
+ * website is found for the doctor and for the clinic; when long, the city
+ * goes before the clinic does. Without a clinic to name (or no room even
+ * then) it ends in "| MediReach", and is then trimmed to ~60 chars by
  * dropping, in order: "| MediReach", the city, the area, the specialty.
  */
 export function profileTitle(d: PublicDoctor): string {
@@ -60,8 +65,9 @@ export function profileTitle(d: PublicDoctor): string {
     return parts.brand ? `${core} | ${SITE_NAME}` : core;
   };
   if (named) {
-    const withClinic = `${build({ specialty, area, city, brand: false })} | ${named}`;
-    if (withClinic.length <= NAMED_TITLE_MAX) return withClinic;
+    const withClinic = [{ area, city }, { area }].map((place) => `${build({ specialty, ...place, brand: false })} | ${named}`);
+    const fits = withClinic.find((t) => t.length <= NAMED_TITLE_MAX);
+    if (fits) return fits;
   }
   candidates.push(build({ specialty, area, city, brand: true }));
   candidates.push(build({ specialty, area, city, brand: false }));
@@ -344,7 +350,6 @@ export const physicianNodeId = (d: Pick<PublicDoctor, "websiteUrl">) => `${d.web
 
 /** One node per place the doctor practises at, joined to the doctor. */
 function clinicNodesOf(d: PublicDoctor) {
-  const pages = new Map(doctorClinicPages(d).map((p) => [p.clinic.id, p.url]));
   return d.clinics.map((c) => {
     // Someone else's hospital: the doctor's website and phone aren't the hospital's.
     const visiting = c.type === "hospital_visiting" && !c.site;
@@ -353,7 +358,7 @@ function clinicNodesOf(d: PublicDoctor) {
       // A clinic with its own MediReach site is the same node as on that site.
       "@id": c.site ? siteNodeId(c.site.url) : `${d.websiteUrl}#clinic-${c.id}`,
       name: c.name,
-      url: c.site?.url ?? (visiting ? undefined : (pages.get(c.id) ?? d.websiteUrl)),
+      url: c.site?.url ?? (visiting ? undefined : d.websiteUrl),
       address: postalAddress(c),
       geo: geoCoordinates(c),
       telephone: tel(c.phone ?? (visiting ? undefined : d.phone)),
@@ -367,71 +372,6 @@ function clinicNodesOf(d: PublicDoctor) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// A clinic's page on the doctor's website (lib/seo/pages.ts)
-// ---------------------------------------------------------------------------
-
-/** "Shah Clinic, Kothrud, Pune – Dr. Amit Shah, Dermatologist"; for a hospital they visit, "Dr. Amit Shah at Sai Hospital, Kothrud, Pune". */
-export function clinicPageTitle(d: PublicDoctor, c: PublicClinic): string {
-  const specialty = d.primarySpecialty ? `, ${d.primarySpecialty.name}` : "";
-  const candidates =
-    c.type === "own_clinic"
-      ? [
-          `${c.name}, ${c.area.name}, ${c.city.name} – ${d.fullName}${specialty}`,
-          `${c.name}, ${c.area.name}, ${c.city.name} – ${d.fullName}`,
-          `${c.name}, ${c.area.name} – ${d.fullName}`,
-          `${c.name} – ${d.fullName}`,
-        ]
-      : [
-          `${d.fullName}${specialty} at ${c.name}, ${c.area.name}, ${c.city.name}`,
-          `${d.fullName} at ${c.name}, ${c.area.name}, ${c.city.name}`,
-          `${d.fullName} at ${c.name}`,
-        ];
-  return candidates.find((t) => t.length <= NAMED_TITLE_MAX) ?? truncate(candidates.at(-1)!, NAMED_TITLE_MAX);
-}
-
-/** One factual sentence joining the clinic and the doctor. */
-export function clinicPageIntro(d: PublicDoctor, c: PublicClinic): string {
-  const degrees = degreesAside(d.degreesLine, true);
-  const what = d.primarySpecialty ? lowerSpecialty(d.primarySpecialty.name) : "doctor";
-  const place = `${c.area.name}, ${c.city.name}`;
-  return c.type === "own_clinic"
-    ? `${c.name} in ${place} is the clinic of ${d.fullName}${degrees.replace(/,$/, "")}, ${what}.`
-    : `${d.fullName}${degrees}, ${what}, consults at ${c.name}, ${place}.`.replace(",,", ",");
-}
-
-export function clinicPageDescription(d: PublicDoctor, c: PublicClinic): string {
-  const days = hasAnyTimings(c.timings) ? "Timings" : "Contact";
-  return truncate(`${clinicPageIntro(d, c)} ${days}, address, directions and services.`, DESCRIPTION_MAX);
-}
-
-export function clinicPageJsonLd(d: PublicDoctor, page: DoctorClinicPage) {
-  const id = `${d.websiteUrl}#clinic-${page.clinic.id}`;
-  const node = clinicNodesOf(d).find((n) => n["@id"] === id)!;
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      node,
-      compact({
-        "@type": "Physician",
-        "@id": physicianNodeId(d),
-        name: d.fullName,
-        alternateName: nameVariants(d.fullName),
-        url: d.websiteUrl,
-        image: d.photo?.url,
-        medicalSpecialty: medicalSpecialties(d),
-        telephone: tel(d.phone ?? page.clinic.phone),
-        address: postalAddress(page.clinic),
-      }),
-      { "@type": "WebPage", "@id": `${page.url}#page`, url: page.url, name: clinicPageTitle(d, page.clinic), about: { "@id": id }, isPartOf: { "@id": `${d.websiteUrl}/#website` } },
-      breadcrumbJsonLd([
-        { name: d.fullName, url: d.websiteUrl },
-        { name: page.clinic.name, url: page.url },
-      ]),
-    ],
-  };
-}
-
 /**
  * Structured data for the doctor's website (`page: "website"`, served on the
  * subdomain) or their MediReach listing (`page: "listing"`, the folder URL).
@@ -443,6 +383,8 @@ export function profileJsonLd(d: PublicDoctor, page: "website" | "listing" = "we
   const physicianId = physicianNodeId(d);
   const onSubdomain = d.websiteUrl !== d.url;
   const clinicNodes = clinicNodesOf(d);
+  // Their own clinics without a website: this is those clinics' website too.
+  const alsoKnownAs = [...new Set(d.clinics.filter((c) => !c.site && c.type !== "hospital_visiting").map((c) => c.name))];
 
   const physician = compact({
     "@type": "Physician",
@@ -494,7 +436,16 @@ export function profileJsonLd(d: PublicDoctor, page: "website" | "listing" = "we
         ]
       : onSubdomain
         ? // The doctor's own site: Google shows its name (not "MediReach") above the result.
-          [{ "@type": "WebSite", "@id": `${d.websiteUrl}/#website`, url: `${d.websiteUrl}/`, name: d.fullName, about: { "@id": physicianId } }]
+          [
+            compact({
+              "@type": "WebSite",
+              "@id": `${d.websiteUrl}/#website`,
+              url: `${d.websiteUrl}/`,
+              name: d.fullName,
+              alternateName: alsoKnownAs,
+              about: [{ "@id": physicianId }, ...clinicNodes.map((c) => ({ "@id": c["@id"] }))],
+            }),
+          ]
         : [breadcrumbJsonLd(profileBreadcrumbs(d))];
 
   return {

@@ -137,7 +137,7 @@ export function SeoStep({ form: f, set, err, options, readOnly, doctorId }: Step
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Title {title.length}/70 · Description {description.length}/155
+          Title {title.length}/80 · Description {description.length}/155
           {!photoUrl && " · Add a profile photo (Basics) to show it in results."}
           {view === "subdomain" && !f.subdomain && " · Set the website address below to see the real address."}
         </p>

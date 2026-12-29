@@ -1,7 +1,6 @@
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MapPin } from "lucide-react";
 import { LinkedNames } from "@/components/seo/LinkedNames";
-import { doctorClinicPages } from "@/lib/seo/pages";
 import { introSentence, primaryClinic, profileJsonLd, siteJsonLd } from "@/lib/seo/profile";
 import { resolvePortfolioTemplate, type ReadyTemplates } from "@/templates/registry";
 import type { PublicDoctor } from "@/templates/types";
@@ -45,8 +44,8 @@ export function ProfileView({
       )}
     </div>
   );
-  // Each clinic's name leads to its website, or to its page on this one.
-  const clinicLinks = jsonLd ? [...d.clinics.flatMap((c) => (c.site ? [{ name: c.name, url: c.site.url }] : [])), ...doctorClinicPages(d).map((p) => ({ name: p.clinic.name, url: p.url }))] : [];
+  // A clinic with its own website is linked to it.
+  const clinicLinks = jsonLd ? d.clinics.flatMap((c) => (c.site ? [{ name: c.name, url: c.site.url }] : [])) : [];
   const intro = (
     <p>
       <LinkedNames text={introSentence(d)} links={clinicLinks} />

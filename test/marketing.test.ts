@@ -28,7 +28,7 @@ describe("marketing routes", () => {
   });
 
   it("lists the product pages and moves /hospitals to /for-hospitals for good", async () => {
-    expect(MARKETING_PATHS).toEqual(expect.arrayContaining(["/doctors", "/pricing", "/for-doctors", "/for-clinics", "/for-hospitals", "/designs", "/appointment-app", "/terms"]));
+    expect(MARKETING_PATHS).toEqual(expect.arrayContaining(["/pricing", "/for-doctors", "/for-clinics", "/for-hospitals", "/designs", "/appointment-app", "/terms"]));
     expect(MARKETING_PATHS).not.toContain("/hospitals");
     const config = (await import("../next.config.mjs")).default;
     const redirects = await config.redirects!();

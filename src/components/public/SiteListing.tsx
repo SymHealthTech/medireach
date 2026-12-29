@@ -7,7 +7,6 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { formatPhone } from "@/lib/phone";
 import { establishmentBreadcrumbs, establishmentIntro, establishmentJsonLd, establishmentQuickFacts, establishmentSubheading, seoInputOf } from "@/lib/seo/establishment";
-import { withDoctorPages } from "@/lib/seo/pages";
 import type { PublicEstablishment } from "@/templates/types";
 
 /**
@@ -16,8 +15,7 @@ import type { PublicEstablishment } from "@/templates/types";
  * website on the subdomain. Different content from the website, so Google can
  * show both. Factual only: no ratings or reviews, ever.
  */
-export function SiteListing({ site }: { site: PublicEstablishment }) {
-  const s = withDoctorPages(site);
+export function SiteListing({ site: s }: { site: PublicEstablishment }) {
   const crumbs = establishmentBreadcrumbs(s);
   const phone = s.phones[0];
   const initials = s.name
@@ -30,7 +28,7 @@ export function SiteListing({ site }: { site: PublicEstablishment }) {
 
   return (
     <>
-      <JsonLd data={establishmentJsonLd(site, "listing")} />
+      <JsonLd data={establishmentJsonLd(s, "listing")} />
       <PublicHeader />
       <main className="mx-auto max-w-content space-y-8 px-4 pt-4 sm:px-6 sm:pt-6">
         <Breadcrumbs crumbs={crumbs} />

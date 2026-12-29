@@ -165,20 +165,20 @@ reminder goes out (30 days before the due date).
    published doctors, clinics and hospitals; noindex and lapsed sites are left out).
 3. For every new website, open **Admin → SEO → Ask Google to index new
    websites**, press *Check in Google*, then *Request indexing* (Google allows
-   about 10 a day). Do the same once for `https://medireach.co.in/doctors`, the
-   directory that links to every city.
+   about 10 a day).
 4. Optional: Bing Webmaster Tools (it can import from Search Console).
 
 ### How a website is found by name
 
-- The title, description and intro name the doctor or clinic, specialty, area
-  and city. A doctor's title also names their clinic, and a clinic's title
-  names its one or two doctors, when they fit.
-- A clinic's or hospital's doctor without a MediReach website gets a page on
-  its website: `shreeskin.medireach.co.in/doctors/dr-neha-joshi`. A doctor's
-  clinic without a website gets one on the doctor's:
-  `amit.medireach.co.in/clinics/shah-clinic`. Both are automatic
-  (`src/lib/seo/pages.ts`) and listed in that website's `/sitemap.xml`.
+- One website, one page: the home page is what Google shows for every name on
+  it. There are no separate pages per clinic or per doctor.
+- A doctor's website names their clinic or hospital (when it has no website of
+  its own) in the title, description, intro and structured data, so a search
+  for the clinic finds the doctor. The first clinic in the editor is the one in
+  the title.
+- A clinic's or hospital's website names its doctors the same way: one or two
+  in the title, three in the description, all of them on the page and in the
+  structured data.
 - When both have a website, link them (doctor editor → Clinics). **Admin → SEO
   → Doctors and clinics to link** lists the pairs that look unlinked.
 - The map results come from Google Business Profile, not the website: each
