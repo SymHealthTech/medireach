@@ -35,8 +35,6 @@ export interface EstablishmentRowInfo {
   name?: string;
   liveUrl?: string;
   shareUrl?: string;
-  /** Was ever live (sales executives can't delete it then). */
-  everPublished?: boolean;
   /** Its sales executive (dashboard user id). */
   salesAdminId?: string;
 }
@@ -46,8 +44,9 @@ export interface EstablishmentRowInfo {
  * Preview, Open live, Copy link, Visiting card, Add doctor portfolio,
  * Duplicate. Super admin: Payments, Publish/Unpublish (asks first when no
  * payment is recorded), Suspend (modal: suspend for now / delete for good /
- * cancel); a suspended site gets Republish and Delete permanently. Sales
- * executive: Send for review, and Delete for drafts that were never published.
+ * cancel) or Republish when suspended, and Delete permanently whatever the
+ * status (type DELETE to confirm). Sales executive: Send for review; they
+ * can't delete.
  */
 export function EstablishmentRowActions({ site, role, team = [] }: { site: EstablishmentRowInfo; role: AdminRole; team?: SalesOption[] }) {
   const router = useRouter();
@@ -57,7 +56,6 @@ export function EstablishmentRowActions({ site, role, team = [] }: { site: Estab
   const label = site.kind === "hospital" ? "Hospital" : "Clinic";
   const superadmin = role === "superadmin";
   const suspended = site.status === "suspended";
-  const salesCanDelete = !superadmin && !site.everPublished && site.status !== "published";
   const paymentsHref = `/admin/payments?establishment=${site.id}`;
   const publishIt = (allowUnpaid?: boolean) => publishEstablishmentAction({ id: site.id, allowUnpaid }).then((r) => (r.ok && welcomeToast(r.data), r));
 
@@ -147,14 +145,9 @@ export function EstablishmentRowActions({ site, role, team = [] }: { site: Estab
             <>
               <DropdownMenuSeparator />
               {suspended ? (
-                <>
-                  <DropdownMenuItem onSelect={() => setDialog("republish")}>
-                    <RotateCcw /> Republish
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-clay-text" onSelect={() => setDialog("delete")}>
-                    <Trash2 /> Delete permanently
-                  </DropdownMenuItem>
-                </>
+                <DropdownMenuItem onSelect={() => setDialog("republish")}>
+                  <RotateCcw /> Republish
+                </DropdownMenuItem>
               ) : (
                 <>
                   {site.status === "published" ? (
@@ -171,27 +164,23 @@ export function EstablishmentRowActions({ site, role, team = [] }: { site: Estab
                   </DropdownMenuItem>
                 </>
               )}
+              <DropdownMenuItem className="text-clay-text" onSelect={() => setDialog("delete")}>
+                <Trash2 /> Delete permanently
+              </DropdownMenuItem>
             </>
           ) : (
-            (site.status === "draft" || salesCanDelete) && (
+            site.status === "draft" && (
               <>
                 <DropdownMenuSeparator />
-                {site.status === "draft" && (
-                  <DropdownMenuItem onSelect={() => run(() => submitEstablishmentForReviewAction({ id: site.id }), "Sent to the super admin for review")}>
-                    <Send /> Send for review
-                  </DropdownMenuItem>
-                )}
-                {salesCanDelete && (
-                  <DropdownMenuItem className="text-clay-text" onSelect={() => setDialog("delete")}>
-                    <Trash2 /> Delete
-                  </DropdownMenuItem>
-                )}
+                <DropdownMenuItem onSelect={() => run(() => submitEstablishmentForReviewAction({ id: site.id }), "Sent to the super admin for review")}>
+                  <Send /> Send for review
+                </DropdownMenuItem>
               </>
             )
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {(superadmin || salesCanDelete) && (
+      {superadmin && (
         <SuspendDialog
           open={dialog === "suspend" || dialog === "delete"}
           onOpenChange={(o) => !o && setDialog(null)}

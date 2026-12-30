@@ -136,15 +136,19 @@ describe("sales executive: own work, up to review", () => {
     expect((await doctors.unpublishDoctorAction({ id: mine })).ok).toBe(false);
   });
 
-  it("sales can delete their own draft, but never a website that was published", async () => {
+  it("only the super admin can delete a website: sales can't, not even their own draft", async () => {
     as.current = asha;
     const draft = await newDraft("Temp");
+    expect((await doctors.deleteDoctorAction({ id: draft })).ok).toBe(false);
+    expect(await DoctorProfile.findById(draft).lean()).not.toBeNull();
+    as.current = SUPER;
     expect((await doctors.deleteDoctorAction({ id: draft })).ok).toBe(true);
+    as.current = asha;
     const live = await DoctorProfile.findOne({ status: "published" }).lean();
     await DoctorProfile.updateOne({ _id: live!._id }, { $set: { salesAdminId: new Types.ObjectId(asha.id) } });
     const res = await doctors.deleteDoctorAction({ id: String(live!._id) });
     expect(res.ok).toBe(false);
-    expect(!res.ok && res.error).toMatch(/super admin/);
+    expect(await DoctorProfile.findById(live!._id).lean()).not.toBeNull();
   });
 
   it("super admin moves a website to another executive by picking them on the Review step", async () => {

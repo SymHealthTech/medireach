@@ -90,6 +90,10 @@ describe("suspend, republish and delete", () => {
     const doctor = await DoctorProfile.findOne().lean();
     await DoctorProfile.updateOne({ _id: doctor!._id }, { $addToSet: { establishmentIds: new Types.ObjectId(id) } });
 
+    role.current = "sales";
+    expect((await deleteEstablishmentAction({ id })).ok).toBe(false);
+    expect(await Establishment.findById(id).lean()).not.toBeNull();
+    role.current = "superadmin";
     expect((await deleteEstablishmentAction({ id })).ok).toBe(true);
     expect(await Establishment.findById(id).lean()).toBeNull();
     expect(await DoctorProfile.countDocuments({ establishmentIds: new Types.ObjectId(id) })).toBe(0);

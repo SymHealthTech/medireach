@@ -77,7 +77,6 @@ export default async function EstablishmentsPage({ searchParams }: { searchParam
       name: d.name,
       kind: d.kind,
       status: d.status,
-      everPublished: Boolean(d.publishedAt),
       salesAdminId: d.salesAdminId ? String(d.salesAdminId) : undefined,
       logo: d.logo?.url,
       color: getTheme(d.themeKey, d.kind).palette.primary,
@@ -152,7 +151,7 @@ export default async function EstablishmentsPage({ searchParams }: { searchParam
                   </span>
                 </span>
               </Link>
-              <EstablishmentRowActions site={{ id: r.id, kind: r.kind, status: r.status, name: r.name, liveUrl: r.liveUrl, shareUrl: r.shareUrl, everPublished: r.everPublished, salesAdminId: r.salesAdminId }} role={admin.role} team={team} />
+              <EstablishmentRowActions site={{ id: r.id, kind: r.kind, status: r.status, name: r.name, liveUrl: r.liveUrl, shareUrl: r.shareUrl, salesAdminId: r.salesAdminId }} role={admin.role} team={team} />
             </li>
           ))}
         </ul>

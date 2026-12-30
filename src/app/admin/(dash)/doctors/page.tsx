@@ -74,7 +74,6 @@ export default async function DoctorsPage({ searchParams }: { searchParams: Prom
       uid: d.uid,
       name,
       status: d.status,
-      everPublished: Boolean(d.publishedAt),
       salesAdminId: d.salesAdminId ? String(d.salesAdminId) : undefined,
       photo: d.photo?.url,
       meta: [specName.get(String(d.primarySpecialtyId)), areaName.get(String(d.clinics[0]?.areaId))].filter(Boolean).join(" · "),

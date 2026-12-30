@@ -41,7 +41,7 @@ export async function intakeScope(admin: CurrentAdmin): Promise<Record<string, u
   return { $and: [{ $or: [mine, { "convertedTo.id": { $in: [...doctors, ...sites] } }] }] };
 }
 
-type Owned = { salesAdminId?: Types.ObjectId | null; status: string; publishedAt?: Date | null };
+type Owned = { salesAdminId?: Types.ObjectId | null; status: string };
 
 export const ownsRecord = (admin: CurrentAdmin, doc: Pick<Owned, "salesAdminId">) => !isSales(admin) || String(doc.salesAdminId ?? "") === admin.id;
 
@@ -65,13 +65,5 @@ export async function assertCanEdit(admin: CurrentAdmin, doc: Owned & { _id: Typ
   assertOwned(admin, doc, what === "page" ? "doctor" : "clinic or hospital");
   if (doc.status === "published" && !(await canEditLive(admin, String(doc._id)))) {
     throw new ActionError(`This ${what} is live. Ask the owner for the code we email them, enter it on the editor, then save again.`);
-  }
-}
-
-/** Sales executives may delete only their own work that was never published. */
-export function assertCanDelete(admin: CurrentAdmin, doc: Owned): void {
-  assertOwned(admin, doc);
-  if (isSales(admin) && (doc.status === "published" || doc.publishedAt)) {
-    throw new ActionError("A website that has been published can't be deleted by a sales executive. Ask the super admin.");
   }
 }

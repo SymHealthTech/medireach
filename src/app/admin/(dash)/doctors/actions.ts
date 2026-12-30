@@ -9,7 +9,7 @@ import { audit, shallowDiff } from "@/lib/api/audit";
 import { hitRateLimit } from "@/lib/api/rate-limit";
 import type { AdminRole } from "@/lib/constants";
 import { assignSalesOwner } from "@/lib/admin/ownership";
-import { assertCanDelete, assertCanEdit, assertOwned, isSales, leadScope } from "@/lib/admin/scope";
+import { assertCanEdit, assertOwned, isSales, leadScope } from "@/lib/admin/scope";
 import { clearEditUnlocks } from "@/lib/admin/edit-unlock";
 import { assertPaidOrConfirmed } from "@/lib/admin/payment-gate";
 import { sendLoginLink } from "@/lib/auth/login-link";
@@ -242,18 +242,16 @@ export const suspendDoctorAction = statusChange("suspended", "doctor.suspend", [
 export const submitForReviewAction = statusChange("review", "doctor.submit_review");
 
 /**
- * Delete a doctor's website for good (super admin; a sales executive only
- * their own drafts that were never published): the page, its enquiries and update
+ * Delete a doctor's website for good, whatever its status (super admin only;
+ * sales executives can't delete, not even their own drafts): the page, its enquiries and update
  * requests, and its links on clinic / hospital sites. Payments are kept (they
  * are financial records). Website forms made into this page can be made into
  * a new draft again. Images stay in Cloudinary (duplicates may share them).
  */
 export const deleteDoctorAction = adminAction(
-  { schema: z.object({ id }) },
+  { schema: z.object({ id }), roles: ["superadmin"] },
   async ({ id: doctorId }, admin) => {
     const doc = await load(doctorId);
-    // Sales executives: only their own drafts that were never published.
-    assertCanDelete(admin, doc);
     const route = { citySlug: doc.citySlug, slug: doc.slug };
     const name = [doc.firstName, doc.lastName].filter(Boolean).join(" ");
     const linked = (doc.establishmentIds ?? []).map(String);
