@@ -49,7 +49,6 @@ const FILL: Record<string, string> = { vata: "#8a5d14", pitta: "#a8362a", kapha:
  */
 export function Doshas() {
   const [active, setActive] = useState(0);
-  const cur = DOSHAS[active]!;
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
       <div className="relative mx-auto w-full max-w-[380px]">

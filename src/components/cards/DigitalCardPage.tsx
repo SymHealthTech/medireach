@@ -4,7 +4,7 @@ import { CardShare, PatientShare } from "@/components/cards/CardShare";
 import { CardView } from "@/components/cards/CardView";
 import { cn } from "@/lib/cn";
 import { absUrl } from "@/lib/site";
-import type { ReadyTemplates } from "@/templates/registry";
+import type { ReadyTemplates } from "@/templates/resolve";
 import type { PublicDoctor } from "@/templates/types";
 
 /**

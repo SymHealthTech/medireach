@@ -50,10 +50,12 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   if (!/^[a-f0-9]{24}$/i.test(session.sub)) return null;
   await connectToDatabase();
   const admin = await Admin.findOne({ _id: session.sub, active: true })
-    .select({ name: 1, email: 1, role: 1, staffId: 1 })
+    .select({ name: 1, email: 1, role: 1, staffId: 1, passwordChangedAt: 1 })
     .lean();
   const role = normalizeAdminRole(admin?.role);
   if (!admin || !role) return null;
+  // Password reset since this session started: log in again with the new one. (Tokens count in whole seconds.)
+  if (admin.passwordChangedAt && (session.issuedAt ?? 0) < Math.floor(admin.passwordChangedAt.getTime() / 1000)) return null;
   return { id: String(admin._id), name: admin.name, email: admin.email ?? "", role, ...(admin.staffId ? { staffId: admin.staffId } : {}) };
 });
 

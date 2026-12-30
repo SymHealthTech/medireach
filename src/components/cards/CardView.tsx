@@ -1,6 +1,7 @@
 import { CardFrame } from "@/components/cards/CardFrame";
 import { cardProps } from "@/lib/cards/render";
-import { resolveCardTemplate, type ReadyTemplates } from "@/templates/registry";
+import { resolveCardTemplate } from "@/templates/card-registry";
+import type { ReadyTemplates } from "@/templates/resolve";
 import { CARD_SIZE, type CardVariant, type PublicDoctor } from "@/templates/types";
 
 /**

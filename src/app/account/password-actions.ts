@@ -6,7 +6,7 @@ import { audit } from "@/lib/api/audit";
 import { clientIpFrom, hitRateLimit } from "@/lib/api/rate-limit";
 import { passwordSchema } from "@/lib/appointments/constants";
 import { requireAccount, DoctorAuthError } from "@/lib/auth/doctor";
-import { checkLoginCode, hitLoginCodeIpLimit, sendLoginCode } from "@/lib/auth/login-code";
+import { checkLoginCode, hitLoginCodeIpLimit, sendLoginCode, sessionUrlAfterCode } from "@/lib/auth/login-code";
 import { checkOwnerPassword, hasOwnerPassword, setOwnerPassword } from "@/lib/auth/owner-password";
 import { sendEmail } from "@/lib/integrations/email";
 
@@ -15,12 +15,15 @@ export interface PasswordState {
   error?: string;
   /** The code for "forgot current password" was emailed. */
   codeSent?: boolean;
+  /** After a change: opens a fresh login here, as every login from before the change has ended. */
+  redirectTo?: string;
 }
 
 /**
  * Set or change the login password of the signed-in owner. Changing one
  * needs the current password, or (if forgotten) the 6-digit code emailed
- * by `sendPasswordCodeAction`. The owner gets an email whenever it changes.
+ * by `sendPasswordCodeAction`. The owner gets an email whenever it changes,
+ * and every other device is logged out (lib/auth/doctor.ts).
  */
 export async function changePasswordAction(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
   try {
@@ -57,7 +60,8 @@ export async function changePasswordAction(_prev: PasswordState, formData: FormD
         html: `<p>Hello ${escape(me.name)},</p><p>The password for your MediReach dashboard login (<strong>${escape(me.email)}</strong>) was just changed.</p><p>If this wasn't you, log in with an email code at <a href="https://medireach.co.in/doctor-login">medireach.co.in/doctor-login</a> and set a new password, then message us.</p><p>MediReach</p>`,
       }).then(() => undefined),
     );
-    return { ok: true };
+    const redirectTo = await sessionUrlAfterCode(me.email);
+    return { ok: true, ...(redirectTo ? { redirectTo } : {}) };
   } catch (e) {
     if (e instanceof DoctorAuthError) return { error: e.message };
     console.error("[password]", e);

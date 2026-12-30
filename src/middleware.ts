@@ -263,6 +263,8 @@ export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   // The website pages and their sitemaps belong to the subdomains: the apex has the listing.
   if (WEBSITE_ONLY.test(path) || path.startsWith(`${WEBSITE_SITEMAP_PATH}/`)) return rewriteTo(req, NOT_FOUND_PATH);
+  // The usual address people and tools try first; the real one is the index that robots.txt names.
+  if (path === "/sitemap.xml") return NextResponse.redirect(`${SITE_URL}/sitemap_index.xml`, 308);
   if (path === "/admin" || path.startsWith("/admin/")) return handleAdmin(req);
   if (path === "/account" || path.startsWith("/account/")) {
     const hasSession = req.cookies.has("next-auth.session-token") || req.cookies.has("__Secure-next-auth.session-token");

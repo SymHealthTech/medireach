@@ -218,6 +218,3 @@ export function visibleLinks<T extends { href: string }>(hidden: readonly string
   if (!hidden?.length) return links;
   return links.filter((l) => !(l.href.startsWith("#") && hidden.includes(l.href.slice(1))));
 }
-
-/** Every slot with sections, for tests. */
-export const SECTION_TABLES = { doctor: DOCTOR, clinic: CLINIC, hospital: HOSPITAL } as const;

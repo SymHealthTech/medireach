@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { cloudinaryJpg } from "@/lib/cards/photo";
-import { cardFonts } from "@/lib/cards/render";
+import { cardFonts } from "@/lib/cards/fonts";
 import { doctorCardOwner } from "@/lib/cards/store";
 import { noOgImage, storedOgImage } from "@/lib/og/stored";
 import { getLiveDoctor } from "@/lib/public/data";

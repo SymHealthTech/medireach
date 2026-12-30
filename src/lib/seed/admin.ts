@@ -32,6 +32,7 @@ export async function seedSuperadmin(
   if (existing) {
     if (!opts.resetPassword) return "exists";
     existing.passwordHash = await hashPassword(password);
+    existing.passwordChangedAt = new Date();
     existing.active = true;
     await existing.save();
     return "password_reset";

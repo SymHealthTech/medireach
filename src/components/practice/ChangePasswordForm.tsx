@@ -20,10 +20,11 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
 
   useEffect(() => {
     if (state.ok) {
-      toast.success("Password saved. Use it next time you log in.");
+      toast.success("Password saved. Your other devices are logged out.");
       form.current?.reset();
       setHas(true);
       setUseCode(false);
+      if (state.redirectTo) window.location.assign(state.redirectTo);
     }
   }, [state]);
 

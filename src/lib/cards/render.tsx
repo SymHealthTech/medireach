@@ -1,13 +1,13 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { PDFDocument, PDFName, PDFString, type PDFPage } from "pdf-lib";
+import { cardFonts } from "@/lib/cards/fonts";
 import { cloudinaryJpg } from "@/lib/cards/photo";
 import imageLoader from "@/lib/image-loader";
 import { absUrl } from "@/lib/site";
 import { qrForUrl } from "@/lib/cards/qr";
-import { resolveCardDock, resolveCardTemplate, type ReadyTemplates } from "@/templates/registry";
+import { resolveCardDock, resolveCardTemplate } from "@/templates/card-registry";
+import type { ReadyTemplates } from "@/templates/resolve";
 import { doctorCardActions, dockSlots, siteCardActions, type CardAction, type CardDocks } from "@/templates/card/actions";
 import ClassicSiteCard, { PRINT_DOCK as SITE_PRINT_DOCK, sitePhoneDock } from "@/templates/card/classic/site";
 import { CARD_SIZE, type CardTemplateProps, type CardVariant, type PublicDoctor, type PublicEstablishment, type SiteCardTemplateProps } from "@/templates/types";
@@ -19,30 +19,6 @@ import { CARD_SIZE, type CardTemplateProps, type CardVariant, type PublicDoctor,
  * clickable link over each of the card's buttons (Call, WhatsApp, Directions,
  * Website).
  */
-
-const FONT_DIR = join(process.cwd(), "src", "assets", "fonts");
-
-type FontDef = { name: string; data: ArrayBuffer; weight: 400 | 600 | 700; style: "normal" };
-let fontsPromise: Promise<FontDef[]> | null = null;
-
-async function load(file: string): Promise<ArrayBuffer> {
-  const buf = await readFile(join(FONT_DIR, file));
-  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
-}
-
-/** Brand fonts for Satori (WOFF; loaded once per server instance). */
-export function cardFonts(): Promise<FontDef[]> {
-  fontsPromise ??= Promise.all([
-    load("fraunces-latin-600-normal.woff").then((data) => ({ name: "Fraunces", data, weight: 600 as const, style: "normal" as const })),
-    load("plus-jakarta-sans-latin-400-normal.woff").then((data) => ({ name: "Jakarta", data, weight: 400 as const, style: "normal" as const })),
-    load("plus-jakarta-sans-latin-600-normal.woff").then((data) => ({ name: "Jakarta", data, weight: 600 as const, style: "normal" as const })),
-    load("plus-jakarta-sans-latin-700-normal.woff").then((data) => ({ name: "Jakarta", data, weight: 700 as const, style: "normal" as const })),
-  ]).catch((err) => {
-    fontsPromise = null;
-    throw err;
-  });
-  return fontsPromise;
-}
 
 export const IMAGE_FONTS = { display: "Fraunces", body: "Jakarta" } as const;
 export const HTML_FONTS = {

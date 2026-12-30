@@ -2,7 +2,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { MapPin } from "lucide-react";
 import { LinkedNames } from "@/components/seo/LinkedNames";
 import { introSentence, primaryClinic, profileJsonLd, siteJsonLd } from "@/lib/seo/profile";
-import { resolvePortfolioTemplate, type ReadyTemplates } from "@/templates/registry";
+import { resolvePortfolioTemplate } from "@/templates/portfolio-registry";
+import type { ReadyTemplates } from "@/templates/resolve";
 import type { PublicDoctor } from "@/templates/types";
 
 /**

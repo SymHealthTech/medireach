@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 export const CARD_SOURCES = [
   "templates/card",
   "lib/cards/render.tsx",
+  "lib/cards/fonts.ts",
   "lib/cards/qr.ts",
   "lib/cards/photo.ts",
   "lib/timings.ts",
@@ -26,7 +27,7 @@ export const CARD_SOURCES = [
 ];
 
 /** The same for the share images (lib/og/stored.ts); separate, so changing one never redraws the other. */
-export const OG_SOURCES = ["app/[city]/doctor/[slug]/opengraph-image.tsx", "lib/og/site-og.tsx", "lib/cards/photo.ts", "themes/specialty.ts", "assets/fonts"];
+export const OG_SOURCES = ["app/[city]/doctor/[slug]/opengraph-image.tsx", "lib/og/site-og.tsx", "lib/cards/photo.ts", "lib/cards/fonts.ts", "themes/specialty.ts", "assets/fonts"];
 
 const TEXT = /\.(tsx?|mjs|js|json|css)$/;
 

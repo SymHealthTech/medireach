@@ -61,6 +61,14 @@ export function authOptions(): NextAuthOptions {
       }),
     ],
     callbacks: {
+      // When this login started, so a later password change can end it (lib/auth/doctor.ts).
+      async jwt({ token, user }) {
+        if (user) token.loginAt = Date.now();
+        return token;
+      },
+      async session({ session, token }) {
+        return { ...session, loginAt: typeof token.loginAt === "number" ? token.loginAt : 0 };
+      },
       async signIn({ user, email }) {
         if (email?.verificationRequest) return true; // eligibility is checked when sending
         return Boolean(user.email && (await loginOwnerFor(user.email)));

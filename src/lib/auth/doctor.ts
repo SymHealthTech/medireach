@@ -8,6 +8,7 @@ import type { AuditActor } from "@/lib/api/audit";
 import { connectToDatabase } from "@/lib/db";
 import { DoctorProfile } from "@/models/DoctorProfile";
 import { Establishment } from "@/models/Establishment";
+import { OwnerLogin } from "@/models/OwnerLogin";
 import { websiteUrl, type OwnDomainLike, type SiteRoute } from "@/lib/site";
 
 /**
@@ -23,14 +24,22 @@ export class DoctorAuthError extends Error {
   }
 }
 
-export const getCurrentDoctor = cache(async () => {
-  const session = await getServerSession(authOptions());
-  const email = session?.user?.email;
-  if (!email) return null;
+/** The signed-in email, or null. A login older than the last password change no longer counts, so changing it logs out every other device. */
+const getSessionEmail = cache(async (): Promise<string | null> => {
+  const session = (await getServerSession(authOptions())) as { user?: { email?: string | null }; loginAt?: number } | null;
+  if (!session?.user?.email) return null;
+  const email = normalizeEmail(session.user.email);
   await connectToDatabase();
-  const doctor = await DoctorProfile.findOne({ ownerEmail: normalizeEmail(email) });
+  const login = await OwnerLogin.findOne({ email }).select({ changedAt: 1 }).lean();
+  return login && (session.loginAt ?? 0) < login.changedAt.getTime() ? null : email;
+});
+
+export const getCurrentDoctor = cache(async () => {
+  const email = await getSessionEmail();
+  if (!email) return null;
+  const doctor = await DoctorProfile.findOne({ ownerEmail: email });
   if (!doctor) return null;
-  return { id: String(doctor._id), email: normalizeEmail(email), name: doctorGreetingName(doctor), doctor };
+  return { id: String(doctor._id), email, name: doctorGreetingName(doctor), doctor };
 });
 
 export type CurrentDoctor = NonNullable<Awaited<ReturnType<typeof getCurrentDoctor>>>;
@@ -58,11 +67,8 @@ export function doctorActor(me: CurrentDoctor): AuditActor {
 // ---------------------------------------------------------------------------
 
 export const getCurrentAccount = cache(async () => {
-  const session = await getServerSession(authOptions());
-  const raw = session?.user?.email;
-  if (!raw) return null;
-  const email = normalizeEmail(raw);
-  await connectToDatabase();
+  const email = await getSessionEmail();
+  if (!email) return null;
   const [doctor, sites] = await Promise.all([DoctorProfile.findOne({ ownerEmail: email }), Establishment.find({ ownerEmail: email }).sort({ name: 1 })]);
   if (!doctor && sites.length === 0) return null;
   return { email, name: doctor ? doctorGreetingName(doctor) : sites[0]!.name, doctor, sites };

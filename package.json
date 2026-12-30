@@ -8,6 +8,7 @@
     "prebuild": "node scripts/resize-images.mjs && node scripts/card-fingerprint.mjs",
     "images": "node scripts/resize-images.mjs",
     "cards:fingerprint": "node scripts/card-fingerprint.mjs",
+    "cards:gallery": "node --env-file-if-exists=.env.local --require ./scripts/no-server-only.cjs --import tsx scripts/card-gallery.ts",
     "demo:photos": "node --env-file-if-exists=.env.local scripts/upload-demo-photos.mjs",
     "screens": "node --import tsx scripts/capture-screens.mts",
     "start": "next start",

@@ -23,6 +23,8 @@ export interface AdminDoc {
   name: string;
   mobile?: string;
   passwordHash: string;
+  /** When the password was last reset: sessions started before it are refused. */
+  passwordChangedAt?: Date;
   role: AdminRole | "admin";
   active: boolean;
   lastLoginAt?: Date;
@@ -37,6 +39,7 @@ const adminSchema = new Schema<AdminDoc>(
     name: { type: String, required: true, trim: true },
     mobile: { type: String, trim: true },
     passwordHash: { type: String, required: true },
+    passwordChangedAt: { type: Date },
     role: { type: String, enum: STORED_ADMIN_ROLES, required: true, default: "sales" },
     active: { type: Boolean, default: true },
     lastLoginAt: { type: Date },

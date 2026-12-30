@@ -1,8 +1,9 @@
 import "server-only";
+import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClinicDesignSwitcher } from "@/components/public/ClinicDesignSwitcher";
-import { SiteView } from "@/components/public/SiteView";
+import type { SiteViewProps } from "@/components/public/SiteView";
 import { DEMO_CLINICS, DEMO_PUBLIC_CLINICS, demoNoun } from "@/fixtures/demo-clinics";
 import { loadDemo, type DemoKind, type DemoParams } from "./shared";
 
@@ -21,7 +22,8 @@ export async function demoSiteMetadata(kind: DemoKind, params: DemoParams): Prom
   };
 }
 
-export async function DemoSitePage({ kind, params }: { kind: DemoKind; params: DemoParams }) {
+/** `View`: ClinicView or HospitalView, passed by the page so it ships only its own kind of design. */
+export async function DemoSitePage({ kind, View, params }: { kind: DemoKind; View: ComponentType<SiteViewProps>; params: DemoParams }) {
   const c = await loadDemo(kind, params);
   const site = DEMO_PUBLIC_CLINICS[c.key]!;
   return (
@@ -32,7 +34,7 @@ export async function DemoSitePage({ kind, params }: { kind: DemoKind; params: D
           Get a website like this
         </Link>
       </div>
-      <SiteView site={site} ready={{ portfolio: [], [kind]: [site.siteTemplateId] }} jsonLd={false} />
+      <View site={site} ready={{ portfolio: [], [kind]: [site.siteTemplateId] }} jsonLd={false} />
       <ClinicDesignSwitcher current={site.siteTemplateId} kind={kind} />
     </>
   );

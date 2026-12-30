@@ -82,12 +82,13 @@ export async function checkLoginCode(email: string, code: string): Promise<boole
   if (!isLoginCode(code)) return false;
   const e = normalizeEmail(email);
   const col = await codes();
-  const doc = await col.findOne({ email: e });
+  // Count the try before looking at the code, in one step: guesses sent at the same moment can't share a try.
+  const doc = await col.findOneAndUpdate(
+    { email: e, expires: { $gt: new Date() }, attempts: { $lt: LOGIN_CODE_MAX_ATTEMPTS } },
+    { $inc: { attempts: 1 } },
+    { returnDocument: "after" },
+  );
   if (!doc) return false;
-  if (doc.expires.getTime() <= Date.now() || doc.attempts >= LOGIN_CODE_MAX_ATTEMPTS) {
-    await col.deleteOne({ _id: doc._id });
-    return false;
-  }
   const a = Buffer.from(doc.codeHash, "hex");
   const b = Buffer.from(hashCode(e, code), "hex");
   if (a.length === b.length && timingSafeEqual(a, b)) {
@@ -95,8 +96,7 @@ export async function checkLoginCode(email: string, code: string): Promise<boole
     const taken = await col.deleteOne({ _id: doc._id, codeHash: doc.codeHash });
     return taken.deletedCount === 1;
   }
-  const after = await col.findOneAndUpdate({ _id: doc._id }, { $inc: { attempts: 1 } }, { returnDocument: "after" });
-  if (after && after.attempts >= LOGIN_CODE_MAX_ATTEMPTS) await col.deleteOne({ _id: doc._id });
+  if (doc.attempts >= LOGIN_CODE_MAX_ATTEMPTS) await col.deleteOne({ _id: doc._id, codeHash: doc.codeHash });
   return false;
 }
 

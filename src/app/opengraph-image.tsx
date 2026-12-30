@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BRAND } from "@/content/marketing";
-import { cardFonts } from "@/lib/cards/render";
+import { cardFonts } from "@/lib/cards/fonts";
 
 /** Site-wide Open Graph image for the marketing pages (doctor pages have their own). */
 

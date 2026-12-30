@@ -4,7 +4,7 @@ import { CARD_SPOTLIGHT, MULTI_DOCTOR } from "@/content/marketing";
 import { cardProps } from "@/lib/cards/render";
 import { cn } from "@/lib/cn";
 import { QrBlock } from "@/templates/card/parts";
-import { resolveCardTemplate } from "@/templates/registry";
+import { resolveCardTemplate } from "@/templates/card-registry";
 import { CARD_SIZE, type PublicDoctor } from "@/templates/types";
 import { FitBox } from "./FitBox";
 

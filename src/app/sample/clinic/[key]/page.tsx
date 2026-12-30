@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClinicView } from "@/components/public/ClinicView";
 import { DemoSitePage, demoParams, demoSiteMetadata } from "@/components/demo-sites/DemoSitePages";
 
 /** Demo clinic website (fictional, noindex). Shared with the other demo sites in components/demo-sites. */
@@ -11,5 +12,5 @@ export function generateMetadata({ params }: { params: Promise<{ key: string }> 
 }
 
 export default function Page({ params }: { params: Promise<{ key: string }> }) {
-  return <DemoSitePage kind="clinic" params={params} />;
+  return <DemoSitePage kind="clinic" View={ClinicView} params={params} />;
 }

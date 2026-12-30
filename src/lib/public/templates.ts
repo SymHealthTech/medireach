@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { connectToDatabase } from "@/lib/db";
 import { CACHE_TAGS } from "@/lib/public/tags";
 import { TemplateSlot } from "@/models/TemplateSlot";
-import type { ReadyTemplates } from "@/templates/registry";
+import type { ReadyTemplates } from "@/templates/resolve";
 
 /** Which design slots are ready (cached; revalidated when a slot changes). */
 export const getReadyTemplates = unstable_cache(

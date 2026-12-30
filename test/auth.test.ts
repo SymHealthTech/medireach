@@ -80,7 +80,7 @@ describe("seedSuperadmin", () => {
 describe("sessions and roles", () => {
   it("round-trips a signed token and rejects tampering", async () => {
     const token = await createSessionToken({ sub: "507f1f77bcf86cd799439011", role: "sales", name: "Ravi" });
-    expect(await verifySessionToken(token)).toEqual({ sub: "507f1f77bcf86cd799439011", role: "sales", name: "Ravi" });
+    expect(await verifySessionToken(token)).toEqual({ sub: "507f1f77bcf86cd799439011", role: "sales", name: "Ravi", issuedAt: expect.any(Number) });
     const [h, p, s] = token.split(".");
     const forged = `${h}.${Buffer.from(JSON.stringify({ sub: "x", role: "superadmin" })).toString("base64url")}.${s}`;
     expect(await verifySessionToken(forged)).toBeNull();

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ActionError, adminAction, auditCtx, objectId, requiredText } from "@/lib/admin/action";
 import { audit, shallowDiff } from "@/lib/api/audit";
 import { hashPassword } from "@/lib/auth/password";
+import { setSessionCookie } from "@/lib/auth/session";
 import { ADMIN_ROLES, GST_MODES, PRICE_KEYS, type PriceKey } from "@/lib/constants";
 import { nextStaffId } from "@/lib/admin/staff";
 import { getSettings } from "@/lib/settings";
@@ -188,7 +189,9 @@ export const updateAdminUserAction = adminAction(
 export const resetAdminPasswordAction = adminAction(
   { schema: z.object({ id: objectId, password }), roles: ["superadmin"] },
   async ({ id, password: pw }, admin) => {
-    const res = await Admin.updateOne({ _id: id }, { $set: { passwordHash: await hashPassword(pw) } });
+    const res = await Admin.updateOne({ _id: id }, { $set: { passwordHash: await hashPassword(pw), passwordChangedAt: new Date() } });
+    // Their other sessions end; resetting your own password keeps this browser logged in.
+    if (id === admin.id) await setSessionCookie({ sub: admin.id, role: admin.role, name: admin.name });
     if (res.matchedCount === 0) throw new ActionError("User not found.");
     await audit(auditCtx(admin), "admin_user.password_reset", { entity: "Admin", entityId: id });
     return { id };

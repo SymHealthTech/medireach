@@ -26,6 +26,8 @@ export interface SessionClaims {
   sub: string; // user _id (Admin) or DoctorProfile _id (doctor)
   role: Role;
   name: string;
+  /** When the session started (seconds since 1970); set on verified tokens. */
+  issuedAt?: number;
 }
 
 function secretKey(): Uint8Array {
@@ -51,6 +53,7 @@ export async function verifySessionToken(token: string): Promise<SessionClaims |
       sub: payload.sub,
       role: payload.role as Role,
       name: typeof payload.name === "string" ? payload.name : "",
+      ...(payload.iat ? { issuedAt: payload.iat } : {}),
     };
   } catch {
     return null;

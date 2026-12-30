@@ -1,25 +1,21 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { Check, Hourglass } from "lucide-react";
-import { DoctorDesignCard, SiteDesignCard } from "@/components/cards/SampleCardFace";
 import { CardViewer } from "@/components/marketing/CardViewer";
 import { PageIntro } from "@/components/marketing/PageIntro";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/marketing/WhatsAppLink";
 import { VISITING_CARDS } from "@/content/marketing";
-import { DEMO_PUBLIC_CLINICS } from "@/fixtures/demo-clinics";
+import { cardGallery, type GalleryCard } from "@/lib/cards/gallery";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
-import { SAMPLE_DESIGNS, doctorDesignAudience, doctorDesignNumber } from "@/lib/sample-designs";
 import { absUrl } from "@/lib/site";
-import { designNumber, SITE_DESIGNS } from "@/templates/site-designs";
 import { comingSoonClinicTypes, comingSoonDoctorCategories } from "@/lib/home-gallery";
 import { DOCTOR_CATEGORY_ICONS, THEME_ICONS } from "@/themes/icons";
-import type { CardVariant } from "@/templates/types";
 
 /**
  * Visiting card gallery: the card that comes with each website design. There
  * is no separate card choice: a doctor's card is the card of their website
  * design, and a clinic's or hospital's card takes its design's colours. Cards
- * are the real templates with each design's demo doctor or sample site.
+ * are pictures of the real card designs with each design's demo doctor or
+ * sample site (`npm run cards:gallery`, lib/cards/gallery.ts).
  */
 
 export const revalidate = 86400; // settings/design changes clear it at once (cache tags); a short timer only re-renders for bots
@@ -35,62 +31,10 @@ type Group = "doctor" | "clinic" | "hospital";
 const GROUPS: Group[] = ["doctor", "clinic", "hospital"];
 const GROUP_ID: Record<Group, string> = { doctor: "doctors", clinic: "clinics", hospital: "hospitals" };
 
-interface Item {
-  id: string;
-  name: string;
-  subtitle: string;
-  swatches: readonly string[];
-  designHref: string;
-  face: (variant: CardVariant, full?: boolean) => ReactNode;
-}
-
-/** Doctors: one card per ready website design, with its demo doctor. */
-const doctorItems = (): Item[] =>
-  SAMPLE_DESIGNS.filter((d) => d.ready).map((d) => ({
-    id: `doctor-${d.key}`,
-    name: doctorDesignAudience(d) ? `${doctorDesignAudience(d)} · Design ${doctorDesignNumber(d)}: ${d.name}` : d.name,
-    subtitle: d.colours,
-    swatches: d.swatches,
-    designHref: `/sample/${d.sample}?design=${d.key}`,
-    face: (variant, full) => <DoctorDesignCard designKey={d.key} sample={d.sample} variant={variant} full={full} />,
-  }));
-
-/** Clinics / hospitals: one card per website design, with its demo clinic or hospital, in that design's colours. */
-const designItems = (kind: "clinic" | "hospital"): Item[] =>
-  SITE_DESIGNS[kind].flatMap((d) => {
-    const site = d.sample ? DEMO_PUBLIC_CLINICS[d.sample] : undefined;
-    if (!d.ready || !site || site.kind !== kind) return [];
-    return [
-      {
-        id: `${kind}-${d.value}`,
-        name: `${d.audience ? `${d.audience} · ` : ""}Design ${designNumber(kind, d)}: ${d.name}`,
-        subtitle: d.colours ?? "",
-        swatches: d.swatches ?? [d.palette!.primary, d.palette!.accent, d.palette!.soft],
-        designHref: `/sample/${kind}/${d.sample}`,
-        face: (variant: CardVariant, full?: boolean) => <SiteDesignCard site={site} variant={variant} full={full} />,
-      },
-    ];
-  });
-
-
-function CardItem({ item }: { item: Item }) {
+function CardItem({ item }: { item: GalleryCard }) {
   return (
     <li id={item.id} className="flex w-full scroll-mt-36 flex-col rounded-2xl border border-line bg-surface p-4 shadow-soft target:ring-2 target:ring-marigold md:w-[calc(50%-10px)] sm:p-5">
-      <CardViewer
-        name={item.name}
-        subtitle={item.subtitle}
-        swatches={item.swatches}
-        designHref={item.designHref}
-        preview={
-          // Phone card beside the print card, at the same height (9:16 next to 85:55).
-          <span className="grid select-none items-end gap-3 rounded-xl p-3 sm:gap-4 sm:p-4" style={{ gridTemplateColumns: "minmax(0,0.364fr) minmax(0,1fr)", background: item.swatches[2] }}>
-            {item.face("phone")}
-            {item.face("print")}
-          </span>
-        }
-        phone={item.face("phone", true)}
-        print={item.face("print", true)}
-      />
+      <CardViewer name={item.name} subtitle={item.subtitle} swatches={item.swatches} designHref={item.designHref} images={item.images} />
     </li>
   );
 }
@@ -98,6 +42,7 @@ function CardItem({ item }: { item: Item }) {
 export default async function VisitingCardsPage() {
   const site = await getPublicSiteData();
   const C = VISITING_CARDS;
+  const cards = cardGallery();
 
   return (
     <main>
@@ -146,7 +91,7 @@ export default async function VisitingCardsPage() {
               <p className="mt-2 text-lg text-body/85">{C.groups[g].text}</p>
             </div>
             <ul className="flex flex-wrap justify-center gap-5">
-              {(g === "doctor" ? doctorItems() : designItems(g)).map((item) => (
+              {cards.filter((c) => c.kind === g).map((item) => (
                 <CardItem key={item.id} item={item} />
               ))}
             </ul>

@@ -2,7 +2,7 @@ import "server-only";
 import { siteTypeName } from "@/lib/seo/establishment";
 import { ImageResponse } from "next/og";
 import { cloudinaryJpg } from "@/lib/cards/photo";
-import { cardFonts } from "@/lib/cards/render";
+import { cardFonts } from "@/lib/cards/fonts";
 import { siteCardOwner } from "@/lib/cards/store";
 import { noOgImage, storedOgImage } from "@/lib/og/stored";
 import { getLiveEstablishment } from "@/lib/public/establishments";
