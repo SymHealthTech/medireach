@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: absUrl("/privacy") },
 };
 
-const UPDATED = "2 December 2026";
+const UPDATED = "30 December 2026";
 const RETENTION_MONTHS = Math.round(INQUIRY_RETENTION_DAYS / 30.4);
 
 /**
@@ -20,7 +20,8 @@ const RETENTION_MONTHS = Math.round(INQUIRY_RETENTION_DAYS / 30.4);
  * dashboard; super admins via /admin/requests, audit-logged; never sales
  * executives), the appointment system (models/Patient.ts, Appointment.ts:
  * no medical data, RETENTION_YEARS, emailed copies in lib/appointments/job.ts),
- * payments by UPI outside the site, backups (BACKUP.md).
+ * payments by UPI outside the site, backups (BACKUP.md), Google Analytics on
+ * MediReach's own public pages only (lib/analytics.ts).
  */
 export default function PrivacyPage() {
   const email = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@medireach.co.in";
@@ -66,12 +67,16 @@ export default function PrivacyPage() {
               <strong>When you tap a WhatsApp button:</strong> only which button was tapped and when. No name, number or device identifier.
             </li>
             <li>
+              <strong>Visit statistics:</strong> on MediReach&apos;s own public pages, Google Analytics records which pages are opened, clicks
+              and use of forms, the type of device and browser, and the approximate location. See &quot;Cookies&quot; below.
+            </li>
+            <li>
               <strong>Security logs:</strong> IP addresses, used briefly to stop abuse such as repeated login attempts, and a record of who in our team
               changed or opened what.
             </li>
           </ul>
           <p>
-            We don&apos;t collect medical records, reports, prescriptions or diagnoses, and we don&apos;t use advertising or tracking cookies.
+            We don&apos;t collect medical records, reports, prescriptions or diagnoses, and we don&apos;t use advertising cookies.
           </p>
         </section>
 
@@ -163,8 +168,14 @@ export default function PrivacyPage() {
         <section>
           <h2>Cookies</h2>
           <p>
-            We set a cookie only when you log in, to keep you signed in. Public pages work without any cookies. Preferences in the dashboard (such as
-            dark mode) are stored in a cookie on your own device.
+            We set a cookie when you log in, to keep you signed in. Preferences in the dashboard (such as dark mode) are stored in a cookie on
+            your own device.
+          </p>
+          <p>
+            MediReach&apos;s own public pages also use Google Analytics cookies (their names start with &quot;_ga&quot;, and they last up to 2
+            years) to count visits and see which pages are useful. We don&apos;t use them for advertising. The logged-in dashboards and the
+            websites we host for doctors, clinics and hospitals don&apos;t use Google Analytics. You can block or delete these cookies in your
+            browser, and every page still works.
           </p>
         </section>
 
@@ -175,6 +186,7 @@ export default function PrivacyPage() {
             <li>Vercel — website hosting.</li>
             <li>Cloudinary — storing and resizing photos for websites.</li>
             <li>Resend — sending emails such as login links, form confirmations and appointment request notifications.</li>
+            <li>Google Analytics — visit statistics for MediReach&apos;s own public pages.</li>
             <li>GitHub — storing our encrypted nightly database backups.</li>
           </ul>
           <p>

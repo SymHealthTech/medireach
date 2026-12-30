@@ -1,6 +1,7 @@
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingHeader } from "@/components/marketing/MarketingHeader";
 import { GET_STARTED_DIALOG } from "@/content/marketing";
+import { Analytics } from "@/components/seo/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getPublicSiteData, whatsappHref } from "@/lib/public/site-data";
 import { siteJsonLd } from "@/lib/seo/profile";
@@ -10,6 +11,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
   const site = await getPublicSiteData();
   return (
     <>
+      <Analytics />
       <JsonLd data={siteJsonLd()} />
       <MarketingHeader waHref={whatsappHref(site.whatsappNumber, GET_STARTED_DIALOG.whatsappText)} />
       {children}
