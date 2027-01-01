@@ -39,7 +39,7 @@ export function ConcernFinder({ areas, phone }: { areas: { area: DentalArea; ite
             </button>
           )}
         </label>
-        <div role="group" aria-label="Where it is" className="mn-scroll -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="group" aria-label="Where it is" className="mn-scroll -mx-4 flex gap-2 overflow-x-auto p-1 px-4 sm:-mx-1 sm:px-1">
           {(["all", ...areas.map((a) => a.area)] as const).map((a) => (
             <button
               key={a}

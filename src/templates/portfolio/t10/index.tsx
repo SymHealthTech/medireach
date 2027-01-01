@@ -188,32 +188,28 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
       <main>
         {/* ── Hero: words on the left, the portrait in a dental-mirror frame on the right ── */}
         <section id="top" aria-label="Introduction" className="relative bg-gradient-to-b from-cr-shell via-cr-shell to-cr-sky/80">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-28 pt-6 sm:px-6 lg:min-h-[calc(100svh-76px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:pb-32 lg:pt-10">
+          <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 pb-28 pt-6 sm:px-6 lg:min-h-[min(calc(100svh-76px),800px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:pb-32 lg:pt-10 short:pb-24 short:pt-4">
             <div className="order-2 min-w-0 lg:order-1">
-              <Kicker className="cm-rise">
-                {label}
-                {clinic ? ` · ${clinic.area.name}, ${clinic.city.name}` : ""}
-              </Kicker>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-display [&_h1]:!text-[48px] [&_h1]:!font-medium [&_h1]:!leading-[1.0] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-cr-deep sm:[&_h1]:!text-[70px] xl:[&_h1]:!text-[84px] [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!text-[17px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-cr-sea [&_p]:!text-cr-muted [&_svg]:!text-cr-sea"
+                className="cm-rise [&_h1]:!font-display [&_h1]:!text-[48px] [&_h1]:!font-medium [&_h1]:!leading-[1.0] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-cr-deep sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[76px] short:[&_h1]:!text-[58px] [&_p:first-of-type]:!mt-5 short:[&_p:first-of-type]:!mt-3 [&_p:first-of-type]:!text-[17px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-cr-sea [&_p]:!text-cr-muted [&_svg]:!text-cr-sea"
                 style={delay(100)}
               >
                 {seo.heading}
               </div>
-              <svg aria-hidden viewBox="0 0 300 24" className="cr-wavy cr-wavy-now mt-4 h-5 w-48 sm:w-60">
+              <svg aria-hidden viewBox="0 0 300 24" className="cr-wavy cr-wavy-now mt-4 h-5 w-48 sm:w-60 short:mt-3 short:h-4 short:w-48">
                 <path d="M4 12 C 30 2, 50 2, 76 12 S 122 22, 148 12 S 194 2, 220 12 S 270 22, 296 12" pathLength={1} fill="none" stroke="#f2684f" strokeWidth={5} strokeLinecap="round" />
               </svg>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 text-lg font-semibold text-cr-deep" style={delay(180)}>
+                <p className="cm-rise mt-5 text-lg font-semibold text-cr-deep short:mt-3" style={delay(180)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-cr-muted" style={delay(240)}>
+                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-cr-muted short:mt-2 short:text-base" style={delay(240)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[54px] items-center gap-2 rounded-full bg-cr-coral px-7 font-bold text-cr-deep shadow-[0_12px_30px_-12px_rgb(242_104_79/0.8)] transition hover:bg-cr-coral-2">
                   <CalendarCheck aria-hidden className="size-5" /> Book a visit
                   <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
@@ -229,8 +225,8 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                   </a>
                 )}
               </div>
-              {(years || d.clinics.length > 0 || d.languages.length > 0) && (
-                <dl className="cm-rise mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-cr-line pt-6" style={delay(400)}>
+              {((years && years > 0) || d.clinics.length > 1) && (
+                <dl className="cm-rise mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t border-cr-line pt-5 short:mt-5 short:pt-4" style={delay(400)}>
                   {years && years > 0 ? (
                     <div>
                       <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-cr-muted">In practice</dt>
@@ -239,16 +235,10 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                       </dd>
                     </div>
                   ) : null}
-                  {d.clinics.length > 0 && (
+                  {d.clinics.length > 1 && (
                     <div>
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-cr-muted">{d.clinics.length > 1 ? "Clinics" : "Clinic"}</dt>
-                      <dd className="mt-1 font-display text-[30px] font-medium leading-none text-cr-deep">{d.clinics.length > 1 ? d.clinics.length : <span className="block pt-1 font-sans text-base font-semibold">{clinic!.area.name}</span>}</dd>
-                    </div>
-                  )}
-                  {d.languages.length > 0 && (
-                    <div>
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-cr-muted">Speaks</dt>
-                      <dd className="mt-2 text-base font-semibold text-cr-deep">{d.languages.slice(0, 4).join(" · ")}</dd>
+                      <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-cr-muted">Clinics</dt>
+                      <dd className="mt-1 font-display text-[30px] font-medium leading-none text-cr-deep">{d.clinics.length}</dd>
                     </div>
                   )}
                 </dl>
@@ -256,18 +246,18 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
 
             {/* The mirror (first on phones) */}
-            <div className="relative order-1 mx-auto aspect-square w-full max-w-[500px] lg:order-2">
+            <div className="relative order-1 mx-auto aspect-square w-full max-w-[330px] sm:max-w-[400px] lg:order-2 short:max-w-[370px]">
               <span aria-hidden className="absolute left-[4%] top-[1%] aspect-square w-[88%] rounded-full border-2 border-dashed border-cr-coral/40" />
               <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible">
                 <path className="cr-handle" d="M 76 74 L 95 93" pathLength={1} fill="none" stroke="#0f2f44" strokeWidth={4.2} strokeLinecap="round" />
                 <circle cx="95.5" cy="93.5" r="3.2" fill="#f2684f" className="cr-in" style={{ ["--cr-delay" as string]: "1900ms" }} />
               </svg>
               <div className="cr-open absolute left-[10%] top-[7%] aspect-square w-[76%] overflow-hidden rounded-full bg-cr-sky shadow-cr-lg ring-[10px] ring-white">
-                <Portrait d={d} sizes="(min-width: 1024px) 380px, 76vw" priority big />
+                <Portrait d={d} sizes="(min-width: 640px) 304px, 251px" priority big />
               </div>
               {photos.hero.length > 0 && <RoundSlides photos={photos.hero.slice(0, 4)} className="cr-bob absolute right-0 top-0 aspect-square w-[27%] shadow-cr ring-[6px] ring-white" style={{ animationDelay: "1.5s" }} />}
               {clinic && clinic.timings.length > 0 && (
-                <div className="cm-rise cr-bob absolute left-0 top-[10%] rounded-[18px] bg-white px-4 py-3 shadow-cr-lg sm:-left-4" style={delay(700)}>
+                <div className="cm-rise cr-bob absolute left-0 top-0 rounded-[18px] bg-white px-4 py-3 shadow-cr-lg sm:-left-8 sm:top-[4%]" style={delay(700)}>
                   <OpenNow clinic={clinic} />
                 </div>
               )}
@@ -616,7 +606,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" kicker="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
-              <Gallery images={d.gallery} />
+              <Gallery images={d.gallery} captions={false} />
             </div>
           </Section>
         )}

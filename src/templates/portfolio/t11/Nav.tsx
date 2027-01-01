@@ -18,6 +18,7 @@ export interface NavLink {
  * It turns to glass once the page scrolls. On phones a full sheet slides in
  * from the right with large links and the clinic's phone; it sits outside the
  * header (a blurred header would trap a fixed child) and above the demo banner.
+ * The name shows only after scrolling (the hero already gives it).
  */
 export function Nav({ name, label, links, phone }: { name: string; label: string; links: NavLink[]; phone?: string }) {
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +27,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
@@ -60,11 +61,11 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
             scrolled ? "bg-white/80 shadow-mn ring-1 ring-mn-line backdrop-blur-xl" : "bg-white ring-1 ring-mn-line",
           )}
         >
-          <a href="#top" className="flex min-w-0 items-center gap-3">
+          <a href="#top" aria-label={name} className="flex min-w-0 items-center gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-mn-mint text-mn-ink">
               <ToothGlyph className="size-5" />
             </span>
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[17px] font-extrabold tracking-[-0.02em] text-mn-ink">{name}</span>
               <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-mn-leaf">{label}</span>
             </span>

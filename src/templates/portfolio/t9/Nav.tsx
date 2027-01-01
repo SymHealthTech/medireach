@@ -18,6 +18,7 @@ export interface NavLink {
  * panel slides in from the right with large links and the clinic's phone.
  * The panel sits outside the header (a blurred header would trap a fixed
  * child) and above the demo banner.
+ * The name shows only after scrolling (the hero already gives it).
  */
 export function Nav({ name, label, links, phone }: { name: string; label: string; links: NavLink[]; phone?: string }) {
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +27,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
@@ -55,11 +56,11 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
     <>
       <header className={cn("sticky top-0 z-40 transition-[background-color,box-shadow] duration-300", scrolled ? "bg-zs-chalk/90 shadow-[0_1px_0_#dde2d3] backdrop-blur-xl" : "bg-zs-chalk")}>
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-4 px-4 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-3">
+          <a href="#top" aria-label={name} className="flex min-w-0 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-zs-lime text-zs-ink">
               <ToothGlyph className="size-5" />
             </span>
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[17px] font-extrabold tracking-[-0.02em] text-zs-ink">{name}</span>
               <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zs-leaf">{label}</span>
             </span>

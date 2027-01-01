@@ -182,33 +182,29 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
       <main>
         {/* ── Hero: words on the left, the portrait rising out of a lime shape on the right ── */}
         <section id="top" aria-label="Introduction" className="relative">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-10 px-4 pb-16 pt-6 sm:px-6 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:py-12">
+          <div className="mx-auto grid max-w-[1240px] items-center gap-14 px-4 pb-16 pt-6 sm:px-6 lg:min-h-[min(calc(100svh-134px),760px)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 lg:py-10 short:py-5">
             <div className="order-2 min-w-0 lg:order-1">
-              <Eyebrow className="cm-rise">
-                {label}
-                {clinic ? ` · ${clinic.area.name}` : ""}
-              </Eyebrow>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-sans [&_h1]:!text-[46px] [&_h1]:!font-extrabold [&_h1]:!leading-[0.98] [&_h1]:!tracking-[-0.05em] [&_h1]:!text-zs-ink sm:[&_h1]:!text-[68px] xl:[&_h1]:!text-[84px] [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!text-[17px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-zs-leaf [&_p]:!text-zs-muted [&_svg]:!text-zs-leaf"
+                className="cm-rise [&_h1]:!font-sans [&_h1]:!text-[46px] [&_h1]:!font-extrabold [&_h1]:!leading-[0.98] [&_h1]:!tracking-[-0.05em] [&_h1]:!text-zs-ink sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[76px] short:[&_h1]:!text-[56px] [&_p:first-of-type]:!mt-5 short:[&_p:first-of-type]:!mt-3 [&_p:first-of-type]:!text-[17px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-zs-leaf [&_p]:!text-zs-muted [&_svg]:!text-zs-leaf"
                 style={delay(100)}
               >
                 {seo.heading}
               </div>
               {/* A smile under the name */}
-              <svg aria-hidden viewBox="0 0 300 30" className="zs-smile zs-smile-now mt-3 h-6 w-48 sm:w-64">
+              <svg aria-hidden viewBox="0 0 300 30" className="zs-smile zs-smile-now mt-3 h-6 w-48 sm:w-64 short:mt-2 short:h-5 short:w-52">
                 <path d="M6 6 C 80 34, 220 34, 294 6" pathLength={1} fill="none" stroke="#c8f04a" strokeWidth={9} strokeLinecap="round" />
               </svg>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 text-lg font-bold text-zs-ink" style={delay(180)}>
+                <p className="cm-rise mt-5 text-lg font-bold text-zs-ink short:mt-3" style={delay(180)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-zs-muted" style={delay(240)}>
+                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-zs-muted short:mt-2 short:text-base" style={delay(240)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[54px] items-center gap-2 rounded-full bg-zs-lime px-7 font-bold text-zs-ink shadow-[0_10px_30px_-12px_rgb(150_190_40/0.8)] transition hover:bg-zs-lime-2">
                   <CalendarCheck aria-hidden className="size-5" /> Book a visit
                   <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
@@ -224,8 +220,8 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                   </a>
                 )}
               </div>
-              {(years || d.clinics.length > 0 || d.languages.length > 0) && (
-                <dl className="cm-rise mt-10 flex flex-wrap gap-2.5" style={delay(400)}>
+              {((years && years > 0) || d.clinics.length > 1) && (
+                <dl className="cm-rise mt-8 flex flex-wrap gap-2.5 short:mt-5" style={delay(400)}>
                   {years && years > 0 ? (
                     <div className="rounded-[20px] bg-white px-5 py-3 ring-1 ring-zs-line">
                       <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-zs-muted">In practice</dt>
@@ -234,16 +230,10 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                       </dd>
                     </div>
                   ) : null}
-                  {d.clinics.length > 0 && (
+                  {d.clinics.length > 1 && (
                     <div className="rounded-[20px] bg-white px-5 py-3 ring-1 ring-zs-line">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-zs-muted">{d.clinics.length > 1 ? "Clinics" : "Clinic"}</dt>
-                      <dd className="text-[26px] font-extrabold tracking-[-0.03em] text-zs-ink">{d.clinics.length > 1 ? d.clinics.length : <span className="block pt-1.5 text-base tracking-normal">{clinic!.area.name}</span>}</dd>
-                    </div>
-                  )}
-                  {d.languages.length > 0 && (
-                    <div className="rounded-[20px] bg-zs-ink px-5 py-3 text-white">
-                      <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-zs-lime">Speaks</dt>
-                      <dd className="pt-1.5 text-base font-semibold">{d.languages.slice(0, 4).join(" · ")}</dd>
+                      <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-zs-muted">Clinics</dt>
+                      <dd className="text-[26px] font-extrabold tracking-[-0.03em] text-zs-ink">{d.clinics.length}</dd>
                     </div>
                   )}
                 </dl>
@@ -251,14 +241,14 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
             </div>
 
             {/* The portrait (first on phones) */}
-            <div className="relative order-1 mx-auto w-full max-w-[520px] lg:order-2">
+            <div className="relative order-1 mx-auto w-full max-w-[330px] sm:max-w-[400px] lg:order-2 short:max-w-[350px]">
               <div aria-hidden className="zs-blob absolute inset-x-[6%] bottom-0 top-[8%] bg-zs-lime" />
               <div className="zs-reveal relative mx-auto aspect-[4/5] w-[86%] overflow-hidden rounded-[40px] rounded-tl-[120px] bg-zs-mist">
-                <Portrait d={d} sizes="(min-width: 1024px) 440px, 86vw" priority big />
+                <Portrait d={d} sizes="(min-width: 640px) 344px, 284px" priority big />
               </div>
-              {/* Registration, as a badge */}
-              <div className="cm-rise absolute -bottom-7 left-0 flex max-w-[54%] items-center gap-2.5 rounded-[18px] bg-white p-2 pr-3 shadow-zs-lg sm:bottom-auto sm:-left-4 sm:top-[14%] sm:max-w-[250px] sm:p-3 sm:pr-4" style={delay(700)}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zs-ink text-zs-lime sm:size-10">
+              {/* Registration, as a badge on the bottom corner, clear of the face */}
+              <div className="cm-rise absolute -bottom-7 left-0 flex max-w-[56%] items-center gap-2.5 rounded-[18px] bg-white p-2 pr-3 shadow-zs-lg sm:-left-10 short:-bottom-3" style={delay(700)}>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zs-ink text-zs-lime ">
                   <BadgeCheck aria-hidden className="size-5" />
                 </span>
                 <span className="min-w-0 leading-tight">
@@ -267,7 +257,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                 </span>
               </div>
               {photos.hero.length > 0 && (
-                <PhotoDeck photos={photos.hero.slice(0, 4)} className="cm-rise absolute -bottom-6 right-3 w-[38%] max-w-[210px] sm:-right-4" />
+                <PhotoDeck photos={photos.hero.slice(0, 4)} className="cm-rise absolute -bottom-6 right-3 w-[36%] sm:-right-6 short:-bottom-3" />
               )}
             </div>
           </div>
@@ -704,7 +694,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
-              <Gallery images={d.gallery} />
+              <Gallery images={d.gallery} captions={false} />
             </div>
           </Section>
         )}

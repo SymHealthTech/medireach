@@ -25,7 +25,7 @@ export function ClinicTabs({ clinics }: { clinics: PublicClinic[] }) {
   return (
     <div>
       {many && (
-        <div role="tablist" aria-label="Clinics" className="cr-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label="Clinics" className="cr-scroll -mx-4 mb-5 flex gap-2 overflow-x-auto p-1 px-4 sm:-mx-1 sm:px-1">
           {clinics.map((c, i) => {
             const on = i === active;
             const st = now ? status(c.timings, now) : null;

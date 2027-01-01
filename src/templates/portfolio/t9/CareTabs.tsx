@@ -44,7 +44,7 @@ export function CareTabs({ groups }: { groups: CarePanel[] }) {
   return (
     <div>
       {many && (
-        <div role="tablist" aria-label="Kinds of treatment" className="zs-tabs -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div role="tablist" aria-label="Kinds of treatment" className="zs-tabs -mx-4 flex gap-2 overflow-x-auto p-1 px-4 sm:-mx-1 sm:flex-wrap sm:px-1">
           {tabs.map((t, i) => {
             const Icon = ICONS[t.key];
             const on = active === t.key;

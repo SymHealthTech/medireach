@@ -9,6 +9,7 @@ import type { PublicImage } from "@/templates/types";
 /**
  * Photo grid (2 columns on mobile) with a tap-to-open lightbox. "mosaic" makes
  * the first photo a large feature tile with captions over the photos.
+ * `captions={false}` shows the photos without their titles.
  */
 /** After the 2×2 feature tile and 4 small photos, rows hold 2 (phones) or 4 (large screens) photos. */
 function lastSpan(n: number): string {
@@ -17,7 +18,8 @@ function lastSpan(n: number): string {
   return cn(sm === 1 && "col-span-2", lg === 1 && "lg:col-span-4", lg === 2 && "lg:col-span-3", lg === 3 && "lg:col-span-2");
 }
 
-export function Gallery({ images, layout = "grid" }: { images: PublicImage[]; layout?: "grid" | "mosaic" }) {
+export function Gallery({ images: all, layout = "grid", captions = true }: { images: PublicImage[]; layout?: "grid" | "mosaic"; captions?: boolean }) {
+  const images = captions ? all : all.map((i) => ({ ...i, caption: undefined }));
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<PublicImage | null>(null);
 

@@ -30,8 +30,8 @@ import { sectionShown, visibleLinks } from "@/templates/design-sections";
  * green ink, fresh mint and white on an ice-mint page; bold Jakarta headings
  * with one word under a mint marker stroke; glass cards and pill shapes.
  *
- * floating pill nav → hero, centred: the name, then the portrait in a tall
- * arch with two slow photo capsules either side and glass cards around it, and
+ * floating pill nav → hero, centred: the name between a slow photo capsule
+ * and the portrait in a small arch (under the name on phones), and
  * a moving strip of treatments → about as a bento of tiles → the first visit,
  * step by step → a concern finder (search and filter) → treatment cards that
  * open to show how each one goes, and implant / bridge / denture compared
@@ -150,31 +150,32 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
       <Nav name={d.fullName} label={label} links={nav} phone={phone} />
 
       <main>
-        {/* ── Hero: centred words, then the portrait arch between two photo capsules ── */}
+        {/* ── Hero: centred words between a photo capsule and the portrait arch; on phones the arch follows the words ── */}
         <section id="top" aria-label="Introduction" className="relative -mt-[76px] overflow-hidden pt-[76px]">
           <div aria-hidden className="pointer-events-none absolute inset-0">
             <span className="mn-blob absolute -left-[12%] top-[8%] size-[520px] rounded-full bg-mn-mint/35 blur-[90px]" />
             <span className="mn-blob absolute -right-[10%] top-[30%] size-[460px] rounded-full bg-mn-mint-soft blur-[80px]" style={{ animationDelay: "-6s" }} />
           </div>
-          <div className="relative mx-auto max-w-[1240px] px-4 pt-12 text-center sm:px-6 lg:pt-16">
-            <Tag className="cm-rise">{years && years > 0 ? `${years}+ years in practice` : label}</Tag>
+          <div className="relative mx-auto grid max-w-[1240px] grid-cols-2 items-center gap-x-6 gap-y-12 px-4 pb-14 pt-10 text-center sm:px-6 lg:min-h-[min(calc(100svh-146px),680px)] lg:grid-cols-[200px_minmax(0,1fr)_280px] lg:gap-x-10 lg:py-8 short:grid-cols-[180px_minmax(0,1fr)_250px] short:py-5">
+            <div className="col-span-2 min-w-0 lg:order-2 lg:col-span-1">
+            {years && years > 0 ? <Tag className="cm-rise mb-5 short:mb-3">{`${years}+ years in practice`}</Tag> : null}
             <div
-              className="cm-rise mx-auto mt-6 max-w-4xl [&_h1]:!text-[46px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[0.98] [&_h1]:!tracking-[-0.05em] [&_h1]:!text-mn-ink sm:[&_h1]:!text-[72px] xl:[&_h1]:!text-[92px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-mn-leaf [&_p]:justify-center [&_p]:!text-mn-muted [&_svg]:!text-mn-leaf"
+              className="cm-rise mx-auto [&_h1]:!text-[46px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[0.98] [&_h1]:!tracking-[-0.05em] [&_h1]:!text-mn-ink sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[72px] short:[&_h1]:!text-[56px] [&_p:first-of-type]:!mt-4 short:[&_p:first-of-type]:!mt-3 [&_p:first-of-type]:!text-[18px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!text-mn-leaf [&_p]:justify-center [&_p]:!text-mn-muted [&_svg]:!text-mn-leaf"
               style={delay(100)}
             >
               {seo.heading}
             </div>
             {d.degreesLine && (
-              <p className="cm-rise mx-auto mt-5 max-w-2xl text-[17px] font-semibold text-mn-ink" style={delay(180)}>
+              <p className="cm-rise mx-auto mt-5 max-w-2xl text-[17px] short:mt-3 font-semibold text-mn-ink" style={delay(180)}>
                 {d.degreesLine}
               </p>
             )}
             {d.shortBio && (
-              <p className="cm-rise mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-mn-muted" style={delay(240)}>
+              <p className="cm-rise mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-mn-muted short:mt-2 short:text-base" style={delay(240)}>
                 {d.shortBio}
               </p>
             )}
-            <div className="cm-rise mt-8 flex flex-wrap justify-center gap-3" style={delay(320)}>
+            <div className="cm-rise mt-8 flex flex-wrap justify-center gap-3 short:mt-5" style={delay(320)}>
               <a href="#appointment" className="group inline-flex min-h-[56px] items-center gap-2 rounded-full bg-mn-ink pl-6 pr-2 font-bold text-white shadow-mn-lg transition hover:bg-mn-ink-2">
                 <CalendarCheck aria-hidden className="size-5 text-mn-mint" /> Book a visit
                 <span className="ml-2 flex size-10 items-center justify-center rounded-full bg-mn-mint text-mn-ink transition group-hover:translate-x-0.5">
@@ -192,50 +193,34 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
                 </a>
               )}
             </div>
+            </div>
 
-            {/* The stage: photo capsule, portrait arch, photo capsule; glass cards around them */}
-            <div className="relative mx-auto mt-14 flex max-w-[1040px] items-end justify-center gap-4 sm:gap-6">
-              {hero.length > 0 && (
-                <Fade
-                  photos={hero.filter((_, i) => i % 2 === 0)}
-                  sizes="240px"
-                  className="relative mb-12 hidden aspect-[3/5] w-[21%] rounded-full bg-mn-mint-soft shadow-mn ring-[6px] ring-white sm:block"
-                />
-              )}
-              <div className="mn-rise relative aspect-[3/4] w-[80%] max-w-[420px] overflow-hidden rounded-b-[56px] rounded-t-[999px] bg-mn-mint-soft shadow-mn-lg ring-[8px] ring-white sm:w-[42%]">
-                <Portrait d={d} sizes="(min-width: 640px) 420px, 80vw" priority big />
+            {/* Clinic photos in a capsule, with today's hours */}
+            {hero.length > 0 && (
+              <div className="relative mx-auto hidden w-full max-w-[200px] sm:block lg:order-1">
+                <Fade photos={hero} sizes="200px" className="relative aspect-[1/2] w-full rounded-full bg-mn-mint-soft shadow-mn ring-[6px] ring-white short:aspect-[10/19]" />
+                {clinic && clinic.timings.length > 0 && (
+                  <div className="cm-rise absolute inset-x-0 bottom-[9%] mx-auto w-max max-w-[108%] rounded-[20px] bg-white/90 px-4 py-3 text-left shadow-mn-lg ring-1 ring-white backdrop-blur-xl" style={delay(700)}>
+                    <OpenNow clinic={clinic} />
+                  </div>
+                )}
               </div>
-              {hero.length > 1 && (
-                <Fade
-                  photos={hero.filter((_, i) => i % 2 === 1)}
-                  sizes="240px"
-                  offset={3500}
-                  className="relative mb-24 hidden aspect-[3/5] w-[21%] rounded-full bg-mn-mint-soft shadow-mn ring-[6px] ring-white sm:block"
-                />
-              )}
+            )}
 
-              {clinic && clinic.timings.length > 0 && (
-                <div className="cm-rise mn-float absolute left-0 top-[8%] rounded-[20px] bg-white/80 px-4 py-3 text-left shadow-mn-lg ring-1 ring-white backdrop-blur-xl sm:left-[14%] sm:top-[14%]" style={delay(700)}>
-                  <OpenNow clinic={clinic} />
-                </div>
-              )}
+            {/* The portrait arch, with the registration on its foot, clear of the face */}
+            <div className={cn("relative mx-auto w-full max-w-[250px] lg:order-3 lg:max-w-none", hero.length > 0 ? "max-sm:col-span-2" : "col-span-2 lg:col-span-1 lg:col-start-3")}>
+              <div className="mn-rise relative aspect-[3/4] overflow-hidden rounded-b-[44px] rounded-t-[999px] bg-mn-mint-soft shadow-mn-lg ring-[6px] ring-white">
+                <Portrait d={d} sizes="280px" priority big />
+              </div>
               {d.registration.council && (
-                <div className="cm-rise mn-float absolute bottom-[6%] right-0 flex max-w-[66%] items-center gap-3 rounded-[20px] bg-mn-ink/90 p-2.5 pr-4 text-left text-white shadow-mn-lg backdrop-blur-xl sm:bottom-[16%] sm:right-[12%] sm:max-w-[280px]" style={{ ...delay(850), animationDelay: "1.2s" }}>
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mn-mint text-mn-ink">
+                <div className="cm-rise relative z-10 mx-auto -mt-7 flex w-[94%] items-center gap-2.5 rounded-[20px] bg-mn-ink p-2 pr-3 text-left text-white shadow-mn-lg" style={delay(850)}>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mn-mint text-mn-ink">
                     <BadgeCheck aria-hidden className="size-5" />
                   </span>
                   <span className="min-w-0 leading-tight">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-mn-mint sm:text-[11px]">Registered dentist</span>
-                    <span className="mt-0.5 block text-[12px] font-semibold sm:text-[13px]">{d.registration.council}</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-mn-mint">Registered dentist</span>
+                    <span className="mt-0.5 block text-[12px] font-semibold">{d.registration.council}</span>
                   </span>
-                </div>
-              )}
-              {d.languages.length > 0 && (
-                <div className="cm-rise mn-float absolute bottom-[34%] left-[2%] hidden items-center gap-2.5 rounded-full bg-white/80 py-2 pl-2 pr-4 shadow-mn-lg ring-1 ring-white backdrop-blur-xl md:flex" style={{ ...delay(1000), animationDelay: "2.4s" }}>
-                  <span className="flex size-8 items-center justify-center rounded-full bg-mn-mint-soft text-mn-leaf">
-                    <Languages aria-hidden className="size-4" />
-                  </span>
-                  <span className="text-sm font-semibold text-mn-ink">{d.languages.slice(0, 3).join(" · ")}</span>
                 </div>
               )}
             </div>
@@ -243,7 +228,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
 
           {/* A moving strip of treatments */}
           {services.length > 0 && (
-            <div className="mn-marquee-wrap relative mt-14 overflow-hidden bg-mn-ink py-5 text-white">
+            <div className="mn-marquee-wrap relative overflow-hidden bg-mn-ink py-5 text-white">
               <div className="mn-marquee flex w-max">
                 {[0, 1].map((copy) => (
                   <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
@@ -706,7 +691,7 @@ export default function MintPortfolio({ doctor: d, seo }: PortfolioTemplateProps
           <Section id="gallery" className="bg-white">
             <Heading id="gallery" tag="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
-              <Gallery images={d.gallery} />
+              <Gallery images={d.gallery} captions={false} />
             </div>
           </Section>
         )}
