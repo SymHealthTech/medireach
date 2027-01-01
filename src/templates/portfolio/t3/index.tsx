@@ -8,7 +8,6 @@ import {
   Clock,
   GraduationCap,
   IdCard,
-  Languages,
   Mail,
   MapPin,
   MessageCircle,
@@ -243,12 +242,8 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
 
           <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6">
             <div className="max-w-[780px]">
-              <p className="cm-rise flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-white/80">
-                <span className="bg-me-orange px-2.5 py-1 text-white">{d.primarySpecialty?.name ?? "Doctor"}</span>
-                {place}
-              </p>
               <div
-                className="cm-rise mt-7 short:mt-5 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!uppercase [&_h1]:!leading-[0.95] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-white sm:[&_h1]:!text-[68px] lg:[&_h1]:!text-[80px] short:[&_h1]:!text-[64px] [&_p]:!text-white/75 [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.14em] [&_p:first-of-type]:!text-me-sky [&_svg]:!text-me-orange"
+                className="cm-rise [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!uppercase [&_h1]:!leading-[0.95] [&_h1]:!tracking-[-0.03em] [&_h1]:!text-white sm:[&_h1]:!text-[68px] lg:[&_h1]:!text-[80px] short:[&_h1]:!text-[64px] [&_p]:!text-white/75 [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.14em] [&_p:first-of-type]:!text-me-sky [&_svg]:!text-me-orange"
                 style={delay(120)}
               >
                 {seo.heading}
@@ -298,12 +293,6 @@ export default function ModernEdgePortfolio({ doctor: d, seo }: PortfolioTemplat
                   <li className="inline-flex items-center gap-2">
                     <BadgeCheck aria-hidden className="size-5 text-me-sky" strokeWidth={2} />
                     Registered, {d.registration.council}
-                  </li>
-                )}
-                {d.languages.length > 0 && (
-                  <li className="inline-flex items-center gap-2">
-                    <Languages aria-hidden className="size-5 text-me-sky" strokeWidth={2} />
-                    {d.languages.join(" / ")}
                   </li>
                 )}
               </ul>

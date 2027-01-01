@@ -260,7 +260,6 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
     alt: photos.band.alt,
   };
   const faq = faqs(d);
-  const place = clinic ? `${clinic.area.name}, ${clinic.city.name}` : "";
   const ringText =
     [`${d.primarySpecialty?.name ?? "Doctor"} · ${clinic ? `${clinic.area.name} · ` : ""}${d.fullName} · `, `${d.fullName} · `].find((t) => t.length <= 48) ??
     `${d.fullName.slice(0, 44)} · `;
@@ -316,7 +315,7 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
 
       <main>
         {/* ── Hero: light overlay on a cross-fading photo carousel ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate -mt-[78px] flex min-h-[720px] items-center overflow-hidden pb-24 pt-32 md:pt-36 lg:min-h-[min(860px,calc(100svh-150px))] short:pb-12 short:pt-[92px]">
+        <section id="top" aria-label="Introduction" className="relative isolate -mt-[78px] flex min-h-[720px] items-center overflow-hidden pb-24 pt-32 md:pt-36 lg:min-h-[min(860px,calc(100svh-150px))] short:pb-14 short:pt-[108px]">
           <HeroSlides slides={photos.hero} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-sc-cream/95 via-sc-cream/80 to-sc-cream/20 lg:from-sc-cream/90 lg:via-sc-cream/55 lg:to-sc-cream/0" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-sc-cream to-transparent" />
@@ -347,14 +346,8 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
 
           <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
             <div className="min-w-0">
-              <p className="cm-rise inline-flex items-center gap-2.5 rounded-full bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-sc-plum shadow-sc ring-1 ring-sc-line backdrop-blur">
-                <span className="flex size-7 items-center justify-center rounded-full bg-sc-blush text-sc-rose">
-                  <Flower2 aria-hidden className="size-4" strokeWidth={2} />
-                </span>
-                {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
-              </p>
               <div
-                className="cm-rise mt-5 sm:mt-7 short:mt-3 [&_h1]:!font-display [&_h1]:!text-[34px] [&_h1]:!font-medium [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-sc-plum sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] short:[&_h1]:!text-[54px] [&_p]:!text-sc-muted [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-sc-rose [&_svg]:!text-sc-rose"
+                className="cm-rise [&_h1]:!font-display [&_h1]:!text-[34px] [&_h1]:!font-medium [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-sc-plum sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] short:[&_h1]:!text-[54px] [&_p]:!text-sc-muted [&_p:first-of-type]:!font-semibold [&_p:first-of-type]:!text-sc-rose [&_svg]:!text-sc-rose"
                 style={delay(120)}
               >
                 {seo.heading}
@@ -413,38 +406,32 @@ export default function SereneCarePortfolio({ doctor: d, seo }: PortfolioTemplat
                     Registered, {d.registration.council}
                   </li>
                 )}
-                {d.languages.length > 0 && (
-                  <li className="inline-flex items-center gap-2">
-                    <Languages aria-hidden className="size-5 text-sc-sage" strokeWidth={1.9} />
-                    {d.languages.join(" · ")}
-                  </li>
-                )}
               </ul>
             </div>
 
-            {/* Arched portrait, gold outline, rotating name ring */}
-            <div className="cm-rise relative mx-auto w-full max-w-[380px] lg:mr-4 short:max-w-[290px]" style={delay(250)}>
+            {/* Portrait, gold outline; the rotating name ring sits on the bottom corner, clear of the face */}
+            <div className="cm-rise relative mx-auto w-full max-w-[240px] sm:max-w-[290px] lg:mr-12 short:max-w-[240px]" style={delay(250)}>
               <div aria-hidden className="sc-blob absolute -inset-6 bg-gradient-to-br from-sc-pink/70 via-sc-blush to-transparent" />
-              <div aria-hidden className="absolute inset-0 translate-x-4 translate-y-4 rounded-t-full rounded-b-[36px] border border-sc-gold/70" />
-              <div className="relative aspect-[4/5.2] overflow-hidden rounded-t-full rounded-b-[36px] bg-sc-blush shadow-sc-lg ring-[6px] ring-white">
+              <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rounded-[24px] border border-sc-gold/70" />
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-sc-blush shadow-sc-lg ring-[6px] ring-white">
                 {d.photo ? (
-                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="(min-width: 1024px) 380px, 90vw" className="object-cover object-top" />
+                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="290px" className="object-cover object-top" />
                 ) : (
                   <span aria-hidden className="flex h-full items-center justify-center font-display text-[110px] text-sc-plum/25">
                     {initials(d.fullName)}
                   </span>
                 )}
               </div>
-              <div className="absolute -left-10 top-6 hidden size-36 rounded-full bg-white/90 p-1 shadow-sc backdrop-blur sm:block">
+              <div className="absolute -bottom-12 -left-14 hidden size-32 short:-bottom-7 rounded-full bg-white/90 p-1 shadow-sc backdrop-blur sm:block">
                 <NameRing text={ringText} />
-                <span className="absolute inset-0 m-auto flex size-14 items-center justify-center rounded-full bg-sc-rose text-white">
+                <span className="absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full bg-sc-rose text-white">
                   <HeartPulse aria-hidden className="size-6" strokeWidth={1.9} />
                 </span>
               </div>
               {d.practiceSinceYear && (
-                <div className="cm-float absolute -right-3 bottom-12 rounded-2xl bg-white/95 px-5 py-3.5 shadow-sc-lg ring-1 ring-sc-line backdrop-blur sm:-right-10">
-                  <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-sc-rose">Practising since</span>
-                  <span className="block font-display text-3xl font-semibold text-sc-plum">{d.practiceSinceYear}</span>
+                <div className="cm-float absolute -right-3 bottom-5 rounded-2xl bg-white/95 px-4 py-2.5 shadow-sc-lg ring-1 ring-sc-line backdrop-blur sm:-right-10">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-sc-rose">Practising since</span>
+                  <span className="block font-display text-2xl font-semibold text-sc-plum">{d.practiceSinceYear}</span>
                 </div>
               )}
             </div>

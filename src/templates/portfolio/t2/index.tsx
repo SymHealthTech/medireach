@@ -208,7 +208,6 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
   const clinicPhotos = mainClinics.map((_, i) => d.gallery[i + 1]?.url ?? d.gallery[0]?.url ?? photos.side.src);
   const aboutPhoto = d.gallery[0] ?? { url: photos.band.src, alt: photos.band.alt };
   const faq = faqs(d);
-  const place = clinic ? `${clinic.area.name}, ${clinic.city.name}` : "";
 
   // Sections the owner chose to hide are left out, with their menu links.
   const shown = sectionShown(d.hiddenSections);
@@ -262,15 +261,8 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
 
           <div className="relative z-10 mx-auto grid w-full max-w-[1240px] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
             <div className="min-w-0">
-              <p className="cm-rise inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur">
-                <span className="relative flex size-2.5">
-                  <span aria-hidden className="cm-ping absolute inset-0 rounded-full bg-emerald-400" />
-                  <span className="relative size-2.5 rounded-full bg-emerald-400" />
-                </span>
-                {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
-              </p>
               <div
-                className="cm-rise mt-5 sm:mt-6 short:mt-4 [&_h1]:!text-[32px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
+                className="cm-rise [&_h1]:!text-[32px] [&_h1]:!font-sans [&_h1]:!font-extrabold [&_h1]:!leading-[1.05] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[54px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/80 [&_p:first-of-type]:!text-teal-200 [&_svg]:!text-teal-200"
                 style={{ ["--cm-delay" as string]: "120ms" }}
               >
                 {seo.heading}
@@ -324,21 +316,15 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                     Registered, {d.registration.council}
                   </li>
                 )}
-                {d.languages.length > 0 && (
-                  <li className="inline-flex items-center gap-2">
-                    <Languages aria-hidden className="size-5 text-teal-300" strokeWidth={2} />
-                    {d.languages.join(" · ")}
-                  </li>
-                )}
               </ul>
             </div>
 
             {/* Portrait with floating badges */}
-            <div className="cm-rise relative mx-auto w-full max-w-[400px] lg:mr-0 short:max-w-[300px]" style={{ ["--cm-delay" as string]: "250ms" }}>
+            <div className="cm-rise relative mx-auto w-full max-w-[240px] sm:max-w-[300px] lg:mr-10 short:max-w-[240px]" style={{ ["--cm-delay" as string]: "250ms" }}>
               <div aria-hidden className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-teal-300/40 via-cm-blue/30 to-transparent blur-2xl" />
               <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-cm-navy-2 shadow-cm-lg ring-1 ring-white/20">
                 {d.photo ? (
-                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="(min-width: 1024px) 400px, 90vw" className="object-cover object-top" />
+                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="300px" className="object-cover object-top" />
                 ) : (
                   <span aria-hidden className="flex h-full items-center justify-center text-[120px] font-extrabold text-white/30">
                     {initials(d.fullName)}
@@ -347,12 +333,12 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
                 <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-cm-navy/70 to-transparent" />
               </div>
               {years && years > 0 ? (
-                <div className="cm-float absolute -right-3 bottom-10 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-cm-lg sm:-right-8">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-cm-mint text-cm-teal">
-                    <Stethoscope aria-hidden className="size-6" strokeWidth={2} />
+                <div className="cm-float absolute -right-3 bottom-5 flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-cm-lg sm:-right-8">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-cm-mint text-cm-teal">
+                    <Stethoscope aria-hidden className="size-5" strokeWidth={2} />
                   </span>
                   <span className="leading-tight">
-                    <span className="block text-2xl font-extrabold text-cm-navy">{years}+</span>
+                    <span className="block text-xl font-extrabold text-cm-navy">{years}+</span>
                     <span className="block text-xs font-semibold text-cm-muted">years in practice</span>
                   </span>
                 </div>

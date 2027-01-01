@@ -271,11 +271,8 @@ export default function WarmHeritagePortfolio({ doctor: d, seo }: PortfolioTempl
                 </div>
               </div>
               <div className="flex flex-col items-center short:items-start short:text-left">
-                <p className="cm-rise mt-8 text-sm font-semibold uppercase tracking-[0.32em] text-wh-saffron short:mt-0" style={delay(100)}>
-                  Namaste · <span lang="hi">नमस्ते</span>
-                </p>
                 <div
-                  className="cm-rise mt-4 short:mt-2 [&_h1]:!font-display [&_h1]:!text-[42px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-wh-cream sm:[&_h1]:!text-[58px] lg:[&_h1]:!text-[68px] short:[&_h1]:!text-[52px] [&_div]:!justify-center [&_p]:!justify-center short:[&_div]:!justify-start short:[&_p]:!justify-start [&_p]:!text-wh-cream/80 [&_p:first-of-type]:!text-wh-saffron [&_svg]:!text-wh-saffron"
+                  className="cm-rise mt-7 short:mt-0 [&_h1]:!font-display [&_h1]:!text-[42px] [&_h1]:!font-semibold [&_h1]:!leading-[1.05] [&_h1]:!text-wh-cream sm:[&_h1]:!text-[58px] lg:[&_h1]:!text-[68px] short:[&_h1]:!text-[52px] [&_div]:!justify-center [&_p]:!justify-center short:[&_div]:!justify-start short:[&_p]:!justify-start [&_p]:!text-wh-cream/80 [&_p:first-of-type]:!text-wh-saffron [&_svg]:!text-wh-saffron"
                   style={delay(160)}
                 >
                   {seo.heading}

@@ -108,7 +108,7 @@ export const PHOTO_SETS: Record<PhotoGroup, SpecialtyPhotos> = {
   ortho: set(
     "ortho",
     ["Rehabilitation", "Joint care", "Mobility", "Sports injuries"],
-    ["A doctor guiding a patient through a strengthening exercise", "A doctor examining a knee X-ray", "A therapist helping a patient stretch", "A runner holding a sore knee"],
+    ["A doctor guiding a patient through a strengthening exercise", "A doctor examining a knee X-ray", "A therapist helping a patient stretch", "A physiotherapist checking a patient's leg and knee"],
     "Physiotherapists working with a patient",
     "A patient doing a guided arm exercise",
     "Doctors reviewing an X-ray on a laptop",

@@ -232,14 +232,13 @@ function PhoneCard({ doctor: d, qr, fonts, photoUrl, devBanner, links }: CardTem
           flexDirection: "column",
           alignItems: "center",
           height: HEADER,
-          paddingTop: 56,
+          paddingTop: 72,
           background: FOREST,
           position: "relative",
           overflow: "hidden",
           textAlign: "center",
         }}
       >
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 700, letterSpacing: 9, color: SAFFRON }}>NAMASTE</div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 400, height: 400, marginTop: 6, position: "relative" }}>
           <div style={{ display: "flex", position: "absolute", left: 0, top: 0 }}>
             <Mandala size={400} color={SAFFRON} opacity={0.6} />

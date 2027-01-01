@@ -29,7 +29,7 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | hero-1.jpg | 4506073 | Doctor guiding a strengthening exercise |
 | hero-2.jpg | 7446985 | Doctor examining a knee X-ray |
 | hero-3.jpg | 20860622 | Therapist helping a patient stretch |
-| hero-4.jpg | 7298657 | Runner holding a sore knee |
+| hero-4.jpg | 20860616 | Physiotherapist checking a patient's leg and knee |
 | band-1.jpg | 29807423 | Physiotherapists treating a patient |
 | band-2.jpg | 4506112 | Guided arm exercise |
 | feature.jpg | 5215006 | Doctors reviewing an X-ray on a laptop |

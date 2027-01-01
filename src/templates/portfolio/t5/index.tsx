@@ -180,7 +180,6 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
   const story = d.interestsStory;
   const waHref = d.whatsapp ? `https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`Hello ${d.fullName}, I would like to book an appointment.`)}` : undefined;
   const faq = faqs(d);
-  const place = clinic ? `${clinic.area.name}, ${clinic.city.name}` : "";
   const services = d.services.map((s) => ({ name: s.name, ...describeService(s.name, s.description) }));
   const formClinics = d.clinics.map((c) => ({ id: c.id, name: c.name, area: c.area.name }));
   const hasCredentials = d.qualifications.length > 0 || d.awards.length > 0 || d.memberships.length > 0 || d.publications.length > 0;
@@ -247,15 +246,8 @@ export default function SpecialistProPortfolio({ doctor: d, seo }: PortfolioTemp
 
           <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1180px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
             <div className="min-w-0">
-              <p className="cm-rise inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white ring-1 ring-white/15 backdrop-blur">
-                <span className="relative flex size-2">
-                  <span aria-hidden className="cm-ping absolute inset-0 rounded-full bg-rose-400" />
-                  <span className="relative size-2 rounded-full bg-rose-400" />
-                </span>
-                {[d.primarySpecialty?.name, place].filter(Boolean).join(" · ") || "Doctor"}
-              </p>
               <div
-                className="cm-rise mt-6 short:mt-4 [&_h1]:!font-sans [&_h1]:!text-[42px] [&_h1]:!font-bold [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[56px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/75 [&_p:first-of-type]:!text-rose-300 [&_svg]:!text-rose-300"
+                className="cm-rise [&_h1]:!font-sans [&_h1]:!text-[42px] [&_h1]:!font-bold [&_h1]:!leading-[1.04] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[56px] lg:[&_h1]:!text-[64px] short:[&_h1]:!text-[54px] [&_p]:!text-white/75 [&_p:first-of-type]:!text-rose-300 [&_svg]:!text-rose-300"
                 style={delay(120)}
               >
                 {seo.heading}
