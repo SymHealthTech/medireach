@@ -513,7 +513,7 @@ export default function ClinicEmeraldCare({ site, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1240px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the clinic" />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-[4px]">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

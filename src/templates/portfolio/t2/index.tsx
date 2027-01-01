@@ -244,7 +244,7 @@ export default function ClinicModernPortfolio({ doctor: d, seo }: PortfolioTempl
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-28 sm:pb-44 lg:min-h-0 lg:pb-[120px] lg:pt-36 short:pb-[100px] short:pt-[90px]">
+        <section id="top" aria-label="Introduction" className="relative isolate -mt-[72px] flex min-h-[680px] items-center overflow-hidden bg-cm-navy pb-40 pt-32 sm:pb-44 lg:min-h-0 lg:pb-[120px] lg:pt-[168px] short:pb-[96px] short:pt-[114px]">
           <HeroCarousel slides={photos.hero} />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-cm-navy via-cm-navy/85 to-cm-navy/35" />
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-cm-navy/70 to-transparent" />

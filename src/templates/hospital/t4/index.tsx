@@ -640,7 +640,7 @@ export default function HospitalSereneCare({ site: s, seo }: SiteTemplateProps) 
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-tc-foam px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1280px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title={`Inside the ${noun}`} />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-3xl">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

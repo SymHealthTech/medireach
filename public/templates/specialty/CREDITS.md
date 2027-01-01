@@ -69,6 +69,9 @@ Clinic Modern photos (`public/templates/clinic-modern`).
 | band-1.jpg | 3736279 | Bright skin clinic room |
 | band-2.jpg | 5701545 | Skin check with a magnifier |
 | feature.jpg | 7446660 | Digital skin examination |
+| area-skin.jpg | 6977987 | Woman with her hands framing her face (doctor design Terra) |
+| area-hair.jpg | 8751925 | Long dark hair being combed (doctor design Terra) |
+| area-nails.jpg | 6724543 | Cream on a woman's hands and nails (doctor design Terra) |
 
 ## Dental (public/templates/specialty/dental)
 
@@ -270,19 +273,19 @@ surgical, eye, ENT).
 | neel-khandekar/clinic-4.jpg | 39570856 | Young man checking his hairline |
 | neel-khandekar/clinic-5.jpg | 9496258 | Cream on the back of a hand |
 | neel-khandekar/beyond.jpg | 19877800 | Trekkers on a Himalayan trail |
-| mahek-siddiqui/portrait*.jpg | Unsplash H9lg5Noj660 | Doctor in a white coat, arms crossed (cropped). From [Unsplash](https://unsplash.com/photos/H9lg5Noj660) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
-| mahek-siddiqui/clinic-1.jpg | 13899821 | Scalp check with a handheld camera (brand name on the camera blurred) |
-| mahek-siddiqui/clinic-2.jpg | 36930338 | Skin treatment under a magnifying lamp |
-| mahek-siddiqui/clinic-3.jpg | 14438367 | Treatment pen near a patient's face |
-| mahek-siddiqui/clinic-4.jpg | 3985361 | Face being cleansed before a treatment |
-| mahek-siddiqui/clinic-5.jpg | 7581083 | Patient prepared for a procedure |
-| mahek-siddiqui/beyond.jpg | 30283531 | A potter's hands shaping a clay pot |
-| rehan-mirza/portrait*.jpg | Unsplash 1O8CJy1A7Wo | Doctor in a white coat, hands in pockets (cropped). From [Unsplash](https://unsplash.com/photos/1O8CJy1A7Wo) by mohamad azaam (@mreke88), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
-| rehan-mirza/clinic-1.jpg | 40594081 | Scalp check with a lighted magnifier, by Hülya Ermiş Belek (faint text on the handle blurred) |
-| rehan-mirza/clinic-2.jpg | 4586740 | Consultation in front of a mirror, by Anna Shvets |
-| rehan-mirza/clinic-3.jpg | 7446680 | Skin treatment under a magnifying lamp, by Gustavo Fring (lamp label blurred) |
-| rehan-mirza/clinic-4.jpg | 32260064 | Scalp procedure under a head lamp, by Dr. Haror's Wellness (name on the scrubs blurred) |
-| rehan-mirza/beyond.jpg | 20093341 | A road bicycle by a green hill road, by Allan Carvalho |
+| mahika-rajwade/portrait*.jpg | Unsplash H9lg5Noj660 | Doctor in a white coat, arms crossed (cropped). From [Unsplash](https://unsplash.com/photos/H9lg5Noj660) by Fotos (@fotospk), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| mahika-rajwade/clinic-1.jpg | 13899821 | Scalp check with a handheld camera (brand name on the camera blurred) |
+| mahika-rajwade/clinic-2.jpg | 36930338 | Skin treatment under a magnifying lamp |
+| mahika-rajwade/clinic-3.jpg | 14438367 | Treatment pen near a patient's face |
+| mahika-rajwade/clinic-4.jpg | 3985361 | Face being cleansed before a treatment |
+| mahika-rajwade/clinic-5.jpg | 7581083 | Patient prepared for a procedure |
+| mahika-rajwade/beyond.jpg | 30283531 | A potter's hands shaping a clay pot |
+| rutvik-mandke/portrait*.jpg | Unsplash 1O8CJy1A7Wo | Doctor in a white coat, hands in pockets (cropped). From [Unsplash](https://unsplash.com/photos/1O8CJy1A7Wo) by mohamad azaam (@mreke88), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
+| rutvik-mandke/clinic-1.jpg | 40594081 | Scalp check with a lighted magnifier, by Hülya Ermiş Belek (faint text on the handle blurred) |
+| rutvik-mandke/clinic-2.jpg | 4586740 | Consultation in front of a mirror, by Anna Shvets |
+| rutvik-mandke/clinic-3.jpg | 7446680 | Skin treatment under a magnifying lamp, by Gustavo Fring (lamp label blurred) |
+| rutvik-mandke/clinic-4.jpg | 32260064 | Scalp procedure under a head lamp, by Dr. Haror's Wellness (name on the scrubs blurred) |
+| rutvik-mandke/beyond.jpg | 20093341 | A road bicycle by a green hill road, by Allan Carvalho |
 | kabir-sequeira/portrait*.jpg | Unsplash vIE7XtQ_5ek | Smiling dentist in a white tunic (cropped). From [Unsplash](https://unsplash.com/photos/vIE7XtQ_5ek) by SoyBreno (@soybrenofotografia), [Unsplash License](https://unsplash.com/license): free for commercial use, no attribution required |
 | kabir-sequeira/clinic-1.jpg | 7800675 | Dentists going over an X-ray with a patient, by Nadezhda Moryak (air-conditioner and coat badges blurred) |
 | kabir-sequeira/clinic-2.jpg | 7800663 | Matching the shade of a tooth, by Nadezhda Moryak (labels on the shade guide blurred) |

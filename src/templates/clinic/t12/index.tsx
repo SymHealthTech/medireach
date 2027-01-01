@@ -897,7 +897,7 @@ export default function ClinicPulsatilla({ site: s, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
             <div className="mx-auto max-w-[1200px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title="A look" word="inside" />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-[28px]">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

@@ -19,6 +19,7 @@ import { AreaExplorer } from "./AreaExplorer";
 import { ClinicWeek } from "./ClinicWeek";
 import { Eyebrow, initials } from "./Marks";
 import { Nav, type NavLink } from "./Nav";
+import { PhotoBand } from "./PhotoBand";
 import { Shelf } from "./Shelf";
 import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
@@ -28,14 +29,14 @@ import { sectionShown, visibleLinks } from "@/templates/design-sections";
  * sand and stone, sage for hair; bold sans headings with tight spacing,
  * small spaced capitals for labels, thin rules and numbered sections.
  *
- * stone nav → hero: words on the left, the doctor's portrait as a tall panel
- * on the right (opening from the right; first on phones), a label card on it
- * → a strip of four skin photos → about (portrait with an inset photo, a
- * spec-sheet of facts) → concerns (skin, hair and nails, each with a labelled
- * line drawing that draws itself) → treatments (a sliding shelf of cards)
+ * stone nav → hero: words on the left, the doctor's small portrait on a
+ * sand panel on the right (opening from the right; first on phones), a label
+ * card under it → the skin photos as a slideshow band → about (portrait with an inset photo, a
+ * spec-sheet of facts) → concerns (skin, hair and nails, each with a
+ * photo) → treatments (a sliding shelf of cards)
  * → your visit (charcoal, outlined numbers, a photo) → credentials (a
  * timeline, the registration card) → clinics (a switch per clinic, the week
- * drawn as bars) → appointment → beyond medicine → health tips → gallery →
+ * as a morning and evening timetable) → appointment → beyond medicine → health tips → gallery →
  * FAQ → footer.
  *
  * Photos: always the skin set (a category design keeps its category's
@@ -93,11 +94,11 @@ function Heading({ id, n, eyebrow, title, accent, lead, light, long, className }
 }
 
 /** The doctor's portrait, or their initials on charcoal. */
-function Portrait({ d, sizes, priority, className, big }: { d: PublicDoctor; sizes: string; priority?: boolean; className?: string; big?: boolean }) {
+function Portrait({ d, sizes, priority, className }: { d: PublicDoctor; sizes: string; priority?: boolean; className?: string }) {
   return d.photo ? (
     <Image src={d.photo.url} alt={d.photo.alt} fill priority={priority} sizes={sizes} className={cn("object-cover object-top", className)} />
   ) : (
-    <span aria-hidden className={cn("flex h-full items-center justify-center bg-tr-ink font-bold tracking-[-0.04em] text-tr-clay-soft/40", big ? "text-[140px]" : "text-[96px]")}>
+    <span aria-hidden className={cn("flex h-full items-center justify-center bg-tr-ink font-bold tracking-[-0.04em] text-tr-clay-soft/40", "text-[96px]")}>
       {initials(d.fullName)}
     </span>
   );
@@ -210,10 +211,10 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
       <Nav name={d.fullName} label={label} links={nav} phone={phone} />
 
       <main>
-        {/* ── Hero: words on the left, the portrait as a tall panel on the right ── */}
+        {/* ── Hero: words on the left, a small portrait on a sand panel on the right ── */}
         <section id="top" aria-label="Introduction" className="relative">
-          <div className="mx-auto grid max-w-[1440px] lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="order-2 flex min-w-0 flex-col justify-center px-4 pb-16 pt-10 sm:px-6 lg:order-1 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-1180px)/2))] lg:pr-14">
+          <div className="mx-auto grid max-w-[1440px] lg:min-h-[min(720px,calc(100svh-108px))] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <div className="order-2 flex min-w-0 flex-col justify-center px-4 pb-16 pt-10 sm:px-6 lg:order-1 lg:py-14 short:py-5 lg:pl-[max(1.5rem,calc((100vw-1180px)/2))] lg:pr-14">
               <Eyebrow className="cm-rise">
                 Skin · Hair · Nails
                 {specialties.slice(1, 3).map((s) => (
@@ -223,22 +224,22 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 ))}
               </Eyebrow>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!leading-[1] [&_h1]:!tracking-[-0.045em] [&_h1]:!text-tr-ink sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[80px] [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!text-[15px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.2em] [&_p:first-of-type]:!text-tr-clay [&_p]:!text-tr-muted [&_svg]:!text-tr-clay"
+                className="cm-rise mt-6 short:mt-4 short:[&_h1]:!text-[56px] short:[&_p:first-of-type]:!mt-3 [&_h1]:!font-sans [&_h1]:!text-[44px] [&_h1]:!font-bold [&_h1]:!leading-[1] [&_h1]:!tracking-[-0.045em] [&_h1]:!text-tr-ink sm:[&_h1]:!text-[64px] xl:[&_h1]:!text-[80px] [&_p:first-of-type]:!mt-5 [&_p:first-of-type]:!text-[15px] [&_p:first-of-type]:!font-bold [&_p:first-of-type]:!uppercase [&_p:first-of-type]:!tracking-[0.2em] [&_p:first-of-type]:!text-tr-clay [&_p]:!text-tr-muted [&_svg]:!text-tr-clay"
                 style={delay(100)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-6 text-lg font-semibold text-tr-ink" style={delay(180)}>
+                <p className="cm-rise mt-6 text-lg font-semibold text-tr-ink short:mt-3.5 short:text-base" style={delay(180)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-tr-muted" style={delay(240)}>
+                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-tr-muted short:mt-2 short:text-base" style={delay(240)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(320)}>
+              <div className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={delay(320)}>
                 <a href="#appointment" className="group inline-flex min-h-[52px] items-center gap-2 rounded-full bg-tr-clay px-7 font-semibold text-white transition hover:bg-tr-clay-2">
                   <CalendarCheck aria-hidden className="size-5" /> Book a visit
                   <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
@@ -255,7 +256,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 )}
               </div>
               {(years || clinic || d.languages.length > 0) && (
-                <dl className="cm-rise mt-12 grid max-w-xl grid-cols-3 divide-x divide-tr-line border-y border-tr-line" style={delay(400)}>
+                <dl className="cm-rise mt-12 short:mt-6 grid max-w-xl grid-cols-3 divide-x divide-tr-line border-y border-tr-line" style={delay(400)}>
                   {years && years > 0 ? (
                     <div className="py-4 pr-4">
                       <dt className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-tr-muted">In practice</dt>
@@ -281,19 +282,21 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
 
             {/* The portrait panel (first on phones) */}
-            <div className="relative order-1 h-[min(62svh,520px)] px-4 pt-4 sm:px-6 lg:order-2 lg:h-auto lg:p-0">
-              <div className="tr-open relative h-full overflow-hidden rounded-[28px] bg-tr-sand lg:rounded-none lg:rounded-bl-[56px]">
-                <div className="tr-settle absolute inset-0">
-                  <Portrait d={d} sizes="(min-width: 1024px) 46vw, 100vw" priority big />
+            <div className="relative order-1 px-4 pt-4 sm:px-6 lg:order-2 lg:p-0">
+              <div className="tr-open relative isolate flex h-full flex-col items-center justify-center overflow-hidden rounded-[28px] bg-tr-sand px-5 py-7 lg:rounded-none lg:rounded-bl-[56px] short:py-5">
+                {/* Layers of skin, as quiet rings behind the portrait */}
+                <svg aria-hidden viewBox="0 0 600 600" className="absolute left-1/2 top-1/2 -z-10 size-[620px] -translate-x-1/2 -translate-y-1/2 text-tr-clay">
+                  <circle cx="300" cy="300" r="190" fill="currentColor" opacity=".1" />
+                  <circle cx="300" cy="300" r="245" fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".3" />
+                  <circle cx="300" cy="300" r="294" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 9" opacity=".4" />
+                </svg>
+                <div className="relative aspect-[4/5] w-[170px] overflow-hidden rounded-[28px] rounded-tr-[72px] bg-tr-sand shadow-tr-lg ring-[6px] ring-white sm:w-[200px] lg:w-[230px] short:w-[200px]">
+                  <div className="tr-settle absolute inset-0">
+                    <Portrait d={d} sizes="230px" priority />
+                  </div>
                 </div>
-                <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-tr-ink/45 to-transparent" />
-                {/* Running down the panel's edge */}
-                <p aria-hidden className="absolute right-5 top-6 hidden rounded-full bg-tr-ink/55 px-2 py-4 text-[11px] font-bold uppercase tracking-[0.4em] text-white backdrop-blur [writing-mode:vertical-rl] sm:block">
-                  Skin — Hair — Nails
-                </p>
-              </div>
               {/* The label card */}
-              <div className="absolute bottom-4 left-8 right-8 flex items-center gap-3 rounded-[18px] bg-white/95 p-3.5 shadow-tr-lg backdrop-blur sm:left-10 sm:right-auto sm:max-w-[340px] lg:bottom-10 lg:left-10">
+              <div className="relative mt-5 flex max-w-full items-center gap-3 rounded-[18px] bg-white p-3 pr-5 shadow-tr-lg">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tr-clay text-white">
                   <BadgeCheck aria-hidden className="size-5" />
                 </span>
@@ -302,23 +305,13 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                   <span className="mt-0.5 block truncate text-sm font-semibold text-tr-ink">{d.registration.council ?? d.fullName}</span>
                 </span>
               </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── Strip of skin photos ── */}
-        {photos.hero.length > 0 && (
-          <div className="border-y border-tr-line bg-tr-sand/60 px-4 py-6 sm:px-6">
-            <ul className="tr-shelf mx-auto flex max-w-[1180px] snap-x gap-3 overflow-x-auto lg:grid lg:grid-cols-4 lg:overflow-visible">
-              {photos.hero.slice(0, 4).map((p, i) => (
-                <li key={p.src} className="cm-reveal group relative aspect-[4/3] w-[70%] shrink-0 snap-start overflow-hidden rounded-[18px] sm:w-[42%] lg:w-auto" style={delay(i * 80)}>
-                  <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 290px, 70vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2 py-0.5 text-[10.5px] font-bold tabular-nums text-tr-ink">{String(i + 1).padStart(2, "0")}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* ── The skin photos, full width behind a wash ── */}
+        {photos.hero.length > 0 && <PhotoBand slides={photos.hero.slice(0, 4)} />}
 
         {/* ── About ── */}
         {shown("about") && (
@@ -375,7 +368,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
           <Section id="concerns" className="bg-white">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <Heading id="concerns" n={n("concerns")} eyebrow="Concerns" title="Skin, hair" accent="and nails" />
-              <p className="cm-reveal max-w-sm text-[16px] leading-relaxed text-tr-muted lg:pb-2">How each part is made, and the concerns seen at the clinic. Ask the clinic if yours is not listed.</p>
+              <p className="cm-reveal max-w-sm text-[16px] leading-relaxed text-tr-muted lg:pb-2">A little about each part, and the concerns seen at the clinic. Ask the clinic if yours is not listed.</p>
             </div>
             <div className="cm-reveal mt-12">
               <AreaExplorer conditions={d.conditionsTreated} />
@@ -670,7 +663,7 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" n={n("gallery")} eyebrow="Photos" title="Inside the" accent="clinic" />
+            <Heading id="gallery" n={n("gallery")} eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>
@@ -828,10 +821,6 @@ export default function TerraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </p>
           </div>
         </div>
-        {/* The doctor's surname, large and faint, along the foot */}
-        <p aria-hidden className="pointer-events-none -mb-6 select-none truncate text-center text-[22vw] font-bold leading-[0.8] tracking-[-0.06em] text-white/[0.04] lg:text-[240px]">
-          {d.fullName.replace(/^Dr\.?\s+/i, "").split(/\s+/).at(-1)}
-        </p>
       </footer>
 
       {waHref && (

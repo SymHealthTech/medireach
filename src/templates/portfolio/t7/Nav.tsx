@@ -13,7 +13,8 @@ export interface NavLink {
 
 /**
  * Blush header: a cream bar with the doctor's monogram; the section you are
- * reading gets a rose line under its link. On phones a wine panel slides in
+ * reading gets a rose line under its link. The name shows only after
+ * scrolling (the hero already gives it). On phones a wine panel slides in
  * from the right with large serif links.
  */
 export function Nav({ name, tagline, links }: { name: string; tagline?: string; links: NavLink[] }) {
@@ -23,7 +24,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
@@ -54,7 +55,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
         <div className="mx-auto flex h-[74px] max-w-[1240px] items-center gap-4 px-4 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-3">
             <Monogram name={name} className="size-11 text-[26px]" />
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-medium tracking-tight text-bs-wine">{name}</span>
               {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold italic text-bs-rose">{tagline}</span>}
             </span>

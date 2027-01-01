@@ -24,7 +24,8 @@ export function LensMark({ className }: { className?: string }) {
 
 /**
  * Lumen header: a pearl bar with the lens mark; the section you are reading
- * gets a peach dot under its link. On phones a panel drops down from the top
+ * gets a peach dot under its link. The name shows only after scrolling (the
+ * hero already gives it). On phones a panel drops down from the top
  * with large serif links.
  */
 export function Nav({ name, tagline, links }: { name: string; tagline?: string; links: NavLink[] }) {
@@ -34,7 +35,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
@@ -65,7 +66,7 @@ export function Nav({ name, tagline, links }: { name: string; tagline?: string; 
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-4 px-4 sm:px-6">
           <a href="#top" className="flex min-w-0 items-center gap-3" onClick={() => setOpen(false)}>
             <LensMark className="size-10 shrink-0 text-lm-ink" />
-            <span className="min-w-0 leading-tight">
+            <span className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")} aria-hidden={!scrolled}>
               <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal font-display text-[19px] font-medium tracking-tight text-lm-ink">{name}</span>
               {tagline && <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-xs font-semibold uppercase tracking-[0.16em] text-lm-iris">{tagline}</span>}
             </span>

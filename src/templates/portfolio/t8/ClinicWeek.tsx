@@ -1,25 +1,20 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ArrowUpRight, ClipboardList, IndianRupee, MapPin, Navigation, Phone } from "lucide-react";
+import { ArrowUpRight, ClipboardList, Clock, IndianRupee, MapPin, Navigation, Phone } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/phone";
-import { DAY_SHORT, formatSlots, nowInIndia, slotsForDay, WEEK_ORDER } from "@/lib/timings";
+import { DAY_NAMES, DAY_SHORT, formatSlots, nowInIndia, slotsForDay, WEEK_ORDER, type Slot } from "@/lib/timings";
 import { status, TYPE_LABEL } from "@/templates/portfolio/t2/ClinicsSection";
 import type { PublicClinic } from "@/templates/types";
 
-const mins = (t: string) => {
-  const [h, m] = t.split(":").map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
-
-const hourLabel = (h: number) => (h === 12 ? "12 pm" : h > 12 ? `${h - 12} pm` : `${h} am`);
+/** Opens before 3 pm: the morning column; later: the evening column. */
+const isMorning = (s: Slot) => Number(s.open.split(":")[0]) < 15;
 
 /**
  * Terra clinics: with more than one clinic, a switch per clinic. Each panel
- * has the clinic's details and map, and the week drawn as bars on a day
- * from morning to night (today marked, with a line at the time now). The
- * timings are also written next to each bar. Only the open panel loads its
+ * has the clinic's details and map, and the week as a timetable: a row per
+ * day with morning and evening columns, today marked. Only the open panel loads its
  * map; the others stay in the page, hidden, so every address is crawlable.
  */
 export function ClinicWeek({ clinics }: { clinics: PublicClinic[] }) {
@@ -65,11 +60,11 @@ export function ClinicWeek({ clinics }: { clinics: PublicClinic[] }) {
         const st = now ? status(c.timings, now) : null;
         const on = active === i;
         const all = WEEK_ORDER.flatMap((d) => slotsForDay(c.timings, d));
-        const from = Math.min(8, ...all.map((s) => Math.floor(mins(s.open) / 60)));
-        const to = Math.max(21, ...all.map((s) => Math.ceil(mins(s.close) / 60)));
-        const span = (to - from) * 60;
-        const pos = (m: number) => `${Math.min(100, Math.max(0, ((m - from * 60) / span) * 100))}%`;
-        const ticks = Array.from({ length: Math.floor((to - from) / 3) + 1 }, (_, k) => from + k * 3).filter((h) => h <= to);
+        // Only the columns this clinic uses.
+        const columns = [
+          { label: "Morning", has: isMorning },
+          { label: "Evening", has: (s: Slot) => !isMorning(s) },
+        ].filter((col) => all.some(col.has));
         return (
           <article
             key={c.id}
@@ -142,66 +137,65 @@ export function ClinicWeek({ clinics }: { clinics: PublicClinic[] }) {
               </div>
             </div>
 
-            {/* The week as bars */}
-            <div className="cm-reveal border-t border-tr-line bg-tr-stone p-6 sm:p-8 lg:border-l lg:border-t-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-tr-muted">The week at a glance</p>
-              <div aria-hidden className="relative ml-12 mt-5 h-4 text-[10px] font-semibold text-tr-muted sm:mr-[150px]">
-                {ticks.map((h) => (
-                  <span key={h} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: pos(h * 60) }}>
-                    {hourLabel(h)}
-                  </span>
-                ))}
-              </div>
-              <ul className="mt-2 space-y-2.5">
-                {WEEK_ORDER.map((day, k) => {
-                  const slots = slotsForDay(c.timings, day);
-                  const today = now?.day === day;
-                  return (
-                    <li key={day} aria-current={today ? "date" : undefined} className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-y-1 sm:grid-cols-[48px_minmax(0,1fr)_150px]">
-                      <span className={cn("text-sm font-bold", today ? "text-tr-clay" : "text-tr-ink")}>
-                        {DAY_SHORT[day]}
-                        {today && <span className="sr-only"> (today)</span>}
-                      </span>
-                      <span aria-hidden className={cn("relative h-8 overflow-hidden rounded-full bg-white ring-1", today ? "ring-tr-clay/60" : "ring-tr-line")}>
-                        {ticks.map((h) => (
-                          <span key={h} className="absolute inset-y-0 w-px bg-tr-line/70" style={{ left: pos(h * 60) }} />
-                        ))}
-                        {slots.map((s) => (
-                          <span
-                            key={s.open}
-                            className={cn("tr-bar absolute inset-y-1 rounded-full", today ? "bg-tr-clay" : "bg-tr-ink/85")}
-                            style={{ left: pos(mins(s.open)), width: `calc(${pos(mins(s.close))} - ${pos(mins(s.open))})`, ["--tr-delay" as string]: `${k * 70}ms` }}
-                          />
-                        ))}
-                        {today && now && now.minutes >= from * 60 && now.minutes <= to * 60 && (
-                          <span className="absolute inset-y-0 w-0.5 bg-tr-sage" style={{ left: pos(now.minutes) }} />
-                        )}
-                      </span>
-                      <span className={cn("col-start-2 text-xs sm:col-start-3 sm:pl-4 sm:text-right sm:text-[13px]", slots.length ? "text-tr-text/80" : "text-tr-muted/70")}>
-                        {slots.length
-                          ? formatSlots(slots)
-                              .split(", ")
-                              .map((s) => (
-                                <span key={s} className="mr-3 inline-block whitespace-nowrap sm:mr-0 sm:block">
-                                  {s}
-                                </span>
-                              ))
-                          : "Closed"}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-tr-muted">
-                <span className="inline-flex items-center gap-2">
-                  <span aria-hidden className="h-2 w-5 rounded-full bg-tr-ink/85" /> Consulting hours
-                </span>
-                {now && (
-                  <span className="inline-flex items-center gap-2">
-                    <span aria-hidden className="h-2 w-5 rounded-full bg-tr-clay" /> Today
-                  </span>
-                )}
+            {/* The week as a timetable */}
+            <div className="border-t border-tr-line bg-tr-stone p-5 sm:p-8 lg:border-l lg:border-t-0">
+              <p className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.01em] text-tr-ink">
+                <Clock aria-hidden className="size-5 text-tr-clay" /> Consulting hours
               </p>
+              <table className="mt-5 w-full border-separate border-spacing-0 overflow-hidden rounded-[20px] border border-tr-line bg-white text-left text-[13px] sm:text-[15px]">
+                <thead>
+                  <tr className="bg-tr-ink text-white">
+                    <th scope="col" className="px-3.5 py-3 font-semibold sm:px-5">
+                      Day
+                    </th>
+                    {columns.map((col) => (
+                      <th key={col.label} scope="col" className="px-2 py-3 font-semibold sm:px-4">
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {WEEK_ORDER.map((day) => {
+                    const slots = slotsForDay(c.timings, day);
+                    const today = now?.day === day;
+                    const cell = cn("border-t border-tr-line py-3 align-top sm:py-3.5", today && "bg-tr-clay/10");
+                    return (
+                      <tr key={day} aria-current={today ? "date" : undefined}>
+                        <th scope="row" className={cn(cell, "px-3.5 font-bold sm:px-5", today ? "text-tr-clay" : slots.length ? "text-tr-ink" : "text-tr-muted")}>
+                          <span className="sm:hidden">{DAY_SHORT[day]}</span>
+                          <span className="hidden sm:inline">{DAY_NAMES[day]}</span>
+                          {today && <span className="block text-[11px] font-semibold sm:ml-2 sm:inline">Today</span>}
+                        </th>
+                        {slots.length === 0 ? (
+                          <td colSpan={Math.max(1, columns.length)} className={cn(cell, "px-2 text-tr-muted sm:px-4")}>
+                            Closed
+                          </td>
+                        ) : (
+                          columns.map((col) => {
+                            const here = slots.filter(col.has);
+                            return (
+                              <td key={col.label} className={cn(cell, "px-2 font-semibold tabular-nums text-tr-text sm:px-4")}>
+                                {here.length ? (
+                                  here.map((s) => (
+                                    <span key={s.open} className="block whitespace-nowrap">
+                                      {formatSlots([s])}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span aria-label="Closed" className="text-tr-muted/60">
+                                    –
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </article>
         );

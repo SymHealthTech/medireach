@@ -842,7 +842,7 @@ export default function TamraPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
-            <Heading id="gallery" n={num()} dev="चित्र" tag="Photos" title="At the" mark="clinic" />
+            <Heading id="gallery" n={num()} dev="चित्र" tag="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

@@ -693,7 +693,7 @@ export default function ClinicVelvet({ site: s, seo }: SiteTemplateProps) {
             className={cn("scroll-mt-24 px-4 py-24 sm:px-6 sm:py-32 lg:px-10", s.awards.length > 0 || insurance ? "bg-white" : "")}
           >
             <div className="mx-auto max-w-[1320px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" lines={["Inside the"]} accent="clinic" />
+              <SectionHead id="gallery-title" eyebrow="Photos" lines={["Gallery"]} />
               <div className="cm-reveal [&_button]:!rounded-none">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

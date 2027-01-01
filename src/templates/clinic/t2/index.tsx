@@ -704,7 +704,7 @@ export default function ClinicBrightCare({ site, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-20 px-4 py-20 sm:px-6 sm:py-24", (s.awards.length > 0 || s.insurance) && "bg-bc-ice")}>
             <div className="mx-auto max-w-[1240px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the clinic" />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

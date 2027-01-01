@@ -619,7 +619,7 @@ export default function ClinicFreshWellness({ site, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 bg-fw-lav px-4 py-20 sm:px-6 sm:py-24">
             <div className="mx-auto max-w-[1220px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title="A look inside" />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-[24px]">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

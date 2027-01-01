@@ -2,23 +2,23 @@ import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoDoctor } from "./types";
 
 /**
- * Dr. Rehan Mirza — FICTIONAL dermatologist in Magarpatta, Pune. Demo doctor
+ * Dr. Rutvik Mandke — FICTIONAL dermatologist in Magarpatta, Pune. Demo doctor
  * for doctor design "Terra" (slot t8, dermatologists' design 3). Not a real
  * person, clinic or registration. The portrait is Unsplash stock, the other
  * photos Pexels stock (public/templates/specialty/CREDITS.md); the name on
  * the scrubs in clinic-4 and small labels in clinic-1 and clinic-3 are blurred.
  */
 
-const IMG = demoPhotos("rehan-mirza");
+const IMG = demoPhotos("rutvik-mandke");
 
-export const REHAN_MIRZA: DemoDoctor = {
-  key: "rehan-mirza",
-  subdomain: "drrehanmirza",
-  firstName: "Rehan",
-  lastName: "Mirza",
+export const RUTVIK_MANDKE: DemoDoctor = {
+  key: "rutvik-mandke",
+  subdomain: "drrutvikmandke",
+  firstName: "Rutvik",
+  lastName: "Mandke",
   gender: "male",
-  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Rehan Mirza, dermatologist in Magarpatta, Pune (demo photo)" },
-  languages: ["English", "Hindi", "Urdu", "Marathi"],
+  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Rutvik Mandke, dermatologist in Magarpatta, Pune (demo photo)" },
+  languages: ["English", "Hindi", "Marathi"],
   practiceSinceYear: 2017,
   city: { slug: "pune", name: "Pune", state: "Maharashtra" },
   council: { slug: "maharashtra-medical-council", name: "Maharashtra Medical Council" },
@@ -62,7 +62,7 @@ export const REHAN_MIRZA: DemoDoctor = {
   ],
   clinics: [
     {
-      name: "Mirza Skin and Hair Clinic",
+      name: "Mandke Skin and Hair Clinic",
       type: "own_clinic",
       addressLine1: "Office 204, Second floor, Cosmos Plaza, Magarpatta Road",
       addressLine2: "Next to the Magarpatta city gate",
@@ -87,7 +87,7 @@ export const REHAN_MIRZA: DemoDoctor = {
       showFee: true,
     },
     {
-      name: "Mirza Skin Clinic, Deccan",
+      name: "Mandke Skin Clinic, Deccan",
       type: "own_clinic",
       addressLine1: "Ground floor, Sai Prasad Building, Fergusson College Road",
       area: { slug: "deccan", name: "Deccan" },
@@ -105,14 +105,14 @@ export const REHAN_MIRZA: DemoDoctor = {
   ],
   mobile: "2000000171",
   whatsapp: "2000000171",
-  email: "desk@mirzaskinclinic.example",
+  email: "desk@mandkeskinclinic.example",
   links: {
-    googleBusiness: "https://maps.google.com/?q=Mirza+Skin+and+Hair+Clinic+Magarpatta",
+    googleBusiness: "https://maps.google.com/?q=Mandke+Skin+and+Hair+Clinic+Magarpatta",
     instagram: "https://www.instagram.com/",
   },
   shortBio: "Dermatologist in Magarpatta and Deccan, Pune, caring for skin, hair and nail problems in teenagers and adults since 2017.",
   fullBio:
-    "<p>Dr. Rehan Mirza is a <strong>dermatologist</strong> with an MD in Dermatology, Venereology and Leprosy from B. J. Government Medical College, Pune. He sees teenagers and adults with acne, hair fall, fungal infections, psoriasis and pigmentation at his clinics in Magarpatta and Deccan.</p>" +
+    "<p>Dr. Rutvik Mandke is a <strong>dermatologist</strong> with an MD in Dermatology, Venereology and Leprosy from B. J. Government Medical College, Pune. He sees teenagers and adults with acne, hair fall, fungal infections, psoriasis and pigmentation at his clinics in Magarpatta and Deccan.</p>" +
     "<p>Many of his patients are students and young working people, and many are men who put off a visit for years. He keeps plans short and practical: what to apply, when and for how long, written down, with a date to review how it is going.</p>" +
     "<ul><li>Hair fall and scalp problems</li><li>Acne and acne marks</li><li>Fungal infections</li><li>Men's skin and beard-area problems</li></ul>",
   awards: [

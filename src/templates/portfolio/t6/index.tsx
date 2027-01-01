@@ -50,7 +50,7 @@ import { VisitingHospitals } from "@/templates/shared/VisitingHospitals";
 import type { PortfolioTemplateProps, PublicDoctor } from "@/templates/types";
 import { ClinicCards } from "./ClinicCards";
 import { ConcernFinder } from "./ConcernFinder";
-import { Lens } from "./Lens";
+import { PhotoFrame } from "./PhotoFrame";
 import { LensMark, Nav, type NavLink } from "./Nav";
 import { sectionShown, visibleLinks } from "@/templates/design-sections";
 
@@ -59,9 +59,9 @@ import { sectionShown, visibleLinks } from "@/templates/design-sections";
  * at skin: pearl and lilac with deep indigo, iris for actions and warm peach
  * accents, light serif headings.
  *
- * pearl nav → hero with a round "lens" slideshow (a dermatoscope's view,
- * turning measuring ring) and the doctor's portrait chip → wavy skin layers →
- * about (arched portrait, facts) → concern finder (conditions sorted into
+ * pearl nav → hero with a large rounded photo slideshow and the
+ * doctor's card on its corner → wavy skin layers →
+ * about (portrait that stays in view, facts) → concern finder (conditions sorted into
  * skin, hair and nails, with search) → treatment menu (numbered, opens one
  * at a time) → your visit (three steps over a photo) → credentials (education
  * timeline, awards, memberships) → clinics (week down the side) →
@@ -283,7 +283,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
 
       <main>
         {/* ── Hero ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate overflow-hidden px-4 pb-16 pt-10 sm:px-6 lg:pb-20 lg:pt-14">
+        <section id="top" aria-label="Introduction" className="relative isolate overflow-hidden px-4 pb-16 pt-10 sm:px-6 lg:pb-20 lg:pt-14 short:pb-8 short:pt-5">
           <div aria-hidden className="absolute -right-40 -top-40 -z-10 size-[620px] rounded-full bg-lm-lilac blur-3xl" />
           <div aria-hidden className="absolute -bottom-48 -left-40 -z-10 size-[520px] rounded-full bg-lm-peach-soft blur-3xl" />
           <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
@@ -300,22 +300,22 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 ))}
               </ul>
               <div
-                className="cm-rise mt-6 [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-tight [&_h1]:!text-lm-ink sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-lm-iris [&_p]:!text-lm-muted [&_svg]:!text-lm-peach"
+                className="cm-rise mt-6 short:mt-4 short:[&_h1]:!text-[52px] [&_h1]:!font-display [&_h1]:!text-[44px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-tight [&_h1]:!text-lm-ink sm:[&_h1]:!text-[60px] lg:[&_h1]:!text-[72px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!text-lm-iris [&_p]:!text-lm-muted [&_svg]:!text-lm-peach"
                 style={delay(120)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 text-lg font-semibold text-lm-ink" style={delay(200)}>
+                <p className="cm-rise mt-5 text-lg font-semibold text-lm-ink short:mt-3 short:text-base" style={delay(200)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-lm-muted" style={delay(260)}>
+                <p className="cm-rise mt-3 max-w-xl text-[17px] leading-relaxed text-lm-muted short:mt-2 short:text-base" style={delay(260)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(340)}>
+              <div className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={delay(340)}>
                 <a
                   href="#appointment"
                   className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-lm-iris px-7 font-semibold text-white shadow-[0_18px_36px_-16px_rgb(91_63_208/0.9)] transition hover:-translate-y-0.5 hover:bg-lm-iris-2"
@@ -343,7 +343,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 )}
               </div>
               {(years || clinic) && (
-                <dl className="cm-rise mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-lm-line pt-6" style={delay(420)}>
+                <dl className="cm-rise mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-lm-line pt-6 short:mt-6 short:pt-4" style={delay(420)}>
                   {years && years > 0 && (
                     <div>
                       <dt className="text-xs font-bold uppercase tracking-[0.16em] text-lm-muted">In practice</dt>
@@ -365,29 +365,30 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
               )}
             </div>
 
-            <div className="cm-rise relative pb-6" style={delay(200)}>
-              <Lens slides={photos.hero} />
-              {/* The doctor, beside the lens */}
-              <div className="lm-bob absolute -left-2 top-[8%] flex max-w-[230px] items-center gap-3 rounded-full bg-white/95 py-1.5 pl-1.5 pr-4 shadow-lm-lg ring-1 ring-lm-line backdrop-blur sm:left-0">
-                <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-lm-lilac">
+            <div className="cm-rise relative pb-8" style={delay(200)}>
+              <PhotoFrame slides={photos.hero} />
+              {/* The doctor, on the photo's bottom corner */}
+              <div className="absolute bottom-0 left-4 flex max-w-[calc(100%-2rem)] items-center gap-3.5 rounded-[22px] bg-white p-2.5 pr-5 shadow-lm-lg ring-1 ring-lm-line sm:left-7">
+                <span className="relative size-[68px] shrink-0 overflow-hidden rounded-2xl bg-lm-lilac">
                   {d.photo ? (
-                    <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="48px" className="object-cover object-top" />
+                    <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="68px" className="object-cover object-top" />
                   ) : (
-                    <span aria-hidden className="flex h-full items-center justify-center font-display text-lg text-lm-iris">
+                    <span aria-hidden className="flex h-full items-center justify-center font-display text-2xl text-lm-iris">
                       {initials(d.fullName)}
                     </span>
                   )}
                 </span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-bold text-lm-ink">{d.fullName}</span>
-                  {d.primarySpecialty && <span className="block truncate text-xs text-lm-muted">{d.primarySpecialty.name}</span>}
+                  <span className="block font-bold text-lm-ink">{d.fullName}</span>
+                  {d.registration.council ? (
+                    <span className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-lm-iris">
+                      <BadgeCheck aria-hidden className="size-4 shrink-0" /> Registered doctor
+                    </span>
+                  ) : (
+                    d.primarySpecialty && <span className="mt-1 block text-[13px] text-lm-muted">{d.primarySpecialty.name}</span>
+                  )}
                 </span>
               </div>
-              {d.registration.council && (
-                <div className="lm-bob-2 absolute -right-1 top-[58%] hidden items-center gap-2 rounded-2xl bg-lm-ink px-4 py-2.5 text-sm font-semibold text-white shadow-lm-lg sm:flex">
-                  <BadgeCheck aria-hidden className="size-4 text-lm-peach" /> Registered doctor
-                </div>
-              )}
             </div>
           </div>
         </section>
@@ -398,11 +399,8 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {shown("about") && (
         <Section id="about" className="bg-lm-lilac pt-12 lg:pt-16">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <div className="cm-reveal cm-left mx-auto w-full max-w-[420px]">
-              <div className="relative">
-                <div aria-hidden className="absolute -right-5 -top-5 size-32 rounded-full bg-lm-peach/60" />
-                <div aria-hidden className="absolute -bottom-4 -left-4 size-24 rounded-full border-2 border-dashed border-lm-iris/40" />
-                <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[32px] bg-white shadow-lm-lg">
+            <div className="cm-reveal cm-left mx-auto w-full max-w-[420px] lg:sticky lg:top-24">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-white shadow-lm-lg ring-[6px] ring-white">
                   {d.photo ? (
                     <Image src={d.photo.url} alt={d.photo.alt} fill sizes="(min-width: 1024px) 420px, 90vw" className="object-cover object-top" />
                   ) : (
@@ -411,7 +409,6 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                     </span>
                   )}
                 </div>
-              </div>
             </div>
             <div className="min-w-0">
               <Heading id="about" eyebrow="About" title={`Meet ${firstName ? `Dr. ${firstName}` : d.fullName}`} />
@@ -681,7 +678,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             <div className={cn("grid gap-12", d.interestsPhoto && "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16")}>
               {d.interestsPhoto && (
                 <figure className="cm-reveal cm-left mx-auto w-full max-w-[440px] lg:sticky lg:top-28 lg:self-start">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[32px] shadow-lm-lg">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] shadow-lm-lg">
                     <Image src={d.interestsPhoto.url} alt={d.interestsPhoto.alt} fill sizes="(min-width: 1024px) 440px, 90vw" className="object-cover transition duration-[1.5s] hover:scale-105" />
                   </div>
                   {d.interestsPhoto.caption && <figcaption className="mt-4 text-center font-display text-lg italic text-lm-muted">{d.interestsPhoto.caption}</figcaption>}
@@ -726,7 +723,7 @@ export default function LumenPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} layout="mosaic" />
             </div>

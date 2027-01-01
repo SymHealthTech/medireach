@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** "Dr. Rehan Mirza" → "RM". */
+/** "Dr. Rutvik Mandke" → "RM". */
 export function initials(name: string): string {
   const parts = name
     .replace(/^Dr\.?\s+/i, "")

@@ -783,7 +783,7 @@ export default function ChandanPortfolio({ doctor: d, seo }: PortfolioTemplatePr
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-cd-paper">
-            <Heading id="gallery" dev="चित्र" tag="Photos" title="At the" mark="clinic" />
+            <Heading id="gallery" dev="चित्र" tag="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

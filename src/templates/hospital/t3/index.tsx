@@ -661,7 +661,7 @@ export default function HospitalGraceCare({ site: s, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1280px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title={`Inside the ${noun}`} />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-[1.75rem]">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

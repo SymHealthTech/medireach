@@ -2,23 +2,23 @@ import { demoPhotos } from "@/lib/demo-photos";
 import type { DemoDoctor } from "./types";
 
 /**
- * Dr. Mahek Siddiqui — FICTIONAL dermatologist in Viman Nagar, Pune. Demo
+ * Dr. Mahika Rajwade — FICTIONAL dermatologist in Viman Nagar, Pune. Demo
  * doctor for doctor design "Blush" (slot t7, dermatologists' design 2). Not a
  * real person, clinic or registration. The portrait is Unsplash stock, the
  * other photos Pexels stock (public/templates/specialty/CREDITS.md); the
  * brand name on the scalp camera in clinic-1 is blurred.
  */
 
-const IMG = demoPhotos("mahek-siddiqui");
+const IMG = demoPhotos("mahika-rajwade");
 
-export const MAHEK_SIDDIQUI: DemoDoctor = {
-  key: "mahek-siddiqui",
-  subdomain: "drmaheksiddiqui",
-  firstName: "Mahek",
-  lastName: "Siddiqui",
+export const MAHIKA_RAJWADE: DemoDoctor = {
+  key: "mahika-rajwade",
+  subdomain: "drmahikarajwade",
+  firstName: "Mahika",
+  lastName: "Rajwade",
   gender: "female",
-  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Mahek Siddiqui, dermatologist in Viman Nagar, Pune (demo photo)" },
-  languages: ["English", "Hindi", "Urdu", "Marathi"],
+  photo: { url: `${IMG}/portrait-square.jpg`, alt: "Dr. Mahika Rajwade, dermatologist in Viman Nagar, Pune (demo photo)" },
+  languages: ["English", "Hindi", "Marathi"],
   practiceSinceYear: 2016,
   city: { slug: "pune", name: "Pune", state: "Maharashtra" },
   council: { slug: "maharashtra-medical-council", name: "Maharashtra Medical Council" },
@@ -64,7 +64,7 @@ export const MAHEK_SIDDIQUI: DemoDoctor = {
   ],
   clinics: [
     {
-      name: "Siddiqui Skin and Hair Clinic",
+      name: "Rajwade Skin and Hair Clinic",
       type: "own_clinic",
       addressLine1: "First floor, Rosewood Arcade, Datta Mandir Road",
       addressLine2: "Opposite the Viman Nagar bus stop",
@@ -89,7 +89,7 @@ export const MAHEK_SIDDIQUI: DemoDoctor = {
       showFee: true,
     },
     {
-      name: "Siddiqui Skin Clinic, Kharadi",
+      name: "Rajwade Skin Clinic, Kharadi",
       type: "own_clinic",
       addressLine1: "Shop 7, Ground floor, Riverside Square, Kharadi Bypass Road",
       area: { slug: "kharadi", name: "Kharadi" },
@@ -107,14 +107,14 @@ export const MAHEK_SIDDIQUI: DemoDoctor = {
   ],
   mobile: "2000000161",
   whatsapp: "2000000161",
-  email: "desk@siddiquiskinclinic.example",
+  email: "desk@rajwadeskinclinic.example",
   links: {
-    googleBusiness: "https://maps.google.com/?q=Siddiqui+Skin+and+Hair+Clinic+Viman+Nagar",
+    googleBusiness: "https://maps.google.com/?q=Rajwade+Skin+and+Hair+Clinic+Viman+Nagar",
     instagram: "https://www.instagram.com/",
   },
   shortBio: "Dermatologist in Viman Nagar and Kharadi, Pune, caring for skin, hair and nail problems in women, men and children since 2016.",
   fullBio:
-    "<p>Dr. Mahek Siddiqui is a <strong>dermatologist</strong> with an MD in Dermatology, Venereology and Leprosy from Mumbai. She sees women, men and children with acne, pigmentation, eczema, hair fall and nail problems at her clinics in Viman Nagar and Kharadi.</p>" +
+    "<p>Dr. Mahika Rajwade is a <strong>dermatologist</strong> with an MD in Dermatology, Venereology and Leprosy from Mumbai. She sees women, men and children with acne, pigmentation, eczema, hair fall and nail problems at her clinics in Viman Nagar and Kharadi.</p>" +
     "<p>Many of her patients are women with hormone-related acne, hair fall or pigmentation, and she works with their gynaecologists when a problem has more than one cause. Every routine is written down, with what to apply, in what order and for how long, so that it is easy to follow at home.</p>" +
     "<ul><li>Acne and PCOS-related skin care</li><li>Pigmentation and melasma</li><li>Hair fall in women</li><li>Children's skin problems</li></ul>",
   awards: [
@@ -125,7 +125,7 @@ export const MAHEK_SIDDIQUI: DemoDoctor = {
     { name: "Indian Association of Dermatologists, Venereologists and Leprologists (IADVL)", since: 2015 },
     { name: "Indian Society of Pediatric Dermatology", since: 2019 },
   ],
-  interests: ["Pottery", "Kathak", "Urdu poetry", "Terrace gardening"],
+  interests: ["Pottery", "Kathak", "Hindi poetry", "Terrace gardening"],
   interestsPhoto: {
     url: `${IMG}/beyond.jpg`,
     alt: "A potter's hands shaping a clay pot on a wheel (demo photo)",
@@ -137,7 +137,7 @@ export const MAHEK_SIDDIQUI: DemoDoctor = {
       "Three years ago a patient's father, a potter in Kumbharwada, invited me to try his wheel. My first pot collapsed in about four seconds. So did the next eleven.",
       "He laughed and gave me the advice he gives every beginner: keep your hands still and let the wheel do the work. I have gone back almost every Sunday since, and my pots now stand up, mostly.",
       "The wheel is the one place where I cannot check my phone. Wet clay on both hands, a slow turn, and an hour passes without my noticing.",
-      "On other days I practise Kathak, which I learnt as a girl in Lucknow and picked up again after my residency, and I read Urdu poetry with a cup of tea on the terrace, among more chilli plants than one family needs.",
+      "On other days I practise Kathak, which I learnt as a girl in Lucknow and picked up again after my residency, and I read Hindi poetry with a cup of tea on the terrace, among more chilli plants than one family needs.",
       "Clay and skin have more in common than I expected: both need gentle, steady hands and time. Pushing harder rarely helps either.",
     ].join("\n\n"),
   },

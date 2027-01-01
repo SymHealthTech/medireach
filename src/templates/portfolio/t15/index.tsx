@@ -777,7 +777,7 @@ export default function CobaltPortfolio({ doctor: d, seo }: PortfolioTemplatePro
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery">
-            <Heading id="gallery" tag="Photos" title="At the" mark="clinic" />
+            <Heading id="gallery" tag="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

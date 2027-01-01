@@ -614,7 +614,7 @@ export default function CoralPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" kicker="Photos" title="Inside the" accent="clinic" />
+            <Heading id="gallery" kicker="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

@@ -673,7 +673,7 @@ export default function NeemPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-nm-paper">
-            <Heading id="gallery" tag="Photos" title="At the" accent="clinic" />
+            <Heading id="gallery" tag="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

@@ -730,7 +730,7 @@ export default function ClinicPearl({ site: s, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className={cn("scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28", s.awards.length > 0 || insurance ? "bg-pl-foam" : "bg-white")}>
             <div className="mx-auto max-w-[1200px]">
-              <SectionHead id="gallery-title" eyebrow="Gallery" title="Inside the" mark="clinic" />
+              <SectionHead id="gallery-title" eyebrow="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-[24px]">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

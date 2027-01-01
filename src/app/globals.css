@@ -2144,8 +2144,8 @@
 /* ───────────────────────────────────────────────────────────────────────────
    Doctor design "Lumen" (templates/portfolio/t6), dermatologists' design 1.
    A closer look at skin: deep indigo, iris for actions, warm peach accents
-   on pearl, light Fraunces headings, and a round "lens" (a dermatoscope's
-   view) with a turning measuring ring. `lm-` prefix; `.lm-theme` re-colours
+   on pearl, light Fraunces headings, and a small
+   lens as its mark. `lm-` prefix; `.lm-theme` re-colours
    the shared Clinic Modern widgets (form, health tips).
    ─────────────────────────────────────────────────────────────────────────── */
 @theme {
@@ -2180,20 +2180,9 @@
   --shadow-cm: 0 1px 2px rgb(35 28 71 / 0.05), 0 12px 30px -12px rgb(35 28 71 / 0.18);
   --shadow-cm-lg: 0 2px 6px rgb(35 28 71 / 0.06), 0 34px 70px -28px rgb(35 28 71 / 0.42);
 }
-/* The lens slideshow: the next photo comes into focus as it fades in. */
+/* The hero slideshow: the next photo comes into focus as it fades in. */
 .lm-slide { opacity: 0; transform: scale(1.12); filter: blur(10px) saturate(.9); transition: opacity 1300ms ease, transform 2200ms cubic-bezier(.2,.7,.2,1), filter 1500ms ease; }
 .lm-slide[data-active="true"] { opacity: 1; transform: scale(1); filter: none; }
-/* The measuring ring round the lens turns slowly; the inner ring the other way. */
-@keyframes lm-turn { to { transform: rotate(360deg); } }
-.lm-turn { animation: lm-turn 90s linear infinite; transform-origin: 50% 50%; }
-.lm-turn-rev { animation: lm-turn 140s linear infinite reverse; transform-origin: 50% 50%; }
-/* A soft light sweeping across the lens, like a lamp passing over skin. */
-@keyframes lm-sheen { 0%, 30% { transform: translateX(-120%) rotate(18deg); } 60%, 100% { transform: translateX(120%) rotate(18deg); } }
-.lm-sheen { animation: lm-sheen 7s ease-in-out infinite; }
-/* Floating chips round the lens. */
-@keyframes lm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-.lm-bob { animation: lm-bob 6s ease-in-out infinite; }
-.lm-bob-2 { animation: lm-bob 7s ease-in-out -3s infinite; }
 /* Wavy skin layers: drawn from left to right as they scroll in. */
 .cm-armed .cm-reveal .lm-layer { transform: scaleX(0); transform-origin: left; transition: transform 1200ms cubic-bezier(.2,.7,.2,1); transition-delay: var(--lm-delay, 0ms); }
 .cm-armed .cm-reveal[data-shown] .lm-layer { transform: none; }
@@ -2208,8 +2197,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lm-slide { transition: none !important; filter: none !important; transform: none !important; }
-  .lm-turn, .lm-turn-rev, .lm-bob, .lm-bob-2, .lm-pop, .lm-reader[open] > div { animation: none !important; }
-  .lm-sheen { display: none !important; }
+  .lm-pop, .lm-reader[open] > div { animation: none !important; }
   .cm-armed .cm-reveal .lm-layer { transition: none !important; transform: none !important; }
   .cm-armed .cm-reveal .lm-accent { transition: none !important; background-size: 100% 100% !important; }
 }
@@ -2284,7 +2272,7 @@
 .bs-stroke path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .cm-armed .cm-reveal .bs-stroke path { stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms cubic-bezier(.65,0,.25,1) 300ms; }
 .cm-armed .cm-reveal[data-shown] .bs-stroke path { stroke-dashoffset: 0; }
-/* The A–Z index: items fade in when the filter changes. */
+/* The concern list: items fade in when the filter changes. */
 @keyframes bs-pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .bs-pop { animation: bs-pop 380ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--bs-delay, 0ms); }
 .bs-reader[open] > div { animation: bs-pop 340ms cubic-bezier(.2,.7,.2,1) both; }
@@ -2305,8 +2293,8 @@
    Calm and modern, like a good skin-care brand: charcoal, terracotta for
    actions, sand and stone, sage for hair; bold sans headings, small spaced
    capitals for labels, thin rules. The doctor's portrait as a tall panel
-   beside the hero, labelled drawings of skin, hair and nails, a sliding
-   shelf of treatments, and the week drawn as bars. `tr-` prefix; `.tr-theme`
+   beside the hero, photos for skin, hair and nails, a sliding
+   shelf of treatments, and the week as a timetable. `tr-` prefix; `.tr-theme`
    re-colours the shared Clinic Modern widgets (form, health tips).
    ─────────────────────────────────────────────────────────────────────────── */
 @theme {
@@ -2346,18 +2334,6 @@
 .tr-open { animation: tr-open 1300ms cubic-bezier(.65,0,.25,1) 100ms both; }
 @keyframes tr-settle { from { transform: scale(1.12); } to { transform: none; } }
 .tr-settle { animation: tr-settle 2000ms cubic-bezier(.2,.7,.2,1) 100ms both; }
-/* Line drawings (skin, hair, nails) draw themselves when they come into view, and when a tab changes. */
-.tr-draw [data-line] { stroke-dasharray: 1; stroke-dashoffset: 0; }
-@keyframes tr-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.tr-draw [data-line] { animation: tr-draw 1600ms cubic-bezier(.65,0,.25,1) both; animation-delay: var(--tr-delay, 0ms); }
-/* …but only once the drawing has scrolled into view. */
-.cm-armed .cm-reveal:not([data-shown]) .tr-draw [data-line], .cm-armed .cm-reveal:not([data-shown]) .tr-draw .tr-pop { animation-play-state: paused; }
-/* A light sweeps down the drawing, like a lamp moving over the skin. */
-@keyframes tr-scan { 0% { transform: translateY(-10%); opacity: 0; } 15%, 85% { opacity: .9; } 100% { transform: translateY(1000%); opacity: 0; } }
-.tr-scan { animation: tr-scan 5.5s cubic-bezier(.45,0,.55,1) 800ms infinite; }
-/* Labelled points pulse gently. */
-@keyframes tr-ping { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.6); opacity: 0; } }
-.tr-ping { animation: tr-ping 2.4s cubic-bezier(0,0,.2,1) infinite; animation-delay: var(--tr-delay, 0ms); transform-box: fill-box; transform-origin: center; }
 /* Panels fade in when a tab or clinic changes. */
 @keyframes tr-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .tr-pop { animation: tr-pop 400ms cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--tr-delay, 0ms); }
@@ -2365,17 +2341,12 @@
 /* The treatments shelf scrolls sideways without a scroll bar. */
 .tr-shelf { scrollbar-width: none; }
 .tr-shelf::-webkit-scrollbar { display: none; }
-/* The week's bars grow from the left when they come into view. */
-.cm-armed .cm-reveal .tr-bar { transform: scaleX(0); transform-origin: left; transition: transform 900ms cubic-bezier(.65,0,.25,1); transition-delay: var(--tr-delay, 0ms); }
-.cm-armed .cm-reveal[data-shown] .tr-bar { transform: none; }
 /* Outlined numbers for the visit steps. */
 .tr-outline { color: transparent; -webkit-text-stroke: 1.5px currentColor; }
 .tr-outline { -webkit-text-stroke-color: var(--tr-stroke, #b4573a); }
 
 @media (prefers-reduced-motion: reduce) {
-  .tr-open, .tr-settle, .tr-scan, .tr-ping, .tr-pop, .tr-reader[open] > div, .tr-draw [data-line] { animation: none !important; }
-  .tr-scan { display: none; }
-  .cm-armed .cm-reveal .tr-bar { transition: none !important; transform: none !important; }
+  .tr-open, .tr-settle, .tr-pop, .tr-reader[open] > div { animation: none !important; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────

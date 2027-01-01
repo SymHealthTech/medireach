@@ -13,7 +13,8 @@ export interface NavLink {
 
 /**
  * Terra header: a stone bar with the doctor's name in bold and a spaced
- * "Dermatology" label; a terracotta dot marks the section you are reading.
+ * "Dermatology" label, both shown only after scrolling (the hero already
+ * gives the name); a terracotta dot marks the section you are reading.
  * On phones a charcoal sheet drops from the top with large numbered links
  * and the clinic's phone.
  */
@@ -24,7 +25,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 40);
       const y = window.scrollY + 180;
       let active = "";
       for (const l of links) {
@@ -53,7 +54,7 @@ export function Nav({ name, label, links, phone }: { name: string; label: string
     <>
       <header className={cn("sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300", scrolled ? "border-tr-line bg-tr-stone/90 backdrop-blur-xl" : "border-transparent bg-tr-stone")}>
         <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-4 px-4 sm:px-6">
-          <a href="#top" className="min-w-0 leading-tight">
+          <a href="#top" aria-hidden={!scrolled} tabIndex={scrolled ? undefined : -1} className={cn("min-w-0 leading-tight transition-opacity duration-500", scrolled ? "opacity-100" : "pointer-events-none opacity-0")}>
             <span data-fit-name className="block overflow-hidden whitespace-nowrap max-lg:whitespace-normal text-[18px] font-bold tracking-[-0.02em] text-tr-ink">{name}</span>
             <span className="mt-0.5 flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.24em] text-tr-clay">
               <span aria-hidden className="h-px w-4 bg-tr-clay" />

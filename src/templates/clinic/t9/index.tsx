@@ -610,7 +610,7 @@ export default function ClinicFrost({ site: s, seo }: SiteTemplateProps) {
         {shown("gallery") && s.gallery.length > 0 && (
           <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-24 border-t border-fr-line bg-white px-4 py-20 sm:px-6 sm:py-28">
             <div className="mx-auto max-w-[1260px]">
-              <SectionHead n={next()} id="gallery-title" label="Gallery" title="Inside the" bar="studio" />
+              <SectionHead n={next()} id="gallery-title" label="Photos" title="Gallery" />
               <div className="cm-reveal [&_button]:!rounded-xl">
                 <Gallery images={s.gallery} layout="mosaic" />
               </div>

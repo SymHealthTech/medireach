@@ -10,8 +10,8 @@ import { SIDDHARTH_RANE } from "./siddharth-rane";
 import { PRACHI_BHAVE } from "./prachi-bhave";
 import { KUNAL_BHATIA } from "./kunal-bhatia";
 import { NEEL_KHANDEKAR } from "./neel-khandekar";
-import { MAHEK_SIDDIQUI } from "./mahek-siddiqui";
-import { REHAN_MIRZA } from "./rehan-mirza";
+import { MAHIKA_RAJWADE } from "./mahika-rajwade";
+import { RUTVIK_MANDKE } from "./rutvik-mandke";
 import { KABIR_SEQUEIRA } from "./kabir-sequeira";
 import { TANVI_KAMAT } from "./tanvi-kamat";
 import { ROHAN_MEHENDALE } from "./rohan-mehendale";
@@ -34,7 +34,7 @@ export type { DemoDoctor } from "./types";
  * at /sample/{key} (no database needed), and `npm run seed:demo` copies it
  * into a database for the doctor login demo.
  */
-export const DEMO_DOCTORS: readonly DemoDoctor[] = [ARNAV_DESHPANDE, RHEA_SARDESAI, SIDDHARTH_RANE, PRACHI_BHAVE, KUNAL_BHATIA, NEEL_KHANDEKAR, MAHEK_SIDDIQUI, REHAN_MIRZA, KABIR_SEQUEIRA, TANVI_KAMAT, ROHAN_MEHENDALE, KETAN_ABHYANKAR, MRUNAL_GADGIL, NIKHIL_PANICKER, ANIRUDH_BAPAT, SHARMILA_PHADNIS, PRANAV_SHENOY];
+export const DEMO_DOCTORS: readonly DemoDoctor[] = [ARNAV_DESHPANDE, RHEA_SARDESAI, SIDDHARTH_RANE, PRACHI_BHAVE, KUNAL_BHATIA, NEEL_KHANDEKAR, MAHIKA_RAJWADE, RUTVIK_MANDKE, KABIR_SEQUEIRA, TANVI_KAMAT, ROHAN_MEHENDALE, KETAN_ABHYANKAR, MRUNAL_GADGIL, NIKHIL_PANICKER, ANIRUDH_BAPAT, SHARMILA_PHADNIS, PRANAV_SHENOY];
 
 export const demoFullName = (d: DemoDoctor) => ["Dr.", d.firstName, d.middleName, d.lastName].filter(Boolean).join(" ");
 

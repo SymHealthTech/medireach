@@ -64,7 +64,7 @@ import { sectionShown, visibleLinks } from "@/templates/design-sections";
  * behind (cross-fade and slow zoom, under a wine wash) and the doctor's own
  * portrait in front, in an arch (unveiled from below) with a turning "Skin ·
  * Hair · Nails" seal → wine ribbon of concerns → about (photo pair, journal-style
- * facts) → concern index (A–Z under large letters, filter by skin, hair or
+ * facts) → concern list (with a filter by skin, hair or
  * nails) → treatments (cards beside a tall photo) → your visit (three steps
  * on a gold thread, on wine with sparkles) → credentials (a framed certificate) → clinics
  * (a tab per clinic, the week as a table) → appointment → beyond medicine
@@ -265,7 +265,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
 
       <main>
         {/* ── Hero: skin photos full width behind, the doctor's portrait in front ── */}
-        <section id="top" aria-label="Introduction" className="relative isolate overflow-hidden px-4 pb-28 pt-12 text-white sm:px-6 lg:flex lg:min-h-[calc(100svh-74px)] lg:items-center lg:pb-28 lg:pt-16">
+        <section id="top" aria-label="Introduction" className="relative isolate overflow-hidden px-4 pb-28 pt-12 text-white sm:px-6 lg:flex lg:min-h-[min(760px,calc(100svh-110px))] lg:items-center lg:pb-24 lg:pt-14 short:pb-16 short:pt-5">
           <HeroSlides slides={photos.hero} />
           {/* Wine wash, so the words read on any photo: even on phones, from the left on wide screens. */}
           <div aria-hidden className="absolute inset-0 -z-10 bg-bs-wine/70 lg:hidden" />
@@ -284,22 +284,22 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 ))}
               </p>
               <div
-                className="cm-rise mt-5 [&_h1]:!font-display [&_h1]:!text-[46px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[64px] lg:[&_h1]:!text-[78px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!font-display [&_p:first-of-type]:!text-[22px] [&_p:first-of-type]:!italic [&_p:first-of-type]:!text-bs-blush-2 [&_p]:!text-white/75 [&_svg]:!text-bs-gold-soft"
+                className="cm-rise mt-5 short:mt-2.5 short:[&_h1]:!text-[54px] short:[&_p:first-of-type]:!mt-2 [&_h1]:!font-display [&_h1]:!text-[46px] [&_h1]:!font-medium [&_h1]:!leading-[1.02] [&_h1]:!tracking-tight [&_h1]:!text-white sm:[&_h1]:!text-[64px] lg:[&_h1]:!text-[78px] [&_p:first-of-type]:!mt-4 [&_p:first-of-type]:!font-display [&_p:first-of-type]:!text-[22px] [&_p:first-of-type]:!italic [&_p:first-of-type]:!text-bs-blush-2 [&_p]:!text-white/75 [&_svg]:!text-bs-gold-soft"
                 style={delay(120)}
               >
                 {seo.heading}
               </div>
               {d.degreesLine && (
-                <p className="cm-rise mt-5 border-l-2 border-bs-gold-soft pl-4 text-lg font-semibold text-white" style={delay(200)}>
+                <p className="cm-rise mt-5 border-l-2 border-bs-gold-soft pl-4 text-lg font-semibold text-white short:mt-3 short:text-base" style={delay(200)}>
                   {d.degreesLine}
                 </p>
               )}
               {d.shortBio && (
-                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-white/75" style={delay(260)}>
+                <p className="cm-rise mt-4 max-w-xl text-[17px] leading-relaxed text-white/75 short:mt-2.5 short:text-base" style={delay(260)}>
                   {d.shortBio}
                 </p>
               )}
-              <div className="cm-rise mt-8 flex flex-wrap gap-3" style={delay(340)}>
+              <div className="cm-rise mt-8 flex flex-wrap gap-3 short:mt-5" style={delay(340)}>
                 <a
                   href="#appointment"
                   className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-bs-rose px-7 font-semibold text-white shadow-[0_18px_36px_-16px_rgb(0_0_0/0.6)] transition hover:-translate-y-0.5 hover:bg-bs-rose-2"
@@ -318,7 +318,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
                 )}
               </div>
               {(years || clinic) && (
-                <dl className="cm-rise mt-10 grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-4 border-t border-white/15 pt-6" style={delay(420)}>
+                <dl className="cm-rise mt-10 grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-10 gap-y-4 border-t border-white/15 pt-6 short:mt-5 short:pt-3.5" style={delay(420)}>
                   {years && years > 0 && (
                     <div>
                       <dt className="font-display text-sm italic text-white/60">In practice</dt>
@@ -343,20 +343,20 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
             </div>
 
             {/* The doctor's portrait in its arch (first on phones, so it shows on the first screen) */}
-            <div className="cm-rise relative order-first mx-auto w-full max-w-[270px] pb-8 sm:max-w-[340px] lg:order-none lg:max-w-[400px]" style={delay(160)}>
+            <div className="cm-rise relative order-first mx-auto w-full max-w-[190px] pb-8 sm:max-w-[230px] lg:order-none lg:max-w-[270px] short:max-w-[230px]" style={delay(160)}>
               <div aria-hidden className="absolute inset-x-6 -top-4 bottom-12 translate-x-5 rounded-t-full border border-bs-gold-soft/70" />
               <div className="bs-unveil relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[28px] bg-bs-blush shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] ring-[6px] ring-white/15">
                 {d.photo ? (
-                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="(min-width: 1024px) 400px, 90vw" className="bs-settle object-cover object-top" />
+                  <Image src={d.photo.url} alt={d.photo.alt} fill priority sizes="270px" className="bs-settle object-cover object-top" />
                 ) : (
                   <span aria-hidden className="flex h-full items-center justify-center font-display text-[120px] font-medium italic text-bs-rose/30">
                     {initials(d.fullName)}
                   </span>
                 )}
               </div>
-              <Seal id="bs-seal-hero" text="SKIN · HAIR · NAILS · CARE · " className="absolute -left-6 bottom-0 size-24 sm:-left-8 sm:size-32" />
+              <Seal id="bs-seal-hero" text="SKIN · HAIR · NAILS · CARE · " className="absolute -bottom-2 -left-12 size-24 sm:-left-14 sm:size-28" />
               {d.registration.council && (
-                <div className="bs-float absolute -right-6 top-[64%] flex max-w-[220px] items-center gap-2.5 rounded-2xl bg-white/95 px-3 py-2.5 sm:-right-8 sm:px-4 sm:py-3 text-bs-text shadow-bs-lg ring-1 ring-bs-line backdrop-blur">
+                <div className="bs-float absolute -right-14 top-[72%] flex max-w-[190px] items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 sm:-right-20 text-bs-text shadow-bs-lg ring-1 ring-bs-line backdrop-blur">
                   <BadgeCheck aria-hidden className="size-5 shrink-0 text-bs-rose" />
                   <span className="text-sm leading-tight">
                     <span className="block font-bold text-bs-wine">Registered doctor</span>
@@ -391,8 +391,8 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── About ── */}
         {shown("about") && (
         <Section id="about" className="bg-white">
-          <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-            <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px] pb-16 pr-10 sm:pr-16">
+          <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+            <div className="cm-reveal cm-left relative mx-auto w-full max-w-[460px] pb-16 pr-10 sm:pr-16 lg:sticky lg:top-24 short:max-w-[420px]">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-bs-blush shadow-bs-lg">
                 {d.photo ? (
                   <Image src={d.photo.url} alt={d.photo.alt} fill sizes="(min-width: 1024px) 400px, 80vw" className="object-cover object-top" />
@@ -405,10 +405,11 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
               <div className="absolute bottom-0 right-0 aspect-square w-[52%] overflow-hidden rounded-full shadow-bs-lg ring-[8px] ring-white">
                 <Image src={photos.feature.src} alt={photos.feature.alt} fill sizes="240px" className="object-cover" />
               </div>
+              {/* On the bottom corner, clear of the face */}
               {years && years > 0 && (
-                <div className="bs-float-2 absolute left-[-12px] top-8 rounded-2xl bg-bs-wine px-5 py-4 text-white shadow-bs-lg">
-                  <p className="font-display text-4xl font-medium leading-none">{years}+</p>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-bs-gold-soft">years in practice</p>
+                <div className="absolute bottom-5 left-0 rounded-2xl bg-bs-wine px-4 py-3 text-white shadow-bs-lg sm:-left-3 sm:px-5">
+                  <p className="font-display text-3xl font-medium leading-none">{years}+</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-bs-gold-soft">years in practice</p>
                 </div>
               )}
             </div>
@@ -447,17 +448,17 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         </Section>
         )}
 
-        {/* ── Concerns (conditions), as an A–Z index ── */}
+        {/* ── Concerns (conditions), with a filter ── */}
         {shown("concerns") && d.conditionsTreated.length > 0 && (
           <Section id="concerns" className="bg-bs-blush/45">
             <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-16">
               <div>
-                <Heading id="concerns" eyebrow="Concerns" title="An index of" accent="concerns" lead="Conditions seen at the clinic, from A to Z. Pick skin, hair or nails to narrow the list, or ask the clinic if yours is not here." />
+                <Heading id="concerns" eyebrow="Concerns" title="Common" accent="concerns" lead="Conditions seen at the clinic. Pick skin, hair or nails to narrow the list, or ask the clinic if yours is not here." />
                 <div className="cm-reveal relative mx-auto mt-10 hidden aspect-[3/4] max-w-[300px] overflow-hidden rounded-full shadow-bs-lg ring-[6px] ring-white lg:block">
                   <Image src={photos.side.src} alt={photos.side.alt} fill sizes="300px" className="object-cover" />
                 </div>
               </div>
-              <div className="cm-reveal rounded-[32px] bg-white p-6 shadow-bs ring-1 ring-bs-line sm:p-9">
+              <div className="cm-reveal self-start rounded-[32px] bg-white p-6 shadow-bs ring-1 ring-bs-line sm:p-9">
                 <ConcernIndex conditions={d.conditionsTreated} />
               </div>
             </div>
@@ -739,7 +740,7 @@ export default function BlushPortfolio({ doctor: d, seo }: PortfolioTemplateProp
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>

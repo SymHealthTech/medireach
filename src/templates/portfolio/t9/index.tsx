@@ -702,7 +702,7 @@ export default function ZestPortfolio({ doctor: d, seo }: PortfolioTemplateProps
         {/* ── Gallery ── */}
         {shown("gallery") && d.gallery.length > 0 && (
           <Section id="gallery" className="bg-white">
-            <Heading id="gallery" eyebrow="Photos" title="Inside the" accent="clinic" />
+            <Heading id="gallery" eyebrow="Photos" title="Gallery" />
             <div className="cm-reveal mt-10">
               <Gallery images={d.gallery} />
             </div>
